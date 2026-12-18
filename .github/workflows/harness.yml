@@ -24,13 +24,13 @@ concurrency:
 
 jobs:
   strip:
-    if: inputs.stage != 'probe'
     runs-on: ubuntu-latest
     timeout-minutes: 120
     steps:
       - uses: actions/checkout@v4
 
       - name: Make room and pick a work volume
+        if: inputs.stage != 'probe'
         run: |
           df -h /
           sudo rm -rf /usr/share/dotnet /opt/ghc /usr/local/lib/android /opt/hostedtoolcache /usr/local/share/boost /usr/local/.ghcup
@@ -39,18 +39,24 @@ jobs:
           df -h / /mnt
 
       - name: Reproduce the strip
+        if: inputs.stage != 'probe'
         env:
           ROM_WORK: /mnt/romtest
         run: ./scripts/strip.sh
 
+      - name: Nothing to strip in a probe
+        if: inputs.stage == 'probe'
+        run: echo probe-run-boots-the-VM-only-and-skips-the-strip
+
       - uses: actions/upload-artifact@v4
+        if: inputs.stage != 'probe'
         with:
           name: stripped-image
           path: /mnt/romtest/LineageOS-23.2-20260524-VANILLA-EXT4-GSI-libhwui-fix-stripped.img.xz
           retention-days: 14
 
       - uses: actions/upload-artifact@v4
-        if: always()
+        if: always() && inputs.stage != 'probe'
         with:
           name: strip-evidence
           path: |
@@ -76,7 +82,7 @@ jobs:
 
   boot:
     needs: [strip, plan]
-    if: inputs.stage != 'strip' && (inputs.stage == 'probe' || needs.strip.result == 'success')
+    if: inputs.stage != 'strip'
     runs-on: ubuntu-latest
     timeout-minutes: 360
     strategy:
