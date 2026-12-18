@@ -6,9 +6,9 @@ on:
   workflow_dispatch:
     inputs:
       stage:
-        description: "full = strip + both passes; strip = strip only; probe = one VM boot, no flash"
+        description: "full = strip + both passes; strip = strip only; probe = one VM boot, no flash; control = untouched source image, full pass only"
         type: choice
-        options: [full, strip, probe]
+        options: [full, strip, probe, control]
         default: full
       publish:
         description: "publish the stripped image as a release when both passes are green"
@@ -45,7 +45,7 @@ jobs:
       - uses: actions/checkout@v4
 
       - name: Make room and pick a work volume
-        if: inputs.stage != 'probe'
+        if: inputs.stage == 'full' || inputs.stage == 'strip'
         run: |
           df -h /
           sudo rm -rf /usr/share/dotnet /opt/ghc /usr/local/lib/android /opt/hostedtoolcache /usr/local/share/boost /usr/local/.ghcup
@@ -54,7 +54,7 @@ jobs:
           df -h / /mnt
 
       - name: Reproduce the strip
-        if: inputs.stage != 'probe'
+        if: inputs.stage == 'full' || inputs.stage == 'strip'
         env:
           ROM_WORK: /mnt/romtest
           CMDS_FILE: ${{ inputs.cmds_path }}
@@ -65,14 +65,14 @@ jobs:
         run: echo probe-run-boots-the-VM-only-and-skips-the-strip
 
       - uses: actions/upload-artifact@v4
-        if: inputs.stage != 'probe'
+        if: inputs.stage == 'full' || inputs.stage == 'strip'
         with:
           name: stripped-image
           path: /mnt/romtest/LineageOS-23.2-20260524-VANILLA-EXT4-GSI-libhwui-fix-stripped.img.xz
           retention-days: 14
 
       - uses: actions/upload-artifact@v4
-        if: always() && inputs.stage != 'probe'
+        if: always() && (inputs.stage == 'full' || inputs.stage == 'strip')
         with:
           name: strip-evidence
           path: |
@@ -90,7 +90,7 @@ jobs:
       - id: m
         name: Decide which passes this run needs
         run: |
-          if [ "${{ inputs.stage }}" = probe ]; then
+          if [ "${{ inputs.stage }}" = probe ] || [ "${{ inputs.stage }}" = control ]; then
             echo 'variants=["control"]' >> "$GITHUB_OUTPUT"
           else
             echo 'variants=["control","candidate"]' >> "$GITHUB_OUTPUT"
