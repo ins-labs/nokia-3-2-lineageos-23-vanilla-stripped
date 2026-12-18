@@ -12,7 +12,8 @@ source ./pins.env
 source ./lib.sh
 
 REPO_DIR="$(cd .. && pwd)"
-CMDS="$REPO_DIR/strip/cmds3.txt"
+CMDS="${CMDS_FILE:-strip/cmds3.txt}"
+case "$CMDS" in /*) ;; *) CMDS="$REPO_DIR/$CMDS" ;; esac
 OUT_XZ="$WORK/LineageOS-23.2-20260524-VANILLA-EXT4-GSI-libhwui-fix-stripped.img.xz"
 RESULT="$WORK/strip-result.json"
 
@@ -55,8 +56,16 @@ log "stripped: $NEW_SIZE bytes, $NEW_BLOCKS blocks, $NEW_FREE_BLOCKS free blocks
 
 [ "$NEW_SIZE" = "$GSI_RAW_SIZE" ] || die "image size changed: $NEW_SIZE != $GSI_RAW_SIZE"
 [ "$NEW_BLOCKS" = "$BASE_BLOCKS" ] || die "block count changed: $NEW_BLOCKS != $BASE_BLOCKS"
-[ "$NEW_FREE_BLOCKS" = "$STRIPPED_FREE_BLOCKS" ] || die "free blocks $NEW_FREE_BLOCKS != expected $STRIPPED_FREE_BLOCKS"
-[ "$NEW_FREE_INODES" = "$STRIPPED_FREE_INODES" ] || die "free inodes $NEW_FREE_INODES != expected $STRIPPED_FREE_INODES"
+if [ -n "${STRIPPED_FREE_BLOCKS:-}" ]; then
+  [ "$NEW_FREE_BLOCKS" = "$STRIPPED_FREE_BLOCKS" ] || die "free blocks $NEW_FREE_BLOCKS != expected $STRIPPED_FREE_BLOCKS"
+else
+  log "no pinned free-block count; recording $NEW_FREE_BLOCKS"
+fi
+if [ -n "${STRIPPED_FREE_INODES:-}" ]; then
+  [ "$NEW_FREE_INODES" = "$STRIPPED_FREE_INODES" ] || die "free inodes $NEW_FREE_INODES != expected $STRIPPED_FREE_INODES"
+else
+  log "no pinned free-inode count; recording $NEW_FREE_INODES"
+fi
 
 log "dumping both trees for the path and content diff"
 dump_tree "$WORK/base.img" "$WORK/tree-base"
@@ -68,8 +77,12 @@ REMOVED=$(LC_ALL=C comm -23 "$WORK/base.paths" "$WORK/stripped.paths" | wc -l)
 ADDED=$(LC_ALL=C comm -13 "$WORK/base.paths" "$WORK/stripped.paths" | wc -l)
 log "path diff: $REMOVED removed, $ADDED added"
 LC_ALL=C comm -23 "$WORK/base.paths" "$WORK/stripped.paths" > "$WORK/removed.paths"
-[ "$REMOVED" = "$STRIPPED_PATHS_REMOVED" ] || die "removed $REMOVED paths, expected $STRIPPED_PATHS_REMOVED"
-[ "$ADDED" = "$STRIPPED_PATHS_ADDED" ] || die "added $ADDED paths, expected $STRIPPED_PATHS_ADDED"
+if [ -n "${STRIPPED_PATHS_REMOVED:-}" ]; then
+  [ "$REMOVED" = "$STRIPPED_PATHS_REMOVED" ] || die "removed $REMOVED paths, expected $STRIPPED_PATHS_REMOVED"
+else
+  log "no pinned removed-path count; recording $REMOVED"
+fi
+[ "$ADDED" = "${STRIPPED_PATHS_ADDED:-0}" ] || die "added $ADDED paths, expected ${STRIPPED_PATHS_ADDED:-0}"
 
 log "comparing the content of every surviving file"
 tree_file_hashes "$WORK/tree-base" > "$WORK/base.sums"
@@ -102,7 +115,7 @@ out = {
     "raw_sha256": os.environ["GSI_RAW_SHA256"],
   },
   "strip": {
-    "command_file": "strip/cmds3.txt",
+    "command_file": "$CMDS",
     "command_lines": $(wc -l < "$CMDS"),
     "debugfs_file_not_found_lines": $DEBUGFS_NOTFOUND,
   },

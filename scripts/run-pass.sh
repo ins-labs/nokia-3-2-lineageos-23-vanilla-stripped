@@ -17,6 +17,17 @@ OUT="$WORK/out-$VARIANT"
 rm -rf "$OUT"; mkdir -p "$OUT"
 
 [ -f "$IMG" ] || die "no image at $IMG"
+
+CMDS="${CMDS_FILE:-strip/cmds3.txt}"
+case "$CMDS" in /*) ;; *) CMDS="$(cd .. && pwd)/$CMDS" ;; esac
+MARKER=${MARKER_PATH:-}
+if [ -z "$MARKER" ] && [ -f "$CMDS" ]; then
+  # A path the command file removes from the nested system partition: present means the
+  # untouched source is running, absent means the stripped build is.
+  MARKER=$(awk '/^rm \/system\/(app|priv-app|fonts)\//{print $2; exit}' "$CMDS" | sed 's#\(/system/\(app\|priv-app\)/[^/]*\).*#\1#' || true)
+fi
+[ -n "$MARKER" ] || die "no marker path: pass MARKER_PATH or a command file that removes one"
+log "marker path: $MARKER"
 log "pass $VARIANT ($MODE) on $IMG ($(stat -c %s "$IMG") bytes)"
 
 if [ "$VARIANT" = control ]; then
@@ -118,7 +129,7 @@ python3 ./tests.py \
   --screens "$OUT/screens" \
   --apk "$WORK/test.apk" \
   --apk-package "$TEST_APK_PACKAGE" \
-  --marker-path "$MARKER_REMOVED_PATH" \
+  --marker-path "$MARKER" \
   --marker-expect "$MARKER_EXPECT" \
   --expected-release "$GSI_ANDROID_RELEASE" \
   --image-fingerprint "$IMAGE_FINGERPRINT"
