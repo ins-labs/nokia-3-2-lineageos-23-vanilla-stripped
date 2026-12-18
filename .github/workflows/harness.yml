@@ -105,10 +105,11 @@ jobs:
           sudo apt-get update
           sudo DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends \
             qemu-system-arm qemu-efi-aarch64 qemu-utils e2fsprogs xz-utils unzip curl adb fastboot
-          qemu-system-aarch64 --version | head -1
-          adb version | head -1
-          fastboot --version | head -1
-          ls -l /usr/share/AAVMF/AAVMF_CODE.fd
+          qemu-system-aarch64 --version | head -1 || true
+          adb version | head -1 || true
+          fastboot --version 2>&1 | head -2 || true
+          ls -l /usr/share/AAVMF/AAVMF_CODE.fd || ls -l /usr/share/qemu-efi-aarch64/QEMU_EFI.fd || true
+          df -h / /mnt
 
       - uses: actions/download-artifact@v4
         if: matrix.variant == 'candidate'
