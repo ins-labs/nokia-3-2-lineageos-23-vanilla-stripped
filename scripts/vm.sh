@@ -2,7 +2,22 @@
 # QEMU control for the LineageOS 23.2 arm64 virtio VM, headless, software emulation.
 # Sourced by run-pass.sh; assumes pins.env and lib.sh are loaded.
 
+# adb finds a QEMU VM on ports 5554/5555 as emulator-5554 by itself; connecting to
+# 127.0.0.1:5555 as well leaves two transports fighting over the same adbd. Prefer the
+# emulator transport when it exists.
 ADB_SERIAL="127.0.0.1:5555"
+
+adb_pick_serial() {
+  local list
+  list=$(adb devices 2>/dev/null | awk 'NR>1 && NF{print $1}')
+  if printf '%s\n' "$list" | grep -qx 'emulator-5554'; then
+    ADB_SERIAL="emulator-5554"
+  else
+    adb connect 127.0.0.1:5555 >/dev/null 2>&1 || true
+    ADB_SERIAL="127.0.0.1:5555"
+  fi
+  echo "$ADB_SERIAL"
+}
 FB_PORT="127.0.0.1:5554"
 
 aavmf_code() {
@@ -121,7 +136,7 @@ wait_for_boot() { # outdir timeout_seconds
   while :; do
     now=$(date +%s)
     [ $((now - start)) -lt "$timeout" ] || { log "boot timeout after ${timeout}s"; return 1; }
-    adb connect "$ADB_SERIAL" >/dev/null 2>&1 || true
+    adb_pick_serial >/dev/null
     bc=$(adb_ shell getprop sys.boot_completed 2>/dev/null | tr -d '\r\n ')
     if [ "$bc" = "1" ]; then
       log "boot_completed after $((now - start))s"
