@@ -45,29 +45,19 @@ jobs:
         run: |
           set -x
           VMD="$ROM_WORK/vm/LineageOS_on_arm64.utm/Data"
-          qemu-img info "$VMD/vda.qcow2"
-          qemu-img info "$VMD/efi_vars.fd" || true
           sudo modprobe nbd max_part=8
           sudo qemu-nbd -c /dev/nbd0 "$VMD/vda.qcow2"
           sleep 2
           sudo sgdisk -p /dev/nbd0 || true
-          lsblk -f || true
-          for p in /dev/nbd0p1 /dev/nbd0p2 /dev/nbd0p3 /dev/nbd0p4; do
-            [ -b "$p" ] || continue
-            echo "== $p"; sudo blkid "$p" || true
-          done
           sudo mkdir -p /mnt/esp
-          for p in /dev/nbd0p1 /dev/nbd0p2; do
-            if sudo mount -o ro "$p" /mnt/esp 2>/dev/null; then
-              echo "== mounted $p"
-              sudo find /mnt/esp -maxdepth 4 | head -80
-              sudo find /mnt/esp -name '*.conf' -o -name '*.nsh' -o -name 'BOOTAA64.EFI' | head -20
-              sudo cat /mnt/esp/loader/loader.conf 2>/dev/null || true
-              for f in $(sudo find /mnt/esp -name '*.conf' -path '*entries*' 2>/dev/null); do echo "-- $f"; sudo cat "$f"; done
-              sudo umount /mnt/esp
-              break
-            fi
-          done
+          sudo mount -o ro /dev/nbd0p1 /mnt/esp
+          echo "== top level"; sudo ls -la /mnt/esp
+          echo "== EFI"; sudo find /mnt/esp/EFI -type f -exec ls -l {} \; || true
+          echo "== boot without grub modules"; sudo find /mnt/esp/boot -maxdepth 2 -not -path '*arm64-efi*' -exec ls -ld {} \; || true
+          echo "== grub.cfg"; for f in /mnt/esp/boot/grub/grub.cfg /mnt/esp/grub.cfg /mnt/esp/EFI/BOOT/grub.cfg; do sudo test -f "$f" && { echo "-- $f"; sudo cat "$f"; }; done
+          echo "== grubenv"; sudo cat /mnt/esp/boot/grub/grubenv 2>/dev/null || true
+          echo "== big files"; sudo find /mnt/esp -maxdepth 3 -type f -size +1M -not -path '*arm64-efi*' -exec ls -l {} \; || true
+          sudo umount /mnt/esp
           sudo qemu-nbd -d /dev/nbd0 || true
 
       - name: Boot with every console wired to a file
@@ -94,9 +84,9 @@ jobs:
             sleep 20
             {
               echo "--- t=$((i*20))s"
-              adb devices -l 2>&1 | tail -n +2
-              adb -s emulator-5554 shell getprop sys.boot_completed 2>&1 | head -2
-              adb -s emulator-5554 shell getprop init.svc.bootanim 2>&1 | head -2
+              adb devices -l 2>&1 | tail -n +2 || true
+              adb -s emulator-5554 shell getprop sys.boot_completed 2>&1 | head -2 || true
+              adb -s emulator-5554 shell getprop init.svc.bootanim 2>&1 | head -2 || true
               ss -tn 2>/dev/null | grep -c ':5555' || true
             } >> "$OUT/probe.txt" 2>&1
             qemu_screendump "$OUT" "$OUT/screens/probe-$((i*20))s.ppm" 2>/dev/null || true
