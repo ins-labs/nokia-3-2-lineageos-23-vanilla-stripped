@@ -27,7 +27,7 @@ qemu_start() { # outdir
     -drive if=none,id=vdb,file="$out/vdb.qcow2",discard=unmap,detect-zeroes=unmap \
     -device virtio-net-pci,netdev=net0,romfile= \
     -netdev user,id=net0,hostfwd=tcp:127.0.0.1:5555-:5555,hostfwd=tcp:127.0.0.1:5554-:5554 \
-    -device virtio-gpu-pci,romfile= -display none \
+    -device virtio-gpu-pci,romfile= -vnc 127.0.0.1:1 \
     -device qemu-xhci,id=usb-bus -device usb-tablet,bus=usb-bus.0 -device usb-kbd,bus=usb-bus.0 \
     -device virtio-rng-pci,romfile= -device virtio-serial \
     -audiodev none,id=audio0 -device intel-hda -device hda-output,audiodev=audio0 \
@@ -66,6 +66,31 @@ qemu_sendkey() { # outdir keys...
   local out=$1; shift
   local k
   for k in "$@"; do qemu_monitor "$out" "sendkey $k"; sleep 1; done
+}
+
+probe_diagnostics() { # outdir seconds
+  local out=$1 secs=${2:-600} start now
+  mkdir -p "$out/screens"
+  start=$(date +%s)
+  while :; do
+    now=$(date +%s)
+    [ $((now - start)) -lt "$secs" ] || break
+    {
+      echo "--- t=$((now - start))s $(date -u +%H:%M:%SZ)"
+      echo "qemu alive: $(kill -0 "$(cat "$out/qemu.pid" 2>/dev/null)" 2>/dev/null && echo yes || echo no)"
+      echo "host listener on 5555: $(ss -ltn 2>/dev/null | grep -c ':5555')"
+      echo "host connections on 5555: $(ss -tn 2>/dev/null | grep -c ':5555')"
+      echo "adb devices:"; adb devices -l 2>&1 | tail -n +2
+      echo "sys.boot_completed: $(adb -s "$ADB_SERIAL" shell getprop sys.boot_completed 2>&1 | tr -d '\r')"
+      echo "init.svc.bootanim: $(adb -s "$ADB_SERIAL" shell getprop init.svc.bootanim 2>&1 | tr -d '\r')"
+    } >> "$out/probe.txt" 2>&1
+    qemu_screendump "$out" "$out/screens/probe-$((now - start))s.ppm" || true
+    if [ $((now - start)) -eq 90 ] || [ $((now - start)) -eq 240 ]; then
+      log "probe: sending Enter in case a boot menu is waiting"
+      qemu_sendkey "$out" ret
+    fi
+    sleep 30
+  done
 }
 
 qemu_stop() { # outdir

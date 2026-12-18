@@ -59,16 +59,28 @@ trap cleanup EXIT
 
 log "booting the base VM"
 qemu_start "$OUT"
-wait_for_boot "$OUT" 5400 || die "the base VM never reached boot_completed (see serial.log and screens/)"
+if [ "$MODE" != probe ]; then
+  wait_for_boot "$OUT" 5400 || die "the base VM never reached boot_completed (see serial.log and screens/)"
+fi
 
-adb_ shell getprop > "$OUT/vm-props.txt" 2>/dev/null || true
-VM_RELEASE=$(adb_ shell getprop ro.build.version.release | tr -d '\r')
-VM_SDK=$(adb_ shell getprop ro.build.version.sdk | tr -d '\r')
-VM_LINEAGE=$(adb_ shell getprop ro.lineage.build.version | tr -d '\r')
-log "base VM: Android $VM_RELEASE (sdk $VM_SDK), LineageOS $VM_LINEAGE"
-[ "$VM_RELEASE" = "$VM_ANDROID_RELEASE" ] || die "VM Android $VM_RELEASE != pinned $VM_ANDROID_RELEASE"
+if [ "$MODE" != probe ]; then
+  adb_ shell getprop > "$OUT/vm-props.txt" 2>/dev/null || true
+  VM_RELEASE=$(adb_ shell getprop ro.build.version.release | tr -d '\r')
+  VM_SDK=$(adb_ shell getprop ro.build.version.sdk | tr -d '\r')
+  VM_LINEAGE=$(adb_ shell getprop ro.lineage.build.version | tr -d '\r')
+  log "base VM: Android $VM_RELEASE (sdk $VM_SDK), LineageOS $VM_LINEAGE"
+  [ "$VM_RELEASE" = "$VM_ANDROID_RELEASE" ] || die "VM Android $VM_RELEASE != pinned $VM_ANDROID_RELEASE"
+fi
 
 if [ "$MODE" = probe ]; then
+  log "probe: collecting diagnostics"
+  probe_diagnostics "$OUT" 900
+  if [ "$(adb -s "$ADB_SERIAL" shell getprop sys.boot_completed 2>/dev/null | tr -d '\r\n ')" != "1" ]; then
+    log "probe: the VM never reached adb; stopping here"
+    echo "adb: no" >> "$OUT/probe.txt"
+    exit 0
+  fi
+  echo "adb: yes" > "$OUT/probe-adb.txt"
   log "probe: asking the running VM to reboot into fastbootd"
   adb_ reboot fastboot || true
   if wait_for_fastboot 900; then
