@@ -85,7 +85,21 @@ patch_vm_cmdline() { # path/to/vda.qcow2
     fi
     sudo umount /mnt/persist
   fi
+  # Detach and wait for the lock to go away: qemu-nbd releases the qcow2 asynchronously, and
+  # starting QEMU while it still holds the write lock kills the boot with "Failed to get
+  # write lock". The block device's pid file disappearing is the signal that it is gone.
   sudo qemu-nbd -d "$nbd" >/dev/null 2>&1 || true
+  local i
+  for i in $(seq 1 60); do
+    [ -e "/sys/block/$(basename "$nbd")/pid" ] || break
+    sleep 1
+  done
+  if [ -e "/sys/block/$(basename "$nbd")/pid" ]; then
+    log "warning: $nbd still attached after 60s; forcing disconnect"
+    sudo qemu-nbd -d "$nbd" >/dev/null 2>&1 || true
+    sleep 5
+  fi
+  log "detached $nbd from $(basename "$disk")"
   return 0
 }
 
