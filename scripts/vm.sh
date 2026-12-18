@@ -16,9 +16,14 @@ qemu_start() { # outdir
   local out=$1 code
   code=$(aavmf_code)
   rm -f "$out/monitor.sock" "$out/qemu.pid" "$out/serial.log"
+  local machine="${QEMU_MACHINE:-virt}"
+  local cpu="${QEMU_CPU:-max,pauth-impdef=on}"
+  local mem="${QEMU_MEM:-4096}"
+  local smp="${QEMU_SMP:-4}"
+  log "qemu: machine=$machine cpu=$cpu mem=$mem smp=$smp"
   qemu-system-aarch64 \
-    -machine virt -cpu max,pauth-impdef=on -accel tcg,tb-size=1024,thread=multi \
-    -m 4096 -smp 4 \
+    -machine "$machine" -cpu "$cpu" -accel tcg,tb-size=1024,thread=multi \
+    -m "$mem" -smp "$smp" \
     -drive if=pflash,unit=0,format=raw,readonly=on,file="$code" \
     -drive if=pflash,unit=1,file="$out/efi_vars.fd" \
     -device virtio-blk-pci,drive=vda,bootindex=0,romfile= \

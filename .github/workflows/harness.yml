@@ -20,6 +20,15 @@ on:
       marker_path:
         description: "path the command file removes, used to prove which image is running (empty = derive from the command file)"
         default: ""
+      qemu_machine:
+        description: "QEMU -machine value (empty = virt; try virt,gic-version=3)"
+        default: ""
+      qemu_cpu:
+        description: "QEMU -cpu value (empty = max,pauth-impdef=on)"
+        default: ""
+      qemu_mem:
+        description: "guest RAM in MiB (empty = 4096)"
+        default: ""
 
 permissions:
   contents: read
@@ -148,6 +157,9 @@ jobs:
           ROM_WORK: /mnt/romtest
           CMDS_FILE: ${{ inputs.cmds_path }}
           MARKER_PATH: ${{ inputs.marker_path }}
+          QEMU_MACHINE: ${{ inputs.qemu_machine }}
+          QEMU_CPU: ${{ inputs.qemu_cpu }}
+          QEMU_MEM: ${{ inputs.qemu_mem }}
         run: |
           set -euo pipefail
           if [ "${{ matrix.variant }}" = control ]; then IMG=/mnt/romtest/base.img; else IMG=/mnt/romtest/stripped.img; fi
