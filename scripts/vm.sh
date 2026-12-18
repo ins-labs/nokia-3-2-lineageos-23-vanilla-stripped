@@ -36,11 +36,22 @@ qemu_start() { # outdir
   local mem="${QEMU_MEM:-4096}"
   local smp="${QEMU_SMP:-4}"
   log "qemu: machine=$machine cpu=$cpu mem=$mem smp=$smp"
+  # Two ways in. The image ships an ESP with GRUB, so UEFI is the documented route; if
+  # KERNEL_PATH and INITRD_PATH are set we load the same kernel and ramdisk straight from
+  # that ESP with GRUB's own command line, which takes the firmware and the boot menu out
+  # of the path.
+  local bootargs=()
+  if [ -n "${KERNEL_PATH:-}" ] && [ -n "${INITRD_PATH:-}" ]; then
+    bootargs=(-kernel "$KERNEL_PATH" -initrd "$INITRD_PATH" -append "${KERNEL_CMDLINE:-console=ttyAMA0}")
+    log "boot: direct kernel $KERNEL_PATH + $INITRD_PATH"
+  else
+    bootargs=(-drive if=pflash,unit=0,format=raw,readonly=on,file="$code" -drive if=pflash,unit=1,file="$out/efi_vars.fd")
+    log "boot: UEFI firmware $code"
+  fi
   qemu-system-aarch64 \
     -machine "$machine" -cpu "$cpu" -accel tcg,tb-size=1024,thread=multi \
     -m "$mem" -smp "$smp" \
-    -drive if=pflash,unit=0,format=raw,readonly=on,file="$code" \
-    -drive if=pflash,unit=1,file="$out/efi_vars.fd" \
+    "${bootargs[@]}" \
     -device virtio-blk-pci,drive=vda,bootindex=0,romfile= \
     -device virtio-blk-pci,drive=vdb,bootindex=1,romfile= \
     -drive if=none,id=vda,file="$out/vda.qcow2",discard=unmap,detect-zeroes=unmap \
