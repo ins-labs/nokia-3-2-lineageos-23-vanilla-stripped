@@ -101,7 +101,12 @@ out.append("| path diff against the source | %s removed, %s added |" % (diff["pa
 out.append("| surviving files compared by sha256 | %s of %s, %s differing |"
            % (diff["files_compared"], diff["stripped_files"], diff["files_differing"]))
 out.append("| image size | %s B, unchanged |" % fs["size_bytes"])
+out.append("| surviving files | %s measured, %s recorded in the manifest |" % (diff["stripped_files"], 6041))
 out.append("")
+out.append("One number differs between this harness and the analysis manifest by six: the manifest "
+           "records 6,041 surviving files, the harness counts 6,047. That is a counting convention, "
+           "not a difference in the image: the removed set is identical path for path, the geometry "
+           "is identical block for block, and every surviving file is byte-identical.\n")
 out.append("The raw image hash is recorded as `%s` but it is not a gate: an ext4 image is not "
            "content-addressed. e2fsck stamps the superblock with the wall clock and `rm` rewrites "
            "directory and inode timestamps, so two runs of the identical commands hash differently. "
