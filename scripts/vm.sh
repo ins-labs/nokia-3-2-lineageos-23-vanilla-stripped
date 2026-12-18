@@ -37,6 +37,8 @@ qemu_start() { # outdir
     -device virtio-rng-pci,romfile= -device virtio-serial \
     -audiodev none,id=audio0 -device intel-hda -device hda-output,audiodev=audio0 \
     -serial file:"$out/serial.log" \
+    -chardev file,id=guestconsole,path="$out/guest-console.log" \
+    -device virtconsole,chardev=guestconsole \
     -monitor unix:"$out/monitor.sock",server,nowait \
     -pidfile "$out/qemu.pid" \
     -daemonize

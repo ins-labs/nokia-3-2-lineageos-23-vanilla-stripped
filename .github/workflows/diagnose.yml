@@ -1,0 +1,122 @@
+name: diagnose
+
+# Troubleshooting for the boot path, not part of the pass. It looks inside the VM disk and
+# boots it with every console wired to a file, so a failure can be read instead of guessed.
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  inspect:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Disk
+        run: |
+          sudo rm -rf /usr/local/lib/android /opt/hostedtoolcache /usr/share/dotnet
+          sudo mkdir -p /mnt/romtest && sudo chown "$(id -u):$(id -g)" /mnt/romtest
+          df -h /mnt
+
+      - name: Packages
+        run: |
+          sudo apt-get update
+          sudo DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends \
+            qemu-system-arm qemu-efi-aarch64 qemu-utils e2fsprogs unzip curl adb fastboot gdisk dosfstools mtools
+          ls -l /usr/share/AAVMF/AAVMF_CODE.fd || true
+
+      - name: Fetch the VM
+        env:
+          ROM_WORK: /mnt/romtest
+        run: |
+          set -euo pipefail
+          source scripts/pins.env
+          curl -fL --retry 5 -o "$ROM_WORK/vm.zip" "$VM_URL"
+          echo "$VM_SHA256  $ROM_WORK/vm.zip" | sha256sum -c -
+          unzip -o -q "$ROM_WORK/vm.zip" -d "$ROM_WORK/vm"
+          ls -l "$ROM_WORK/vm/LineageOS_on_arm64.utm/Data"
+
+      - name: What is on the disk
+        env:
+          ROM_WORK: /mnt/romtest
+        run: |
+          set -x
+          VMD="$ROM_WORK/vm/LineageOS_on_arm64.utm/Data"
+          qemu-img info "$VMD/vda.qcow2"
+          qemu-img info "$VMD/efi_vars.fd" || true
+          sudo modprobe nbd max_part=8
+          sudo qemu-nbd -c /dev/nbd0 "$VMD/vda.qcow2"
+          sleep 2
+          sudo sgdisk -p /dev/nbd0 || true
+          lsblk -f || true
+          for p in /dev/nbd0p1 /dev/nbd0p2 /dev/nbd0p3 /dev/nbd0p4; do
+            [ -b "$p" ] || continue
+            echo "== $p"; sudo blkid "$p" || true
+          done
+          sudo mkdir -p /mnt/esp
+          for p in /dev/nbd0p1 /dev/nbd0p2; do
+            if sudo mount -o ro "$p" /mnt/esp 2>/dev/null; then
+              echo "== mounted $p"
+              sudo find /mnt/esp -maxdepth 4 | head -80
+              sudo find /mnt/esp -name '*.conf' -o -name '*.nsh' -o -name 'BOOTAA64.EFI' | head -20
+              sudo cat /mnt/esp/loader/loader.conf 2>/dev/null || true
+              for f in $(sudo find /mnt/esp -name '*.conf' -path '*entries*' 2>/dev/null); do echo "-- $f"; sudo cat "$f"; done
+              sudo umount /mnt/esp
+              break
+            fi
+          done
+          sudo qemu-nbd -d /dev/nbd0 || true
+
+      - name: Boot with every console wired to a file
+        env:
+          ROM_WORK: /mnt/romtest
+        run: |
+          set -x
+          source scripts/pins.env
+          source scripts/lib.sh
+          source scripts/vm.sh
+          OUT="$ROM_WORK/diag"; rm -rf "$OUT"; mkdir -p "$OUT"
+          VMD="$ROM_WORK/vm/LineageOS_on_arm64.utm/Data"
+          cp -f "$VMD/efi_vars.fd" "$OUT/efi_vars.fd"
+          cp --sparse=always "$VMD/vda.qcow2" "$OUT/vda.qcow2"
+          qemu-img create -f qcow2 "$OUT/vdb.qcow2" 8G >/dev/null
+          qemu_start "$OUT" || true
+          sleep 5
+          echo "started: $(cat "$OUT/qemu.pid" 2>/dev/null)"
+          # keys: in case a boot menu is waiting
+          sleep 25;  qemu_sendkey "$OUT" down; sleep 2; qemu_sendkey "$OUT" ret
+          sleep 30;  qemu_sendkey "$OUT" ret
+          sleep 60;  qemu_sendkey "$OUT" down; sleep 2; qemu_sendkey "$OUT" ret
+          for i in $(seq 1 30); do
+            sleep 20
+            {
+              echo "--- t=$((i*20))s"
+              adb devices -l 2>&1 | tail -n +2
+              adb -s emulator-5554 shell getprop sys.boot_completed 2>&1 | head -2
+              adb -s emulator-5554 shell getprop init.svc.bootanim 2>&1 | head -2
+              ss -tn 2>/dev/null | grep -c ':5555' || true
+            } >> "$OUT/probe.txt" 2>&1
+            qemu_screendump "$OUT" "$OUT/screens/probe-$((i*20))s.ppm" 2>/dev/null || true
+            if adb -s emulator-5554 shell getprop sys.boot_completed 2>/dev/null | tr -d '\r' | grep -q '^1$'; then
+              echo "BOOTED at t=$((i*20))s" >> "$OUT/probe.txt"
+              break
+            fi
+          done
+          qemu_stop "$OUT" || true
+          echo "== serial"; cat "$OUT/serial.log" 2>/dev/null | tail -40
+          echo "== guest console"; cat "$OUT/guest-console.log" 2>/dev/null | tail -60
+          echo "== probe tail"; tail -30 "$OUT/probe.txt" 2>/dev/null
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: diagnose
+          path: |
+            /mnt/romtest/diag/probe.txt
+            /mnt/romtest/diag/serial.log
+            /mnt/romtest/diag/guest-console.log
+            /mnt/romtest/diag/screens/
+          retention-days: 14
