@@ -45,8 +45,17 @@ qemu_start() { # outdir
     bootargs=(-kernel "$KERNEL_PATH" -initrd "$INITRD_PATH" -append "${KERNEL_CMDLINE:-console=ttyAMA0}")
     log "boot: direct kernel $KERNEL_PATH + $INITRD_PATH"
   else
-    bootargs=(-drive if=pflash,unit=0,format=raw,readonly=on,file="$code" -drive if=pflash,unit=1,file="$out/efi_vars.fd")
-    log "boot: UEFI firmware $code"
+    # Fresh variable store from the same firmware package. The VM zip ships UTM's own
+    # efi_vars.fd (a qcow2 64 MiB varstore from UTM's edk2 build); with a distro AAVMF
+    # firmware that combination hangs right after the banner, before it loads anything,
+    # which is exactly what the first boots did. An empty varstore makes the firmware do
+    # its default removable-media boot and run the ESP's BOOTAA64.EFI.
+    local vars="$out/AAVMF_VARS.fd"
+    if [ ! -f "$vars" ]; then
+      cp "${AAVMF_VARS:-/usr/share/AAVMF/AAVMF_VARS.fd}" "$vars"
+    fi
+    bootargs=(-drive if=pflash,unit=0,format=raw,readonly=on,file="$code" -drive if=pflash,unit=1,format=raw,file="$vars")
+    log "boot: UEFI firmware $code with a fresh variable store"
   fi
   qemu-system-aarch64 \
     -machine "$machine" -cpu "$cpu" -accel tcg,tb-size=1024,thread=multi \
@@ -58,7 +67,7 @@ qemu_start() { # outdir
     -drive if=none,id=vdb,file="$out/vdb.qcow2",discard=unmap,detect-zeroes=unmap \
     -device virtio-net-pci,netdev=net0,romfile= \
     -netdev user,id=net0,hostfwd=tcp:127.0.0.1:5555-:5555,hostfwd=tcp:127.0.0.1:5554-:5554 \
-    -device virtio-gpu-pci,romfile= -vnc 127.0.0.1:1 \
+    -device virtio-gpu-pci,romfile= -device ramfb -vnc 127.0.0.1:1 \
     -device qemu-xhci,id=usb-bus -device usb-tablet,bus=usb-bus.0 -device usb-kbd,bus=usb-bus.0 \
     -device virtio-rng-pci,romfile= -device virtio-serial \
     -audiodev none,id=audio0 -device intel-hda -device hda-output,audiodev=audio0 \
