@@ -105,8 +105,12 @@ log "rebooting into fastbootd"
 adb_ reboot fastboot || true
 wait_for_fastboot 1200 || die "never reached fastbootd after adb reboot fastboot"
 
-log "wiping userdata"
-fb -w || die "fastboot -w failed"
+# userdata in this VM is a blank disk created fresh for every pass (vdb.qcow2), so Android
+# formats it on first boot. `fastboot -w` is not used: it shells out to make_f2fs, and the
+# Debian build of that tool rejects the arguments fastboot passes, failing with
+# "make_f2fs failed with status 1 / Cannot generate image for userdata".
+log "erasing userdata (the disk is blank; Android formats it on first boot)"
+fb erase userdata || log "erase userdata: not present, the disk is already blank"
 for p in product product_a product_b system_ext system_ext_a system_ext_b; do
   fb delete-logical-partition "$p" >/dev/null || log "delete-logical-partition $p: not present"
 done
