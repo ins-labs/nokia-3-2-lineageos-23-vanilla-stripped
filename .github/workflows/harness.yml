@@ -29,17 +29,16 @@ on:
       qemu_mem:
         description: "guest RAM in MiB (empty = 4096)"
         default: ""
+      runs_on:
+        description: "runner label: ubuntu-latest (x86_64, arm64 emulated in TCG) or ubuntu-24.04-arm (native arm64)"
+        default: "ubuntu-latest"
 
 permissions:
   contents: read
 
-concurrency:
-  group: rom-harness-${{ inputs.stage }}
-  cancel-in-progress: false
-
 jobs:
   strip:
-    runs-on: ubuntu-latest
+    runs-on: ${{ inputs.runs_on }}
     timeout-minutes: 120
     steps:
       - uses: actions/checkout@v4
@@ -99,7 +98,7 @@ jobs:
   boot:
     needs: [strip, plan]
     if: inputs.stage != 'strip'
-    runs-on: ubuntu-latest
+    runs-on: ${{ inputs.runs_on }}
     timeout-minutes: 360
     strategy:
       fail-fast: false

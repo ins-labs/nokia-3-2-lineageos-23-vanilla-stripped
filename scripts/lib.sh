@@ -32,6 +32,63 @@ fetch_verified() { # url path size sha256
   verify_file "$path" "$size" "$sha"
 }
 
+HW_TIMEOUT_MULTIPLIER="${HW_TIMEOUT_MULTIPLIER:-10}"
+
+# Slow hosts (TCG, one core) make Android's watchdog kill system_server before it can
+# register its services. The guest's kernel cmdline comes from the ESP's GRUB, and the
+# VM ships a knob block in the persist grubenv. Patch both before the first boot:
+#   - androidboot.hw_timeout_multiplier multiplies every Android watchdog and service
+#     timeout (this is what Cuttlefish and the emulator use on slow hosts).
+#   - android_insecure_adb=1 starts adbd without authentication, so adb and logcat are
+#     reachable even while the system is unhealthy.
+# Best effort: a VM we cannot patch still boots, just with the shipped timeouts.
+patch_vm_cmdline() { # path/to/vda.qcow2
+  local disk=$1 nbd=/dev/nbd0 p espdev="" persistdev=""
+  sudo modprobe nbd max_part=16 2>/dev/null || true
+  if ! sudo qemu-nbd -c "$nbd" "$disk" 2>/dev/null; then
+    log "warning: could not attach $disk to $nbd; leaving the guest cmdline as shipped"
+    return 0
+  fi
+  sleep 2
+  sudo partprobe "$nbd" 2>/dev/null || true
+  sleep 1
+  espdev="${nbd}p1"
+  for p in "${nbd}"p*; do
+    [ -b "$p" ] || continue
+    if sudo blkid -o value -s LABEL "$p" 2>/dev/null | grep -qi '^PERSIST$'; then
+      persistdev=$p
+    fi
+  done
+  sudo mkdir -p /mnt/esp /mnt/persist
+  if sudo mount -o rw "$espdev" /mnt/esp 2>/dev/null; then
+    if [ -f /mnt/esp/boot/grub/grub.cfg ]; then
+      if grep -q hw_timeout_multiplier /mnt/esp/boot/grub/grub.cfg; then
+        log "ESP grub.cfg already carries hw_timeout_multiplier"
+      else
+        sudo cp /mnt/esp/boot/grub/grub.cfg /mnt/esp/boot/grub/grub.cfg.orig
+        sudo sed -i "s|^\([[:space:]]*\)set kernel_cmdline_dynamic=[[:space:]]*$|\1set kernel_cmdline_dynamic=\" androidboot.hw_timeout_multiplier=${HW_TIMEOUT_MULTIPLIER}\"|" /mnt/esp/boot/grub/grub.cfg
+        if grep -q hw_timeout_multiplier /mnt/esp/boot/grub/grub.cfg; then
+          log "patched ESP grub.cfg: androidboot.hw_timeout_multiplier=${HW_TIMEOUT_MULTIPLIER}"
+        else
+          log "warning: grub.cfg patch did not apply; the guest keeps its shipped timeouts"
+        fi
+      fi
+    fi
+    sudo umount /mnt/esp
+  else
+    log "warning: could not mount the ESP at $espdev"
+  fi
+  if [ -n "$persistdev" ] && sudo mount -o rw "$persistdev" /mnt/persist 2>/dev/null; then
+    if [ -f /mnt/persist/grubenv ]; then
+      sudo sed -i 's/^android_insecure_adb=0/android_insecure_adb=1/' /mnt/persist/grubenv || true
+      log "persist grubenv: $(sudo grep -c '^android_insecure_adb=1' /mnt/persist/grubenv) line(s) insecure_adb=1"
+    fi
+    sudo umount /mnt/persist
+  fi
+  sudo qemu-nbd -d "$nbd" >/dev/null 2>&1 || true
+  return 0
+}
+
 ext4_stat() { # image key
   debugfs -R stats "$1" 2>/dev/null | awk -F: -v k="$2" '$1 ~ k {gsub(/[ \t]/,"",$2); print $2; exit}'
 }
