@@ -60,15 +60,29 @@ jobs:
             /mnt/romtest/removed.paths
           retention-days: 30
 
+  plan:
+    runs-on: ubuntu-latest
+    outputs:
+      variants: ${{ steps.m.outputs.variants }}
+    steps:
+      - id: m
+        name: Decide which passes this run needs
+        run: |
+          if [ "${{ inputs.stage }}" = probe ]; then
+            echo 'variants=["control"]' >> "$GITHUB_OUTPUT"
+          else
+            echo 'variants=["control","candidate"]' >> "$GITHUB_OUTPUT"
+          fi
+
   boot:
-    needs: strip
-    if: always() && (inputs.stage == 'probe' || needs.strip.result == 'success')
+    needs: [strip, plan]
+    if: inputs.stage != 'strip' && (inputs.stage == 'probe' || needs.strip.result == 'success')
     runs-on: ubuntu-latest
     timeout-minutes: 360
     strategy:
       fail-fast: false
       matrix:
-        variant: [control, candidate]
+        variant: ${{ fromJSON(needs.plan.outputs.variants) }}
     steps:
       - uses: actions/checkout@v4
 
