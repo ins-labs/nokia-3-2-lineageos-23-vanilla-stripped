@@ -241,7 +241,6 @@ def main():
                                             "actual": identity}
 
     def t_marker():
-        present = os.path.exists  # placeholder to keep linters quiet
         rc, out, _ = dev.shell("ls -d %s 2>/dev/null" % args.marker_path, timeout=60)
         is_present = bool(out.strip())
         ok = is_present == (args.marker_expect == "present")
