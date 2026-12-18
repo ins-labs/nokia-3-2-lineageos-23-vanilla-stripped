@@ -57,13 +57,20 @@ qemu_start() { # outdir
     bootargs=(-drive if=pflash,unit=0,format=raw,readonly=on,file="$code" -drive if=pflash,unit=1,format=raw,file="$vars")
     log "boot: UEFI firmware $code with a fresh variable store"
   fi
+  # A patched raw copy of the VM disk wins: patch_vm_cmdline leaves one behind, and booting
+  # it avoids both the qcow2 lock and the qcow2 write amplification on a slow host.
+  local vda_file="$out/vda.qcow2"
+  if [ -f "$out/vda.raw" ]; then
+    vda_file="$out/vda.raw"
+  fi
+  log "boot disk: $vda_file"
   qemu-system-aarch64 \
     -machine "$machine" -cpu "$cpu" -accel tcg,tb-size=1024,thread=multi \
     -m "$mem" -smp "$smp" \
     "${bootargs[@]}" \
     -device virtio-blk-pci,drive=vda,bootindex=0,romfile= \
     -device virtio-blk-pci,drive=vdb,bootindex=1,romfile= \
-    -drive if=none,id=vda,file="$out/vda.qcow2",discard=unmap,detect-zeroes=unmap \
+    -drive if=none,id=vda,file="$vda_file",discard=unmap,detect-zeroes=unmap \
     -drive if=none,id=vdb,file="$out/vdb.qcow2",discard=unmap,detect-zeroes=unmap \
     -device virtio-net-pci,netdev=net0,romfile= \
     -netdev user,id=net0,hostfwd=tcp:127.0.0.1:5555-:5555,hostfwd=tcp:127.0.0.1:5554-:5554 \

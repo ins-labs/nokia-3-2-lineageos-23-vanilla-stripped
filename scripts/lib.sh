@@ -35,25 +35,22 @@ fetch_verified() { # url path size sha256
 HW_TIMEOUT_MULTIPLIER="${HW_TIMEOUT_MULTIPLIER:-10}"
 
 # Slow hosts (TCG, one core) make Android's watchdog kill system_server before it can
-# register its services. The guest's kernel cmdline comes from the ESP's GRUB, and the
-# VM ships a knob block in the persist grubenv. Patch both before the first boot:
+# register its services. The guest's kernel cmdline comes from the ESP's GRUB, and the VM
+# ships a knob block in the persist grubenv. Patch both before the first boot:
 #   - androidboot.hw_timeout_multiplier multiplies every Android watchdog and service
 #     timeout (this is what Cuttlefish and the emulator use on slow hosts).
 #   - android_insecure_adb=1 starts adbd without authentication, so adb and logcat are
 #     reachable even while the system is unhealthy.
-# Best effort: a VM we cannot patch still boots, just with the shipped timeouts.
-patch_vm_cmdline() { # path/to/vda.qcow2
-  local disk=$1 nbd=/dev/nbd0 p espdev="" persistdev=""
-  sudo modprobe nbd max_part=16 2>/dev/null || true
-  if ! sudo qemu-nbd -c "$nbd" "$disk" 2>/dev/null; then
-    log "warning: could not attach $disk to $nbd; leaving the guest cmdline as shipped"
-    return 0
-  fi
-  sleep 2
-  sudo partprobe "$nbd" 2>/dev/null || true
-  sleep 1
-  espdev="${nbd}p1"
-  for p in "${nbd}"p*; do
+# Done on a raw copy of the disk: qemu-nbd holds the qcow2 write lock asynchronously, and
+# starting QEMU against a disk it has not released fails with "Failed to get write lock".
+# The raw file is what QEMU boots afterwards, so there is no second writer at all.
+patch_vm_cmdline() { # path/to/vda.qcow2 outdir
+  local disk=$1 out=$2 raw="$2/vda.raw" loop="" espdev="" persistdev="" p
+  qemu-img convert -O raw -S 4k "$disk" "$raw" || { log "warning: could not convert $disk to raw"; return 0; }
+  loop=$(sudo losetup -Pf --show "$raw") || { log "warning: could not loop-mount $raw"; return 0; }
+  log "raw disk $raw on $loop"
+  espdev="${loop}p1"
+  for p in "${loop}"p*; do
     [ -b "$p" ] || continue
     if sudo blkid -o value -s LABEL "$p" 2>/dev/null | grep -qi '^PERSIST$'; then
       persistdev=$p
@@ -85,21 +82,8 @@ patch_vm_cmdline() { # path/to/vda.qcow2
     fi
     sudo umount /mnt/persist
   fi
-  # Detach and wait for the lock to go away: qemu-nbd releases the qcow2 asynchronously, and
-  # starting QEMU while it still holds the write lock kills the boot with "Failed to get
-  # write lock". The block device's pid file disappearing is the signal that it is gone.
-  sudo qemu-nbd -d "$nbd" >/dev/null 2>&1 || true
-  local i
-  for i in $(seq 1 60); do
-    [ -e "/sys/block/$(basename "$nbd")/pid" ] || break
-    sleep 1
-  done
-  if [ -e "/sys/block/$(basename "$nbd")/pid" ]; then
-    log "warning: $nbd still attached after 60s; forcing disconnect"
-    sudo qemu-nbd -d "$nbd" >/dev/null 2>&1 || true
-    sleep 5
-  fi
-  log "detached $nbd from $(basename "$disk")"
+  sudo losetup -d "$loop" 2>/dev/null || true
+  log "patched VM disk ready at $raw"
   return 0
 }
 

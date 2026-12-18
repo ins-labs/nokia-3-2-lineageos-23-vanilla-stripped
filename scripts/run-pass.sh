@@ -53,7 +53,7 @@ VMDATA="$WORK/vm/LineageOS_on_arm64.utm/Data"
 cp -f "$VMDATA/efi_vars.fd" "$OUT/efi_vars.fd"
 cp --sparse=always -f "$VMDATA/vda.qcow2" "$OUT/vda.qcow2"
 qemu-img create -f qcow2 "$OUT/vdb.qcow2" 8G >/dev/null
-patch_vm_cmdline "$OUT/vda.qcow2"
+patch_vm_cmdline "$OUT/vda.qcow2" "$OUT"
 
 cleanup() { qemu_stop "$OUT" || true; }
 trap cleanup EXIT
