@@ -104,6 +104,7 @@ OUT_SIZE=$(stat -c %s "$OUT_XZ")
 OUT_SHA=$(sha256sum "$OUT_XZ" | cut -d' ' -f1)
 log "asset: $(basename "$OUT_XZ") $OUT_SIZE bytes sha256 $OUT_SHA"
 
+export GSI_ASSET_URL GSI_ASSET_SIZE GSI_ASSET_SHA256 GSI_RAW_SIZE GSI_RAW_SHA256
 python3 - "$RESULT" <<PY
 import json, os, sys
 out = {

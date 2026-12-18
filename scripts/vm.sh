@@ -21,15 +21,15 @@ qemu_start() { # outdir
     -m 4096 -smp 4 \
     -drive if=pflash,unit=0,format=raw,readonly=on,file="$code" \
     -drive if=pflash,unit=1,file="$out/efi_vars.fd" \
-    -device virtio-blk-pci,drive=vda,bootindex=0 \
-    -device virtio-blk-pci,drive=vdb,bootindex=1 \
+    -device virtio-blk-pci,drive=vda,bootindex=0,romfile= \
+    -device virtio-blk-pci,drive=vdb,bootindex=1,romfile= \
     -drive if=none,id=vda,file="$out/vda.qcow2",discard=unmap,detect-zeroes=unmap \
     -drive if=none,id=vdb,file="$out/vdb.qcow2",discard=unmap,detect-zeroes=unmap \
-    -device virtio-net-pci,netdev=net0 \
+    -device virtio-net-pci,netdev=net0,romfile= \
     -netdev user,id=net0,hostfwd=tcp:127.0.0.1:5555-:5555,hostfwd=tcp:127.0.0.1:5554-:5554 \
-    -device virtio-gpu-pci -display none \
+    -device virtio-gpu-pci,romfile= -display none \
     -device qemu-xhci,id=usb-bus -device usb-tablet,bus=usb-bus.0 -device usb-kbd,bus=usb-bus.0 \
-    -device virtio-rng-pci -device virtio-serial \
+    -device virtio-rng-pci,romfile= -device virtio-serial \
     -audiodev none,id=audio0 -device intel-hda -device hda-output,audiodev=audio0 \
     -serial file:"$out/serial.log" \
     -monitor unix:"$out/monitor.sock",server,nowait \
