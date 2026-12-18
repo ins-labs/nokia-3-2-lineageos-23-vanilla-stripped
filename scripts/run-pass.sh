@@ -18,7 +18,7 @@ rm -rf "$OUT"; mkdir -p "$OUT"
 
 [ -f "$IMG" ] || die "no image at $IMG"
 
-CMDS="${CMDS_FILE:-strip/cmds4.txt}"
+CMDS="${CMDS_FILE:-strip/cmds5.txt}"
 case "$CMDS" in /*) ;; *) CMDS="$(cd .. && pwd)/$CMDS" ;; esac
 MARKER=${MARKER_PATH:-}
 if [ -z "$MARKER" ] && [ -f "$CMDS" ]; then

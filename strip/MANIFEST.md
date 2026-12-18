@@ -1,23 +1,23 @@
 # Strip manifest - LineageOS 23.2 arm64 A-only VANILLA EXT4 GSI
 
-Revision 2 (keeps restored after review: ManagedProvisioning, the SIM stack, both AOSP browsers, camera extensions, Bluetooth MIDI, PAC processor, both bookmark providers, and the backup agents).
+Revision 3 (keeps restored after review: ManagedProvisioning, the SIM stack including WAPPushManager, both AOSP browsers, camera extensions, Bluetooth MIDI, PAC processor, both bookmark providers, and the backup agents).
 
 ## Totals
 
 | | |
 |---|---|
-| Components removed | 21 items, 1,752 filesystem entries |
-| Space freed | 644.9 MB of allocated file data |
+| Components removed | 20 items, 1,746 filesystem entries |
+| Space freed | 644.8 MB of allocated file data |
 | Free on `/system` before | 16,417 blocks = 67,244,032 B = 64.1 MiB |
-| Free on `/system` after | 173,753 blocks = 711,692,288 B = 678.7 MiB |
+| Free on `/system` after | 173,741 blocks = 711,643,136 B = 678.7 MiB |
 | Free inodes before | 91 of 8,736 |
-| Free inodes after | 1,843 of 8,736 |
+| Free inodes after | 1,837 of 8,736 |
 | Filesystem | ext4, 656,750 blocks x 4,096 B = 2,690,048,000 B, 8,736 inodes |
 | Raw image size (before and after) | 2,733,260,800 B |
 
 ## Images and hashes
 
-Source asset (what `cmds4.txt` applies to):
+Source asset (what `cmds5.txt` applies to):
 
 - URL: https://github.com/ins-labs/lineageos-23.2-gsi-libhwui-fix/releases/download/v2026.05.24-lineage23.2-libhwui1/LineageOS-23.2-20260524-VANILLA-EXT4-GSI-libhwui-fix.img.xz
 - Compressed size: 962,242,344 B; `xz -dc` yields a raw ext4 of 2,733,260,800 B
@@ -25,24 +25,24 @@ Source asset (what `cmds4.txt` applies to):
 
 Result measured for this manifest:
 
-- `work4.img`, 2,733,260,800 B, sha256 `2149fed734e468c7129b66996378016c12ce99ff43946df9adf30308c288baa6`
+- `work5.img`, 2,733,260,800 B, sha256 `fcb0b0f04ec3f8e7f7d64c311e99b25ffc1475491237af42b6ddad5cd99b2b90`
 - Filesystem state clean, `e2fsck -fn` reports no errors
-- Path diff against an extraction of the source: 1,752 entries removed, 0 added
-- All 6,041 surviving regular files compared byte for byte against the source extraction: 0 differences
+- Path diff against an extraction of the source: 1,746 entries removed, 0 added
+- Every surviving regular file compared byte for byte against the source extraction: 0 differences
 
-`cmds4.txt` has 1,796 lines: 1,713 `rm` then 67 `rmdir`, deepest first, all absolute inside the image (`/system/...`). It depends on nothing on the host: no root, no mount, no permissions.
+`cmds5.txt` has 1,772 lines: 1,710 `rm` then 62 `rmdir`, deepest first, all absolute inside the image (`/system/...`). It depends on nothing on the host: no root, no mount, no permissions.
 
 ## Build steps
 
 ```sh
 xz -dc LineageOS-23.2-20260524-VANILLA-EXT4-GSI-libhwui-fix.img.xz > base.img
-debugfs -w -f cmds4.txt base.img
+debugfs -w -f cmds5.txt base.img
 e2fsck -fy base.img
 e2fsck -fD -y base.img
 e2fsck -fn base.img      # must report no errors before flashing
 ```
 
-Expect 173,753 free blocks and 1,843 free inodes afterwards. A different count means the input image or the command file was not the one described here. The result stays a plain raw ext4 of unchanged size, so `fastboot flash system` takes it exactly like the original.
+Expect 173,741 free blocks and 1,837 free inodes afterwards. A different count means the input image or the command file was not the one described here. The result stays a plain raw ext4 of unchanged size, so `fastboot flash system` takes it exactly like the original.
 
 ## What is removed, in order of size
 
@@ -68,14 +68,13 @@ Expect 173,753 free blocks and 1,843 free inodes afterwards. A different count m
 | 18 | `Tag` | 0.8 MB | The NFC tag reader and writer app. | The phone has no NFC hardware. |
 | 19 | `PhotoTable` | 0.6 MB | The photo-table screen saver (a Daydream service). | Removing it only drops that option from Settings > Screen saver; the entry itself still opens. |
 | 20 | `SecureElement` | 0.2 MB | The embedded secure-element service. | The phone has no eSE, so no code path reaches it. |
-| 21 | `WAPPushManager` | 0.1 MB | Handles WAP push messages from the carrier. | No SIM-dependent WAP service is configured, and it has no UI. |
 
-**Total: 644.9 MB removed, 1,752 entries, leaving 678.7 MiB free and 1,843 free inodes on `/system`.**
+**Total: 644.8 MB removed, 1,746 entries, leaving 678.7 MiB free and 1,837 free inodes on `/system`.**
 
 ## Restored after review, and why
 
 - `ManagedProvisioning` (5.3 MB) - sets up managed devices and work profiles; needed for unattended remote-management flows.
-- SIM stack: `Stk` (4.0 MB), `SimAppDialog` (0.5 MB), `CarrierDefaultApp` (0.2 MB), `QcRilAm` (0.1 MB) - the phone may still be used for GSM calls; `QcRilAm` is the Qualcomm RIL audio helper and the Nokia 3.2's modem is Qualcomm.
+- SIM stack: `Stk` (4.0 MB), `SimAppDialog` (0.5 MB), `CarrierDefaultApp` (0.2 MB), `QcRilAm` (0.1 MB), `WAPPushManager` (0.1 MB) - the phone may still be used for GSM calls; `QcRilAm` is the Qualcomm RIL audio helper and the Nokia 3.2's modem is Qualcomm, and `WAPPushManager` is the carrier-side WAP push service that MMS notifications arrive through.
 - Browsers: `Jelly` (3.4 MB) and `Camelot` (2.6 MB) - a working browser must exist even if no Gapps are installed. `webview.apk` was never in the cut.
 - `CameraExtensionsProxy` (0.1 MB) - advertises camera extension capabilities to camera apps.
 - `BluetoothMidiService` (0.1 MB) - MIDI over Bluetooth LE.
@@ -92,4 +91,4 @@ Expect 173,753 free blocks and 1,843 free inodes afterwards. A different count m
 
 ## Reproduction note
 
-`emit4.py` regenerates `cmds4.txt` from a debugfs `rdump` extraction of the source image into `/downloads/root`; it recomputes every size from the extracted tree and refuses to emit if a listed path is missing. `cmds4.txt` is the authoritative artifact.
+`emit5.py` regenerates `cmds5.txt` from a debugfs `rdump` extraction of the source image into `/downloads/root`; it recomputes every size from the extracted tree and refuses to emit if a listed path is missing. `cmds5.txt` is the authoritative artifact.

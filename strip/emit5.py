@@ -23,7 +23,7 @@ PATHS=[
  # stubs with no UI surface
  "priv-app/Tag",
  "app/SecureElement",
- "system_ext/app/WAPPushManager",
+ 
 ]
 def stat(p):
     st=os.lstat(p); 
@@ -60,7 +60,7 @@ for rel,p in items:
             dirs.append(dp)
 files.sort(key=lambda p:p.count("/"),reverse=True)
 dirs.sort(key=lambda p:p.count("/"),reverse=True)
-with open("cmds4.txt","w") as fh:
+with open("cmds5.txt","w") as fh:
     for p in files: fh.write("rm "+p[len(ROOT):]+"\n")
     for p in dirs: fh.write("rmdir "+p[len(ROOT):]+"\n")
 print(f"items={len(items)} bytes={tot/1e6:.1f}MB files={nfi} inodes={nin} rm={len(files)} rmdir={len(dirs)}")

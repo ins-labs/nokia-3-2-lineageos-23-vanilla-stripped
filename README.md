@@ -5,7 +5,7 @@ the reproducible harness that reproduces the strip and proves the result still b
 still works before anything is published.
 
 The image is built for a Nokia 3.2 running a 4.9 kernel: `/system` had 64 MiB free and no
-room for Gapps plus Magisk. This build removes 21 components (644.9 MB, 1,752 filesystem
+room for Gapps plus Magisk. This build removes 20 components (644.8 MB, 1,746 filesystem
 entries) and leaves 678.7 MiB free, without leaving a single Settings, launcher, wallpaper,
 camera, contacts or power-menu entry pointing at something that no longer exists.
 
@@ -21,9 +21,9 @@ touched. No license is granted here.
 runner, no Docker:
 
 1. **Strip.** Downloads the source asset, checks its size and sha256, decompresses it,
-   applies `strip/cmds4.txt` through `debugfs -w`, runs `e2fsck -fy` and `e2fsck -fD -y`,
+   applies `strip/cmds5.txt` through `debugfs -w`, runs `e2fsck -fy` and `e2fsck -fD -y`,
    and then proves the result: `e2fsck -fn` clean, the exact geometry from the manifest,
-   a path diff of exactly 1,752 entries removed and 0 added, and every surviving file
+   a path diff of exactly 1,746 entries removed and 0 added, and every surviving file
    byte-identical to the source by sha256.
 2. **Boot, twice.** Two jobs in parallel, one per image: the untouched source (control) and
    the stripped build (candidate). Each boots jqssun's LineageOS 23.2 arm64 virtio VM under
@@ -76,8 +76,8 @@ ROM_WORK=/path/with/15gb ./scripts/run-pass.sh candidate "$ROM_WORK/stripped.img
 
 | path | what it is |
 |---|---|
-| `strip/cmds4.txt` | the 1,780 `debugfs` commands, 1,713 `rm` then 67 `rmdir`, deepest first; absolute paths inside the image |
-| `strip/emit4.py` | regenerates `cmds4.txt` from a `debugfs rdump` of the source image |
+| `strip/cmds5.txt` | the 1,772 `debugfs` commands, 1,710 `rm` then 62 `rmdir`, deepest first; absolute paths inside the image |
+| `strip/emit5.py` | regenerates `cmds5.txt` from a `debugfs rdump` of the source image |
 | `strip/MANIFEST.md` | totals, hashes, build steps, and all 37 components with what each did and why it went |
 | `scripts/strip.sh` | reproduce and verify the strip |
 | `scripts/run-pass.sh` | one full pass: VM, flash, boot, tests |
@@ -94,10 +94,10 @@ bytes and produced different sha256 values. The harness therefore gates on what 
 reproduce, and records the raw hash in the notes as informational:
 
 - decompressed source sha256 `fe7bb7f6…6fe7d1`
-- 173,753 free blocks and 1,843 free inodes after stripping
+- 173,741 free blocks and 1,837 free inodes after stripping
 - `e2fsck -fn` clean
-- 1,752 paths removed, 0 added
-- all 6,047 surviving files byte-identical to the source
+- 1,746 paths removed, 0 added
+- all 6,050 surviving files byte-identical to the source
 - image size unchanged at 2,733,260,800 bytes
 
 ## Flashing the result

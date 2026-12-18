@@ -12,7 +12,7 @@ source ./pins.env
 source ./lib.sh
 
 REPO_DIR="$(cd .. && pwd)"
-CMDS="${CMDS_FILE:-strip/cmds4.txt}"
+CMDS="${CMDS_FILE:-strip/cmds5.txt}"
 case "$CMDS" in /*) ;; *) CMDS="$REPO_DIR/$CMDS" ;; esac
 OUT_XZ="$WORK/LineageOS-23.2-20260524-VANILLA-EXT4-GSI-libhwui-fix-stripped.img.xz"
 RESULT="$WORK/strip-result.json"
