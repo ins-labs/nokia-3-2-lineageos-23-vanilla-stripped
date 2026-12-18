@@ -103,8 +103,21 @@ wait_for_boot() { # outdir timeout_seconds
   done
 }
 
+FB_SERIAL=""
+
+fb_detect() {
+  local s
+  for s in "tcp:$FB_PORT" "$FB_PORT"; do
+    if fastboot -s "$s" getvar product 2>&1 | grep -q 'product:'; then
+      FB_SERIAL=$s
+      return 0
+    fi
+  done
+  return 1
+}
+
 fb() {
-  fastboot -s "tcp:$FB_PORT" "$@" 2>&1
+  fastboot -s "${FB_SERIAL:-tcp:$FB_PORT}" "$@" 2>&1
 }
 
 wait_for_fastboot() { # timeout_seconds
@@ -113,8 +126,8 @@ wait_for_fastboot() { # timeout_seconds
   while :; do
     now=$(date +%s)
     [ $((now - start)) -lt "$timeout" ] || return 1
-    if fastboot -s "tcp:$FB_PORT" getvar product 2>&1 | grep -q 'product:'; then
-      log "fastbootd reachable after $((now - start))s"
+    if fb_detect; then
+      log "fastbootd reachable after $((now - start))s (serial form $FB_SERIAL)"
       return 0
     fi
     if adb -s "$ADB_SERIAL" shell getprop sys.boot_completed 2>/dev/null | tr -d '\r\n ' | grep -q '^1$'; then
