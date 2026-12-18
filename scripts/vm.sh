@@ -1,0 +1,126 @@
+#!/usr/bin/env bash
+# QEMU control for the LineageOS 23.2 arm64 virtio VM, headless, software emulation.
+# Sourced by run-pass.sh; assumes pins.env and lib.sh are loaded.
+
+ADB_SERIAL="127.0.0.1:5555"
+FB_PORT="127.0.0.1:5554"
+
+aavmf_code() {
+  for f in /usr/share/AAVMF/AAVMF_CODE.fd /usr/share/qemu-efi-aarch64/QEMU_EFI.fd; do
+    [ -f "$f" ] && { echo "$f"; return 0; }
+  done
+  die "no AAVMF/edk2 arm64 firmware found (apt install qemu-efi-aarch64)"
+}
+
+qemu_start() { # outdir
+  local out=$1 code
+  code=$(aavmf_code)
+  rm -f "$out/monitor.sock" "$out/qemu.pid" "$out/serial.log"
+  qemu-system-aarch64 \
+    -machine virt -cpu max,pauth-impdef=on -accel tcg,tb-size=1024,thread=multi \
+    -m 4096 -smp 4 \
+    -drive if=pflash,unit=0,format=raw,readonly=on,file="$code" \
+    -drive if=pflash,unit=1,file="$out/efi_vars.fd" \
+    -device virtio-blk-pci,drive=vda,bootindex=0 \
+    -device virtio-blk-pci,drive=vdb,bootindex=1 \
+    -drive if=none,id=vda,file="$out/vda.qcow2",discard=unmap,detect-zeroes=unmap \
+    -drive if=none,id=vdb,file="$out/vdb.qcow2",discard=unmap,detect-zeroes=unmap \
+    -device virtio-net-pci,netdev=net0 \
+    -netdev user,id=net0,hostfwd=tcp:127.0.0.1:5555-:5555,hostfwd=tcp:127.0.0.1:5554-:5554 \
+    -device virtio-gpu-pci -display none \
+    -device qemu-xhci,id=usb-bus -device usb-tablet,bus=usb-bus.0 -device usb-kbd,bus=usb-bus.0 \
+    -device virtio-rng-pci -device virtio-serial \
+    -audiodev none,id=audio0 -device intel-hda -device hda-output,audiodev=audio0 \
+    -serial file:"$out/serial.log" \
+    -monitor unix:"$out/monitor.sock",server,nowait \
+    -pidfile "$out/qemu.pid" \
+    -daemonize
+  log "qemu started, pid $(cat "$out/qemu.pid" 2>/dev/null || echo '?')"
+}
+
+qemu_monitor() { # outdir command...
+  local out=$1; shift
+  python3 - "$out/monitor.sock" "$*" <<'PY'
+import socket, sys, time
+sock, cmd = sys.argv[1], sys.argv[2]
+s = socket.socket(socket.AF_UNIX, socket.SOCK_STREAM)
+s.settimeout(20)
+s.connect(sock)
+time.sleep(0.2)
+try: s.recv(65536)
+except Exception: pass
+s.sendall((cmd + "\n").encode())
+time.sleep(0.4)
+try: s.recv(65536)
+except Exception: pass
+s.close()
+PY
+}
+
+qemu_screendump() { # outdir path.ppm
+  qemu_monitor "$1" "screendump $2"
+  [ -s "$2" ] || log "warning: screendump produced nothing"
+}
+
+qemu_sendkey() { # outdir keys...
+  local out=$1; shift
+  local k
+  for k in "$@"; do qemu_monitor "$out" "sendkey $k"; sleep 1; done
+}
+
+qemu_stop() { # outdir
+  local out=$1 pid
+  if [ -f "$out/qemu.pid" ]; then
+    pid=$(cat "$out/qemu.pid")
+    qemu_monitor "$out" "quit" || true
+    sleep 3
+    kill "$pid" 2>/dev/null || true
+    sleep 2
+    kill -9 "$pid" 2>/dev/null || true
+  fi
+  adb disconnect "$ADB_SERIAL" >/dev/null 2>&1 || true
+}
+
+adb_() { adb -s "$ADB_SERIAL" "$@"; }
+
+wait_for_boot() { # outdir timeout_seconds
+  local out=$1 timeout=$2 start now bc
+  start=$(date +%s)
+  while :; do
+    now=$(date +%s)
+    [ $((now - start)) -lt "$timeout" ] || { log "boot timeout after ${timeout}s"; return 1; }
+    adb connect "$ADB_SERIAL" >/dev/null 2>&1 || true
+    bc=$(adb_ shell getprop sys.boot_completed 2>/dev/null | tr -d '\r\n ')
+    if [ "$bc" = "1" ]; then
+      log "boot_completed after $((now - start))s"
+      return 0
+    fi
+    if [ $(((now - start) % 300)) -lt 25 ]; then
+      mkdir -p "$out/screens"
+      qemu_screendump "$out" "$out/screens/boot-$((now - start))s.ppm" || true
+    fi
+    sleep 20
+  done
+}
+
+fb() {
+  fastboot -s "tcp:$FB_PORT" "$@" 2>&1
+}
+
+wait_for_fastboot() { # timeout_seconds
+  local timeout=$1 start now
+  start=$(date +%s)
+  while :; do
+    now=$(date +%s)
+    [ $((now - start)) -lt "$timeout" ] || return 1
+    if fastboot -s "tcp:$FB_PORT" getvar product 2>&1 | grep -q 'product:'; then
+      log "fastbootd reachable after $((now - start))s"
+      return 0
+    fi
+    if adb -s "$ADB_SERIAL" shell getprop sys.boot_completed 2>/dev/null | tr -d '\r\n ' | grep -q '^1$'; then
+      log "device came back to a normal boot instead of fastbootd"
+      return 1
+    fi
+    sleep 10
+  done
+}

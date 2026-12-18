@@ -1,0 +1,135 @@
+#!/usr/bin/env bash
+# One full pass on one image: boot the LineageOS 23.2 VM, flash the image under test into
+# its system partition, boot that, and run the same test suite. Control and candidate run
+# this identical script.
+#
+# usage: run-pass.sh <control|candidate> <raw-system-image> [probe|full]
+set -euo pipefail
+cd "$(dirname "$0")"
+source ./pins.env
+source ./lib.sh
+source ./vm.sh
+
+VARIANT=${1:?control|candidate}
+IMG=${2:?path to raw ext4 system image}
+MODE=${3:-full}
+OUT="$WORK/out-$VARIANT"
+rm -rf "$OUT"; mkdir -p "$OUT"
+
+[ -f "$IMG" ] || die "no image at $IMG"
+log "pass $VARIANT ($MODE) on $IMG ($(stat -c %s "$IMG") bytes)"
+
+if [ "$VARIANT" = control ]; then
+  [ "$(stat -c %s "$IMG")" = "$GSI_RAW_SIZE" ] || die "control image is not the pinned source size"
+  [ "$(sha256sum "$IMG" | cut -d' ' -f1)" = "$GSI_RAW_SHA256" ] || die "control image is not the pinned source"
+  MARKER_EXPECT=present
+else
+  MARKER_EXPECT=absent
+fi
+
+# What build the image claims to be, read straight out of the image.
+debugfs -R "cat /system/build.prop" "$IMG" > "$OUT/image-build.prop" 2>/dev/null || true
+IMAGE_FINGERPRINT=$(grep -m1 '^ro\.system\.build\.fingerprint=' "$OUT/image-build.prop" | cut -d= -f2- || true)
+[ -n "$IMAGE_FINGERPRINT" ] || IMAGE_FINGERPRINT=$(grep -m1 '^ro\.build\.fingerprint=' "$OUT/image-build.prop" | cut -d= -f2- || true)
+IMAGE_RELEASE=$(grep -m1 '^ro\.system\.build\.version\.release=' "$OUT/image-build.prop" | cut -d= -f2- || true)
+log "image says: release=$IMAGE_RELEASE fingerprint=$IMAGE_FINGERPRINT"
+[ "$IMAGE_RELEASE" = "$GSI_ANDROID_RELEASE" ] || die "image release $IMAGE_RELEASE != expected $GSI_ANDROID_RELEASE"
+
+log "preparing the VM"
+fetch_verified "$VM_URL" "$WORK/vm.zip" "$VM_SIZE" "$VM_SHA256"
+[ -f "$WORK/vm/LineageOS_on_arm64.utm/Data/vda.qcow2" ] || unzip -o -q "$WORK/vm.zip" -d "$WORK/vm"
+VMDATA="$WORK/vm/LineageOS_on_arm64.utm/Data"
+cp -f "$VMDATA/efi_vars.fd" "$OUT/efi_vars.fd"
+cp --sparse=always -f "$VMDATA/vda.qcow2" "$OUT/vda.qcow2"
+qemu-img create -f qcow2 "$OUT/vdb.qcow2" 8G >/dev/null
+
+cleanup() { qemu_stop "$OUT" || true; }
+trap cleanup EXIT
+
+log "booting the base VM"
+qemu_start "$OUT"
+wait_for_boot "$OUT" 5400 || die "the base VM never reached boot_completed (see serial.log and screens/)"
+
+adb_ shell getprop > "$OUT/vm-props.txt" 2>/dev/null || true
+VM_RELEASE=$(adb_ shell getprop ro.build.version.release | tr -d '\r')
+VM_SDK=$(adb_ shell getprop ro.build.version.sdk | tr -d '\r')
+VM_LINEAGE=$(adb_ shell getprop ro.lineage.build.version | tr -d '\r')
+log "base VM: Android $VM_RELEASE (sdk $VM_SDK), LineageOS $VM_LINEAGE"
+[ "$VM_RELEASE" = "$VM_ANDROID_RELEASE" ] || die "VM Android $VM_RELEASE != pinned $VM_ANDROID_RELEASE"
+
+if [ "$MODE" = probe ]; then
+  log "probe: asking the running VM to reboot into fastbootd"
+  adb_ reboot fastboot || true
+  if wait_for_fastboot 900; then
+    log "probe: fastbootd reached"
+    fb getvar product > "$OUT/probe-fastboot.txt" 2>&1 || true
+    fb getvar current-slot >> "$OUT/probe-fastboot.txt" 2>&1 || true
+    fb getvar super-partition-name >> "$OUT/probe-fastboot.txt" 2>&1 || true
+    echo "fastbootd: yes" > "$OUT/probe.txt"
+  else
+    log "probe: fastbootd NOT reached; capturing what the screen shows"
+    mkdir -p "$OUT/screens"
+    qemu_screendump "$OUT" "$OUT/screens/after-reboot-fastboot.ppm" || true
+    echo "fastbootd: no" > "$OUT/probe.txt"
+  fi
+  adb_ devices -l >> "$OUT/probe.txt" 2>&1 || true
+  fastboot -s "tcp:$FB_PORT" devices >> "$OUT/probe.txt" 2>&1 || true
+  exit 0
+fi
+
+log "rebooting into fastbootd"
+adb_ reboot fastboot || true
+wait_for_fastboot 1200 || die "never reached fastbootd after adb reboot fastboot"
+
+log "wiping userdata"
+fb -w || die "fastboot -w failed"
+for p in product product_a product_b system_ext system_ext_a system_ext_b; do
+  fb delete-logical-partition "$p" >/dev/null || log "delete-logical-partition $p: not present"
+done
+
+log "flashing $(basename "$IMG") into the system partition"
+fb flash system "$IMG" || die "fastboot flash system failed"
+fb reboot || die "fastboot reboot failed"
+
+log "waiting for the image under test to boot"
+wait_for_boot "$OUT" 5400 || die "the image under test never reached boot_completed (see serial.log and screens/)"
+
+adb_ shell getprop > "$OUT/device-props.txt" 2>/dev/null || true
+DEV_FINGERPRINT=$(grep -m1 '^\[ro\.system\.build\.fingerprint\]' "$OUT/device-props.txt" | sed 's/.*: \[\(.*\)\]/\1/' || true)
+DEV_RELEASE=$(adb_ shell getprop ro.build.version.release | tr -d '\r')
+log "device says: release=$DEV_RELEASE fingerprint=$DEV_FINGERPRINT"
+[ "$DEV_RELEASE" = "$GSI_ANDROID_RELEASE" ] || die "device release $DEV_RELEASE != image release $IMAGE_RELEASE"
+if [ -n "$IMAGE_FINGERPRINT" ] && [ "$DEV_FINGERPRINT" != "$IMAGE_FINGERPRINT" ]; then
+  die "the running system is not the image under test (device $DEV_FINGERPRINT != image $IMAGE_FINGERPRINT)"
+fi
+
+log "capturing logcat for the whole test pass"
+adb_ logcat -b all -v threadtime > "$OUT/logcat.txt" 2>&1 &
+LOGCAT_PID=$!
+trap 'kill $LOGCAT_PID 2>/dev/null || true; cleanup' EXIT
+
+fetch_verified "$TEST_APK_URL" "$WORK/test.apk" "$TEST_APK_SIZE" "$TEST_APK_SHA256"
+
+set +e
+python3 ./tests.py \
+  --serial "$ADB_SERIAL" \
+  --variant "$VARIANT" \
+  --out "$OUT/results.json" \
+  --screens "$OUT/screens" \
+  --apk "$WORK/test.apk" \
+  --apk-package "$TEST_APK_PACKAGE" \
+  --marker-path "$MARKER_REMOVED_PATH" \
+  --marker-expect "$MARKER_EXPECT" \
+  --expected-release "$GSI_ANDROID_RELEASE" \
+  --image-fingerprint "$IMAGE_FINGERPRINT"
+TESTS_RC=$?
+set -e
+
+sleep 3
+kill $LOGCAT_PID 2>/dev/null || true
+trap cleanup EXIT
+adb_ shell 'logcat -b all -d' > "$OUT/logcat-full.txt" 2>/dev/null || true
+
+log "pass $VARIANT finished, tests exit $TESTS_RC"
+[ -f "$OUT/results.json" ] || die "tests.py produced no results"
+exit $TESTS_RC

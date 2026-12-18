@@ -1,0 +1,138 @@
+#!/usr/bin/env bash
+# Reproduce the stripped image from the published source asset, and prove what changed.
+#
+# The gate is the filesystem, not the byte hash of the raw image: e2fsck stamps the
+# superblock with the wall clock and rm rewrites directory and inode timestamps, so two
+# runs of the same commands hash differently. What is reproducible, and what this script
+# asserts, is: identical source, identical geometry, clean fsck, an exact path diff, and
+# every surviving file byte-identical.
+set -euo pipefail
+cd "$(dirname "$0")"
+source ./pins.env
+source ./lib.sh
+
+REPO_DIR="$(cd .. && pwd)"
+CMDS="$REPO_DIR/strip/cmds3.txt"
+OUT_XZ="$WORK/LineageOS-23.2-20260524-VANILLA-EXT4-GSI-libhwui-fix-stripped.img.xz"
+RESULT="$WORK/strip-result.json"
+
+[ -f "$CMDS" ] || die "missing $CMDS"
+log "work dir: $WORK"
+
+fetch_verified "$GSI_ASSET_URL" "$WORK/source.img.xz" "$GSI_ASSET_SIZE" "$GSI_ASSET_SHA256"
+
+log "decompressing source"
+xz -dc "$WORK/source.img.xz" > "$WORK/base.img"
+verify_file "$WORK/base.img" "$GSI_RAW_SIZE" "$GSI_RAW_SHA256"
+
+BASE_BLOCKS=$(ext4_stat "$WORK/base.img" 'Block count')
+BASE_FREE_BLOCKS=$(ext4_stat "$WORK/base.img" 'Free blocks')
+BASE_FREE_INODES=$(ext4_stat "$WORK/base.img" 'Free inodes')
+log "source: $BASE_BLOCKS blocks, $BASE_FREE_BLOCKS free blocks, $BASE_FREE_INODES free inodes"
+
+log "copying and applying $(wc -l < "$CMDS") debugfs commands"
+cp --sparse=always "$WORK/base.img" "$WORK/stripped.img"
+debugfs -w -f "$CMDS" "$WORK/stripped.img" > "$WORK/debugfs.log" 2>&1 || die "debugfs exited non-zero"
+DEBUGFS_NOTFOUND=$(grep -c 'File not found' "$WORK/debugfs.log" || true)
+log "debugfs: $DEBUGFS_NOTFOUND 'file not found' lines (directories listed twice by the generator; harmless)"
+
+log "e2fsck -fy"
+e2fsck -fy "$WORK/stripped.img" > "$WORK/fsck-1.log" 2>&1 || die "e2fsck -fy reported an uncorrected error"
+log "e2fsck -fD -y"
+e2fsck -fD -y "$WORK/stripped.img" > "$WORK/fsck-2.log" 2>&1 || die "e2fsck -fD -y reported an uncorrected error"
+log "e2fsck -fn (must be clean)"
+if ! e2fsck -fn "$WORK/stripped.img" > "$WORK/fsck-clean.log" 2>&1; then
+  cat "$WORK/fsck-clean.log" >&2
+  die "the stripped image is not clean"
+fi
+
+NEW_SIZE=$(stat -c %s "$WORK/stripped.img")
+NEW_BLOCKS=$(ext4_stat "$WORK/stripped.img" 'Block count')
+NEW_FREE_BLOCKS=$(ext4_stat "$WORK/stripped.img" 'Free blocks')
+NEW_FREE_INODES=$(ext4_stat "$WORK/stripped.img" 'Free inodes')
+NEW_RAW_SHA=$(sha256sum "$WORK/stripped.img" | cut -d' ' -f1)
+log "stripped: $NEW_SIZE bytes, $NEW_BLOCKS blocks, $NEW_FREE_BLOCKS free blocks, $NEW_FREE_INODES free inodes, raw sha256 $NEW_RAW_SHA"
+
+[ "$NEW_SIZE" = "$GSI_RAW_SIZE" ] || die "image size changed: $NEW_SIZE != $GSI_RAW_SIZE"
+[ "$NEW_BLOCKS" = "$BASE_BLOCKS" ] || die "block count changed: $NEW_BLOCKS != $BASE_BLOCKS"
+[ "$NEW_FREE_BLOCKS" = "$STRIPPED_FREE_BLOCKS" ] || die "free blocks $NEW_FREE_BLOCKS != expected $STRIPPED_FREE_BLOCKS"
+[ "$NEW_FREE_INODES" = "$STRIPPED_FREE_INODES" ] || die "free inodes $NEW_FREE_INODES != expected $STRIPPED_FREE_INODES"
+
+log "dumping both trees for the path and content diff"
+dump_tree "$WORK/base.img" "$WORK/tree-base"
+tree_paths "$WORK/tree-base" > "$WORK/base.paths"
+dump_tree "$WORK/stripped.img" "$WORK/tree-stripped"
+tree_paths "$WORK/tree-stripped" > "$WORK/stripped.paths"
+
+REMOVED=$(LC_ALL=C comm -23 "$WORK/base.paths" "$WORK/stripped.paths" | wc -l)
+ADDED=$(LC_ALL=C comm -13 "$WORK/base.paths" "$WORK/stripped.paths" | wc -l)
+log "path diff: $REMOVED removed, $ADDED added"
+LC_ALL=C comm -23 "$WORK/base.paths" "$WORK/stripped.paths" > "$WORK/removed.paths"
+[ "$REMOVED" = "$STRIPPED_PATHS_REMOVED" ] || die "removed $REMOVED paths, expected $STRIPPED_PATHS_REMOVED"
+[ "$ADDED" = "$STRIPPED_PATHS_ADDED" ] || die "added $ADDED paths, expected $STRIPPED_PATHS_ADDED"
+
+log "comparing the content of every surviving file"
+tree_file_hashes "$WORK/tree-base" > "$WORK/base.sums"
+tree_file_hashes "$WORK/tree-stripped" > "$WORK/stripped.sums"
+JOINED=$(join -j2 <(LC_ALL=C sort -k2 "$WORK/base.sums") <(LC_ALL=C sort -k2 "$WORK/stripped.sums") | wc -l)
+DIFFERING=$(join -j2 <(LC_ALL=C sort -k2 "$WORK/base.sums") <(LC_ALL=C sort -k2 "$WORK/stripped.sums") | awk '{ if ($2 != $3) print }' | wc -l)
+BASE_FILES=$(wc -l < "$WORK/base.sums")
+STRIPPED_FILES=$(wc -l < "$WORK/stripped.sums")
+log "files: source $BASE_FILES, stripped $STRIPPED_FILES, compared $JOINED, differing $DIFFERING"
+[ "$JOINED" = "$STRIPPED_FILES" ] || die "only $JOINED of $STRIPPED_FILES surviving files were compared"
+[ "$DIFFERING" = 0 ] || die "$DIFFERING surviving files differ from the source"
+
+rm -rf "$WORK/tree-base" "$WORK/tree-stripped"
+
+log "compressing the stripped image"
+rm -f "$OUT_XZ"
+xz -T0 -6 -k -c "$WORK/stripped.img" > "$OUT_XZ"
+OUT_SIZE=$(stat -c %s "$OUT_XZ")
+OUT_SHA=$(sha256sum "$OUT_XZ" | cut -d' ' -f1)
+log "asset: $(basename "$OUT_XZ") $OUT_SIZE bytes sha256 $OUT_SHA"
+
+python3 - "$RESULT" <<PY
+import json, os, sys
+out = {
+  "source": {
+    "asset_url": os.environ["GSI_ASSET_URL"],
+    "asset_size": int(os.environ["GSI_ASSET_SIZE"]),
+    "asset_sha256": os.environ["GSI_ASSET_SHA256"],
+    "raw_size": int(os.environ["GSI_RAW_SIZE"]),
+    "raw_sha256": os.environ["GSI_RAW_SHA256"],
+  },
+  "strip": {
+    "command_file": "strip/cmds3.txt",
+    "command_lines": $(wc -l < "$CMDS"),
+    "debugfs_file_not_found_lines": $DEBUGFS_NOTFOUND,
+  },
+  "filesystem": {
+    "block_size": 4096,
+    "block_count": int("$NEW_BLOCKS"),
+    "size_bytes": int("$NEW_SIZE"),
+    "free_blocks_before": int("$BASE_FREE_BLOCKS"),
+    "free_blocks_after": int("$NEW_FREE_BLOCKS"),
+    "free_inodes_before": int("$BASE_FREE_INODES"),
+    "free_inodes_after": int("$NEW_FREE_INODES"),
+    "fsck_clean": True,
+  },
+  "diff": {
+    "paths_removed": int("$REMOVED"),
+    "paths_added": int("$ADDED"),
+    "files_compared": int("$JOINED"),
+    "files_differing": int("$DIFFERING"),
+    "source_files": int("$BASE_FILES"),
+    "stripped_files": int("$STRIPPED_FILES"),
+  },
+  "stripped_raw_sha256_informational": "$NEW_RAW_SHA",
+  "stripped_asset": {
+    "name": os.path.basename("$OUT_XZ"),
+    "size": int("$OUT_SIZE"),
+    "sha256": "$OUT_SHA",
+  },
+}
+json.dump(out, open(sys.argv[1], "w"), indent=2)
+print(json.dumps(out, indent=2))
+PY
+
+log "strip complete"

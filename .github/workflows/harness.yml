@@ -1,0 +1,197 @@
+name: harness
+
+# Reproduces the stripped image from the published source, then boots and tests both the
+# untouched source and the stripped build in QEMU, and only then publishes.
+on:
+  workflow_dispatch:
+    inputs:
+      stage:
+        description: "full = strip + both passes; strip = strip only; probe = one VM boot, no flash"
+        type: choice
+        options: [full, strip, probe]
+        default: full
+      publish:
+        description: "publish the stripped image as a release when both passes are green"
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+concurrency:
+  group: rom-harness
+  cancel-in-progress: false
+
+jobs:
+  strip:
+    if: inputs.stage != 'probe'
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Make room and pick a work volume
+        run: |
+          df -h /
+          sudo rm -rf /usr/share/dotnet /opt/ghc /usr/local/lib/android /opt/hostedtoolcache /usr/local/share/boost /usr/local/.ghcup
+          sudo mkdir -p /mnt/romtest
+          sudo chown "$(id -u):$(id -g)" /mnt/romtest
+          df -h / /mnt
+
+      - name: Reproduce the strip
+        env:
+          ROM_WORK: /mnt/romtest
+        run: ./scripts/strip.sh
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: stripped-image
+          path: /mnt/romtest/LineageOS-23.2-20260524-VANILLA-EXT4-GSI-libhwui-fix-stripped.img.xz
+          retention-days: 14
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: strip-evidence
+          path: |
+            /mnt/romtest/strip-result.json
+            /mnt/romtest/debugfs.log
+            /mnt/romtest/fsck-*.log
+            /mnt/romtest/removed.paths
+          retention-days: 30
+
+  boot:
+    needs: strip
+    if: always() && (inputs.stage == 'probe' || needs.strip.result == 'success')
+    runs-on: ubuntu-latest
+    timeout-minutes: 360
+    strategy:
+      fail-fast: false
+      matrix:
+        variant: [control, candidate]
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Make room and pick a work volume
+        run: |
+          df -h /
+          sudo rm -rf /usr/share/dotnet /opt/ghc /usr/local/lib/android /opt/hostedtoolcache /usr/local/share/boost /usr/local/.ghcup
+          sudo mkdir -p /mnt/romtest
+          sudo chown "$(id -u):$(id -g)" /mnt/romtest
+          df -h / /mnt
+
+      - name: Install QEMU, adb, fastboot
+        run: |
+          sudo apt-get update
+          sudo DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends \
+            qemu-system-arm qemu-efi-aarch64 qemu-utils e2fsprogs xz-utils unzip curl adb fastboot
+          qemu-system-aarch64 --version | head -1
+          adb version | head -1
+          fastboot --version | head -1
+          ls -l /usr/share/AAVMF/AAVMF_CODE.fd
+
+      - uses: actions/download-artifact@v4
+        if: matrix.variant == 'candidate'
+        with:
+          name: stripped-image
+          path: /mnt/romtest/artifact
+
+      - name: Materialize the image under test
+        env:
+          ROM_WORK: /mnt/romtest
+          VARIANT: ${{ matrix.variant }}
+        run: |
+          set -euo pipefail
+          source scripts/pins.env
+          mkdir -p "$ROM_WORK"
+          if [ "$VARIANT" = control ]; then
+            curl -fL --retry 6 --retry-delay 5 -o "$ROM_WORK/source.img.xz" "$GSI_ASSET_URL"
+            echo "$GSI_ASSET_SHA256  $ROM_WORK/source.img.xz" | sha256sum -c -
+            xz -dc "$ROM_WORK/source.img.xz" > "$ROM_WORK/base.img"
+            echo "$GSI_RAW_SHA256  $ROM_WORK/base.img" | sha256sum -c -
+          else
+            xz -dc "$ROM_WORK"/artifact/*.img.xz > "$ROM_WORK/stripped.img"
+            stat -c '%s bytes %n' "$ROM_WORK/stripped.img"
+          fi
+          df -h "$ROM_WORK"
+
+      - name: Run the pass
+        env:
+          ROM_WORK: /mnt/romtest
+        run: |
+          set -euo pipefail
+          if [ "${{ matrix.variant }}" = control ]; then IMG=/mnt/romtest/base.img; else IMG=/mnt/romtest/stripped.img; fi
+          ./scripts/run-pass.sh "${{ matrix.variant }}" "$IMG" "${{ inputs.stage == 'probe' && 'probe' || 'full' }}"
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: pass-${{ matrix.variant }}
+          path: |
+            /mnt/romtest/out-${{ matrix.variant }}/results.json
+            /mnt/romtest/out-${{ matrix.variant }}/logcat.txt
+            /mnt/romtest/out-${{ matrix.variant }}/device-props.txt
+            /mnt/romtest/out-${{ matrix.variant }}/image-build.prop
+            /mnt/romtest/out-${{ matrix.variant }}/serial.log
+            /mnt/romtest/out-${{ matrix.variant }}/probe.txt
+            /mnt/romtest/out-${{ matrix.variant }}/screens/
+          retention-days: 30
+
+  publish:
+    needs: [strip, boot]
+    if: inputs.publish && inputs.stage == 'full'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/download-artifact@v4
+        with:
+          name: stripped-image
+          path: /tmp/stripped
+
+      - uses: actions/download-artifact@v4
+        with:
+          name: pass-control
+          path: /tmp/pass-control
+
+      - uses: actions/download-artifact@v4
+        with:
+          name: pass-candidate
+          path: /tmp/pass-candidate
+
+      - uses: actions/download-artifact@v4
+        with:
+          name: strip-evidence
+          path: /tmp/strip-evidence
+
+      - name: Both passes must be green
+        run: python3 scripts/check-green.py /tmp/pass-control/results.json /tmp/pass-candidate/results.json
+
+      - name: Compose the notes
+        run: |
+          set -euo pipefail
+          ASSET=$(basename /tmp/stripped/*.img.xz)
+          python3 scripts/notes.py \
+            --strip /tmp/strip-evidence/strip-result.json \
+            --control /tmp/pass-control/results.json \
+            --candidate /tmp/pass-candidate/results.json \
+            --manifest strip/MANIFEST.md \
+            --tag "${{ github.ref_name }}" \
+            --asset-name "$ASSET" \
+            --out /tmp/notes.md
+          wc -c /tmp/notes.md
+
+      - name: Publish the release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -euo pipefail
+          TAG="v2026.05.24-stripped1"
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            echo "release $TAG already exists; refusing to overwrite"; exit 1
+          fi
+          gh release create "$TAG" /tmp/stripped/*.img.xz \
+            --title "LineageOS 23.2 arm64 vanilla ext4 GSI, stripped (20260524)" \
+            --notes-file /tmp/notes.md
