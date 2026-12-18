@@ -17,14 +17,13 @@ PATHS=[
  # vim
  "system_ext/usr/share/vim","system_ext/bin/vim","system_ext/etc/vimrc",
  # setup / provisioning / AOSP apps that Chrome+Gapps replace
- "system_ext/priv-app/LineageSetupWizard","priv-app/ManagedProvisioning",
- "product/app/Glimpse","product/app/Twelve","product/app/Etar","product/app/Jelly","product/app/Camelot",
+ "system_ext/priv-app/LineageSetupWizard",
+ "product/app/Glimpse","product/app/Twelve","product/app/Etar",
  "product/app/ExactCalculator","product/app/Recorder","product/app/PhotoTable",
  # stubs with no UI surface
- "app/Stk","priv-app/Tag","priv-app/BackupRestoreConfirmation","priv-app/MediaProviderLegacy",
- "app/SimAppDialog","app/CarrierDefaultApp","app/QcRilAm","app/BluetoothMidiService","app/SecureElement",
- "app/PartnerBookmarksProvider","app/PacProcessor","app/BookmarkProvider","app/CameraExtensionsProxy",
- "app/WallpaperBackup","system_ext/app/WAPPushManager","system_ext/app/LocalContactsBackup",
+ "priv-app/Tag",
+ "app/SecureElement",
+ "system_ext/app/WAPPushManager",
 ]
 def stat(p):
     st=os.lstat(p); 
@@ -61,7 +60,7 @@ for rel,p in items:
             dirs.append(dp)
 files.sort(key=lambda p:p.count("/"),reverse=True)
 dirs.sort(key=lambda p:p.count("/"),reverse=True)
-with open("cmds3.txt","w") as fh:
+with open("cmds4.txt","w") as fh:
     for p in files: fh.write("rm "+p[len(ROOT):]+"\n")
     for p in dirs: fh.write("rmdir "+p[len(ROOT):]+"\n")
 print(f"items={len(items)} bytes={tot/1e6:.1f}MB files={nfi} inodes={nin} rm={len(files)} rmdir={len(dirs)}")

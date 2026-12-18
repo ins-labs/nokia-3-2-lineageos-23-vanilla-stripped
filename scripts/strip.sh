@@ -12,7 +12,7 @@ source ./pins.env
 source ./lib.sh
 
 REPO_DIR="$(cd .. && pwd)"
-CMDS="${CMDS_FILE:-strip/cmds3.txt}"
+CMDS="${CMDS_FILE:-strip/cmds4.txt}"
 case "$CMDS" in /*) ;; *) CMDS="$REPO_DIR/$CMDS" ;; esac
 OUT_XZ="$WORK/LineageOS-23.2-20260524-VANILLA-EXT4-GSI-libhwui-fix-stripped.img.xz"
 RESULT="$WORK/strip-result.json"
@@ -93,6 +93,9 @@ BASE_FILES=$(wc -l < "$WORK/base.sums")
 STRIPPED_FILES=$(wc -l < "$WORK/stripped.sums")
 log "files: source $BASE_FILES, stripped $STRIPPED_FILES, compared $JOINED, differing $DIFFERING"
 [ "$JOINED" = "$STRIPPED_FILES" ] || die "only $JOINED of $STRIPPED_FILES surviving files were compared"
+if [ -n "${STRIPPED_FILES_PIN:-}" ]; then
+  [ "$STRIPPED_FILES" = "$STRIPPED_FILES_PIN" ] || die "surviving files $STRIPPED_FILES != pinned $STRIPPED_FILES_PIN"
+fi
 [ "$DIFFERING" = 0 ] || die "$DIFFERING surviving files differ from the source"
 
 rm -rf "$WORK/tree-base" "$WORK/tree-stripped"
