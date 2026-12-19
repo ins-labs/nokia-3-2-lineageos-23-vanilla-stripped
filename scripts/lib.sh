@@ -416,7 +416,7 @@ vendor_inject_harness() { # outdir
     fi
   done
   e2fsck -fy "$img" >"$out/harness-inject-fsck.log" 2>&1 || true
-  milestone "$out" harness-injected "$(debugfs -R 'ls -l /etc' "$img" 2>/dev/null | grep -E 'harness' | tr -s ' ' | tr '\n' '|' | cut -c1-400)"
+  milestone "$out" harness-injected-image "$(debugfs -R 'ls -l /etc' "$img" 2>/dev/null | grep -E 'harness' | tr -s ' ' | tr '\n' '|' | cut -c1-400)"
 }
 
 # In this state the guest cannot answer over adb, so what it wrote to the kernel console is
