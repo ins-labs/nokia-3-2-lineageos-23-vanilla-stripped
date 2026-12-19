@@ -388,3 +388,55 @@ dump_tree() { # image outdir
 tree_paths() { ( cd "$1" && find . -mindepth 1 | LC_ALL=C sort ); }
 
 tree_file_hashes() { ( cd "$1" && find . -type f -print0 | xargs -0 -r sha256sum | LC_ALL=C sort -k2 ); }
+
+# The image under test must stay byte-identical, and the VM's vendor partition is already
+# replaced by the patched copy we flash. So the console instrumentation goes there: two
+# services in class core (this boot never leaves post-fs-data, so nothing triggered later
+# would run), one that dumps logcat/dmesg to ttyAMA0, one that hands hvc1 to a root shell.
+vendor_inject_harness() { # outdir
+  local out=$1 img="$1/vendor-patched.img" src f mode
+  src="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)/harness-vendor"
+  if [ ! -s "$img" ]; then
+    milestone "$out" harness-inject-skipped "no patched vendor image to put the console instrumentation in"
+    return 0
+  fi
+  for f in zz-harness-serial.rc harness-evidence.sh harness-console.sh; do
+    if [ ! -s "$src/$f" ]; then
+      milestone "$out" harness-inject-failed "missing $src/$f"
+      continue
+    fi
+    case "$f" in *.sh) mode=0100755 ;; *) mode=0100644 ;; esac
+    debugfs -w -R "rm /etc/$f" "$img" >/dev/null 2>&1 || true
+    if debugfs -w -R "write $src/$f /etc/$f" "$img" >"$out/harness-inject-$f.log" 2>&1; then
+      debugfs -w -R "set_inode_field /etc/$f mode $mode" "$img" >/dev/null 2>&1 || true
+      debugfs -w -R "set_inode_field /etc/$f uid 0" "$img" >/dev/null 2>&1 || true
+      debugfs -w -R "set_inode_field /etc/$f gid 0" "$img" >/dev/null 2>&1 || true
+    else
+      milestone "$out" harness-inject-failed "$f: $(tail -2 "$out/harness-inject-$f.log" 2>/dev/null | tr '\n' ' ' | cut -c1-200)"
+    fi
+  done
+  e2fsck -fy "$img" >"$out/harness-inject-fsck.log" 2>&1 || true
+  milestone "$out" harness-injected "$(debugfs -R 'ls -l /etc' "$img" 2>/dev/null | grep -E 'harness' | tr -s ' ' | tr '\n' '|' | cut -c1-400)"
+}
+
+# In this state the guest cannot answer over adb, so what it wrote to the kernel console is
+# the only record. Pull it out of serial.log by its markers, and put the lines the question
+# is actually about into the milestones so they survive in the job summary too.
+extract_serial_evidence() { # outdir
+  local out=$1 ev="$1/serial-evidence.txt" n
+  awk '/===HARNESS-EVIDENCE-BEGIN/{on=1} on{print} /===HARNESS-EVIDENCE-END/{on=0; print ""}' \
+    "$1/serial.log" > "$ev" 2>/dev/null || true
+  n=$(wc -l < "$ev" 2>/dev/null || echo 0)
+  milestone "$out" serial-evidence "${n} line(s) in serial-evidence.txt"
+  if [ "${n:-0}" -eq 0 ]; then
+    milestone "$out" serial-evidence-empty "the guest wrote no evidence block: harness-evidence.sh did not run (see harness-injected and the vendor flash)"
+    return 0
+  fi
+  grep -aiE 'odsign' "$ev" 2>/dev/null \
+    | grep -avE "Parsing file|starting service|started service|exited with status 1$|SIGKILL" \
+    | head -8 | while IFS= read -r l; do milestone "$out" odsign-line "$(printf '%s' "$l" | cut -c1-220)"; done
+  grep -aiE 'avc: *denied' "$ev" 2>/dev/null | grep -aiE 'odsign|apex|keystore|installd' | head -5 \
+    | while IFS= read -r l; do milestone "$out" odsign-avc "$(printf '%s' "$l" | cut -c1-220)"; done
+  grep -aiE 'FATAL EXCEPTION|apex.*(fail|error|mismatch)|digest|verity|signature' "$ev" 2>/dev/null | head -5 \
+    | while IFS= read -r l; do milestone "$out" evidence-key-line "$(printf '%s' "$l" | cut -c1-220)"; done
+}

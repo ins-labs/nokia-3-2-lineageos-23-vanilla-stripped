@@ -30,7 +30,8 @@ aavmf_code() {
 qemu_start() { # outdir
   local out=$1 code
   code=$(aavmf_code)
-  rm -f "$out/monitor.sock" "$out/qemu.pid" "$out/serial.log"
+  rm -f "$out/monitor.sock" "$out/qemu.pid" "$out/serial.log" "$out/hvc1.sock" \
+        "$out/hvc-console.log" "$out/console-in.fifo" "$out/console-tap.state" "$out/console-tap.log"
   local machine="${QEMU_MACHINE:-virt}"
   local cpu="${QEMU_CPU:-max,pauth-impdef=on}"
   local mem="${QEMU_MEM:-4096}"
@@ -81,10 +82,41 @@ qemu_start() { # outdir
     -serial file:"$out/serial.log" \
     -chardev file,id=guestconsole,path="$out/guest-console.log" \
     -device virtconsole,chardev=guestconsole \
+    -chardev socket,id=harnessconsole,path="$out/hvc1.sock",server=on,wait=off,logfile="$out/hvc-console.log" \
+    -device virtconsole,chardev=harnessconsole \
     -monitor unix:"$out/monitor.sock",server,nowait \
     -pidfile "$out/qemu.pid" \
     -daemonize
   log "qemu started, pid $(cat "$out/qemu.pid" 2>/dev/null || echo '?')"
+  # The second virtio console is where the guest's root shell listens (harness-vendor/
+  # harness-console.sh). QEMU only writes a socket chardev's logfile while a client is
+  # attached, so keep one attached for the whole pass and pump typed lines into it.
+  nohup python3 "$(dirname "${BASH_SOURCE[0]}")/console-tap.py" "$out" >> "$out/console-tap.log" 2>&1 &
+  echo $! > "$out/console-tap.pid"
+  log "console tap started, pid $(cat "$out/console-tap.pid" 2>/dev/null || echo '?')"
+}
+
+console_send() { # outdir line
+  local out=$1 line=$2
+  [ -p "$out/console-in.fifo" ] || { log "warning: no console fifo yet"; return 1; }
+  printf '%s\r' "$line" > "$out/console-in.fifo" 2>/dev/null || { log "warning: could not type into the console"; return 1; }
+}
+
+# Type into the guest's root shell on hvc1. This is the interactive channel; the evidence
+# dump that matters is written by the guest itself to ttyAMA0 (harness-evidence.sh), so a
+# silent or dead shell here does not cost the pass its evidence.
+console_probe() { # outdir
+  local out=$1 delay=${CONSOLE_PROBE_DELAY:-120}
+  sleep "$delay"
+  milestone "$out" console-probe "typing into the hvc1 root shell after ${delay}s"
+  console_send "$out" 'echo HARNESS-CONSOLE-ALIVE' || return 0
+  sleep 10
+  console_send "$out" 'id'
+  sleep 6
+  console_send "$out" 'getprop ro.system.build.fingerprint'
+  sleep 6
+  console_send "$out" 'logcat -d -b all -v threadtime | grep -icE "odsign"'
+  milestone "$out" console-probe-done
 }
 
 qemu_monitor() { # outdir command...

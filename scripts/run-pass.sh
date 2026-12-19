@@ -231,6 +231,9 @@ if [ "${FSTAB_MODE:-patch}" = patch ]; then
     fi
   fi
   if [ -s "$OUT/vendor-patched.img" ]; then
+    # The image under test stays byte-identical; the vendor partition is ours, so the
+    # console instrumentation goes there (see vendor_inject_harness).
+    vendor_inject_harness "$OUT"
     milestone "$OUT" vendor-flash-started "$(stat -c %s "$OUT/vendor-patched.img") bytes"
     if timeout 900 fastboot -s "tcp:$FB_PORT" flash vendor "$OUT/vendor-patched.img" >"$OUT/vendor-flash.log" 2>&1; then
       milestone "$OUT" vendor-flashed
@@ -294,6 +297,13 @@ milestone "$OUT" misc-cleared
 fb reboot || die "fastboot reboot failed"
 milestone "$OUT" rebooted-into-image
 
+# The guest's root shell on hvc1 comes from the vendor side, so it exists whether or not
+# zygote ever starts. Type into it in the background; it is a bonus channel, and the
+# evidence that matters is dumped by the guest itself to ttyAMA0 (harness-evidence.sh).
+nohup bash -c 'source ./pins.env; source ./lib.sh; source ./vm.sh; console_probe "$1"' _ "$OUT" \
+  > "$OUT/console-probe.log" 2>&1 &
+echo $! > "$OUT/console-probe.pid"
+
 log "waiting for the image under test to boot"
 # The image's own logcat is the only place its crashes explain themselves; the kernel serial
 # just shows init reaping crash_dump64. adb is already root here (fastboot and adb both use
@@ -305,8 +315,9 @@ LOGCAT_IMAGE_PID=$!
 if ! wait_for_boot "$OUT" "$STAGE_IMAGE_BOOT" image; then
   kill "$LOGCAT_IMAGE_PID" 2>/dev/null || true
   timeout 60 adb -s "${ADB_SERIAL:-127.0.0.1:5555}" logcat -b all -d -v threadtime > "$OUT/logcat-image-tail.txt" 2>/dev/null || true
+  extract_serial_evidence "$OUT"
   classify_image_boot "$OUT"
-  die "the image under test did not reach boot_completed within ${STAGE_IMAGE_BOOT}s: $(cat "$OUT/image-boot-verdict.txt") (serial.log, logcat-image.txt, logcat-image-tail.txt and screens/ are uploaded)"
+  die "the image under test did not reach boot_completed within ${STAGE_IMAGE_BOOT}s: $(cat "$OUT/image-boot-verdict.txt") (serial.log, serial-evidence.txt, logcat-image.txt, hvc-console.log and screens/ are uploaded)"
 fi
 kill "$LOGCAT_IMAGE_PID" 2>/dev/null || true
 

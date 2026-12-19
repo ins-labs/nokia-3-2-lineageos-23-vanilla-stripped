@@ -1,0 +1,18 @@
+# Harness instrumentation, added to the VM's vendor image at flash time.
+# The image under test is untouched; this only gives the harness a way to read the guest
+# when adb is not there and the boot never leaves post-fs-data.
+#
+# Both services are class core on purpose. This boot stalls inside post-fs-data waiting on
+# odsign, so early-boot, boot and class main never happen, zygote never starts, and adbd
+# (itself an APEX) never appears. Anything triggered later would never run.
+
+service harness-evidence /system/bin/sh /vendor/etc/harness-evidence.sh
+    class core
+    user root
+    group root log system
+    oneshot
+
+service harness-console /system/bin/sh /vendor/etc/harness-console.sh
+    class core
+    user root
+    group root log system
