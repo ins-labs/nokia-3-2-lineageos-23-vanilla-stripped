@@ -71,8 +71,12 @@ if [ -n "$STRIP_LIST" ] && [ -f "$STRIP_LIST" ]; then
   IMGDIR="$SDK/system-images/android-35/google_apis/x86_64"
   milestone "$OUT" strip-list "$STRIP_LIST: $(grep -c . "$STRIP_LIST") commands"
   milestone "$OUT" strip-image-dir "$(ls -l "$IMGDIR" 2>/dev/null | awk 'NR>1{printf "%s(%s) ", $9, $5}' | cut -c1-400)"
-  # Each strip target is a separate image in an SDK system image; a path under /product or
-  # /system_ext belongs to that image, everything else to system.img.
+  # In an SDK system image product and system_ext may be their own images or plain directories
+  # inside system.img. Route each path to the image that actually exists, and fall back to
+  # system.img (dropping only the leading /system) when there is no separate image.
+  HAS_PRODUCT=0; [ -f "$IMGDIR/product.img" ] && HAS_PRODUCT=1
+  HAS_SYSTEMEXT=0; [ -f "$IMGDIR/system_ext.img" ] && HAS_SYSTEMEXT=1
+  milestone "$OUT" strip-images "product.img=$HAS_PRODUCT system_ext.img=$HAS_SYSTEMEXT"
   for part in system product system_ext; do
     src="$IMGDIR/$part.img"
     [ -f "$src" ] || continue
@@ -82,11 +86,16 @@ if [ -n "$STRIP_LIST" ] && [ -f "$STRIP_LIST" ]; then
     else
       cp -f "$src" "$raw"
     fi
-    awk -v part="$part" '{
+    awk -v part="$part" -v hasprod="$HAS_PRODUCT" -v hasext="$HAS_SYSTEMEXT" '{
       p=$2
-      if (part == "system" && p ~ /^\/system\/(product|system_ext)\//) next
-      if (part != "system" && index(p, "/system/" part "/") != 1) next
-      sub("^/system/" part, ""); sub("^/system", "")
+      if (part == "system") {
+        if (hasprod == 1 && p ~ /^\/system\/product\//) next
+        if (hasext == 1 && p ~ /^\/system\/system_ext\//) next
+        sub("^/system", "")
+      } else {
+        if (index(p, "/system/" part "/") != 1) next
+        sub("^/system/" part, "")
+      }
       if (p != "") print "rm \"" p "\""
     }' "$STRIP_LIST" > "$OUT/strip-$part.cmds"
     n=$(grep -c . "$OUT/strip-$part.cmds" 2>/dev/null || echo 0)
