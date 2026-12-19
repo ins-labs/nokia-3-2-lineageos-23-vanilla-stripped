@@ -12953,3 +12953,312 @@ APEXD-WATCH t=352 apexd.status=[activated] init.svc.apexd=[running] apex.all_rea
 [  353.466678][    T1] init: Sending SIGKILL to service 'odsign' (pid 1874) process group...
 [  353.484660][    T1] libprocessgroup: Removed cgroup /sys/fs/cgroup/system/uid_0/pid_1874
 [  353.499326][    T1] init: process with updatable components 'odsign' exited 4 times before boot completed
+[  358.353563][    T1] init: starting service 'odsign'...
+[  358.433176][    T1] init: ... started service 'odsign' has pid 1882
+[  358.540836][    T1] init: Service 'odsign' (pid 1882) exited with status 1
+[  358.556910][    T1] init: Sending SIGKILL to service 'odsign' (pid 1882) process group...
+[  358.575014][    T1] libprocessgroup: Removed cgroup /sys/fs/cgroup/system/uid_0/pid_1882
+[  358.589715][    T1] init: process with updatable components 'odsign' exited 4 times before boot completed
+APEXD-WATCH t=358 apexd.status=[activated] init.svc.apexd=[running] apex.all_ready=[]
+--- odsign by hand (verify)
+/vendor/etc/harness-dump.sh[113]: /apex/com.android.art/bin/odsign: inaccessible or not found
+rc=0
+--- odsign by hand (sign)
+/vendor/etc/harness-dump.sh[113]: /apex/com.android.art/bin/odsign: inaccessible or not found
+rc=0
+--- logcat, odsign tag only
+[  359.612150][  T269] logd: logdr: UID=0 GID=0 PID=1890 n tail=0 logMask=bf pid=0 start=0ns deadline=0ns
+--- logcat, apexd/keystore2 tags
+[  360.068405][  T269] logd: logdr: UID=0 GID=0 PID=1892 n tail=0 logMask=bf pid=0 start=0ns deadline=0ns
+--------- beginning of kernel
+01-01 00:00:16.949   110   110 I apexd   : Started. subcommand = --bootstrap
+--------- beginning of system
+01-01 00:02:04.977   971   971 I keystore2: system/security/keystore2/src/keystore2_main.rs:61 - Keystore2 is starting.
+01-01 00:02:04.982   971   971 I keystore2: system/security/keystore2/src/keystore2_main.rs:67 - Setting up sqlite logging for keystore2
+01-01 00:02:05.037   971   985 I keystore2: system/security/keystore2/src/maintenance.rs:277 - start monitoring 'apexd.status' property
+01-01 00:02:05.040   971   985 I keystore2: system/security/keystore2/src/maintenance.rs:282 - property 'apexd.status' is now 'Err(SystemPropertyAbsent)'
+01-01 00:02:05.040   971   985 I keystore2: system/security/keystore2/src/maintenance.rs:287 - await a change to 'apexd.status'...
+01-01 00:02:05.055   971   971 I keystore2: system/security/keystore2/src/keystore2_main.rs:105 - Starting thread pool now.
+01-01 00:02:05.066   971   986 I keystore2: system/security/keystore2/src/globals.rs:466 - monitoring for sys.boot_completed=1
+01-01 00:02:05.182   971   971 I keystore2: system/security/keystore2/src/globals.rs:281 - KeyMint device is current version (Some(400)) for security level: r#TRUSTED_ENVIRONMENT
+--------- beginning of main
+01-01 00:02:05.250   971   971 I keystore2: KeystoreCompatService::getKeyMintDevice(STRONGBOX)
+01-01 00:02:05.250   971   971 I keystore2: createMintDevice(STRONGBOX)
+01-01 00:02:05.259   971   971 I keystore2: failed to create compat KeyMint device for STRONGBOX
+01-01 00:02:05.371   971   971 I keystore2: system/security/keystore2/src/keystore2_main.rs:157 - Successfully registered Keystore 2.0 service.
+01-01 00:02:05.371   971   971 I keystore2: system/security/keystore2/src/keystore2_main.rs:159 - Joining thread pool now.
+01-01 00:02:05.434   971   987 I keystore2: system/security/keystore2/src/shared_secret_negotiation.rs:49 - Shared secret negotiation concluded successfully.
+01-01 00:02:05.441   971   987 I keystore2: KeystoreCompatService::getKeyMintDevice(STRONGBOX)
+01-01 00:02:05.441   971   987 I keystore2: createMintDevice(STRONGBOX)
+01-01 00:02:05.442   971   987 I keystore2: failed to create compat KeyMint device for STRONGBOX
+01-01 00:02:05.443   971   987 I keystore2: system/security/keystore2/src/shared_secret_negotiation.rs:287 - No StrongBox Keymint available, so no RoT transfer
+01-01 00:02:09.381   971   971 I keystore2: system/security/keystore2/src/audit_log.rs:39 - Not logging audit event for key with domain r#BLOB
+01-01 00:02:09.383   971   971 E keystore2: system/security/keystore2/src/error.rs:184 - system/security/keystore2/src/security_level.rs:680
+01-01 00:02:09.383   971   971 E keystore2: 
+01-01 00:02:09.383   971   971 E keystore2: Caused by:
+01-01 00:02:09.383   971   971 E keystore2:     0: system/security/keystore2/src/security_level.rs:674: While generating without a provided attestation key and params: [KeyParameter { tag: r#ALGORITHM, value: Algorithm(r#AES) }, KeyParameter { tag: r#KEY_SIZE, value: Integer(256) }, KeyParameter { tag: r#PURPOSE, value: KeyPurpose(r#ENCRYPT) }, KeyParameter { tag: r#PURPOSE, value: KeyPurpose(r#DECRYPT) }, KeyParameter { tag: r#BLOCK_MODE, value: BlockMode(r#GCM) }, KeyParameter { tag: r#PADDING, value: PaddingMode(r#NONE) }, KeyParameter { tag: r#MIN_MAC_LENGTH, value: Integer(128) }, KeyParameter { tag: r#NO_AUTH_REQUIRED, value: BoolValue(true) }, KeyParameter { tag: r#ROLLBACK_RESISTANCE, value: BoolValue(true) }, KeyParameter { tag: r#CREATION_DATETIME, value: DateTime(129366) }].
+01-01 00:02:09.383   971   971 E keystore2:     1: Error::Km(r#ROLLBACK_RESISTANCE_UNAVAILABLE)
+01-01 00:02:09.421   971   971 I keystore2: system/security/keystore2/src/audit_log.rs:39 - Not logging audit event for key with domain r#BLOB
+01-01 00:02:10.179   971   971 I keystore2: system/security/keystore2/src/maintenance.rs:621 - earlyBootEnded()
+01-01 00:02:10.185   971   971 I keystore2: system/security/keystore2/src/maintenance.rs:235 - In early_boot_ended.
+01-01 00:02:10.375   971   971 I keystore2: system/security/keystore2/src/globals.rs:82 - Touching Keystore 2.0 database for this first time since boot.
+01-01 00:02:10.376   971   971 I keystore2: system/security/keystore2/src/globals.rs:83 - Calling cleanup leftovers.
+01-01 00:02:10.386   971   971 I keystore2: system/security/keystore2/src/boot_level_keys.rs:62 - ro.keystore.boot_level_key.strategy not set, inferring from installed KM instances
+01-01 00:02:10.387   971   971 I keystore2: system/security/keystore2/src/boot_level_keys.rs:120 - In get_level_zero_key: security_level=r#SOFTWARE, deny_later_strategy=EarlyBootOnly
+01-01 00:02:10.437   971  1021 E keystore2: system/security/keystore2/src/keystore2_main.rs:69 - [SQLITE3] 17: statement aborts at 28: database schema has changed; [CREATE TABLE IF NOT EXISTS persistent.version (
+01-01 00:02:10.437   971  1021 E keystore2:                 id INTEGER PRIMARY KEY,
+01-01 00:02:10.437   971  1021 E keystore2:                 version INTEGER);]
+01-01 00:02:10.449   971  1021 I keystore2: system/security/keystore2/src/gc.rs:148 - skip GC as boot not completed
+01-01 00:02:10.458   971   971 I keystore2: system/security/keystore2/src/super_key.rs:318 - Starting boot level watcher.
+01-01 00:02:10.463   971   971 I keystore2: system/security/keystore2/src/maintenance.rs:214 - Call to earlyBootEnded succeeded for security level TRUSTED_ENVIRONMENT
+01-01 00:02:10.463   971  1022 I keystore2: system/security/keystore2/src/super_key.rs:350 - Read keystore.boot_level value BootLevel(30)
+01-01 00:02:10.466   971  1022 I keystore2: system/security/keystore2/src/super_key.rs:350 - Read keystore.boot_level value BootLevel(30)
+01-01 00:02:10.466   971   971 I keystore2: KeystoreCompatService::getKeyMintDevice(STRONGBOX)
+01-01 00:02:10.466   971   971 I keystore2: createMintDevice(STRONGBOX)
+01-01 00:02:10.467   971   971 I keystore2: failed to create compat KeyMint device for STRONGBOX
+01-01 00:02:10.467   971   971 I keystore2: system/security/keystore2/src/maintenance.rs:221 - Call to earlyBootEnded failed for StrongBox as it is not available
+01-01 00:02:10.719   971   985 I keystore2: system/security/keystore2/src/maintenance.rs:289 - await a change to 'apexd.status'...notified
+01-01 00:02:10.720   971   985 I keystore2: system/security/keystore2/src/maintenance.rs:282 - property 'apexd.status' is now 'Ok("")'
+01-01 00:02:10.720   971   985 I keystore2: system/security/keystore2/src/maintenance.rs:287 - await a change to 'apexd.status'...
+01-01 00:02:11.272  1024  1024 I apexd   : Started. subcommand = (null)
+01-01 00:02:11.360  1024  1024 I apexd   : Scanning /system/apex for pre-installed ApexFiles
+01-01 00:02:11.379  1024  1024 I apexd   : Found pre-installed APEX /system/apex/com.android.cellbroadcast.capex
+01-01 00:02:11.393  1024  1024 I apexd   : Found pre-installed APEX /system/apex/com.android.os.statsd.apex
+01-01 00:02:11.409  1024  1024 I apexd   : Found pre-installed APEX /system/apex/com.android.wifi.capex
+01-01 00:02:11.419  1024  1024 I apexd   : Found pre-installed APEX /system/apex/com.android.adbd.capex
+01-01 00:02:11.431  1024  1024 I apexd   : Found pre-installed APEX /system/apex/com.android.conscrypt.capex
+01-01 00:02:11.443  1024  1024 I apexd   : Found pre-installed APEX /system/apex/com.android.extservices.capex
+01-01 00:02:11.451  1024  1024 I apexd   : Found pre-installed APEX /system/apex/com.android.uprobestats.capex
+01-01 00:02:11.459  1024  1024 I apexd   : Found pre-installed APEX /system/apex/com.android.bt.capex
+01-01 00:02:11.468  1024  1024 I apexd   : Found pre-installed APEX /system/apex/com.android.runtime.apex
+01-01 00:02:11.477  1024  1024 I apexd   : Found pre-installed APEX /system/apex/com.android.crashrecovery.capex
+01-01 00:02:11.491  1024  1024 I apexd   : Found pre-installed APEX /system/apex/com.android.apex.cts.shim.apex
+01-01 00:02:11.567  1024  1024 I apexd   : Found pre-installed APEX /system/apex/com.android.virt.apex
+01-01 00:02:11.575  1024  1024 I apexd   : Found pre-installed APEX /system/apex/com.android.healthfitness.apex
+01-01 00:02:11.588  1024  1024 I apexd   : Found pre-installed APEX /system/apex/com.android.ondevicepersonalization.capex
+01-01 00:02:11.597  1024  1024 I apexd   : Found pre-installed APEX /system/apex/com.android.devicelock.apex
+01-01 00:02:11.611  1024  1024 I apexd   : Found pre-installed APEX /system/apex/com.android.media.swcodec.capex
+01-01 00:02:11.620  1024  1024 I apexd   : Found pre-installed APEX /system/apex/com.android.art.capex
+01-01 00:02:11.633  1024  1024 I apexd   : Found pre-installed APEX /system/apex/com.android.scheduling.capex
+01-01 00:02:11.641  1024  1024 I apexd   : Found pre-installed APEX /system/apex/com.android.neuralnetworks.capex
+01-01 00:02:11.650  1024  1024 I apexd   : Found pre-installed APEX /system/apex/com.android.uwb.capex
+01-01 00:02:11.657  1024  1024 I apexd   : Found pre-installed APEX /system/apex/com.android.permission.capex
+01-01 00:02:11.665  1024  1024 I apexd   : Found pre-installed APEX /system/apex/com.android.mediaprovider.capex
+01-01 00:02:11.672  1024  1024 I apexd   : Found pre-installed APEX /system/apex/com.android.tethering.capex
+01-01 00:02:11.680  1024  1024 I apexd   : Found pre-installed APEX /system/apex/com.android.configinfrastructure.capex
+01-01 00:02:11.688  1024  1024 I apexd   : Found pre-installed APEX /system/apex/com.android.rkpd.apex
+01-01 00:02:11.695  1024  1024 I apexd   : Found pre-installed APEX /system/apex/com.android.resolv.capex
+01-01 00:02:11.706  1024  1024 I apexd   : Found pre-installed APEX /system/apex/com.android.media.capex
+01-01 00:02:11.716  1024  1024 I apexd   : Found pre-installed APEX /system/apex/com.android.profiling.capex
+01-01 00:02:11.724  1024  1024 I apexd   : Found pre-installed APEX /system/apex/com.android.telephonycore.capex
+01-01 00:02:11.732  1024  1024 I apexd   : Found pre-installed APEX /system/apex/com.android.ipsec.capex
+01-01 00:02:11.738  1024  1024 I apexd   : Found pre-installed APEX /system/apex/com.android.nfcservices.capex
+01-01 00:02:11.748  1024  1024 I apexd   : Found pre-installed APEX /system/apex/com.android.adservices.capex
+01-01 00:02:11.768  1024  1024 I apexd   : Found pre-installed APEX /system/apex/com.android.i18n.apex
+01-01 00:02:11.784  1024  1024 I apexd   : Found pre-installed APEX /system/apex/com.android.appsearch.capex
+01-01 00:02:11.806  1024  1024 I apexd   : Found pre-installed APEX /system/apex/com.android.tzdata.apex
+01-01 00:02:11.827  1024  1024 I apexd   : Found pre-installed APEX /system/apex/com.android.sdkext.apex
+01-01 00:02:11.836  1024  1024 I apexd   : Scanning /system_ext/apex for pre-installed ApexFiles
+01-01 00:02:11.837  1024  1024 I apexd   : Found pre-installed APEX /system_ext/apex/com.android.vndk.v29.apex
+01-01 00:02:11.853  1024  1024 I apexd   : Found pre-installed APEX /system_ext/apex/com.android.compos.apex
+01-01 00:02:11.860  1024  1024 I apexd   : Found pre-installed APEX /system_ext/apex/com.android.vndk.v31.apex
+01-01 00:02:11.867  1024  1024 I apexd   : Found pre-installed APEX /system_ext/apex/com.android.vndk.v34.apex
+01-01 00:02:11.875  1024  1024 I apexd   : Found pre-installed APEX /system_ext/apex/com.android.vndk.v33.apex
+01-01 00:02:11.908  1024  1024 I apexd   : Found pre-installed APEX /system_ext/apex/com.android.vndk.v30.apex
+01-01 00:02:11.957  1024  1024 I apexd   : Found pre-installed APEX /system_ext/apex/com.android.vndk.v28.apex
+01-01 00:02:11.972  1024  1024 I apexd   : Found pre-installed APEX /system_ext/apex/com.android.vndk.v32.apex
+01-01 00:02:11.993  1024  1024 I apexd   : Scanning /product/apex for pre-installed ApexFiles
+01-01 00:02:12.009  1024  1024 W apexd   : /product/apex does not exist. Skipping
+01-01 00:02:12.016  1024  1024 I apexd   : Scanning /vendor/apex for pre-installed ApexFiles
+01-01 00:02:12.033  1024  1024 I apexd   : Found pre-installed APEX /vendor/apex/com.android.hardware.gatekeeper.nonsecure.apex
+01-01 00:02:12.057  1024  1024 I apexd   : Found pre-installed APEX /vendor/apex/com.android.hardware.power.apex
+01-01 00:02:12.079  1024  1024 I apexd   : Found pre-installed APEX /vendor/apex/com.android.hardware.graphics.composer.drm_hwcomposer_upstream.apex
+01-01 00:02:12.103  1024  1024 I apexd   : Found pre-installed APEX /vendor/apex/com.android.hardware.boot.grub.apex
+01-01 00:02:12.126  1024  1024 I apexd   : Found pre-installed APEX /vendor/apex/com.google.cf.health.apex
+01-01 00:02:12.159  1024  1024 I apexd   : Found pre-installed APEX /vendor/apex/com.android.hardware.drm.clearkey.apex
+01-01 00:02:12.185  1024  1024 I apexd   : Found pre-installed APEX /vendor/apex/com.android.hardware.sensors.apex
+01-01 00:02:12.189  1024  1024 I apexd   : Found pre-installed APEX /vendor/apex/org.lineageos.device.gralloc.minigbm_upstream.apex
+01-01 00:02:12.246  1024  1024 I apexd   : Found pre-installed APEX /vendor/apex/com.android.hardware.wpa_supplicant.mainline_common.apex
+01-01 00:02:12.274  1024  1024 I apexd   : Found pre-installed APEX /vendor/apex/com.android.hardware.memtrack.apex
+01-01 00:02:12.302  1024  1024 I apexd   : Found pre-installed APEX /vendor/apex/com.android.hardware.audio.apex
+01-01 00:02:12.335  1024  1024 I apexd   : Found pre-installed APEX /vendor/apex/com.android.hardware.cas.apex
+01-01 00:02:12.379  1024  1024 I apexd   : Scanning /odm/apex for pre-installed ApexFiles
+01-01 00:02:12.415  1024  1024 W apexd   : /odm/apex does not exist. Skipping
+01-01 00:02:12.990  1024  1024 I apexd   : Populating APEX database from mounts...
+01-01 00:02:13.018  1024  1024 I apexd   : 0 packages restored.
+01-01 00:02:13.037  1024  1024 I apexd   : Marking APEXd as starting
+01-01 00:02:12.936   971   985 I keystore2: system/security/keystore2/src/maintenance.rs:289 - await a change to 'apexd.status'...notified
+01-01 00:02:12.937   971   985 I keystore2: system/security/keystore2/src/maintenance.rs:282 - property 'apexd.status' is now 'Ok("starting")'
+01-01 00:02:12.937   971   985 I keystore2: system/security/keystore2/src/maintenance.rs:287 - await a change to 'apexd.status'...
+01-01 00:02:13.059  1024  1024 I apexd   : No sessions to revert/activate.
+01-01 00:02:13.068  1024  1024 I apexd   : Scanning /data/apex/active for data ApexFiles
+01-01 00:02:13.079  1024  1024 I apexd   : Processing compressed APEX /system/apex/com.android.appsearch.capex
+01-01 00:02:13.089  1024  1024 I apexd   : Decompressing/system/apex/com.android.appsearch.capex to /data/apex/decompressed/com.android.appsearch@361099999.decompressed.apex
+01-01 00:02:14.197  1024  1024 I apexd   : Processing compressed APEX /system/apex/com.android.nfcservices.capex
+01-01 00:02:14.206  1024  1024 I apexd   : Decompressing/system/apex/com.android.nfcservices.capex to /data/apex/decompressed/com.android.nfcservices@361099999.decompressed.apex
+01-01 00:02:15.863  1024  1024 I apexd   : Processing compressed APEX /system/apex/com.android.ipsec.capex
+01-01 00:02:15.873  1024  1024 I apexd   : Decompressing/system/apex/com.android.ipsec.capex to /data/apex/decompressed/com.android.ipsec@361099999.decompressed.apex
+01-01 00:02:16.062  1024  1024 I apexd   : Processing compressed APEX /system/apex/com.android.resolv.capex
+01-01 00:02:16.071  1024  1024 I apexd   : Decompressing/system/apex/com.android.resolv.capex to /data/apex/decompressed/com.android.resolv@361099999.decompressed.apex
+01-01 00:02:16.968  1024  1024 I apexd   : Processing compressed APEX /system/apex/com.android.configinfrastructure.capex
+01-01 00:02:16.977  1024  1024 I apexd   : Decompressing/system/apex/com.android.configinfrastructure.capex to /data/apex/decompressed/com.android.configinfrastructure@361099999.decompressed.apex
+01-01 00:02:17.953  1024  1024 I apexd   : Processing compressed APEX /system/apex/com.android.mediaprovider.capex
+01-01 00:02:17.963  1024  1024 I apexd   : Decompressing/system/apex/com.android.mediaprovider.capex to /data/apex/decompressed/com.android.mediaprovider@361099999.decompressed.apex
+01-01 00:02:23.924  1024  1024 I apexd   : Processing compressed APEX /system/apex/com.android.telephonycore.capex
+01-01 00:02:23.933  1024  1024 I apexd   : Decompressing/system/apex/com.android.telephonycore.capex to /data/apex/decompressed/com.android.telephonycore@361099999.decompressed.apex
+01-01 00:02:24.080  1024  1024 I apexd   : Processing compressed APEX /system/apex/com.android.extservices.capex
+01-01 00:02:24.098  1024  1024 I apexd   : Decompressing/system/apex/com.android.extservices.capex to /data/apex/decompressed/com.android.extservices@361099999.decompressed.apex
+01-01 00:02:28.720  1024  1024 I apexd   : Processing compressed APEX /system/apex/com.android.neuralnetworks.capex
+01-01 00:02:28.728  1024  1024 I apexd   : Decompressing/system/apex/com.android.neuralnetworks.capex to /data/apex/decompressed/com.android.neuralnetworks@361099999.decompressed.apex
+01-01 00:02:30.197  1024  1024 I apexd   : Processing compressed APEX /system/apex/com.android.ondevicepersonalization.capex
+01-01 00:02:30.207  1024  1024 I apexd   : Decompressing/system/apex/com.android.ondevicepersonalization.capex to /data/apex/decompressed/com.android.ondevicepersonalization@361099999.decompressed.apex
+01-01 00:02:33.022  1024  1024 I apexd   : Processing compressed APEX /system/apex/com.android.uwb.capex
+01-01 00:02:33.039  1024  1024 I apexd   : Decompressing/system/apex/com.android.uwb.capex to /data/apex/decompressed/com.android.uwb@361099999.decompressed.apex
+01-01 00:02:34.327  1024  1024 I apexd   : Processing compressed APEX /system/apex/com.android.adbd.capex
+01-01 00:02:34.336  1024  1024 I apexd   : Decompressing/system/apex/com.android.adbd.capex to /data/apex/decompressed/com.android.adbd@361099999.decompressed.apex
+01-01 00:02:36.364  1024  1024 I apexd   : Processing compressed APEX /system/apex/com.android.uprobestats.capex
+01-01 00:02:36.372  1024  1024 I apexd   : Decompressing/system/apex/com.android.uprobestats.capex to /data/apex/decompressed/com.android.uprobestats@361099999.decompressed.apex
+01-01 00:02:37.107  1024  1024 I apexd   : Processing compressed APEX /system/apex/com.android.permission.capex
+01-01 00:02:37.115  1024  1024 I apexd   : Decompressing/system/apex/com.android.permission.capex to /data/apex/decompressed/com.android.permission@361099999.decompressed.apex
+01-01 00:02:42.040  1024  1024 I apexd   : Processing compressed APEX /system/apex/com.android.media.swcodec.capex
+01-01 00:02:42.050  1024  1024 I apexd   : Decompressing/system/apex/com.android.media.swcodec.capex to /data/apex/decompressed/com.android.media.swcodec@361099999.decompressed.apex
+01-01 00:02:47.761  1024  1024 I apexd   : Processing compressed APEX /system/apex/com.android.adservices.capex
+01-01 00:02:47.786  1024  1024 I apexd   : Decompressing/system/apex/com.android.adservices.capex to /data/apex/decompressed/com.android.adservices@361099999.decompressed.apex
+01-01 00:02:51.793  1024  1024 I apexd   : Processing compressed APEX /system/apex/com.android.profiling.capex
+01-01 00:02:51.803  1024  1024 I apexd   : Decompressing/system/apex/com.android.profiling.capex to /data/apex/decompressed/com.android.profiling@361099999.decompressed.apex
+01-01 00:02:52.150  1024  1024 I apexd   : Processing compressed APEX /system/apex/com.android.bt.capex
+01-01 00:02:52.160  1024  1024 I apexd   : Decompressing/system/apex/com.android.bt.capex to /data/apex/decompressed/com.android.bt@361099999.decompressed.apex
+01-01 00:02:56.013  1024  1024 I apexd   : Processing compressed APEX /system/apex/com.android.crashrecovery.capex
+01-01 00:02:56.022  1024  1024 I apexd   : Decompressing/system/apex/com.android.crashrecovery.capex to /data/apex/decompressed/com.android.crashrecovery@361099999.decompressed.apex
+01-01 00:02:56.128  1024  1024 I apexd   : Processing compressed APEX /system/apex/com.android.scheduling.capex
+01-01 00:02:56.138  1024  1024 I apexd   : Decompressing/system/apex/com.android.scheduling.capex to /data/apex/decompressed/com.android.scheduling@361099999.decompressed.apex
+01-01 00:02:56.290  1024  1024 I apexd   : Processing compressed APEX /system/apex/com.android.conscrypt.capex
+01-01 00:02:56.308  1024  1024 I apexd   : Decompressing/system/apex/com.android.conscrypt.capex to /data/apex/decompressed/com.android.conscrypt@361099999.decompressed.apex
+01-01 00:02:57.881  1024  1024 I apexd   : Processing compressed APEX /system/apex/com.android.art.capex
+01-01 00:02:57.891  1024  1024 I apexd   : Decompressing/system/apex/com.android.art.capex to /data/apex/decompressed/com.android.art@361099999.decompressed.apex
+01-01 00:03:09.923  1024  1024 I apexd   : Processing compressed APEX /system/apex/com.android.tethering.capex
+01-01 00:03:09.924  1024  1024 I apexd   : Decompressing/system/apex/com.android.tethering.capex to /data/apex/decompressed/com.android.tethering@361099999.decompressed.apex
+01-01 00:03:19.848  1024  1024 I apexd   : Processing compressed APEX /system/apex/com.android.cellbroadcast.capex
+01-01 00:03:19.859  1024  1024 I apexd   : Decompressing/system/apex/com.android.cellbroadcast.capex to /data/apex/decompressed/com.android.cellbroadcast@361099999.decompressed.apex
+01-01 00:03:25.147  1024  1024 I apexd   : Processing compressed APEX /system/apex/com.android.media.capex
+01-01 00:03:25.157  1024  1024 I apexd   : Decompressing/system/apex/com.android.media.capex to /data/apex/decompressed/com.android.media@361099999.decompressed.apex
+01-01 00:03:26.739  1024  1024 I apexd   : Processing compressed APEX /system/apex/com.android.wifi.capex
+01-01 00:03:26.749  1024  1024 I apexd   : Decompressing/system/apex/com.android.wifi.capex to /data/apex/decompressed/com.android.wifi@361099999.decompressed.apex
+01-01 00:03:31.102  1024  1024 I apexd   : Activated 56 packages.
+01-01 00:03:31.135  1024  1024 I apexd   : OnStart done, duration=78087
+01-01 00:03:31.196  1024  1024 I apexd   : Marking APEXd as activated
+01-01 00:03:31.129   971   985 I keystore2: system/security/keystore2/src/maintenance.rs:289 - await a change to 'apexd.status'...notified
+01-01 00:03:31.137   971   985 I keystore2: system/security/keystore2/src/maintenance.rs:282 - property 'apexd.status' is now 'Ok("activated")'
+01-01 00:03:31.335  1428  1428 I apexd   : getActivePackages received by ApexService
+01-01 00:03:31.583   971   985 I keystore2: system/security/keystore2/src/maintenance.rs:326 - apex modules += com.android.adbd version 361099999
+01-01 00:03:31.585   971   985 I keystore2: system/security/keystore2/src/maintenance.rs:326 - apex modules += com.android.adservices version 361099999
+01-01 00:03:31.586   971   985 I keystore2: system/security/keystore2/src/maintenance.rs:326 - apex modules += com.android.apex.cts.shim version 1
+01-01 00:03:31.586   971   985 I keystore2: system/security/keystore2/src/maintenance.rs:326 - apex modules += com.android.appsearch version 361099999
+01-01 00:03:31.587   971   985 I keystore2: system/security/keystore2/src/maintenance.rs:326 - apex modules += com.android.art version 361099999
+01-01 00:03:31.588   971   985 I keystore2: system/security/keystore2/src/maintenance.rs:326 - apex modules += com.android.bt version 361099999
+01-01 00:03:31.589   971   985 I keystore2: system/security/keystore2/src/maintenance.rs:326 - apex modules += com.android.cellbroadcast version 361099999
+01-01 00:03:31.589   971   985 I keystore2: system/security/keystore2/src/maintenance.rs:326 - apex modules += com.android.compos version 3
+01-01 00:03:31.589   971   985 I keystore2: system/security/keystore2/src/maintenance.rs:326 - apex modules += com.android.configinfrastructure version 361099999
+01-01 00:03:31.589   971   985 I keystore2: system/security/keystore2/src/maintenance.rs:326 - apex modules += com.android.conscrypt version 361099999
+01-01 00:03:31.590   971   985 I keystore2: system/security/keystore2/src/maintenance.rs:326 - apex modules += com.android.crashrecovery version 361099999
+01-01 00:03:31.590   971   985 I keystore2: system/security/keystore2/src/maintenance.rs:326 - apex modules += com.android.devicelock version 1
+01-01 00:03:31.590   971   985 I keystore2: system/security/keystore2/src/maintenance.rs:326 - apex modules += com.android.extservices version 361099999
+01-01 00:03:31.590   971   985 I keystore2: system/security/keystore2/src/maintenance.rs:326 - apex modules += com.android.hardware.audio version 1
+01-01 00:03:31.590   971   985 I keystore2: system/security/keystore2/src/maintenance.rs:326 - apex modules += com.android.hardware.boot version 1
+01-01 00:03:31.590   971   985 I keystore2: system/security/keystore2/src/maintenance.rs:326 - apex modules += com.android.hardware.cas version 1
+01-01 00:03:31.590   971   985 I keystore2: system/security/keystore2/src/maintenance.rs:326 - apex modules += com.android.hardware.drm.clearkey version 1
+01-01 00:03:31.590   971   985 I keystore2: system/security/keystore2/src/maintenance.rs:326 - apex modules += com.android.hardware.gatekeeper version 1
+01-01 00:03:31.590   971   985 I keystore2: system/security/keystore2/src/maintenance.rs:326 - apex modules += com.android.hardware.graphics.composer version 1
+01-01 00:03:31.590   971   985 I keystore2: system/security/keystore2/src/maintenance.rs:326 - apex modules += com.android.hardware.memtrack version 1
+--- fs-verity (dmesg)
+[    4.104343] init: AVB is not enabled, skip verity setup for '/metadata'
+[    4.379625] init: AVB is not enabled, skip verity setup for '/system'
+[    4.481586] init: AVB is not enabled, skip verity setup for '/odm'
+[    4.519537] init: AVB is not enabled, skip verity setup for '/system_dlkm'
+[    4.556617] init: AVB is not enabled, skip verity setup for '/vendor'
+[    5.199430] init: AVB is not enabled, skip verity setup for '/vendor_dlkm'
+[  128.191486] init: [libfs_mgr] Enabling ext4 verity on /dev/block/vdb
+[  209.252505] device-mapper: verity: sha256 using shash "sha256-ce" (multibuffer)
+[  209.556762] device-mapper: verity: sha256 using shash "sha256-ce" (multibuffer)
+[  209.636585] device-mapper: verity: sha256 using shash "sha256-ce" (multibuffer)
+[  209.680655] device-mapper: verity: sha256 using shash "sha256-ce" (multibuffer)
+[  209.773061] device-mapper: verity: sha256 using shash "sha256-ce" (multibuffer)
+[  209.797605] device-mapper: verity: sha256 using shash "sha256-ce" (multibuffer)
+[  209.804138] device-mapper: verity: sha256 using shash "sha256-ce" (multibuffer)
+[  209.810451] device-mapper: verity: sha256 using shash "sha256-ce" (multibuffer)
+[  209.872732] device-mapper: verity: sha256 using shash "sha256-ce" (multibuffer)
+[  209.876481] device-mapper: verity: sha256 using shash "sha256-ce" (multibuffer)
+[  209.878288] device-mapper: verity: sha256 using shash "sha256-ce" (multibuffer)
+[  209.886007] device-mapper: verity: sha256 using shash "sha256-ce" (multibuffer)
+[  209.940887] device-mapper: verity: sha256 using shash "sha256-ce" (multibuffer)
+[  209.996818] device-mapper: verity: sha256 using shash "sha256-ce" (multibuffer)
+[  210.078639] device-mapper: verity: sha256 using shash "sha256-ce" (multibuffer)
+[  210.387647] device-mapper: verity: sha256 using shash "sha256-ce" (multibuffer)
+[  210.446597] device-mapper: verity: sha256 using shash "sha256-ce" (multibuffer)
+[  210.469066] device-mapper: verity: sha256 using shash "sha256-ce" (multibuffer)
+[  210.532675] device-mapper: verity: sha256 using shash "sha256-ce" (multibuffer)
+[  210.582498] device-mapper: verity: sha256 using shash "sha256-ce" (multibuffer)
+[  210.631267] device-mapper: verity: sha256 using shash "sha256-ce" (multibuffer)
+[  210.631287] device-mapper: verity: sha256 using shash "sha256-ce" (multibuffer)
+[  210.633246] device-mapper: verity: sha256 using shash "sha256-ce" (multibuffer)
+[  210.649696] device-mapper: verity: sha256 using shash "sha256-ce" (multibuffer)
+[  210.919971] device-mapper: verity: sha256 using shash "sha256-ce" (multibuffer)
+[  210.969007] device-mapper: verity: sha256 using shash "sha256-ce" (multibuffer)
+--- fs-verity (logcat)
+[  363.099226][  T269] logd: logdr: UID=0 GID=0 PID=1901 n tail=0 logMask=bf pid=0 start=0ns deadline=0ns
+01-01 00:00:04.104     1     1 I init    : AVB is not enabled, skip verity setup for '/metadata'
+01-01 00:00:04.379     1     1 I init    : AVB is not enabled, skip verity setup for '/system'
+01-01 00:00:04.481     1     1 I init    : AVB is not enabled, skip verity setup for '/odm'
+01-01 00:00:04.519     1     1 I init    : AVB is not enabled, skip verity setup for '/system_dlkm'
+01-01 00:00:04.556     1     1 I init    : AVB is not enabled, skip verity setup for '/vendor'
+01-01 00:00:05.199     1     1 I init    : AVB is not enabled, skip verity setup for '/vendor_dlkm'
+[  363.399330][    T1] init: starting service 'odsign'...
+[  363.463162][    T1] init: ... started service 'odsign' has pid 1905
+[  363.544197][    T1] init: Service 'odsign' (pid 1905) exited with status 1
+[  363.556490][    T1] init: Sending SIGKILL to service 'odsign' (pid 1905) process group...
+[  363.567559][    T1] libprocessgroup: Removed cgroup /sys/fs/cgroup/system/uid_0/pid_1905
+[  363.574771][    T1] init: process with updatable components 'odsign' exited 4 times before boot completed
+APEXD-WATCH t=364 apexd.status=[activated] init.svc.apexd=[running] apex.all_ready=[]
+01-01 00:02:08.191     1     1 I init    : [libfs_mgr] Enabling ext4 verity on /dev/block/vdb
+01-01 00:03:29.252  1330  1330 I device-mapper: verity: sha256 using shash "sha256-ce" (multibuffer)
+01-01 00:03:29.556  1291  1291 I device-mapper: verity: sha256 using shash "sha256-ce" (multibuffer)
+01-01 00:03:29.636  1296  1296 I device-mapper: verity: sha256 using shash "sha256-ce" (multibuffer)
+01-01 00:03:29.680  1295  1295 I device-mapper: verity: sha256 using shash "sha256-ce" (multibuffer)
+01-01 00:03:29.773  1303  1303 I device-mapper: verity: sha256 using shash "sha256-ce" (multibuffer)
+01-01 00:03:29.797  1301  1301 I device-mapper: verity: sha256 using shash "sha256-ce" (multibuffer)
+01-01 00:03:29.804  1298  1298 I device-mapper: verity: sha256 using shash "sha256-ce" (multibuffer)
+01-01 00:03:29.810  1300  1300 I device-mapper: verity: sha256 using shash "sha256-ce" (multibuffer)
+01-01 00:03:29.872  1302  1302 I device-mapper: verity: sha256 using shash "sha256-ce" (multibuffer)
+01-01 00:03:29.876  1305  1305 I device-mapper: verity: sha256 using shash "sha256-ce" (multibuffer)
+01-01 00:03:29.878  1304  1304 I device-mapper: verity: sha256 using shash "sha256-ce" (multibuffer)
+01-01 00:03:29.886  1308  1308 I device-mapper: verity: sha256 using shash "sha256-ce" (multibuffer)
+01-01 00:03:29.940  1309  1309 I device-mapper: verity: sha256 using shash "sha256-ce" (multibuffer)
+01-01 00:03:29.996  1312  1312 I device-mapper: verity: sha256 using shash "sha256-ce" (multibuffer)
+01-01 00:03:30.078  1314  1314 I device-mapper: verity: sha256 using shash "sha256-ce" (multibuffer)
+01-01 00:03:30.387  1310  1310 I device-mapper: verity: sha256 using shash "sha256-ce" (multibuffer)
+01-01 00:03:30.446  1316  1316 I device-mapper: verity: sha256 using shash "sha256-ce" (multibuffer)
+01-01 00:03:30.469  1313  1313 I device-mapper: verity: sha256 using shash "sha256-ce" (multibuffer)
+01-01 00:03:30.532  1306  1306 I device-mapper: verity: sha256 using shash "sha256-ce" (multibuffer)
+01-01 00:03:30.582  1329  1329 I device-mapper: verity: sha256 using shash "sha256-ce" (multibuffer)
+01-01 00:03:30.631  1320  1320 I device-mapper: verity: sha256 using shash "sha256-ce" (multibuffer)
+01-01 00:03:30.631  1315  1315 I device-mapper: verity: sha256 using shash "sha256-ce" (multibuffer)
+01-01 00:03:30.633  1323  1323 I device-mapper: verity: sha256 using shash "sha256-ce" (multibuffer)
+01-01 00:03:30.649  1328  1328 I device-mapper: verity: sha256 using shash "sha256-ce" (multibuffer)
+01-01 00:03:30.919  1331  1331 I device-mapper: verity: sha256 using shash "sha256-ce" (multibuffer)
+01-01 00:03:30.969  1333  1333 I device-mapper: verity: sha256 using shash "sha256-ce" (multibuffer)
+--- logcat filtered
+[  367.577218][  T269] logd: logdr: UID=0 GID=0 PID=1915 n tail=0 logMask=bf pid=0 start=0ns deadline=0ns
+[  368.427164][    T1] init: starting service 'odsign'...
+[  368.480690][    T1] init: ... started service 'odsign' has pid 1920
+[  368.563023][    T1] init: Service 'odsign' (pid 1920) exited with status 1
+[  368.570336][    T1] init: Sending SIGKILL to service 'odsign' (pid 1920) process group...
+[  368.580207][    T1] libprocessgroup: Removed cgroup /sys/fs/cgroup/system/uid_0/pid_1920
+[  368.587181][    T1] init: process with updatable components 'odsign' exited 4 times before boot completed
+APEXD-WATCH t=370 apexd.status=[activated] init.svc.apexd=[running] apex.all_ready=[]
+[  373.449230][    T1] init: starting service 'odsign'...
+[  373.511705][    T1] init: ... started service 'odsign' has pid 1930
+[  373.581510][    T1] init: Service 'odsign' (pid 1930) exited with status 1
+[  373.588543][    T1] init: Sending SIGKILL to service 'odsign' (pid 1930) process group...
+[  373.597048][    T1] libprocessgroup: Removed cgroup /sys/fs/cgroup/system/uid_0/pid_1930
+[  373.605373][    T1] init: process with updatable components 'odsign' exited 4 times before boot completed
+APEXD-WATCH t=376 apexd.status=[activated] init.svc.apexd=[running] apex.all_ready=[]
