@@ -193,6 +193,26 @@ wait_for_boot() { # outdir timeout_seconds [label]
   done
 }
 
+wait_for_adb() { # outdir timeout_seconds [label]
+  local out=$1 timeout=$2 label=${3:-adb} start now state
+  start=$(date +%s)
+  # boot_completed is the guest's word; an adb *device* (not "offline", not "unauthorized")
+  # is a different fact and arrives later. Run 50506589377 passed the boot gate on serial
+  # evidence and then died six seconds later on `adb: device offline`, so wait for the
+  # transport to actually carry a device before the pass touches it.
+  while :; do
+    adb_pick_serial >/dev/null
+    state=$(adb devices 2>/dev/null | awk 'NR>1 && $2=="device"{print "device"; exit}')
+    if [ "$state" = device ]; then
+      milestone "$out" "${label}-online" "after $(( $(date +%s) - start ))s"
+      return 0
+    fi
+    now=$(date +%s)
+    [ $((now - start)) -lt "$timeout" ] || { milestone "$out" "${label}-unavailable" "no adb device after ${timeout}s"; return 1; }
+    sleep "${BOOT_POLL_SECONDS:-20}"
+  done
+}
+
 FB_SERIAL=""
 
 fb_detect() {

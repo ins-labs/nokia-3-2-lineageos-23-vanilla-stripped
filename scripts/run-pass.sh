@@ -75,12 +75,18 @@ if [ "$MODE" != probe ]; then
 fi
 
 if [ "$MODE" != probe ]; then
+  # The gate above accepts the guest's own boot_completed; adb is a separate fact that can
+  # arrive minutes later (or, on this ROM, never as shell - see wait_for_adb). Never let a
+  # missing adb kill the pass: say so and carry on with what can be read.
+  wait_for_adb "$OUT" "${STAGE_ADB_WAIT:-180}" adb || log "warning: adb has no device; props and adb-driven steps will be skipped"
   adb_ shell getprop > "$OUT/vm-props.txt" 2>/dev/null || true
-  VM_RELEASE=$(adb_ shell getprop ro.build.version.release | tr -d '\r')
-  VM_SDK=$(adb_ shell getprop ro.build.version.sdk | tr -d '\r')
-  VM_LINEAGE=$(adb_ shell getprop ro.lineage.build.version | tr -d '\r')
-  log "base VM: Android $VM_RELEASE (sdk $VM_SDK), LineageOS $VM_LINEAGE"
-  [ "$VM_RELEASE" = "$VM_ANDROID_RELEASE" ] || die "VM Android $VM_RELEASE != pinned $VM_ANDROID_RELEASE"
+  VM_RELEASE=$(adb_ shell getprop ro.build.version.release 2>/dev/null | tr -d '\r' || true)
+  VM_SDK=$(adb_ shell getprop ro.build.version.sdk 2>/dev/null | tr -d '\r' || true)
+  VM_LINEAGE=$(adb_ shell getprop ro.lineage.build.version 2>/dev/null | tr -d '\r' || true)
+  log "base VM: Android ${VM_RELEASE:-unknown} (sdk ${VM_SDK:-unknown}), LineageOS ${VM_LINEAGE:-unknown}"
+  if [ -n "${VM_RELEASE:-}" ] && [ "$VM_RELEASE" != "$VM_ANDROID_RELEASE" ]; then
+    die "VM Android $VM_RELEASE != pinned $VM_ANDROID_RELEASE"
+  fi
 fi
 
 # /data is where every second boot has died. The VM's own ROM initialises it with metadata
