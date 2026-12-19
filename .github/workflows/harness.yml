@@ -35,6 +35,11 @@ on:
       live_url:
         description: "log receiver URL for live guest-console lines (empty = no live post)"
         default: ""
+      userdata_mode:
+        description: "keep = leave the userdata the base boot formatted and initialised; format = make a fresh ext4 userdata host-side; erase = zero it (this is what broke init_user0)"
+        type: choice
+        options: [keep, format, erase]
+        default: keep
 
 permissions:
   contents: read
@@ -186,6 +191,7 @@ jobs:
           QEMU_MACHINE: ${{ inputs.qemu_machine }}
           QEMU_CPU: ${{ inputs.qemu_cpu }}
           QEMU_MEM: ${{ inputs.qemu_mem }}
+          USERDATA_MODE: ${{ inputs.userdata_mode }}
         run: |
           set -euo pipefail
           if [ "${{ matrix.variant }}" = control ]; then IMG=/mnt/romtest/base.img; else IMG=/mnt/romtest/stripped.img; fi

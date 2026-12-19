@@ -106,13 +106,37 @@ adb_ reboot fastboot || true
 wait_for_fastboot "$STAGE_FASTBOOT" || die "never reached fastbootd within ${STAGE_FASTBOOT}s after adb reboot fastboot"
 milestone "$OUT" fastbootd-up
 
-# userdata in this VM is a blank disk created fresh for every pass (vdb.qcow2), so Android
-# formats it on first boot. `fastboot -w` is not used: it shells out to make_f2fs, and the
-# Debian build of that tool rejects the arguments fastboot passes, failing with
-# "make_f2fs failed with status 1 / Cannot generate image for userdata".
-milestone "$OUT" erase-userdata "budget ${STAGE_WIPE}s"
-timeout "$STAGE_WIPE" fastboot -s "tcp:$FB_PORT" erase userdata \
-  || log "erase userdata: not present, the disk is already blank"
+# userdata is vdb.qcow2, a blank 8 GiB disk created fresh for every pass, and the base boot
+# already formats and initialises it: by the time the base VM reaches boot_completed, /data
+# is a working, encrypted ext4 that the same ROM mounts without help.
+#
+# Erasing it is what broke the second boot. With the partition wiped, fs_mgr formats it and
+# then fails at "Encryption failed" / "Only one encryptable/encrypted partition supported",
+# so `vdc cryptfs init_user0` dies, init reboots into recovery with --prompt_and_wipe_data,
+# and recovery writes a fresh boot-recovery BCB (which is the "recovery: Clearing BCB" we
+# kept mistaking for a stale boot command). Keeping the base boot's /data skips that path
+# entirely. `fastboot -w` is not an option either: it shells out to make_f2fs and the Debian
+# build rejects the arguments fastboot passes.
+case "${USERDATA_MODE:-keep}" in
+  keep)
+    log "userdata: keeping the disk the base boot formatted and initialised"
+    fb getvar partition-size:userdata 2>&1 | tail -2 || true
+    milestone "$OUT" userdata-kept
+    ;;
+  format)
+    milestone "$OUT" format-userdata "budget ${STAGE_WIPE}s"
+    timeout "$STAGE_WIPE" fastboot -s "tcp:$FB_PORT" format:ext4 userdata \
+      || log "format:ext4 userdata failed"
+    ;;
+  erase)
+    milestone "$OUT" erase-userdata "budget ${STAGE_WIPE}s"
+    timeout "$STAGE_WIPE" fastboot -s "tcp:$FB_PORT" erase userdata \
+      || log "erase userdata: not present, the disk is already blank"
+    ;;
+  *)
+    die "unknown USERDATA_MODE '$USERDATA_MODE' (keep, format or erase)"
+    ;;
+esac
 for p in product product_a product_b system_ext system_ext_a system_ext_b; do
   fb delete-logical-partition "$p" >/dev/null || log "delete-logical-partition $p: not present"
 done
