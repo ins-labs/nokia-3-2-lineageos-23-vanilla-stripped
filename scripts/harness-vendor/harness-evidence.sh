@@ -37,6 +37,19 @@ dump() { # label
   echo "--- libstatspull"
   ls -l /apex/com.android.os.statsd/lib64/libstatspull.so /system/lib64/libstatspull.so 2>&1
   ls -l /apex/com.android.os.statsd/lib64 2>&1 | head -25
+  # Absent from the image, or present but not reachable from a /system/bin binary's linker
+  # namespace? Those are different problems with different fixes, so settle which it is.
+  echo "--- find libstatspull (scoped to the filesystems that could hold it)"
+  find /system /system_ext /product /vendor /apex /data/apex -name 'libstatspull.so' 2>/dev/null | head -20
+  echo "--- activated packages (/data/apex/active)"
+  ls -l /data/apex/active 2>&1 | head -80
+  echo "--- apexd status"; echo "apexd.status=$(getprop apexd.status)"; echo "apex.all_ready=$(getprop apex.all_ready)"
+  echo "--- ld.config for /system/bin"
+  ls -l /system/etc/ld.config*.txt 2>&1
+  for f in /system/etc/ld.config*.txt; do
+    [ -f "$f" ] || continue
+    echo "== $f statsd stanzas"; grep -n -i -B2 -A8 'statsd' "$f" 2>/dev/null | head -50
+  done
   echo "--- odsign binary"; ls -l /system/bin/odsign 2>&1
   echo "--- apex mounts"; ls /apex 2>&1 | head -60; echo "ro.apex.updatable=$(getprop ro.apex.updatable)"
   echo "--- odsign by hand (verify)"
