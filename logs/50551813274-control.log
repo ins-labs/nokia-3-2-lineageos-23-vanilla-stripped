@@ -6090,3 +6090,378 @@ APEXD-WATCH t=32 apexd.status=[] init.svc.apexd=[] apex.all_ready=[]
 [   33.567071][    T1] init: ... started service 'exec 8 (/system/bin/rw-system.sh)' has pid 341
 [   33.580978][    T1] init: SVC_EXEC service 'exec 8 (/system/bin/rw-system.sh)' pid 341 (uid 0 gid 0+0 context default) started; waiting...
 [   33.591322][    T1] init: Command 'exec - root -- /system/bin/rw-system.sh' action=post-fs (/system/etc/init/vndk.rc:3) took 83ms and succeeded
+[   35.557144][  T274] type=1400 audit(35.436:25): avc:  denied  { getattr } for  comm="mount" name="/" dev="vda1" ino=1 scontext=u:r:phhsu_daemon:s0 tcontext=u:object_r:efi_file:s0 tclass=filesystem permissive=1
+[   35.584241][  T274] type=1400 audit(35.460:26): avc:  denied  { getattr } for  comm="mount" name="/" dev="vda9" ino=1 scontext=u:r:phhsu_daemon:s0 tcontext=u:object_r:persist_file:s0 tclass=filesystem permissive=1
+[   35.814265][  T353] EXT4-fs (dm-2): re-mounted 91a1c064-d3f3-55eb-8c0e-d12bb3eaea2c r/w.
+[   37.082932][  T274] type=1400 audit(36.940:27): avc:  denied  { ioctl } for  comm="blockdev" path="/dev/tmp-phh" dev="tmpfs" ino=1357 ioctlcmd=0x125d scontext=u:r:phhsu_daemon:s0 tcontext=u:object_r:device:s0 tclass=blk_file permissive=1
+[   37.127158][  T274] logd: HexToBytes: Invalid characters: ", /
+[   37.492856][  T274] type=1400 audit(37.372:28): avc:  denied  { ioctl } for  comm="resize2fs" path="/dev/tmp-phh" dev="tmpfs" ino=1357 ioctlcmd=0x127c scontext=u:r:phhsu_daemon:s0 tcontext=u:object_r:device:s0 tclass=blk_file permissive=1
+[   37.511092][  T362] EXT4-fs (dm-2): resizing filesystem from 656750 to 667300 blocks
+[   37.528587][  T274] logd: HexToBytes: Invalid characters: ", /
+[   37.540227][  T362] EXT4-fs (dm-2): resized filesystem to 667300
+[   37.549229][  T274] type=1400 audit(37.388:29): avc:  denied  { ioctl } for  comm="resize2fs" path="/" dev="dm-2" ino=2 ioctlcmd=0x6610 scontext=u:r:phhsu_daemon:s0 tcontext=u:object_r:rootfs:s0 tclass=dir permissive=1
+[   37.588972][  T274] logd: HexToBytes: Invalid size: 3
+[   38.005605][  T364] EXT4-fs (dm-2): re-mounted 91a1c064-d3f3-55eb-8c0e-d12bb3eaea2c ro.
+APEXD-WATCH t=38 apexd.status=[] init.svc.apexd=[] apex.all_ready=[]
+[   45.651829][  T274] type=1400 audit(45.524:30): avc:  denied  { read } for  comm="nsenter" scontext=u:r:toolbox:s0 tcontext=u:r:init:s0 tclass=file permissive=1
+[   45.711827][  T274] type=1400 audit(45.524:31): avc:  denied  { search } for  comm="nsenter" name="1" dev="proc" ino=979 scontext=u:r:toolbox:s0 tcontext=u:r:init:s0 tclass=dir permissive=1
+[   45.744125][  T274] type=1400 audit(45.524:32): avc:  denied  { read } for  comm="nsenter" name="mnt" dev="proc" ino=998 scontext=u:r:toolbox:s0 tcontext=u:r:init:s0 tclass=lnk_file permissive=1
+[   45.775640][  T274] type=1400 audit(45.528:33): avc:  denied  { read } for  comm="nsenter" dev="nsfs" ino=4026531841 scontext=u:r:toolbox:s0 tcontext=u:object_r:unlabeled:s0 tclass=file permissive=1
+[   45.820741][  T274] type=1400 audit(45.528:34): avc:  denied  { open } for  comm="nsenter" path="mnt:[4026531841]" dev="nsfs" ino=4026531841 scontext=u:r:toolbox:s0 tcontext=u:object_r:unlabeled:s0 tclass=file permissive=1
+[   45.863580][  T274] logd: HexToBytes: Invalid characters: ", m
+[   45.887156][  T274] type=1400 audit(45.528:35): avc:  denied  { sys_chroot } for  comm="nsenter" capability=18  scontext=u:r:toolbox:s0 tcontext=u:r:toolbox:s0 tclass=capability permissive=1
+APEXD-WATCH t=44 apexd.status=[] init.svc.apexd=[] apex.all_ready=[]
+[   46.051238][  T274] type=1400 audit(45.924:36): avc:  denied  { write } for  comm="sh" name="ttyAMA0" dev="tmpfs" ino=847 scontext=u:r:toolbox:s0 tcontext=u:object_r:console_device:s0 tclass=chr_file permissive=1
+===HARNESS-EVIDENCE-BEGIN first===
+--- id
+[   46.112074][  T274] type=1400 audit(45.928:37): avc:  denied  { open } for  comm="sh" path="/dev/ttyAMA0" dev="tmpfs" ino=847 scontext=u:r:toolbox:s0 tcontext=u:object_r:console_device:s0 tclass=chr_file permissive=1
+[   46.163566][  T274] logd: HexToBytes: Invalid characters: ", /
+[   46.471496][  T274] type=1400 audit(46.348:38): avc:  denied  { getattr } for  comm="id" path="/dev/ttyAMA0" dev="tmpfs" ino=847 scontext=u:r:toolbox:s0 tcontext=u:object_r:console_device:s0 tclass=chr_file permissive=1
+uid=0(root) gid=0(root) groups=0(root),1000(system),1007(log) context=u:r:toolbox:s0
+--- date
+[   46.508901][  T274] logd: HexToBytes: Invalid characters: ", /
+Thu Jan  1 00:00:46 UTC 1970
+--- build
+[   47.061124][  T274] type=1400 audit(46.940:39): avc:  denied  { ioctl } for  comm="getprop" path="/dev/ttyAMA0" dev="tmpfs" ino=847 ioctlcmd=0x5401 scontext=u:r:toolbox:s0 tcontext=u:object_r:console_device:s0 tclass=chr_file permissive=1
+google/lineage_arm64_bvN4/generic_arm64:16/BP4A.251205.006/eng.andrew:userdebug/release-keys
+[   47.095879][  T274] logd: HexToBytes: Invalid characters: ", /
+google/lineage_arm64_bvN4/generic_arm64:16/BP4A.251205.006/eng.andrew:userdebug/release-keys
+--- boot props
+0
+permissive
+
+--- odsign props
+[   48.312692][  T274] type=1400 audit(48.192:40): avc:  denied  { open } for  comm="getprop" path="/dev/__properties__/u:object_r:aac_drc_prop:s0" dev="tmpfs" ino=48 scontext=u:r:toolbox:s0 tcontext=u:object_r:aac_drc_prop:s0 tclass=file permissive=1
+[   48.340345][  T438] audit: audit_backlog=65 > audit_backlog_limit=64
+[   48.366950][  T438] audit: audit_lost=1 audit_rate_limit=0 audit_backlog_limit=64
+[   48.367582][  T274] logd: HexToBytes: Invalid characters: ", /
+[   48.368233][  T274] type=1400 audit(48.192:41): avc:  denied  { getattr } for  comm="getprop" path="/dev/__properties__/u:object_r:aac_drc_prop:s0" dev="tmpfs" ino=48 scontext=u:r:toolbox:s0 tcontext=u:object_r:aac_drc_prop:s0 tclass=file permissive=1
+[   48.383310][  T438] audit: backlog limit exceeded
+[   48.397742][  T274] logd: HexToBytes: Invalid characters: ", /
+[   48.460501][  T274] type=1400 audit(48.192:42): avc:  denied  { map } for  comm="getprop" path="/dev/__properties__/u:object_r:aac_drc_prop:s0" dev="tmpfs" ino=48 scontext=u:r:toolbox:s0 tcontext=u:object_r:aac_drc_prop:s0 tclass=file permissive=1
+[   48.494349][  T274] logd: HexToBytes: Invalid characters: ", /
+[   48.513210][  T274] type=1400 audit(48.192:43): avc:  denied  { open } for  comm="getprop" path="/dev/__properties__/u:object_r:ab_update_gki_prop:s0" dev="tmpfs" ino=50 scontext=u:r:toolbox:s0 tcontext=u:object_r:ab_update_gki_prop:s0 tclass=file permissive=1
+[   48.544540][  T274] logd: HexToBytes: Invalid characters: ", /
+[   48.561184][  T274] type=1400 audit(48.192:44): avc:  denied  { getattr } for  comm="getprop" path="/dev/__properties__/u:object_r:ab_update_gki_prop:s0" dev="tmpfs" ino=50 scontext=u:r:toolbox:s0 tcontext=u:object_r:ab_update_gki_prop:s0 tclass=file permissive=1
+[   48.581600][  T438] audit: audit_backlog=65 > audit_backlog_limit=64
+[   48.600527][  T274] logd: HexToBytes: Invalid characters: ", /
+[   48.615473][  T438] audit: audit_lost=2 audit_rate_limit=0 audit_backlog_limit=64
+[   48.633811][  T274] type=1400 audit(48.192:45): avc:  denied  { map } for  comm="getprop" path="/dev/__properties__/u:object_r:ab_update_gki_prop:s0" dev="tmpfs" ino=50 scontext=u:r:toolbox:s0 tcontext=u:object_r:ab_update_gki_prop:s0 tclass=file permissive=1
+[   48.650766][  T438] audit: backlog limit exceeded
+[   48.652325][  T274] logd: HexToBytes: Invalid characters: ", /
+[   48.683458][  T438] audit: audit_backlog=65 > audit_backlog_limit=64
+[   48.699673][  T274] type=1400 audit(48.192:46): avc:  denied  { open } for  comm="getprop" path="/dev/__properties__/u:object_r:adaptive_haptics_prop:s0" dev="tmpfs" ino=51 scontext=u:r:toolbox:s0 tcontext=u:object_r:adaptive_haptics_prop:s0 tclass=file permissive=1
+[   48.711992][  T438] audit: audit_lost=3 audit_rate_limit=0 audit_backlog_limit=64
+[   48.714966][  T274] logd: HexToBytes: Invalid size: 57
+[   48.728556][  T438] audit: backlog limit exceeded
+[   48.744643][  T274] type=1400 audit(48.196:47): avc:  denied  { getattr } for  comm="getprop" path="/dev/__properties__/u:object_r:adaptive_haptics_prop:s0" dev="tmpfs" ino=51 scontext=u:r:toolbox:s0 tcontext=u:object_r:adaptive_haptics_prop:s0 tclass=file permissive=1
+[   48.754880][  T438] audit: audit_backlog=65 > audit_backlog_limit=64
+[   48.770057][  T274] logd: HexToBytes: Invalid size: 57
+[   48.842960][  T274] type=1400 audit(48.196:48): avc:  denied  { map } for  comm="getprop" path="/dev/__properties__/u:object_r:adaptive_haptics_prop:s0" dev="tmpfs" ino=51 scontext=u:r:toolbox:s0 tcontext=u:object_r:adaptive_haptics_prop:s0 tclass=file permissive=1
+[   48.872578][  T274] logd: HexToBytes: Invalid size: 57
+[   48.888689][  T274] type=1400 audit(48.196:49): avc:  denied  { open } for  comm="getprop" path="/dev/__properties__/u:object_r:adbd_config_prop:s0" dev="tmpfs" ino=52 scontext=u:r:toolbox:s0 tcontext=u:object_r:adbd_config_prop:s0 tclass=file permissive=1
+[   48.916836][  T274] logd: HexToBytes: Invalid characters: ", /
+[   48.932162][  T274] type=1400 audit(48.196:50): avc:  denied  { getattr } for  comm="getprop" path="/dev/__properties__/u:object_r:adbd_config_prop:s0" dev="tmpfs" ino=52 scontext=u:r:toolbox:s0 tcontext=u:object_r:adbd_config_prop:s0 tclass=file permissive=1
+[   48.961063][  T274] logd: HexToBytes: Invalid characters: ", /
+[   48.979649][  T274] type=1400 audit(48.196:51): avc:  denied  { map } for  comm="getprop" path="/dev/__properties__/u:object_r:adbd_config_prop:s0" dev="tmpfs" ino=52 scontext=u:r:toolbox:s0 tcontext=u:object_r:adbd_config_prop:s0 tclass=file permissive=1
+[   49.011893][  T274] logd: HexToBytes: Invalid characters: ", /
+[   49.027682][  T274] type=1400 audit(48.196:52): avc:  denied  { open } for  comm="getprop" path="/dev/__properties__/u:object_r:adbd_prop:s0" dev="tmpfs" ino=53 scontext=u:r:toolbox:s0 tcontext=u:object_r:adbd_prop:s0 tclass=file permissive=1
+--- apex dirs
+[   49.060980][  T274] logd: HexToBytes: Invalid size: 45
+[   49.080751][  T274] type=1400 audit(48.196:53): avc:  denied  { getattr } for  comm="getprop" path="/dev/__properties__/u:object_r:adbd_prop:s0" dev="tmpfs" ino=53 scontext=u:r:toolbox:s0 tcontext=u:object_r:adbd_prop:s0 tclass=file permissive=1
+[   49.113439][  T274] logd: HexToBytes: Invalid size: 45
+[   49.132068][  T274] type=1400 audit(48.196:54): avc:  denied  { map } for  comm="getprop" path="/dev/__properties__/u:object_r:adbd_prop:s0" dev="tmpfs" ino=53 scontext=u:r:toolbox:s0 tcontext=u:object_r:adbd_prop:s0 tclass=file permissive=1
+[   49.159152][  T274] logd: HexToBytes: Invalid size: 45
+[   49.169394][  T274] type=1400 audit(48.196:55): avc:  denied  { open } for  comm="getprop" path="/dev/__properties__/u:object_r:adbd_tradeinmode_prop:s0" dev="tmpfs" ino=54 scontext=u:r:toolbox:s0 tcontext=u:object_r:adbd_tradeinmode_prop:s0 tclass=file permissive=1
+[   49.205877][  T274] logd: HexToBytes: Invalid size: 57
+[   49.223467][  T274] type=1400 audit(48.196:56): avc:  denied  { getattr } for  comm="getprop" path="/dev/__properties__/u:object_r:adbd_tradeinmode_prop:s0" dev="tmpfs" ino=54 scontext=u:r:toolbox:s0 tcontext=u:object_r:adbd_tradeinmode_prop:s0 tclass=file permissive=1
+[   49.253256][  T274] logd: HexToBytes: Invalid size: 57
+[   49.272191][  T274] type=1400 audit(48.196:57): avc:  denied  { map } for  comm="getprop" path="/dev/__properties__/u:object_r:adbd_tradeinmode_prop:s0" dev="tmpfs" ino=54 scontext=u:r:toolbox:s0 tcontext=u:object_r:adbd_tradeinmode_prop:s0 tclass=file permissive=1
+[   49.303981][  T274] logd: HexToBytes: Invalid size: 57
+[   49.320205][  T274] type=1400 audit(48.196:58): avc:  denied  { open } for  comm="getprop" path="/dev/__properties__/u:object_r:apexd_config_prop:s0" dev="tmpfs" ino=56 scontext=u:r:toolbox:s0 tcontext=u:object_r:apexd_config_prop:s0 tclass=file permissive=1
+[   49.352255][  T274] logd: HexToBytes: Invalid size: 53
+[   49.371901][  T274] type=1400 audit(48.196:59): avc:  denied  { getattr } for  comm="getprop" path="/dev/__properties__/u:object_r:apexd_config_prop:s0" dev="tmpfs" ino=56 scontext=u:r:toolbox:s0 tcontext=u:object_r:apexd_config_prop:s0 tclass=file permissive=1
+[   49.405894][  T274] logd: HexToBytes: Invalid size: 53
+[   49.424218][  T274] type=1400 audit(48.200:60): avc:  denied  { map } for  comm="getprop" path="/dev/__properties__/u:object_r:apexd_config_prop:s0" dev="tmpfs" ino=56 scontext=u:r:toolbox:s0 tcontext=u:object_r:apexd_config_prop:s0 tclass=file permissive=1
+[   49.456856][  T274] logd: HexToBytes: Invalid size: 53
+[   49.474508][  T274] type=1400 audit(48.200:61): avc:  denied  { open } for  comm="getprop" path="/dev/__properties__/u:object_r:apexd_payload_metadata_prop:s0" dev="tmpfs" ino=57 scontext=u:r:toolbox:s0 tcontext=u:object_r:apexd_payload_metadata_prop:s0 tclass=file permissive=1
+ls: /data/apex/active: No such file or directory
+ls: /data/apex/decompressed: No such file or directory
+[   49.509430][  T274] logd: HexToBytes: Invalid size: 63
+--- /data/misc/odsign (recursive, with sizes and times)
+[   49.529415][  T274] type=1400 audit(48.200:62): avc:  denied  { getattr } for  comm="getprop" path="/dev/__properties__/u:object_r:apexd_payload_metadata_prop:s0" dev="tmpfs" ino=57 scontext=u:r:toolbox:s0 tcontext=u:object_r:apexd_payload_metadata_prop:s0 tclass=file permissive=1
+[   49.570856][  T274] logd: HexToBytes: Invalid size: 63
+[   49.595467][  T274] type=1400 audit(48.200:63): avc:  denied  { map } for  comm="getprop" path="/dev/__properties__/u:object_r:apexd_payload_metadata_prop:s0" dev="tmpfs" ino=57 scontext=u:r:toolbox:s0 tcontext=u:object_r:apexd_payload_metadata_prop:s0 tclass=file permissive=1
+[   49.632292][  T274] logd: HexToBytes: Invalid size: 63
+[   49.647175][  T274] type=1400 audit(48.200:64): avc:  denied  { open } for  comm="getprop" path="/dev/__properties__/u:object_r:apexd_private_prop:s0" dev="tmpfs" ino=58 scontext=u:r:toolbox:s0 tcontext=u:object_r:apexd_private_prop:s0 tclass=file permissive=1
+[   49.687983][  T274] logd: HexToBytes: Invalid characters: ", /
+[   49.708933][  T274] type=1400 audit(48.200:65): avc:  denied  { getattr } for  comm="getprop" path="/dev/__properties__/u:object_r:apexd_private_prop:s0" dev="tmpfs" ino=58 scontext=u:r:toolbox:s0 tcontext=u:object_r:apexd_private_prop:s0 tclass=file permissive=1
+[   49.743444][  T274] logd: HexToBytes: Invalid characters: ", /
+[   49.763372][  T274] type=1400 audit(48.200:66): avc:  denied  { map } for  comm="getprop" path="/dev/__properties__/u:object_r:apexd_private_prop:s0" dev="tmpfs" ino=58 scontext=u:r:toolbox:s0 tcontext=u:object_r:apexd_private_prop:s0 tclass=file permissive=1
+[   49.798806][  T274] logd: HexToBytes: Invalid characters: ", /
+[   49.818260][  T274] type=1400 audit(48.200:67): avc:  denied  { open } for  comm="getprop" path="/dev/__properties__/u:object_r:appsearch_vm_prop:s0" dev="tmpfs" ino=61 scontext=u:r:toolbox:s0 tcontext=u:object_r:appsearch_vm_prop:s0 tclass=file permissive=1
+[   49.851502][  T274] logd: HexToBytes: Invalid size: 53
+[   49.871552][  T274] type=1400 audit(48.200:68): avc:  denied  { getattr } for  comm="getprop" path="/dev/__properties__/u:object_r:appsearch_vm_prop:s0" dev="tmpfs" ino=61 scontext=u:r:toolbox:s0 tcontext=u:object_r:appsearch_vm_prop:s0 tclass=file permissive=1
+[   49.909561][  T274] logd: HexToBytes: Invalid size: 53
+[   49.931026][  T274] type=1400 audit(48.200:69): avc:  denied  { map } for  comm="getprop" path="/dev/__properties__/u:object_r:appsearch_vm_prop:s0" dev="tmpfs" ino=61 scontext=u:r:toolbox:s0 tcontext=u:object_r:appsearch_vm_prop:s0 tclass=file permissive=1
+[   49.956191][  T274] logd: HexToBytes: Invalid size: 53
+[   49.974926][  T274] type=1400 audit(48.200:70): avc:  denied  { open } for  comm="getprop" path="/dev/__properties__/u:object_r:audio_config_prop:s0" dev="tmpfs" ino=64 scontext=u:r:toolbox:s0 tcontext=u:object_r:audio_config_prop:s0 tclass=file permissive=1
+[   50.009011][  T274] logd: HexToBytes: Invalid size: 53
+[   50.026815][  T274] type=1400 audit(48.200:71): avc:  denied  { getattr } for  comm="getprop" path="/dev/__properties__/u:object_r:audio_config_prop:s0" dev="tmpfs" ino=64 scontext=u:r:toolbox:s0 tcontext=u:object_r:audio_config_prop:s0 tclass=file permissive=1
+[   50.057589][  T274] logd: HexToBytes: Invalid size: 53
+ls: /data/misc/odsign: No such file or directory
+--- service states
+[   50.078892][  T274] type=1400 audit(48.204:72): avc:  denied  { map } for  comm="getprop" path="/dev/__properties__/u:object_r:audio_config_prop:s0" dev="tmpfs" ino=64 scontext=u:r:toolbox:s0 tcontext=u:object_r:audio_config_prop:s0 tclass=file permissive=1
+[   50.115091][  T274] logd: HexToBytes: Invalid size: 53
+[   50.132162][  T274] type=1400 audit(48.204:73): avc:  denied  { open } for  comm="getprop" path="/dev/__properties__/u:object_r:avf_virtualizationservice_prop:s0" dev="tmpfs" ino=66 scontext=u:r:toolbox:s0 tcontext=u:object_r:avf_virtualizationservice_prop:s0 tclass=file permissive=1
+[   50.176010][  T274] logd: HexToBytes: Invalid characters: ", /
+[   50.196335][  T274] type=1400 audit(48.204:74): avc:  denied  { getattr } for  comm="getprop" path="/dev/__properties__/u:object_r:avf_virtualizationservice_prop:s0" dev="tmpfs" ino=66 scontext=u:r:toolbox:s0 tcontext=u:object_r:avf_virtualizationservice_prop:s0 tclass=file permissive=1
+[   50.232915][  T274] logd: HexToBytes: Invalid characters: ", /
+[   50.247878][  T274] type=1400 audit(48.204:75): avc:  denied  { map } for  comm="getprop" path="/dev/__properties__/u:object_r:avf_virtualizationservice_prop:s0" dev="tmpfs" ino=66 scontext=u:r:toolbox:s0 tcontext=u:object_r:avf_virtualizationservice_prop:s0 tclass=file permissive=1
+[   50.281916][  T274] logd: HexToBytes: Invalid characters: ", /
+[   50.298953][  T274] type=1400 audit(48.204:76): avc:  denied  { open } for  comm="getprop" path="/dev/__properties__/u:object_r:avf_vm_traced_relay_enabled_prop:s0" dev="tmpfs" ino=67 scontext=u:r:toolbox:s0 tcontext=u:object_r:avf_vm_traced_relay_enabled_prop:s0 tclass=file permissive=1
+[   50.332102][  T274] logd: HexToBytes: Invalid characters: ", /
+[   50.352281][  T274] type=1400 audit(48.204:77): avc:  denied  { getattr } for  comm="getprop" path="/dev/__properties__/u:object_r:avf_vm_traced_relay_enabled_prop:s0" dev="tmpfs" ino=67 scontext=u:r:toolbox:s0 tcontext=u:object_r:avf_vm_traced_relay_enabled_prop:s0 tclass=file permissive=1
+[   50.387723][  T274] logd: HexToBytes: Invalid characters: ", /
+[   50.411901][  T274] type=1400 audit(48.204:78): avc:  denied  { map } for  comm="getprop" path="/dev/__properties__/u:object_r:avf_vm_traced_relay_enabled_prop:s0" dev="tmpfs" ino=67 scontext=u:r:toolbox:s0 tcontext=u:object_r:avf_vm_traced_relay_enabled_prop:s0 tclass=file permissive=1
+[   50.449266][  T274] logd: HexToBytes: Invalid characters: ", /
+[   50.468473][  T274] type=1400 audit(48.204:79): avc:  denied  { open } for  comm="getprop" path="/dev/__properties__/u:object_r:binder_cache_adservices_server_prop:s0" dev="tmpfs" ino=68 scontext=u:r:toolbox:s0 tcontext=u:object_r:binder_cache_adservices_server_prop:s0 tclass=file permissive=1
+[   50.495251][  T274] logd: HexToBytes: Invalid size: 71
+[   50.500473][  T261] SELinux: avc:  denied  { find } for pid=452 uid=0 name=keystore2 scontext=u:r:toolbox:s0 tcontext=u:object_r:default_android_service:s0 tclass=service_manager permissive=1
+[   50.505192][  T274] type=1400 audit(48.204:80): avc:  denied  { getattr } for  comm="getprop" path="/dev/__properties__/u:object_r:binder_cache_adservices_server_prop:s0" dev="tmpfs" ino=68 scontext=u:r:toolbox:s0 tcontext=u:object_r:binder_cache_adservices_server_prop:s0 tclass=file permissive=1
+[   50.570606][  T274] logd: HexToBytes: Invalid size: 71
+service check keystore2: Service keystore2: not found
+[   50.590704][  T274] type=1400 audit(48.204:81): avc:  denied  { map } for  comm="getprop" path="/dev/__properties__/u:object_r:binder_cache_adservices_server_prop:s0" dev="tmpfs" ino=68 scontext=u:r:toolbox:s0 tcontext=u:object_r:binder_cache_adservices_server_prop:s0 tclass=file permissive=1
+[   50.634271][  T274] logd: HexToBytes: Invalid size: 71
+[   50.652930][  T274] type=1400 audit(48.208:82): avc:  denied  { open } for  comm="getprop" path="/dev/__properties__/u:object_r:bluetooth_a2dp_offload_prop:s0" dev="tmpfs" ino=73 scontext=u:r:toolbox:s0 tcontext=u:object_r:bluetooth_a2dp_offload_prop:s0 tclass=file permissive=1
+[   50.687024][  T274] logd: HexToBytes: Invalid size: 63
+[   50.704200][  T274] type=1400 audit(48.208:83): avc:  denied  { getattr } for  comm="getprop" path="/dev/__properties__/u:object_r:bluetooth_a2dp_offload_prop:s0" dev="tmpfs" ino=73 scontext=u:r:toolbox:s0 tcontext=u:object_r:bluetooth_a2dp_offload_prop:s0 tclass=file permissive=1
+[   50.737023][  T274] logd: HexToBytes: Invalid size: 63
+[   50.757284][  T274] type=1400 audit(48.208:84): avc:  denied  { map } for  comm="getprop" path="/dev/__properties__/u:object_r:bluetooth_a2dp_offload_prop:s0" dev="tmpfs" ino=73 scontext=u:r:toolbox:s0 tcontext=u:object_r:bluetooth_a2dp_offload_prop:s0 tclass=file permissive=1
+[   50.796292][  T274] logd: HexToBytes: Invalid size: 63
+[   50.814977][  T274] type=1400 audit(48.208:85): avc:  denied  { open } for  comm="getprop" path="/dev/__properties__/u:object_r:bluetooth_audio_hal_prop:s0" dev="tmpfs" ino=74 scontext=u:r:toolbox:s0 tcontext=u:object_r:bluetooth_audio_hal_prop:s0 tclass=file permissive=1
+[   50.852486][  T274] logd: HexToBytes: Invalid characters: ", /
+[   50.871688][  T274] type=1400 audit(48.208:86): avc:  denied  { getattr } for  comm="getprop" path="/dev/__properties__/u:object_r:bluetooth_audio_hal_prop:s0" dev="tmpfs" ino=74 scontext=u:r:toolbox:s0 tcontext=u:object_r:bluetooth_audio_hal_prop:s0 tclass=file permissive=1
+init.svc.keystore2: 
+[   50.892207][  T274] logd: HexToBytes: Invalid characters: ", /
+[   50.911741][  T274] type=1400 audit(48.208:87): avc:  denied  { map } for  comm="getprop" path="/dev/__properties__/u:object_r:bluetooth_audio_hal_prop:s0" dev="tmpfs" ino=74 scontext=u:r:toolbox:s0 tcontext=u:object_r:bluetooth_audio_hal_prop:s0 tclass=file permissive=1
+[   50.954554][  T274] logd: HexToBytes: Invalid characters: ", /
+[   50.975326][  T274] type=1400 audit(48.212:88): avc:  denied  { open } for  comm="getprop" path="/dev/__properties__/u:object_r:bluetooth_finder_prop:s0" dev="tmpfs" ino=76 scontext=u:r:toolbox:s0 tcontext=u:object_r:bluetooth_finder_prop:s0 tclass=file permissive=1
+[   51.011104][  T274] logd: HexToBytes: Invalid size: 57
+[   51.029287][  T274] type=1400 audit(48.212:89): avc:  denied  { getattr } for  comm="getprop" path="/dev/__properties__/u:object_r:bluetooth_finder_prop:s0" dev="tmpfs" ino=76 scontext=u:r:toolbox:s0 tcontext=u:object_r:bluetooth_finder_prop:s0 tclass=file permissive=1
+[   51.062758][  T274] logd: HexToBytes: Invalid size: 57
+[   51.081084][  T274] type=1400 audit(48.212:90): avc:  denied  { map } for  comm="getprop" path="/dev/__properties__/u:object_r:bluetooth_finder_prop:s0" dev="tmpfs" ino=76 scontext=u:r:toolbox:s0 tcontext=u:object_r:bluetooth_finder_prop:s0 tclass=file permissive=1
+[   51.123636][  T274] logd: HexToBytes: Invalid size: 57
+[   51.146106][  T274] type=1400 audit(48.216:91): avc:  denied  { open } for  comm="getprop" path="/dev/__properties__/u:object_r:bluetooth_lea_prop:s0" dev="tmpfs" ino=77 scontext=u:r:toolbox:s0 tcontext=u:object_r:bluetooth_lea_prop:s0 tclass=file permissive=1
+[   51.180890][  T274] logd: HexToBytes: Invalid characters: ", /
+[   51.204037][  T274] type=1400 audit(48.216:92): avc:  denied  { getattr } for  comm="getprop" path="/dev/__properties__/u:object_r:bluetooth_lea_prop:s0" dev="tmpfs" ino=77 scontext=u:r:toolbox:s0 tcontext=u:object_r:bluetooth_lea_prop:s0 tclass=file permissive=1
+[   51.236219][  T274] logd: HexToBytes: Invalid characters: ", /
+[   51.253475][  T274] type=1400 audit(48.216:93): avc:  denied  { map } for  comm="getprop" path="/dev/__properties__/u:object_r:bluetooth_lea_prop:s0" dev="tmpfs" ino=77 scontext=u:r:toolbox:s0 tcontext=u:object_r:bluetooth_lea_prop:s0 tclass=file permissive=1
+service check apexd: Service apexd: not found
+[   51.296545][  T274] logd: HexToBytes: Invalid characters: ", /
+[   51.317871][  T274] type=1400 audit(48.216:94): avc:  denied  { open } for  comm="getprop" path="/dev/__properties__/u:object_r:bluetooth_prop:s0" dev="tmpfs" ino=78 scontext=u:r:toolbox:s0 tcontext=u:object_r:bluetooth_prop:s0 tclass=file permissive=1
+[   51.355595][  T274] logd: HexToBytes: Invalid characters: ", /
+[   51.375035][  T274] type=1400 audit(48.216:95): avc:  denied  { getattr } for  comm="getprop" path="/dev/__properties__/u:object_r:bluetooth_prop:s0" dev="tmpfs" ino=78 scontext=u:r:toolbox:s0 tcontext=u:object_r:bluetooth_prop:s0 tclass=file permissive=1
+[   51.412415][  T274] logd: HexToBytes: Invalid characters: ", /
+[   51.431472][  T274] type=1400 audit(48.216:96): avc:  denied  { map } for  comm="getprop" path="/dev/__properties__/u:object_r:bluetooth_prop:s0" dev="tmpfs" ino=78 scontext=u:r:toolbox:s0 tcontext=u:object_r:bluetooth_prop:s0 tclass=file permissive=1
+[   51.467242][  T274] logd: HexToBytes: Invalid characters: ", /
+[   51.485672][  T274] type=1400 audit(48.216:97): avc:  denied  { open } for  comm="getprop" path="/dev/__properties__/u:object_r:bootanim_config_prop:s0" dev="tmpfs" ino=80 scontext=u:r:toolbox:s0 tcontext=u:object_r:bootanim_config_prop:s0 tclass=file permissive=1
+[   51.524543][  T274] logd: HexToBytes: Invalid characters: ", /
+[   51.541448][  T274] type=1400 audit(48.216:98): avc:  denied  { getattr } for  comm="getprop" path="/dev/__properties__/u:object_r:bootanim_config_prop:s0" dev="tmpfs" ino=80 scontext=u:r:toolbox:s0 tcontext=u:object_r:bootanim_config_prop:s0 tclass=file permissive=1
+[   51.585698][  T274] logd: HexToBytes: Invalid characters: ", /
+[   51.605830][  T274] type=1400 audit(48.216:99): avc:  denied  { map } for  comm="getprop" path="/dev/__properties__/u:object_r:bootanim_config_prop:s0" dev="tmpfs" ino=80 scontext=u:r:toolbox:s0 tcontext=u:object_r:bootanim_config_prop:s0 tclass=file permissive=1
+[   51.651033][  T274] logd: HexToBytes: Invalid characters: ", /
+[   51.672742][  T274] type=1400 audit(48.216:100): avc:  denied  { open } for  comm="getprop" path="/dev/__properties__/u:object_r:bootanim_system_prop:s0" dev="tmpfs" ino=81 scontext=u:r:toolbox:s0 tcontext=u:object_r:bootanim_system_prop:s0 tclass=file permissive=1
+[   51.711060][  T274] logd: HexToBytes: Invalid characters: ", /
+[   51.728862][  T274] type=1400 audit(48.216:101): avc:  denied  { getattr } for  comm="getprop" path="/dev/__properties__/u:object_r:bootanim_system_prop:s0" dev="tmpfs" ino=81 scontext=u:r:toolbox:s0 tcontext=u:object_r:bootanim_system_prop:s0 tclass=file permissive=1
+init.svc.apexd: 
+[   51.770957][  T274] logd: HexToBytes: Invalid characters: ", /
+[   51.791536][  T274] type=1400 audit(48.216:102): avc:  denied  { map } for  comm="getprop" path="/dev/__properties__/u:object_r:bootanim_system_prop:s0" dev="tmpfs" ino=81 scontext=u:r:toolbox:s0 tcontext=u:object_r:bootanim_system_prop:s0 tclass=file permissive=1
+[   51.830364][  T274] logd: HexToBytes: Invalid characters: ", /
+[   51.851882][  T274] type=1400 audit(48.216:103): avc:  denied  { open } for  comm="getprop" path="/dev/__properties__/u:object_r:bootloader_boot_reason_prop:s0" dev="tmpfs" ino=82 scontext=u:r:toolbox:s0 tcontext=u:object_r:bootloader_boot_reason_prop:s0 tclass=file permissive=1
+[   51.885426][  T274] logd: HexToBytes: Invalid size: 63
+[   51.902303][  T274] type=1400 audit(48.216:104): avc:  denied  { getattr } for  comm="getprop" path="/dev/__properties__/u:object_r:bootloader_boot_reason_prop:s0" dev="tmpfs" ino=82 scontext=u:r:toolbox:s0 tcontext=u:object_r:bootloader_boot_reason_prop:s0 tclass=file permissive=1
+[   51.937152][  T274] logd: HexToBytes: Invalid size: 63
+[   51.963173][  T274] type=1400 audit(48.216:105): avc:  denied  { map } for  comm="getprop" path="/dev/__properties__/u:object_r:bootloader_boot_reason_prop:s0" dev="tmpfs" ino=82 scontext=u:r:toolbox:s0 tcontext=u:object_r:bootloader_boot_reason_prop:s0 tclass=file permissive=1
+[   52.000623][  T274] logd: HexToBytes: Invalid size: 63
+[   52.027325][  T274] type=1400 audit(48.216:106): avc:  denied  { open } for  comm="getprop" path="/dev/__properties__/u:object_r:boottime_prop:s0" dev="tmpfs" ino=84 scontext=u:r:toolbox:s0 tcontext=u:object_r:boottime_prop:s0 tclass=file permissive=1
+[   52.062030][  T274] logd: HexToBytes: Invalid size: 49
+[   52.081803][  T274] type=1400 audit(48.220:107): avc:  denied  { getattr } for  comm="getprop" path="/dev/__properties__/u:object_r:boottime_prop:s0" dev="tmpfs" ino=84 scontext=u:r:toolbox:s0 tcontext=u:object_r:boottime_prop:s0 tclass=file permissive=1
+[   52.117138][  T274] logd: HexToBytes: Invalid size: 49
+[   52.140029][  T274] type=1400 audit(48.280:108): avc:  denied  { open } for  comm="getprop" path="/dev/__properties__/u:object_r:boottime_public_prop:s0" dev="tmpfs" ino=85 scontext=u:r:toolbox:s0 tcontext=u:object_r:boottime_public_prop:s0 tclass=file permissive=1
+[   52.191408][  T274] logd: HexToBytes: Invalid characters: ", /
+[   52.215663][  T274] type=1400 audit(48.280:109): avc:  denied  { getattr } for  comm="getprop" path="/dev/__properties__/u:object_r:boottime_public_prop:s0" dev="tmpfs" ino=85 scontext=u:r:toolbox:s0 tcontext=u:object_r:boottime_public_prop:s0 tclass=file permissive=1
+[   52.268221][  T274] logd: HexToBytes: Invalid characters: ", /
+[   52.295390][  T274] type=1400 audit(48.280:110): avc:  denied  { map } for  comm="getprop" path="/dev/__properties__/u:object_r:boottime_public_prop:s0" dev="tmpfs" ino=85 scontext=u:r:toolbox:s0 tcontext=u:object_r:boottime_public_prop:s0 tclass=file permissive=1
+service check odsign: Service odsign: not found
+[   52.330651][  T274] logd: HexToBytes: Invalid characters: ", /
+[   52.344982][  T274] type=1400 audit(48.280:111): avc:  denied  { open } for  comm="getprop" path="/dev/__properties__/u:object_r:bpf_progs_loaded_prop:s0" dev="tmpfs" ino=86 scontext=u:r:toolbox:s0 tcontext=u:object_r:bpf_progs_loaded_prop:s0 tclass=file permissive=1
+[   52.383376][  T274] logd: HexToBytes: Invalid size: 57
+[   52.400857][  T274] type=1400 audit(48.284:112): avc:  denied  { getattr } for  comm="getprop" path="/dev/__properties__/u:object_r:bpf_progs_loaded_prop:s0" dev="tmpfs" ino=86 scontext=u:r:toolbox:s0 tcontext=u:object_r:bpf_progs_loaded_prop:s0 tclass=file permissive=1
+[   52.433988][  T274] logd: HexToBytes: Invalid size: 57
+[   52.452368][  T274] type=1400 audit(48.284:113): avc:  denied  { map } for  comm="getprop" path="/dev/__properties__/u:object_r:bpf_progs_loaded_prop:s0" dev="tmpfs" ino=86 scontext=u:r:toolbox:s0 tcontext=u:object_r:bpf_progs_loaded_prop:s0 tclass=file permissive=1
+[   52.486745][  T274] logd: HexToBytes: Invalid size: 57
+[   52.505592][  T274] type=1400 audit(48.284:114): avc:  denied  { open } for  comm="getprop" path="/dev/__properties__/u:object_r:build_attestation_prop:s0" dev="tmpfs" ino=88 scontext=u:r:toolbox:s0 tcontext=u:object_r:build_attestation_prop:s0 tclass=file permissive=1
+[   52.540033][  T274] logd: HexToBytes: Invalid characters: ", /
+[   52.560986][  T274] type=1400 audit(48.284:115): avc:  denied  { getattr } for  comm="getprop" path="/dev/__properties__/u:object_r:build_attestation_prop:s0" dev="tmpfs" ino=88 scontext=u:r:toolbox:s0 tcontext=u:object_r:build_attestation_prop:s0 tclass=file permissive=1
+[   52.599213][  T274] logd: HexToBytes: Invalid characters: ", /
+[   52.619001][  T274] type=1400 audit(48.284:116): avc:  denied  { map } for  comm="getprop" path="/dev/__properties__/u:object_r:build_attestation_prop:s0" dev="tmpfs" ino=88 scontext=u:r:toolbox:s0 tcontext=u:object_r:build_attestation_prop:s0 tclass=file permissive=1
+init.svc.odsign: 
+[   52.663934][  T274] logd: HexToBytes: Invalid characters: ", /
+[   52.685231][  T274] type=1400 audit(48.288:117): avc:  denied  { open } for  comm="getprop" path="/dev/__properties__/u:object_r:build_bootimage_prop:s0" dev="tmpfs" ino=89 scontext=u:r:toolbox:s0 tcontext=u:object_r:build_bootimage_prop:s0 tclass=file permissive=1
+[   52.724428][  T274] logd: HexToBytes: Invalid characters: ", /
+[   52.744559][  T274] type=1400 audit(48.288:118): avc:  denied  { getattr } for  comm="getprop" path="/dev/__properties__/u:object_r:build_bootimage_prop:s0" dev="tmpfs" ino=89 scontext=u:r:toolbox:s0 tcontext=u:object_r:build_bootimage_prop:s0 tclass=file permissive=1
+[   52.787717][  T274] logd: HexToBytes: Invalid characters: ", /
+[   52.806605][  T274] type=1400 audit(48.288:119): avc:  denied  { map } for  comm="getprop" path="/dev/__properties__/u:object_r:build_bootimage_prop:s0" dev="tmpfs" ino=89 scontext=u:r:toolbox:s0 tcontext=u:object_r:build_bootimage_prop:s0 tclass=file permissive=1
+APEXD-WATCH t=51 apexd.status=[] init.svc.apexd=[] apex.all_ready=[]
+[   52.845674][  T274] logd: HexToBytes: Invalid characters: ", /
+[   52.866147][  T274] type=1400 audit(48.288:120): avc:  denied  { open } for  comm="getprop" path="/dev/__properties__/u:object_r:build_config_prop:s0" dev="tmpfs" ino=90 scontext=u:r:toolbox:s0 tcontext=u:object_r:build_config_prop:s0 tclass=file permissive=1
+[   52.899430][  T274] logd: HexToBytes: Invalid size: 53
+[   52.920290][  T274] type=1400 audit(48.292:121): avc:  denied  { getattr } for  comm="getprop" path="/dev/__properties__/u:object_r:build_config_prop:s0" dev="tmpfs" ino=90 scontext=u:r:toolbox:s0 tcontext=u:object_r:build_config_prop:s0 tclass=file permissive=1
+[   52.955681][  T274] logd: HexToBytes: Invalid size: 53
+[   52.973983][  T274] type=1400 audit(48.292:122): avc:  denied  { map } for  comm="getprop" path="/dev/__properties__/u:object_r:build_config_prop:s0" dev="tmpfs" ino=90 scontext=u:r:toolbox:s0 tcontext=u:object_r:build_config_prop:s0 tclass=file permissive=1
+[   53.008597][  T274] logd: HexToBytes: Invalid size: 53
+[   53.025854][  T274] type=1400 audit(48.296:123): avc:  denied  { open } for  comm="getprop" path="/dev/__properties__/u:object_r:camera2_extensions_prop:s0" dev="tmpfs" ino=94 scontext=u:r:toolbox:s0 tcontext=u:object_r:camera2_extensions_prop:s0 tclass=file permissive=1
+[   53.062918][  T274] logd: HexToBytes: Invalid size: 59
+[   53.082111][  T274] type=1400 audit(48.296:124): avc:  denied  { getattr } for  comm="getprop" path="/dev/__properties__/u:object_r:camera2_extensions_prop:s0" dev="tmpfs" ino=94 scontext=u:r:toolbox:s0 tcontext=u:object_r:camera2_extensions_prop:s0 tclass=file permissive=1
+service check zygote: Service zygote: not found[   53.117733][  T274] logd: HexToBytes: Invalid size: 59
+
+[   53.139424][  T274] type=1400 audit(48.300:125): avc:  denied  { map } for  comm="getprop" path="/dev/__properties__/u:object_r:camera2_extensions_prop:s0" dev="tmpfs" ino=94 scontext=u:r:toolbox:s0 tcontext=u:object_r:camera2_extensions_prop:s0 tclass=file permissive=1
+[   53.179452][  T274] logd: HexToBytes: Invalid size: 59
+[   53.196233][  T274] type=1400 audit(48.300:126): avc:  denied  { open } for  comm="getprop" path="/dev/__properties__/u:object_r:camera_calibration_prop:s0" dev="tmpfs" ino=95 scontext=u:r:toolbox:s0 tcontext=u:object_r:camera_calibration_prop:s0 tclass=file permissive=1
+[   53.228255][  T274] logd: HexToBytes: Invalid size: 59
+[   53.245038][  T274] type=1400 audit(48.300:127): avc:  denied  { getattr } for  comm="getprop" path="/dev/__properties__/u:object_r:camera_calibration_prop:s0" dev="tmpfs" ino=95 scontext=u:r:toolbox:s0 tcontext=u:object_r:camera_calibration_prop:s0 tclass=file permissive=1
+[   53.271663][  T274] logd: HexToBytes: Invalid size: 59
+[   53.293489][  T274] type=1400 audit(48.300:128): avc:  denied  { map } for  comm="getprop" path="/dev/__properties__/u:object_r:camera_calibration_prop:s0" dev="tmpfs" ino=95 scontext=u:r:toolbox:s0 tcontext=u:object_r:camera_calibration_prop:s0 tclass=file permissive=1
+[   53.331367][  T274] logd: HexToBytes: Invalid size: 59
+[   53.348521][  T274] type=1400 audit(48.304:129): avc:  denied  { open } for  comm="getprop" path="/dev/__properties__/u:object_r:camerax_extensions_prop:s0" dev="tmpfs" ino=97 scontext=u:r:toolbox:s0 tcontext=u:object_r:camerax_extensions_prop:s0 tclass=file permissive=1
+[   53.383169][  T274] logd: HexToBytes: Invalid size: 59
+init.svc.zygote: 
+[   53.403533][  T274] type=1400 audit(48.304:130): avc:  denied  { getattr } for  comm="getprop" path="/dev/__properties__/u:object_r:camerax_extensions_prop:s0" dev="tmpfs" ino=97 scontext=u:r:toolbox:s0 tcontext=u:object_r:camerax_extensions_prop:s0 tclass=file permissive=1
+[   53.438360][  T274] logd: HexToBytes: Invalid size: 59
+[   53.454847][  T274] type=1400 audit(48.304:131): avc:  denied  { map } for  comm="getprop" path="/dev/__properties__/u:object_r:camerax_extensions_prop:s0" dev="tmpfs" ino=97 scontext=u:r:toolbox:s0 tcontext=u:object_r:camerax_extensions_prop:s0 tclass=file permissive=1
+[   53.489340][  T274] logd: HexToBytes: Invalid size: 59
+[   53.507875][  T274] type=1400 audit(48.304:132): avc:  denied  { open } for  comm="getprop" path="/dev/__properties__/u:object_r:charger_config_prop:s0" dev="tmpfs" ino=98 scontext=u:r:toolbox:s0 tcontext=u:object_r:charger_config_prop:s0 tclass=file permissive=1
+[   53.539133][  T274] logd: HexToBytes: Invalid size: 55
+[   53.556492][  T274] type=1400 audit(48.304:133): avc:  denied  { getattr } for  comm="getprop" path="/dev/__properties__/u:object_r:charger_config_prop:s0" dev="tmpfs" ino=98 scontext=u:r:toolbox:s0 tcontext=u:object_r:charger_config_prop:s0 tclass=file permissive=1
+[   53.588108][  T274] logd: HexToBytes: Invalid size: 55
+[   53.604462][  T274] type=1400 audit(48.308:134): avc:  denied  { map } for  comm="getprop" path="/dev/__properties__/u:object_r:charger_config_prop:s0" dev="tmpfs" ino=98 scontext=u:r:toolbox:s0 tcontext=u:object_r:charger_config_prop:s0 tclass=file permissive=1
+[   53.638945][  T274] logd: HexToBytes: Invalid size: 55
+[   53.655716][  T274] type=1400 audit(48.308:135): avc:  denied  { open } for  comm="getprop" path="/dev/__properties__/u:object_r:charger_prop:s0" dev="tmpfs" ino=99 scontext=u:r:toolbox:s0 tcontext=u:object_r:charger_prop:s0 tclass=file permissive=1
+[   53.692839][  T274] logd: HexToBytes: Invalid characters: ", /
+[   53.702836][  T274] type=1400 audit(48.308:136): avc:  denied  { getattr } for  comm="getprop" path="/dev/__properties__/u:object_r:charger_prop:s0" dev="tmpfs" ino=99 scontext=u:r:toolbox:s0 tcontext=u:object_r:charger_prop:s0 tclass=file permissive=1
+service check system_server: Service system_server: not found
+[   53.735765][  T274] logd: HexToBytes: Invalid characters: ", /
+[   53.754749][  T274] type=1400 audit(48.308:137): avc:  denied  { map } for  comm="getprop" path="/dev/__properties__/u:object_r:charger_prop:s0" dev="tmpfs" ino=99 scontext=u:r:toolbox:s0 tcontext=u:object_r:charger_prop:s0 tclass=file permissive=1
+[   53.787562][  T274] logd: HexToBytes: Invalid characters: ", /
+[   53.806810][  T274] type=1400 audit(48.308:138): avc:  denied  { open } for  comm="getprop" path="/dev/__properties__/u:object_r:charger_status_prop:s0" dev="tmpfs" ino=100 scontext=u:r:toolbox:s0 tcontext=u:object_r:charger_status_prop:s0 tclass=file permissive=1
+[   53.837234][  T274] logd: HexToBytes: Invalid size: 55
+[   53.855423][  T274] type=1400 audit(48.312:139): avc:  denied  { getattr } for  comm="getprop" path="/dev/__properties__/u:object_r:charger_status_prop:s0" dev="tmpfs" ino=100 scontext=u:r:toolbox:s0 tcontext=u:object_r:charger_status_prop:s0 tclass=file permissive=1
+[   53.886747][  T274] logd: HexToBytes: Invalid size: 55
+[   53.905693][  T274] type=1400 audit(48.312:140): avc:  denied  { map } for  comm="getprop" path="/dev/__properties__/u:object_r:charger_status_prop:s0" dev="tmpfs" ino=100 scontext=u:r:toolbox:s0 tcontext=u:object_r:charger_status_prop:s0 tclass=file permissive=1
+[   53.926952][  T274] logd: HexToBytes: Invalid size: 55
+[   53.937084][  T274] type=1400 audit(48.312:141): avc:  denied  { open } for  comm="getprop" path="/dev/__properties__/u:object_r:codec2_config_prop:s0" dev="tmpfs" ino=101 scontext=u:r:toolbox:s0 tcontext=u:object_r:codec2_config_prop:s0 tclass=file permissive=1
+init.svc.system_server: 
+--- odsign.info
+[   53.976254][  T274] logd: HexToBytes: Invalid characters: ", /
+[   53.995557][  T274] type=1400 audit(48.312:142): avc:  denied  { getattr } for  comm="getprop" path="/dev/__properties__/u:object_r:codec2_config_prop:s0" dev="tmpfs" ino=101 scontext=u:r:toolbox:s0 tcontext=u:object_r:codec2_config_prop:s0 tclass=file permissive=1
+[   54.028932][  T274] logd: HexToBytes: Invalid characters: ", /
+[   54.047072][  T274] type=1400 audit(48.312:143): avc:  denied  { map } for  comm="getprop" path="/dev/__properties__/u:object_r:codec2_config_prop:s0" dev="tmpfs" ino=101 scontext=u:r:toolbox:s0 tcontext=u:object_r:codec2_config_prop:s0 tclass=file permissive=1
+[   54.085490][  T274] logd: HexToBytes: Invalid characters: ", /
+[   54.102582][  T274] type=1400 audit(48.316:144): avc:  denied  { open } for  comm="getprop" path="/dev/__properties__/u:object_r:cold_boot_done_prop:s0" dev="tmpfs" ino=102 scontext=u:r:toolbox:s0 tcontext=u:object_r:cold_boot_done_prop:s0 tclass=file permissive=1
+[   54.136940][  T274] logd: HexToBytes: Invalid size: 55
+[   54.155635][  T274] type=1400 audit(48.316:145): avc:  denied  { getattr } for  comm="getprop" path="/dev/__properties__/u:object_r:cold_boot_done_prop:s0" dev="tmpfs" ino=102 scontext=u:r:toolbox:s0 tcontext=u:object_r:cold_boot_done_prop:s0 tclass=file permissive=1
+[   54.196934][  T274] logd: HexToBytes: Invalid size: 55
+[   54.211807][  T274] type=1400 audit(48.316:146): avc:  denied  { map } for  comm="getprop" path="/dev/__properties__/u:object_r:cold_boot_done_prop:s0" dev="tmpfs" ino=102 scontext=u:r:toolbox:s0 tcontext=u:object_r:cold_boot_done_prop:s0 tclass=file permissive=1
+[   54.251759][  T274] logd: HexToBytes: Invalid size: 55
+[   54.269934][  T274] type=1400 audit(48.316:147): avc:  denied  { open } for  comm="getprop" path="/dev/__properties__/u:object_r:composd_vm_art_prop:s0" dev="tmpfs" ino=103 scontext=u:r:toolbox:s0 tcontext=u:object_r:composd_vm_art_prop:s0 tclass=file permissive=1
+[   54.303487][  T274] logd: HexToBytes: Invalid size: 55
+[   54.319331][  T274] type=1400 audit(48.316:148): avc:  denied  { getattr } for  comm="getprop" path="/dev/__properties__/u:object_r:composd_vm_art_prop:s0" dev="tmpfs" ino=103 scontext=u:r:toolbox:s0 tcontext=u:object_r:composd_vm_art_prop:s0 tclass=file permissive=1
+cat: /data/misc/odsign/odsign.info: No such file or directory
+--- libstatspull
+[   54.345045][  T274] logd: HexToBytes: Invalid size: 55
+[   54.364080][  T274] type=1400 audit(48.320:149): avc:  denied  { map } for  comm="getprop" path="/dev/__properties__/u:object_r:composd_vm_art_prop:s0" dev="tmpfs" ino=103 scontext=u:r:toolbox:s0 tcontext=u:object_r:composd_vm_art_prop:s0 tclass=file permissive=1
+[   54.398682][  T274] logd: HexToBytes: Invalid size: 55
+[   54.416857][  T274] type=1400 audit(48.320:150): avc:  denied  { open } for  comm="getprop" path="/dev/__properties__/u:object_r:composd_vm_vendor_prop:s0" dev="tmpfs" ino=104 scontext=u:r:toolbox:s0 tcontext=u:object_r:composd_vm_vendor_prop:s0 tclass=file permissive=1
+[   54.439970][  T274] logd: HexToBytes: Invalid characters: ", /
+[   54.451720][  T274] type=1400 audit(48.320:151): avc:  denied  { getattr } for  comm="getprop" path="/dev/__properties__/u:object_r:composd_vm_vendor_prop:s0" dev="tmpfs" ino=104 scontext=u:r:toolbox:s0 tcontext=u:object_r:composd_vm_vendor_prop:s0 tclass=file permissive=1
+[   54.471693][  T274] logd: HexToBytes: Invalid characters: ", /
+[   54.481840][  T274] type=1400 audit(48.320:152): avc:  denied  { map } for  comm="getprop" path="/dev/__properties__/u:object_r:composd_vm_vendor_prop:s0" dev="tmpfs" ino=104 scontext=u:r:toolbox:s0 tcontext=u:object_r:composd_vm_vendor_prop:s0 tclass=file permissive=1
+[   54.500375][  T274] logd: HexToBytes: Invalid characters: ", /
+[   54.511945][  T274] type=1400 audit(48.324:153): avc:  denied  { open } for  comm="getprop" path="/dev/__properties__/u:object_r:cpu_variant_prop:s0" dev="tmpfs" ino=107 scontext=u:r:toolbox:s0 tcontext=u:object_r:cpu_variant_prop:s0 tclass=file permissive=1
+[   54.529745][  T274] logd: HexToBytes: Invalid characters: ", /
+[   54.542709][  T274] type=1400 audit(48.324:154): avc:  denied  { getattr } for  comm="getprop" path="/dev/__properties__/u:object_r:cpu_variant_prop:s0" dev="tmpfs" ino=107 scontext=u:r:toolbox:s0 tcontext=u:object_r:cpu_variant_prop:s0 tclass=file permissive=1
+[   54.564946][  T274] logd: HexToBytes: Invalid characters: ", /
+[   54.575825][  T274] type=1400 audit(48.324:155): avc:  denied  { map } for  comm="getprop" path="/dev/__properties__/u:object_r:cpu_variant_prop:s0" dev="tmpfs" ino=107 scontext=u:r:toolbox:s0 tcontext=u:object_r:cpu_variant_prop:s0 tclass=file permissive=1
+[   54.594721][  T274] logd: HexToBytes: Invalid characters: ", /
+[   54.616834][  T274] type=1400 audit(48.328:156): avc:  denied  { open } for  comm="getprop" path="/dev/__properties__/u:object_r:crashrecovery_prop:s0" dev="tmpfs" ino=108 scontext=u:r:toolbox:s0 tcontext=u:object_r:crashrecovery_prop:s0 tclass=file permissive=1
+[   54.650916][  T274] logd: HexToBytes: Invalid characters: ", /
+[   54.667871][  T274] type=1400 audit(48.328:157): avc:  denied  { getattr } for  comm="getprop" path="/dev/__properties__/u:object_r:crashrecovery_prop:s0" dev="tmpfs" ino=108 scontext=u:r:toolbox:s0 tcontext=u:object_r:crashrecovery_prop:s0 tclass=file permissive=1
+ls: /apex/com.android.os.statsd/lib64/libstatspull.so: No such file or directory
+ls: /system/lib64/libstatspull.so: No such file or directory
+[   54.708691][  T274] logd: HexToBytes: Invalid characters: ", /
+[   54.730499][  T274] type=1400 audit(48.328:158): avc:  denied  { map } for  comm="getprop" path="/dev/__properties__/u:object_r:crashrecovery_prop:s0" dev="tmpfs" ino=108 scontext=u:r:toolbox:s0 tcontext=u:object_r:crashrecovery_prop:s0 tclass=file permissive=1
+[   54.765711][  T274] logd: HexToBytes: Invalid characters: ", /
+[   54.785064][  T274] type=1400 audit(48.328:159): avc:  denied  { open } for  comm="getprop" path="/dev/__properties__/u:object_r:ctl_adbd_prop:s0" dev="tmpfs" ino=109 scontext=u:r:toolbox:s0 tcontext=u:object_r:ctl_adbd_prop:s0 tclass=file permissive=1
+[   54.821661][  T274] logd: HexToBytes: Invalid size: 49
+[   54.839063][  T274] type=1400 audit(48.332:160): avc:  denied  { getattr } for  comm="getprop" path="/dev/__properties__/u:object_r:ctl_adbd_prop:s0" dev="tmpfs" ino=109 scontext=u:r:toolbox:s0 tcontext=u:object_r:ctl_adbd_prop:s0 tclass=file permissive=1
+[   54.874112][  T274] logd: HexToBytes: Invalid size: 49
+[   54.891046][  T274] type=1400 audit(48.332:161): avc:  denied  { map } for  comm="getprop" path="/dev/__properties__/u:object_r:ctl_adbd_prop:s0" dev="tmpfs" ino=109 scontext=u:r:toolbox:s0 tcontext=u:object_r:ctl_adbd_prop:s0 tclass=file permissive=1
+[   54.931766][  T274] logd: HexToBytes: Invalid size: 49
+[   54.952577][  T274] type=1400 audit(48.332:162): avc:  denied  { open } for  comm="getprop" path="/dev/__properties__/u:object_r:ctl_apex_load_prop:s0" dev="tmpfs" ino=110 scontext=u:r:toolbox:s0 tcontext=u:object_r:ctl_apex_load_prop:s0 tclass=file permissive=1
+[   54.991862][  T274] logd: HexToBytes: Invalid characters: ", /
+[   55.009103][  T274] type=1400 audit(48.332:163): avc:  denied  { getattr } for  comm="getprop" path="/dev/__properties__/u:object_r:ctl_apex_load_prop:s0" dev="tmpfs" ino=110 scontext=u:r:toolbox:s0 tcontext=u:object_r:ctl_apex_load_prop:s0 tclass=file permissive=1
+[   55.043279][  T274] logd: HexToBytes: Invalid characters: ", /
+[   55.057234][  T274] type=1400 audit(48.332:164): avc:  denied  { map } for  comm="getprop" path="/dev/__properties__/u:object_r:ctl_apex_load_prop:s0" dev="tmpfs" ino=110 scontext=u:r:toolbox:s0 tcontext=u:object_r:ctl_apex_load_prop:s0 tclass=file permissive=1
+ls: /apex/com.android.os.statsd/lib64: No such file or directory
+[   55.077073][  T274] logd: HexToBytes: Invalid characters: ", /
+--- find libstatspull (scoped to the filesystems that could hold it)
+[   55.087274][  T274] type=1400 audit(48.332:165): avc:  denied  { open } for  comm="getprop" path="/dev/__properties__/u:object_r:ctl_apexd_prop:s0" dev="tmpfs" ino=111 scontext=u:r:toolbox:s0 tcontext=u:object_r:ctl_apexd_prop:s0 tclass=file permissive=1
+[   55.182392][  T274] logd: HexToBytes: Invalid characters: ", /
+[   55.202171][  T274] type=1400 audit(48.336:166): avc:  denied  { getattr } for  comm="getprop" path="/dev/__properties__/u:object_r:ctl_apexd_prop:s0" dev="tmpfs" ino=111 scontext=u:r:toolbox:s0 tcontext=u:object_r:ctl_apexd_prop:s0 tclass=file permissive=1
+[   55.247435][  T274] logd: HexToBytes: Invalid characters: ", /
+[   55.266661][  T274] type=1400 audit(48.336:167): avc:  denied  { map } for  comm="getprop" path="/dev/__properties__/u:object_r:ctl_apexd_prop:s0" dev="tmpfs" ino=111 scontext=u:r:toolbox:s0 tcontext=u:object_r:ctl_apexd_prop:s0 tclass=file permissive=1
+[   55.302282][  T274] logd: HexToBytes: Invalid characters: ", /
+[   55.319833][  T274] type=1400 audit(48.336:168): avc:  denied  { open } for  comm="getprop" path="/dev/__properties__/u:object_r:ctl_artd_pre_reboot_prop:s0" dev="tmpfs" ino=112 scontext=u:r:toolbox:s0 tcontext=u:object_r:ctl_artd_pre_reboot_prop:s0 tclass=file permissive=1
+[   55.352847][  T274] logd: HexToBytes: Invalid characters: ", /
+[   55.369822][  T274] type=1400 audit(48.336:169): avc:  denied  { getattr } for  comm="getprop" path="/dev/__properties__/u:object_r:ctl_artd_pre_reboot_prop:s0" dev="tmpfs" ino=112 scontext=u:r:toolbox:s0 tcontext=u:object_r:ctl_artd_pre_reboot_prop:s0 tclass=file permissive=1
+[   55.413386][  T274] logd: HexToBytes: Invalid characters: ", /
+[   55.431818][  T274] type=1400 audit(48.336:170): avc:  denied  { map } for  comm="getprop" path="/dev/__properties__/u:object_r:ctl_artd_pre_reboot_prop:s0" dev="tmpfs" ino=112 scontext=u:r:toolbox:s0 tcontext=u:object_r:ctl_artd_pre_reboot_prop:s0 tclass=file permissive=1
+[   55.467618][  T274] logd: HexToBytes: Invalid characters: ", /
+[   55.492447][  T274] type=1400 audit(48.340:171): avc:  denied  { open } for  comm="getprop" path="/dev/__properties__/u:object_r:ctl_bootanim_prop:s0" dev="tmpfs" ino=113 scontext=u:r:toolbox:s0 tcontext=u:object_r:ctl_bootanim_prop:s0 tclass=file permissive=1
+[   55.522751][  T274] logd: HexToBytes: Invalid size: 53
+[   55.531846][  T274] type=1400 audit(48.340:172): avc:  denied  { getattr } for  comm="getprop" path="/dev/__properties__/u:object_r:ctl_bootanim_prop:s0" dev="tmpfs" ino=113 scontext=u:r:toolbox:s0 tcontext=u:object_r:ctl_bootanim_prop:s0 tclass=file permissive=1
+[   55.551356][  T274] logd: HexToBytes: Invalid size: 53
+[   55.567740][  T274] type=1400 audit(48.340:173): avc:  denied  { map } for  comm="getprop" path="/dev/__properties__/u:object_r:ctl_bootanim_prop:s0" dev="tmpfs" ino=113 scontext=u:r:toolbox:s0 tcontext=u:object_r:ctl_bootanim_prop:s0 tclass=file permissive=1
+[   55.588717][  T274] logd: HexToBytes: Invalid size: 53
+[   55.600029][  T274] type=1400 audit(48.340:174): avc:  denied  { open } for  comm="getprop" path="/dev/__properties__/u:object_r:ctl_bugreport_prop:s0" dev="tmpfs" ino=114 scontext=u:r:toolbox:s0 tcontext=u:object_r:ctl_bugreport_prop:s0 tclass=file permissive=1
+[   55.628185][  T274] logd: HexToBytes: Invalid characters: ", /
+[   55.638552][  T274] type=1400 audit(48.344:175): avc:  denied  { getattr } for  comm="getprop" path="/dev/__properties__/u:object_r:ctl_bugreport_prop:s0" dev="tmpfs" ino=114 scontext=u:r:toolbox:s0 tcontext=u:object_r:ctl_bugreport_prop:s0 tclass=file permissive=1
+[   55.659727][  T274] logd: HexToBytes: Invalid characters: ", /
+[   55.670936][  T274] type=1400 audit(48.344:176): avc:  denied  { map } for  comm="getprop" path="/dev/__properties__/u:object_r:ctl_bugreport_prop:s0" dev="tmpfs" ino=114 scontext=u:r:toolbox:s0 tcontext=u:object_r:ctl_bugreport_prop:s0 tclass=file permissive=1
+[   55.689960][  T274] logd: HexToBytes: Invalid characters: ", /
+[   55.700537][  T274] type=1400 audit(48.344:177): avc:  denied  { open } for  comm="getprop" path="/dev/__properties__/u:object_r:ctl_console_prop:s0" dev="tmpfs" ino=115 scontext=u:r:toolbox:s0 tcontext=u:object_r:ctl_console_prop:s0 tclass=file permissive=1
+[   55.727839][  T274] logd: HexToBytes: Invalid characters: ", /
+[   55.739620][  T274] type=1400 audit(48.344:178): avc:  denied  { getattr } for  comm="getprop" path="/dev/__properties__/u:object_r:ctl_console_prop:s0" dev="tmpfs" ino=115 scontext=u:r:toolbox:s0 tcontext=u:object_r:ctl_console_prop:s0 tclass=file permissive=1
+[   55.774852][  T274] logd: HexToBytes: Invalid characters: ", /
+[   55.791479][  T274] type=1400 audit(48.344:179): avc:  denied  { map } for  comm="getprop" path="/dev/__properties__/u:object_r:ctl_console_prop:s0" dev="tmpfs" ino=115 scontext=u:r:toolbox:s0 tcontext=u:object_r:ctl_console_prop:s0 tclass=file permissive=1
+[   55.823837][  T274] logd: HexToBytes: Invalid characters: ", /
+[   55.840563][  T274] type=1400 audit(48.348:180): avc:  denied  { open } for  comm="getprop" path="/dev/__properties__/u:object_r:ctl_default_prop:s0" dev="tmpfs" ino=116 scontext=u:r:toolbox:s0 tcontext=u:object_r:ctl_default_prop:s0 tclass=file permissive=1
+[   55.873305][  T274] logd: HexToBytes: Invalid characters: ", /
+[   55.890026][  T274] type=1400 audit(48.348:181): avc:  denied  { getattr } for  comm="getprop" path="/dev/__properties__/u:object_r:ctl_default_prop:s0" dev="tmpfs" ino=116 scontext=u:r:toolbox:s0 tcontext=u:object_r:ctl_default_prop:s0 tclass=file permissive=1
+[   55.923456][  T274] logd: HexToBytes: Invalid characters: ", /
+[   55.940063][  T274] type=1400 audit(48.348:182): avc:  denied  { map } for  comm="getprop" path="/dev/__properties__/u:object_r:ctl_default_prop:s0" dev="tmpfs" ino=116 scontext=u:r:toolbox:s0 tcontext=u:object_r:ctl_default_prop:s0 tclass=file permissive=1
+[   55.962567][  T274] logd: HexToBytes: Invalid characters: ", /
+[   55.977253][  T274] type=1400 audit(48.348:183): avc:  denied  { open } for  comm="getprop" path="/dev/__properties__/u:object_r:ctl_dumpstate_prop:s0" dev="tmpfs" ino=117 scontext=u:r:toolbox:s0 tcontext=u:object_r:ctl_dumpstate_prop:s0 tclass=file permissive=1
+[   56.008250][  T274] logd: HexToBytes: Invalid characters: ", /
+[   56.024445][  T274] type=1400 audit(48.348:184): avc:  denied  { getattr } for  comm="getprop" path="/dev/__properties__/u:object_r:ctl_dumpstate_prop:s0" dev="tmpfs" ino=117 scontext=u:r:toolbox:s0 tcontext=u:object_r:ctl_dumpstate_prop:s0 tclass=file permissive=1
+[   56.060680][  T274] logd: HexToBytes: Invalid characters: ", /
+[   56.077341][  T274] type=1400 audit(48.348:185): avc:  denied  { map } for  comm="getprop" path="/dev/__properties__/u:object_r:ctl_dumpstate_prop:s0" dev="tmpfs" ino=117 scontext=u:r:toolbox:s0 tcontext=u:object_r:ctl_dumpstate_prop:s0 tclass=file permissive=1
+[   56.111007][  T274] logd: HexToBytes: Invalid characters: ", /
+[   56.127284][  T274] type=1400 audit(48.348:186): avc:  denied  { open } for  comm="getprop" path="/dev/__properties__/u:object_r:ctl_fuse_prop:s0" dev="tmpfs" ino=118 scontext=u:r:toolbox:s0 tcontext=u:object_r:ctl_fuse_prop:s0 tclass=file permissive=1
+[   56.162115][  T274] logd: HexToBytes: Invalid size: 49
+[   56.183252][  T274] type=1400 audit(48.348:187): avc:  denied  { getattr } for  comm="getprop" path="/dev/__properties__/u:object_r:ctl_fuse_prop:s0" dev="tmpfs" ino=118 scontext=u:r:toolbox:s0 tcontext=u:object_r:ctl_fuse_prop:s0 tclass=file permissive=1
+[   56.213409][  T274] logd: HexToBytes: Invalid size: 49
+[   56.230998][  T274] type=1400 audit(48.348:188): avc:  denied  { map } for  comm="getprop" path="/dev/__properties__/u:object_r:ctl_fuse_prop:s0" dev="tmpfs" ino=118 scontext=u:r:toolbox:s0 tcontext=u:object_r:ctl_fuse_prop:s0 tclass=file permissive=1
+[   56.248376][  T274] logd: HexToBytes: Invalid size: 49
+[   56.260856][  T274] type=1400 audit(48.348:189): avc:  denied  { open } for  comm="getprop" path="/dev/__properties__/u:object_r:ctl_gsid_prop:s0" dev="tmpfs" ino=119 scontext=u:r:toolbox:s0 tcontext=u:object_r:ctl_gsid_prop:s0 tclass=file permissive=1
