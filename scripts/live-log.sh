@@ -118,7 +118,9 @@ push_logs() {
   git -C "$dir" add -A >/dev/null 2>&1 || return 0
   git -C "$dir" -c user.name="live-log" -c user.email="live-log@users.noreply.github.com" \
     commit -qm "live log: $VARIANT $(date -u '+%H:%M:%SZ')" >/dev/null 2>&1 || return 0
-  git -C "$dir" push -q origin "$RUNBRANCH" >/dev/null 2>&1 \
+  # Explicit refspec: a bare "push origin run-logs/<id>" depends on resolving the local ref by
+  # that name and silently did nothing in the first per-run attempt, leaving no branch at all.
+  git -C "$dir" push -q origin "HEAD:refs/heads/$RUNBRANCH" >/dev/null 2>&1 \
     || echo "live-log: push to $RUNBRANCH failed (will retry)" >&2
 }
 
