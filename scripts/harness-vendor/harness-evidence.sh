@@ -9,8 +9,9 @@
 # usage: harness-evidence.sh [first_seconds] [second_seconds]
 
 OUT=/dev/ttyAMA0
-FIRST=${1:-120}
-SECOND=${2:-240}
+FIRST=${1:-60}
+SECOND=${2:-120}
+THIRD=${3:-240}
 
 dump() { # label
   echo "===HARNESS-EVIDENCE-BEGIN $1==="
@@ -42,3 +43,5 @@ exec >"$OUT" 2>&1
 dump first
 sleep $((SECOND - FIRST))
 dump second
+sleep $((THIRD - SECOND))
+dump third
