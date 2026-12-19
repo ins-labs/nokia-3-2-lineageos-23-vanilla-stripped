@@ -1,13 +1,22 @@
 #!/usr/bin/env python3
-"""Rewrite the first-stage fstab inside a boot image's ramdisk.
+"""Rewrite the first-stage fstab inside a ramdisk, wherever the disk keeps it.
 
-Android's first-stage init mounts /data from the fstab it carries in the ramdisk
-(/first_stage_ramdisk/fstab.<hw>), not from the vendor fstab. On this VM vendor and super
-are unreachable offline, but boot is a plain GPT partition (vda6), so the same line can be
-changed from a partition we can read and write.
+Android's first-stage init mounts /data from the fstab the ramdisk carries at
+/first_stage_ramdisk/fstab.<hw>, not from the vendor fstab. Vendor lives inside super and
+is unreachable offline; the ramdisk is not, so the same /data line can be changed where it
+actually takes effect.
 
-usage: boot_fstab.py <boot.img> <out-boot.img> [--strip]
-Prints one JSON line: what it found, what it changed, and the ramdisk compression used.
+Three shapes are handled:
+  ANDROID!  boot image v0-v4 (kernel + ramdisk, or v3/v4 with no kernel)
+  VNDRBOOT  vendor_boot image, including the v4 vendor ramdisk table (fragments)
+  anything else is treated as a bare ramdisk file, which is what a GRUB initrd is.
+
+usage: boot_fstab.py <in> <out> [--strip] [--dump]
+  default   dry run: report what the image holds, change nothing
+  --strip   rewrite the /data record and write <out>
+  --dump    print the structure of every level (header, fragments, cpio entries)
+
+Prints one JSON line. Exits 2 when there is no fstab entry with a /data record.
 """
 import gzip
 import io
@@ -20,40 +29,19 @@ import sys
 
 PAGE = 4096
 ANDROID_MAGIC = b"ANDROID!"
+VNDR_MAGIC = b"VNDRBOOT"
 CPIO_MAGIC = b"070701"
 
 
-def read_boot_header(blob):
-    if blob[:8] != ANDROID_MAGIC:
-        raise SystemExit("not an Android boot image (no ANDROID! magic)")
-    header_version = struct.unpack_from("<I", blob, 40)[0] if len(blob) >= 44 else 0
-    if header_version >= 3:
-        # v3/v4: kernel_size at 8, ramdisk_size at 12, header_size at 20, page always 4096
-        kernel_size = struct.unpack_from("<I", blob, 8)[0]
-        ramdisk_size = struct.unpack_from("<I", blob, 12)[0]
-        kernel_addr = ramdisk_addr = 0
-        page_size = PAGE
-    else:
-        kernel_size, kernel_addr, ramdisk_size, ramdisk_addr = struct.unpack_from("<IIII", blob, 8)
-        page_size = struct.unpack_from("<I", blob, 36)[0] or PAGE
-    info = {
-        "kernel_size": kernel_size,
-        "ramdisk_size": ramdisk_size,
-        "kernel_addr": kernel_addr,
-        "ramdisk_addr": ramdisk_addr,
-        "page_size": page_size,
-        "header_version": header_version,
-    }
-    if header_version >= 3:
-        info["header_size"] = struct.unpack_from("<I", blob, 20)[0] or 1580
-    else:
-        info["header_size"] = page_size
-    return info
+def u32(blob, off):
+    return struct.unpack_from("<I", blob, off)[0]
 
 
 def round_up(n, page):
     return ((n + page - 1) // page) * page
 
+
+# ---------------------------------------------------------------- decompression
 
 def decompress(data):
     if data[:2] == b"\x1f\x8b":
@@ -86,15 +74,14 @@ def compress(data, kind):
     return data
 
 
+# ---------------------------------------------------------------- cpio
+
 def cpio_entries(buf):
-    """Yield (header_fields, name, data_offset, data_len, padded_len) for newc archives."""
+    """Yield (fields, name, data_offset, filesize) for a newc archive."""
     off = 0
     while True:
-        if buf[off:off + 6] != CPIO_MAGIC:
-            if buf[off:off + 6] == b"070702":
-                pass
-            else:
-                raise SystemExit("cpio: unexpected magic at offset %d" % off)
+        if buf[off:off + 6] not in (b"070701", b"070702"):
+            raise SystemExit("cpio: unexpected magic at offset %d" % off)
         fields = [int(buf[off + 6 + i * 8: off + 14 + i * 8], 16) for i in range(13)]
         namesize, filesize = fields[11], fields[6]
         name_start = off + 110
@@ -108,14 +95,13 @@ def cpio_entries(buf):
             break
 
 
-def rewrite(buf, new_data_by_name):
+def rewrite_cpio(buf, new_data_by_name):
     out = bytearray()
     for fields, name, data_off, filesize in cpio_entries(buf):
         data = new_data_by_name.get(name, buf[data_off:data_off + filesize])
         fields = list(fields)
         fields[6] = len(data)
-        header = CPIO_MAGIC + b"".join(b"%08x" % f for f in fields)
-        out += header
+        out += CPIO_MAGIC + b"".join(b"%08x" % f for f in fields)
         out += name.encode() + b"\x00"
         out += b"\x00" * ((-len(out)) % 4)
         out += data
@@ -124,9 +110,7 @@ def rewrite(buf, new_data_by_name):
 
 
 def patch_fstab(raw):
-    """Strip the /data encryption flags from every first-stage fstab in a cpio archive."""
-    changed = {}
-    before = after = None
+    """Strip the /data encryption flags from the first fstab in a cpio archive."""
     for _f, name, data_off, filesize in cpio_entries(raw):
         if not re.search(r"(^|/)fstab", name):
             continue
@@ -140,88 +124,213 @@ def patch_fstab(raw):
         new = re.sub(r",{2,}", ",", new)
         new = re.sub(r",[ \t]*$", "", new, flags=re.M)
         after = [l for l in new.splitlines() if re.search(r"[ \t]/data[ \t]", l)]
-        changed[name] = new.encode()
-        break
-    return changed, before, after
+        return name, new.encode(), before, after
+    return None
 
 
-def bare_ramdisk(src, dst, strip):
-    blob = open(src, "rb").read()
-    raw, kind = decompress(blob)
-    names = [name for _f, name, _o, _s in cpio_entries(raw)]
-    result = {
-        "compression": kind,
-        "ramdisk_bytes": len(blob),
-        "fstab_entries": [n for n in names if re.search(r"(^|/)fstab", n)][:8],
-        "first_stage": [n for n in names if n.startswith("first_stage_ramdisk")][:5],
-        "entry_count": len(names),
+def describe_ramdisk(data):
+    """Report what a ramdisk blob holds without changing it."""
+    info = {"bytes": len(data)}
+    try:
+        raw, kind = decompress(data)
+    except SystemExit as exc:
+        info["error"] = str(exc)
+        return info
+    info["compression"] = kind
+    try:
+        names = [n for _f, n, _o, _s in cpio_entries(raw)]
+    except SystemExit as exc:
+        info["error"] = str(exc)
+        info["head"] = data[:8].hex()
+        return info
+    info["entry_count"] = len(names)
+    info["fstab_entries"] = [n for n in names if re.search(r"(^|/)fstab", n)][:8]
+    info["first_stage"] = [n for n in names if n.startswith("first_stage_ramdisk")][:8]
+    return info
+
+
+# ---------------------------------------------------------------- vendor_boot
+
+def vendor_boot_fragments(blob):
+    """Return (header fields, [(name, type, bytes)])."""
+    header_version = u32(blob, 8)
+    page = u32(blob, 12) or PAGE
+    vr_size = u32(blob, 24)
+    header_size = u32(blob, 2096)
+    dtb_size = u32(blob, 2100)
+    vr_off = round_up(header_size, page)
+    dtb_off = vr_off + round_up(vr_size, page)
+    table_off = dtb_off + round_up(dtb_size, page)
+    info = {
+        "kind": "vendor_boot",
+        "header_version": header_version,
+        "page_size": page,
+        "header_size": header_size,
+        "vendor_ramdisk_size": vr_size,
+        "dtb_size": dtb_size,
+        "table_off": table_off,
     }
-    changed, before, after = patch_fstab(raw)
-    if not changed:
+    if header_version < 4:
+        return info, [("vendor_ramdisk", None, blob[vr_off:vr_off + vr_size])], None
+    table_size = u32(blob, 2112)
+    entry_num = u32(blob, 2116)
+    entry_size = u32(blob, 2120) or 108
+    info.update({"table_size": table_size, "table_entry_num": entry_num, "table_entry_size": entry_size})
+    table = bytearray(blob[table_off:table_off + table_size])
+    frags = []
+    for i in range(entry_num):
+        base = i * entry_size
+        size, offset, rtype = struct.unpack_from("<III", table, base)
+        name = table[base + 12:base + 44].split(b"\x00")[0].decode("utf-8", "replace")
+        frags.append((name, rtype, blob[vr_off + offset: vr_off + offset + size], offset, size, base))
+    return info, frags, table
+
+
+# ---------------------------------------------------------------- main paths
+
+def handle_boot_image(blob, dst, strip, dump):
+    header_version = u32(blob, 40) if len(blob) >= 44 else 0
+    if header_version >= 3:
+        kernel_size, ramdisk_size, page = u32(blob, 8), u32(blob, 12), PAGE
+        header_size = u32(blob, 20) or 1580
+    else:
+        kernel_size, ramdisk_size = u32(blob, 8), u32(blob, 16)
+        page = u32(blob, 36) or PAGE
+        header_size = page
+    rd_off = round_up(header_size, page) + round_up(kernel_size, page)
+    rd = blob[rd_off:rd_off + ramdisk_size]
+    result = {"kind": "boot_image", "header_version": header_version, "page_size": page,
+              "ramdisk_size": ramdisk_size}
+    result.update(describe_ramdisk(rd) if dump else {})
+    if not ramdisk_size:
         result["changed"] = False
-        result["reason"] = "no fstab entry with a /data record in this ramdisk"
-        print(json.dumps(result))
-        raise SystemExit(2)
+        result["reason"] = "the boot image carries no ramdisk"
+        return result, None
+    raw, kind = decompress(rd)
+    hit = patch_fstab(raw)
+    if not hit:
+        result["changed"] = False
+        result["reason"] = "no fstab entry with a /data record in the boot ramdisk"
+        result["entries"] = describe_ramdisk(rd).get("fstab_entries")
+        return result, None
+    entry, new_bytes, before, after = hit
+    if not strip:
+        result.update({"changed": True, "dry_run": True, "entry": entry, "before": before, "after": after})
+        return result, None
+    new_rd = compress(rewrite_cpio(raw, {entry: new_bytes}), kind)
+    head = bytearray(blob[:rd_off])
+    struct.pack_into("<I", head, 12 if header_version >= 3 else 16, len(new_rd))
+    out = bytes(head) + new_rd + b"\x00" * ((-len(new_rd)) % page)
+    tail_off = round_up(rd_off + ramdisk_size, page)
+    out += blob[tail_off:]
+    open(dst, "wb").write(out)
+    result.update({"changed": True, "entry": entry, "before": before, "after": after,
+                   "new_ramdisk_size": len(new_rd), "out_bytes": len(out)})
+    return result, out
+
+
+def handle_vendor_boot(blob, dst, strip, dump):
+    info, frags, table = vendor_boot_fragments(blob)
+    page = info["page_size"]
+    result = dict(info)
+    result["fragments"] = [{"name": name, "type": rtype, "size": len(data)} for name, rtype, data, *_ in frags]
+    if dump:
+        result["ramdisks"] = {name: describe_ramdisk(data) for name, _t, data, *_ in frags}
+    patched = None
+    new_frags = []
+    for item in frags:
+        name, rtype, data = item[0], item[1], item[2]
+        try:
+            raw, kind = decompress(data)
+            hit = patch_fstab(raw)
+        except SystemExit:
+            hit = None
+        if hit and patched is None:
+            entry, new_bytes, before, after = hit
+            result.update({"changed": True, "fragment": name, "entry": entry,
+                           "before": before, "after": after})
+            patched = compress(rewrite_cpio(raw, {entry: new_bytes}), kind) if strip else data
+            new_frags.append((name, rtype, patched))
+        else:
+            new_frags.append((name, rtype, data))
+    if patched is None:
+        result["changed"] = False
+        result["reason"] = "no fstab entry with a /data record in any vendor ramdisk fragment"
+        return result, None
     if not strip:
         result["dry_run"] = True
-        result["before"] = before
-        print(json.dumps(result))
-        return
-    open(dst, "wb").write(compress(rewrite(raw, changed), kind))
-    result.update({"changed": True, "entry": list(changed)[0], "before": before, "after": after,
-                   "out_bytes": os.path.getsize(dst)})
-    print(json.dumps(result))
+        return result, None
+
+    # Rebuild: header | vendor_ramdisk (fragments in table order) | dtb | table | bootconfig
+    vr = b"".join(f[2] for f in new_frags)
+    header_size = info["header_size"]
+    head = bytearray(blob[:header_size])
+    struct.pack_into("<I", head, 24, len(vr))
+    new_table = None
+    if table is not None:
+        new_table = bytearray(table)
+        offset = 0
+        for i, (_name, _rtype, data) in enumerate(new_frags):
+            base = i * info["table_entry_size"]
+            struct.pack_into("<II", new_table, base, len(data), offset)
+            offset += len(data)
+    out = bytearray(head)
+    out += b"\x00" * (round_up(header_size, page) - len(head))
+    out += vr + b"\x00" * ((-len(vr)) % page)
+    dtb_off = round_up(header_size, page) + round_up(info["vendor_ramdisk_size"], page)
+    dtb = blob[dtb_off:dtb_off + info["dtb_size"]]
+    out += dtb + b"\x00" * ((-len(dtb)) % page)
+    tail_start = info["table_off"] + (info["table_size"] if table is not None else 0)
+    if new_table is not None:
+        out += bytes(new_table) + b"\x00" * ((-len(new_table)) % page)
+    out += blob[round_up(tail_start, page):]
+    open(dst, "wb").write(bytes(out))
+    result.update({"out_bytes": len(out), "new_vendor_ramdisk_size": len(vr)})
+    return result, bytes(out)
+
+
+def handle_bare(blob, dst, strip, dump):
+    result = {"kind": "bare_ramdisk"}
+    result.update(describe_ramdisk(blob))
+    raw, kind = decompress(blob)
+    hit = patch_fstab(raw)
+    if not hit:
+        result["changed"] = False
+        result["reason"] = "no fstab entry with a /data record in this ramdisk"
+        return result, None
+    entry, new_bytes, before, after = hit
+    if not strip:
+        result.update({"changed": True, "dry_run": True, "entry": entry, "before": before, "after": after})
+        return result, None
+    out = compress(rewrite_cpio(raw, {entry: new_bytes}), kind)
+    open(dst, "wb").write(out)
+    result.update({"changed": True, "entry": entry, "before": before, "after": after,
+                   "out_bytes": len(out)})
+    return result, out
 
 
 def main():
-    if len(sys.argv) < 3:
-        raise SystemExit(__doc__.strip().splitlines()[-1])
-    src, dst = sys.argv[1], sys.argv[2]
+    args = [a for a in sys.argv[1:] if not a.startswith("--")]
     strip = "--strip" in sys.argv
+    dump = "--dump" in sys.argv
+    if len(args) < 2:
+        raise SystemExit("usage: boot_fstab.py <in> <out> [--strip] [--dump]")
+    src, dst = args[0], args[1]
     blob = open(src, "rb").read()
-    if blob[:8] != ANDROID_MAGIC:
-        # Not a boot image: a bare ramdisk file, the way a UEFI VM's GRUB loads its initrd.
-        bare_ramdisk(src, dst, strip)
-        return
-    hdr = read_boot_header(blob)
-    page = hdr["page_size"]
-    rd_off = round_up(hdr["header_size"], page) + round_up(hdr["kernel_size"], page)
-    rd = blob[rd_off:rd_off + hdr["ramdisk_size"]]
-    raw, kind = decompress(rd)
-    names = [(name, filesize) for _f, name, _o, filesize in cpio_entries(raw)]
-    fstabs = [n for n, _s in names if re.search(r"(^|/)fstab", n)]
-    result = {"compression": kind, "ramdisk_bytes": len(rd), "fstab_entries": fstabs[:8]}
-    if not strip:
-        result["dry_run"] = True
-        print(json.dumps(result))
-        return
-
-    changed, before, after = patch_fstab(raw)
-    if not changed:
-        result["changed"] = False
-        result["reason"] = "no fstab entry with a /data record in the ramdisk"
+    try:
+        if blob[:8] == ANDROID_MAGIC:
+            result, _out = handle_boot_image(blob, dst, strip, dump)
+        elif blob[:8] == VNDR_MAGIC:
+            result, _out = handle_vendor_boot(blob, dst, strip, dump)
+        else:
+            result, _out = handle_bare(blob, dst, strip, dump)
+    except SystemExit as exc:
+        result = {"kind": "unknown", "changed": False, "error": str(exc), "head": blob[:16].hex()}
         print(json.dumps(result))
         raise SystemExit(2)
-
-    new_raw = rewrite(raw, changed)
-    new_rd = compress(new_raw, kind)
-    head = bytearray(blob[:rd_off])
-    struct.pack_into("<I", head, 12 if hdr["header_version"] >= 3 else 16, len(new_rd))  # ramdisk_size, unpadded
-    out = bytes(head) + new_rd + b"\x00" * ((-len(new_rd)) % page)
-    tail_off = rd_off + hdr["ramdisk_size"]
-    tail_off = round_up(tail_off, page)
-    if len(blob) > tail_off:
-        out += blob[tail_off:]
-    open(dst, "wb").write(out)
-    result.update({
-        "changed": True,
-        "entry": list(changed)[0],
-        "before": before,
-        "after": after,
-        "new_ramdisk_bytes": len(new_rd),
-        "out_bytes": len(out),
-    })
     print(json.dumps(result))
+    if result.get("changed") is False:
+        raise SystemExit(2)
 
 
 if __name__ == "__main__":

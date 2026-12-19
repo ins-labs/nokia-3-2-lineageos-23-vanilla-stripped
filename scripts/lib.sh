@@ -98,6 +98,11 @@ patch_first_stage_fstab() { # outdir loopdev
   sudo mkdir -p /mnt/esp
   if sudo mount -o rw "${loop}p1" /mnt/esp 2>/dev/null; then
     milestone "$out" esp-boot-listing "$(sudo find /mnt/esp/boot -maxdepth 2 -type f 2>/dev/null | head -20 | tr '\n' ' ' | cut -c1-300)"
+    # What the firmware actually loads: the grub entries name the kernel and initrd files,
+    # which is how we know where the ramdisk first-stage init will read its fstab from.
+    if [ -f /mnt/esp/boot/grub/grub.cfg ]; then
+      milestone "$out" esp-grub-cfg "$(sudo grep -E '^[[:space:]]*(linux|initrd|search|set root|menuentry|insmod|source|set kernel_cmdline)' /mnt/esp/boot/grub/grub.cfg 2>/dev/null | tr '\n' '|' | cut -c1-700)"
+    fi
     for f in $(sudo find /mnt/esp/boot -maxdepth 2 -type f 2>/dev/null | head -40); do
       probe=$(sudo python3 ./boot_fstab.py "$f" "$tmp/probe.img" 2>&1)
       case "$probe" in
@@ -136,6 +141,7 @@ patch_first_stage_fstab() { # outdir loopdev
     dev="$tmp/$lbl.img"
     sudo dd if="$part" of="$dev" bs=4M status=none 2>/dev/null || continue
     sudo chown "$(id -u):$(id -g)" "$dev" 2>/dev/null || true
+    milestone "$out" boot-partition-structure "$lbl: $(python3 ./boot_fstab.py "$dev" "$tmp/probe2.img" --dump 2>&1 | cut -c1-600)"
     probe=$(python3 ./boot_fstab.py "$dev" "$tmp/probe2.img" 2>&1)
     case "$probe" in
       *'"before"'*)
