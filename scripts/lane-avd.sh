@@ -67,50 +67,99 @@ STRIP_SYSTEM=""
 if [ -n "$STRIP_LIST" ] && [ ! -f "$STRIP_LIST" ]; then
   milestone "$OUT" strip-list-missing "$STRIP_LIST does not exist; booting the image unstripped"
 fi
+IMGDIR="$SDK/system-images/android-35/google_apis/x86_64"
 if [ -n "$STRIP_LIST" ] && [ -f "$STRIP_LIST" ]; then
-  IMGDIR="$SDK/system-images/android-35/google_apis/x86_64"
   milestone "$OUT" strip-list "$STRIP_LIST: $(grep -c . "$STRIP_LIST") commands"
   milestone "$OUT" strip-image-dir "$(ls -l "$IMGDIR" 2>/dev/null | awk 'NR>1{printf "%s(%s) ", $9, $5}' | cut -c1-400)"
-  # In an SDK system image product and system_ext may be their own images or plain directories
-  # inside system.img. Route each path to the image that actually exists, and fall back to
-  # system.img (dropping only the leading /system) when there is no separate image.
-  HAS_PRODUCT=0; [ -f "$IMGDIR/product.img" ] && HAS_PRODUCT=1
-  HAS_SYSTEMEXT=0; [ -f "$IMGDIR/system_ext.img" ] && HAS_SYSTEMEXT=1
-  milestone "$OUT" strip-images "product.img=$HAS_PRODUCT system_ext.img=$HAS_SYSTEMEXT"
-  for part in system product system_ext; do
-    src="$IMGDIR/$part.img"
-    [ -f "$src" ] || continue
-    raw="$OUT/strip-$part.img"
-    if command -v simg2img >/dev/null 2>&1; then
-      simg2img "$src" "$raw" >"$OUT/strip-$part.simg2img.log" 2>&1 || cp -f "$src" "$raw"
-    else
-      cp -f "$src" "$raw"
-    fi
-    awk -v part="$part" -v hasprod="$HAS_PRODUCT" -v hasext="$HAS_SYSTEMEXT" '{
-      p=$2
-      if (part == "system") {
-        if (hasprod == 1 && p ~ /^\/system\/product\//) next
-        if (hasext == 1 && p ~ /^\/system\/system_ext\//) next
-        sub("^/system", "")
-      } else {
-        if (index(p, "/system/" part "/") != 1) next
-        sub("^/system/" part, "")
+  src="$IMGDIR/system.img"
+  raw="$OUT/strip-system.img"
+  # Do not convert or open the file as one filesystem. An SDK system.img is a raw GPT disk
+  # that carries the system/system_ext/product/vendor filesystems as partitions: simg2img
+  # refuses it ("Invalid sparse file format at header magic") and debugfs on the file itself
+  # refuses it ("Bad magic number in super-block ... Found a gpt partition table"). The first
+  # strip validation ran 1772 rm commands against the file, every one of them answered
+  # "Filesystem not open", and the lane counted input lines and reported them as removals.
+  cp -f "$src" "$raw" || { milestone "$OUT" strip-copy-failed "$src"; exit 1; }
+  kind=plain
+  if sfdisk -d "$raw" 2>/dev/null | grep -q '^label: gpt'; then kind=gpt; fi
+  milestone "$OUT" strip-image-kind "$kind, $(stat -c %s "$raw") bytes"
+
+  # Rewrite the list for one filesystem: /system/system_ext/x is system_ext:/x, /system/x is
+  # system:/x. Paths that belong to a filesystem the image does not have stay with system.
+  emit_cmds() {  # $1 = part, $2 = other parts present, $3 = output file
+    awk -v part="$1" -v present="$2" '{
+      p = $2
+      if (part != "system") {
+        pre1 = "/system/" part "/"; pre2 = "/" part "/"
+        if (index(p, pre1) == 1) { print "rm \"" substr(p, length(pre1) + 1) "\""; next }
+        if (index(p, pre2) == 1) { print "rm \"" substr(p, length(pre2) + 1) "\""; next }
+        next
       }
-      if (p != "") print "rm \"" p "\""
-    }' "$STRIP_LIST" > "$OUT/strip-$part.cmds"
-    n=$(grep -c . "$OUT/strip-$part.cmds" 2>/dev/null || echo 0)
-    milestone "$OUT" strip-$part-paths "$n paths targeted in $part.img ($(stat -c %s "$raw" 2>/dev/null) bytes)"
-    if [ "$n" -gt 0 ]; then
-      debugfs -w -f "$OUT/strip-$part.cmds" "$raw" > "$OUT/strip-$part.debugfs.log" 2>&1
-      e2fsck -fy "$raw" > "$OUT/strip-$part.fsck.log" 2>&1 || true
-      removed=$(grep -c '^rm' "$OUT/strip-$part.debugfs.log" 2>/dev/null || echo 0)
-      missing=$(grep -ci 'not found\|File not found\|No such file' "$OUT/strip-$part.debugfs.log" 2>/dev/null || echo 0)
-      milestone "$OUT" strip-$part-done "attempted $n, removed-lines $removed, not-found $missing, fsck $(grep -c . "$OUT/strip-$part.fsck.log" 2>/dev/null) lines"
+      n = split(present, others, " ")
+      for (i = 1; i <= n; i++) {
+        o = others[i]
+        if (o == "") continue
+        if (index(p, "/system/" o "/") == 1) next
+        if (index(p, "/" o "/") == 1) next
+      }
+      if (index(p, "/system/") == 1) print "rm \"" substr(p, length("/system/") + 1) "\""
+    }' "$STRIP_LIST" > "$3"
+  }
+
+  # One strip pass over one filesystem, with removals counted from what debugfs actually did.
+  strip_fs() {  # $1 = target, $2 = label, $3 = command file
+    local target="$1" label="$2" cmds="$3" n errs removed
+    n=$(grep -c . "$cmds" 2>/dev/null); n=${n:-0}
+    [ "$n" -eq 0 ] && return 0
+    debugfs -w -f "$cmds" "$target" > "$OUT/strip-$label.debugfs.log" 2>&1
+    errs=$(grep -ciE 'Filesystem not open|File not found|No such file|Not a directory' "$OUT/strip-$label.debugfs.log" 2>/dev/null); errs=${errs:-0}
+    removed=$(( n - errs )); [ "$removed" -lt 0 ] && removed=0
+    e2fsck -fy "$target" > "$OUT/strip-$label.fsck.log" 2>&1 || true
+    milestone "$OUT" strip-$label-done "attempted $n, removed $removed, errors $errs"
+  }
+
+  if [ "$kind" = gpt ]; then
+    loop=$(sudo losetup -Pf --show "$raw" 2>"$OUT/strip-losetup.log")
+    if [ -z "${loop:-}" ]; then
+      milestone "$OUT" strip-loop-failed "$(tail -1 "$OUT/strip-losetup.log" 2>/dev/null | cut -c1-160)"
+    else
+      present=""
+      for part in system_ext product vendor; do
+        for cand in "$loop"p*; do
+          [ -b "$cand" ] || continue
+          lbl=$(lsblk -no PARTLABEL "$cand" 2>/dev/null | head -1 | tr -d ' ')
+          if [ "$lbl" = "$part" ]; then present="$present $part"; break; fi
+        done
+      done
+      milestone "$OUT" strip-partitions "present:$present"
+      for part in system_ext product vendor; do
+        case " $present " in *" $part "*) ;; *) continue ;; esac
+        dev=""
+        for cand in "$loop"p*; do
+          [ -b "$cand" ] || continue
+          lbl=$(lsblk -no PARTLABEL "$cand" 2>/dev/null | head -1 | tr -d ' ')
+          if [ "$lbl" = "$part" ]; then dev="$cand"; break; fi
+        done
+        [ -z "$dev" ] && continue
+        emit_cmds "$part" "$present" "$OUT/strip-$part.cmds"
+        strip_fs "$dev" "$part" "$OUT/strip-$part.cmds"
+      done
+      emit_cmds system "$present" "$OUT/strip-system.cmds"
+      dev=""
+      for cand in "$loop"p*; do
+        [ -b "$cand" ] || continue
+        lbl=$(lsblk -no PARTLABEL "$cand" 2>/dev/null | head -1 | tr -d ' ')
+        if [ "$lbl" = system ]; then dev="$cand"; break; fi
+      done
+      if [ -n "$dev" ]; then strip_fs "$dev" system "$OUT/strip-system.cmds"; else milestone "$OUT" strip-system-absent "no system partition in the image"; fi
+      sudo losetup -d "$loop" 2>/dev/null || true
+      STRIP_SYSTEM="$raw"
     fi
-    [ "$part" = system ] && STRIP_SYSTEM="$raw"
-    [ "$part" = product ] && STRIP_PRODUCT="$raw"
-    [ "$part" = system_ext ] && STRIP_SYSTEMEXT="$raw"
-  done
+  else
+    emit_cmds system "" "$OUT/strip-system.cmds"
+    strip_fs "$raw" system "$OUT/strip-system.cmds"
+    STRIP_SYSTEM="$raw"
+  fi
 fi
 
 milestone "$OUT" avd-create
@@ -125,13 +174,22 @@ milestone "$OUT" avd-visible "emulator -list-avds sees harness (avd home $ANDROI
 
 boot_start=$(date +%s)
 milestone "$OUT" avd-boot-started
-strip_args=()
-[ -n "${STRIP_SYSTEM:-}" ] && strip_args+=(-system "$STRIP_SYSTEM")
-[ -n "${STRIP_PRODUCT:-}" ] && strip_args+=(-product "$STRIP_PRODUCT")
-[ -n "${STRIP_SYSTEMEXT:-}" ] && strip_args+=(-system_ext "$STRIP_SYSTEMEXT")
-[ ${#strip_args[@]} -gt 0 ] && milestone "$OUT" strip-boot-images "${strip_args[*]}"
+# The emulator assembles the device's disks itself from the SDK image directory, and a
+# -system override of a GPT image dies before Android starts ("no init encryptionkey.img" /
+# "Encryption is requested but failed to create encrypt partition"). Put the stripped image
+# where the emulator already looks for it, and keep the original beside it.
+if [ -n "${STRIP_SYSTEM:-}" ]; then
+  if sudo cp -f "$IMGDIR/system.img" "$IMGDIR/system.img.orig" 2>/dev/null || cp -f "$IMGDIR/system.img" "$IMGDIR/system.img.orig"; then
+    if sudo cp -f "$STRIP_SYSTEM" "$IMGDIR/system.img" 2>/dev/null || cp -f "$STRIP_SYSTEM" "$IMGDIR/system.img"; then
+      milestone "$OUT" strip-image-installed "stripped system.img in place at $IMGDIR"
+    else
+      milestone "$OUT" strip-image-install-failed "could not replace $IMGDIR/system.img"
+    fi
+  else
+    milestone "$OUT" strip-image-install-failed "could not back up $IMGDIR/system.img"
+  fi
+fi
 nohup emulator -avd harness -no-window -no-audio -no-boot-anim -no-snapshot -wipe-data \
-  "${strip_args[@]}" \
   -gpu swiftshader_indirect -accel on -camera-back none -camera-front none \
   >> "$OUT/serial.log" 2>&1 &
 EMU_PID=$!
