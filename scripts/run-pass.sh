@@ -125,7 +125,10 @@ fb reboot || die "fastboot reboot failed"
 milestone "$OUT" rebooted-into-image
 
 log "waiting for the image under test to boot"
-wait_for_boot "$OUT" "$STAGE_IMAGE_BOOT" image || die "the image under test never reached boot_completed within ${STAGE_IMAGE_BOOT}s (see serial.log and screens/)"
+if ! wait_for_boot "$OUT" "$STAGE_IMAGE_BOOT" image; then
+  classify_image_boot "$OUT"
+  die "the image under test did not reach boot_completed within ${STAGE_IMAGE_BOOT}s: $(cat "$OUT/image-boot-verdict.txt") (serial.log, logcat.txt and screens/ are uploaded)"
+fi
 
 adb_ shell getprop > "$OUT/device-props.txt" 2>/dev/null || true
 DEV_FINGERPRINT=$(grep -m1 '^\[ro\.system\.build\.fingerprint\]' "$OUT/device-props.txt" | sed 's/.*: \[\(.*\)\]/\1/' || true)

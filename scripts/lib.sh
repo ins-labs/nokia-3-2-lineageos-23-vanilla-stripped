@@ -17,12 +17,40 @@ milestone() { # outdir name [detail]
   printf '%s\n' "$line" | tee -a "$out/milestones.txt" >&2
 }
 
-STAGE_BASE_BOOT="${STAGE_BASE_BOOT:-1200}"      # base VM to sys.boot_completed (proven: 483-524s)
+STAGE_BASE_BOOT="${STAGE_BASE_BOOT:-600}"       # base VM to sys.boot_completed (Sherbo: 10 min; proven 483-524s)
 STAGE_FASTBOOT="${STAGE_FASTBOOT:-1200}"        # adb reboot fastboot -> fastbootd answering
 STAGE_WIPE="${STAGE_WIPE:-900}"                 # erase userdata + delete logical partitions
 STAGE_FLASH="${STAGE_FLASH:-2400}"              # fastboot flash system
-STAGE_IMAGE_BOOT="${STAGE_IMAGE_BOOT:-1800}"    # flashed image to sys.boot_completed (half the proven base, 30 min ceiling)
+STAGE_IMAGE_BOOT="${STAGE_IMAGE_BOOT:-900}"     # flashed image to sys.boot_completed (Sherbo: 15 min)
 STAGE_TESTS="${STAGE_TESTS:-2400}"              # the test suite
+
+# A boot that overruns its budget is not automatically a broken image: a first boot doing
+# dex2oat on an emulated core legitimately takes longer. Say which one this was, from the
+# evidence the guest left behind, and write it where the job can quote it.
+classify_image_boot() { # outdir
+  local out=$1 serial="$1/serial.log" last age restarts apex lines verdict
+  lines=$(wc -l < "$serial" 2>/dev/null || echo 0)
+  last=$(grep -ao '^\[ *[0-9]*\.[0-9]*\]' "$serial" 2>/dev/null | tail -1 | tr -dc '0-9.')
+  age="unknown"
+  if [ -n "$last" ]; then
+    age=$(( $(date +%s) - $(date -u +%s) ))   # guest clock, not wall clock: keep it simple below
+  fi
+  restarts=$(grep -ac "onrestart" "$serial" 2>/dev/null || echo 0)
+  apex=$(grep -acE "apexd: (Processing|Decompressing)" "$serial" 2>/dev/null || echo 0)
+  if [ "${restarts:-0}" -gt 0 ]; then
+    verdict="zygote/system_server crash loop: ${restarts} init onrestart lines, last guest timestamp ${last:-none}"
+  elif [ "${apex:-0}" -gt 0 ] && tail -40 "$serial" | grep -aq "apexd"; then
+    verdict="still working: apexd is decompressing APEX packages at the tail of the log (${apex} APEX lines seen), last guest timestamp ${last:-none}"
+  elif tail -40 "$serial" | grep -aqE "dex2oat|installd|odrefresh|dexopt"; then
+    verdict="still compiling: dex2oat/installd activity at the tail, last guest timestamp ${last:-none}"
+  elif [ "$(tail -c 2000 "$serial" | wc -c)" -lt 50 ]; then
+    verdict="guest console is silent: almost nothing in the last 2000 bytes of serial.log"
+  else
+    verdict="stuck without compile activity: ${lines} serial lines, no apexd/dex2oat/installd at the tail, last guest timestamp ${last:-none}"
+  fi
+  printf '%s\n' "$verdict" | tee "$out/image-boot-verdict.txt" >&2
+  milestone "$out" image-boot-timeout "$verdict"
+}
 
 verify_file() { # path size sha256
   local p=$1 want_size=$2 want_sha=$3 as ah
