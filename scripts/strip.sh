@@ -43,6 +43,7 @@ log "debugfs: $DEBUGFS_NOTFOUND 'file not found' lines (directories listed twice
 # /system/system_ext/lib64 and nothing else, so odsign cannot link, init blocks in post-fs-data,
 # and zygote never starts. Put the library where the namespace already looks, in the image itself.
 INJECTED_PATH="/system/lib64/libstatspull.so"
+INJECTED_REL="./system/lib64/libstatspull.so"   # the tree dump lists paths relative to the root
 STATSD_APEX="/system/apex/com.android.os.statsd.apex"
 rm -f "$WORK/statsd.apex" "$WORK/libstatspull.so"
 rm -rf "$WORK/apexpayload"; mkdir -p "$WORK/apexpayload"
@@ -105,7 +106,7 @@ else
 fi
 # The injected library is the one expected addition; anything else is still a failure.
 ADDED_PATHS=$(LC_ALL=C comm -13 <(LC_ALL=C sort "$WORK/base.paths") <(LC_ALL=C sort "$WORK/stripped.paths") || true)
-UNEXPECTED_ADDED=$(printf '%s\n' "$ADDED_PATHS" | grep -v -x "$INJECTED_PATH" | grep -c . || true)
+UNEXPECTED_ADDED=$(printf '%s\n' "$ADDED_PATHS" | grep -v -x "$INJECTED_REL" | grep -v -x "$INJECTED_PATH" | grep -c . || true)
 log "added paths: $(printf '%s' "$ADDED_PATHS" | tr '\n' ' ') (expected addition: $INJECTED_PATH)"
 [ "$UNEXPECTED_ADDED" = "0" ] || die "added $UNEXPECTED_ADDED unexpected paths beyond $INJECTED_PATH"
 
@@ -114,8 +115,8 @@ tree_file_hashes "$WORK/tree-base" > "$WORK/base.sums"
 tree_file_hashes "$WORK/tree-stripped" > "$WORK/stripped.sums"
 # The injected library is not in the source, so it has nothing to compare against: drop it from
 # the surviving-file comparison and check it on its own instead.
-INJECTED_SHA=$(grep -F " $INJECTED_PATH" "$WORK/stripped.sums" | awk '{print $1}' | head -1 || true)
-grep -v -F " $INJECTED_PATH" "$WORK/stripped.sums" > "$WORK/stripped.sums.cmp" || true
+INJECTED_SHA=$(grep -F " $INJECTED_REL" "$WORK/stripped.sums" | awk '{print $1}' | head -1 || true)
+grep -v -F " $INJECTED_REL" "$WORK/stripped.sums" > "$WORK/stripped.sums.cmp" || true
 mv "$WORK/stripped.sums.cmp" "$WORK/stripped.sums"
 log "injected file sha256: ${INJECTED_SHA:-missing}"
 JOINED=$(join -j2 <(LC_ALL=C sort -k2 "$WORK/base.sums") <(LC_ALL=C sort -k2 "$WORK/stripped.sums") | wc -l)
