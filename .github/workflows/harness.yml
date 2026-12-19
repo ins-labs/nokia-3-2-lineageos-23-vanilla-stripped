@@ -36,10 +36,15 @@ on:
         description: "log receiver URL for live guest-console lines (empty = no live post)"
         default: ""
       userdata_mode:
-        description: "keep = leave the userdata the base boot formatted and initialised; format = make a fresh ext4 userdata host-side; erase = zero it (this is what broke init_user0)"
+        description: "erase = zero userdata so the image under test formats it (pairs with fstab_mode=patch); keep = reuse the disk the base boot initialised; format = make a fresh ext4 host-side"
         type: choice
-        options: [keep, format, erase]
-        default: keep
+        options: [erase, keep, format]
+        default: erase
+      fstab_mode:
+        description: "patch = while the base VM is up, drop metadata_encryption/keydirectory/forceencrypt from the vendor fstab's /data record so the image under test mounts a plain ext4; as-is = leave the VM's fstab alone"
+        type: choice
+        options: [patch, as-is]
+        default: patch
 
 permissions:
   contents: read
@@ -192,6 +197,7 @@ jobs:
           QEMU_CPU: ${{ inputs.qemu_cpu }}
           QEMU_MEM: ${{ inputs.qemu_mem }}
           USERDATA_MODE: ${{ inputs.userdata_mode }}
+          FSTAB_MODE: ${{ inputs.fstab_mode }}
         run: |
           set -euo pipefail
           if [ "${{ matrix.variant }}" = control ]; then IMG=/mnt/romtest/base.img; else IMG=/mnt/romtest/stripped.img; fi

@@ -73,6 +73,41 @@ if [ "$MODE" != probe ]; then
   [ "$VM_RELEASE" = "$VM_ANDROID_RELEASE" ] || die "VM Android $VM_RELEASE != pinned $VM_ANDROID_RELEASE"
 fi
 
+# /data is where every second boot has died. The VM's own ROM initialises it with metadata
+# encryption (a dm device, keys held by its keystore), and our GSI is a different build: it
+# cannot unlock that state, and with a wiped disk it formats /data and then dies inside
+# `vdc cryptfs encryptFstab` ("Encryption failed", then init_user0_failed, then init reboots
+# into recovery with --prompt_and_wipe_data). With the base boot's disk kept it mounts /data
+# read-only, keystore2 aborts and init reboots the same way.
+#
+# Encryption is not part of any test this harness runs, so take it out of the path: while
+# the base VM is up and adb-rooted, drop metadata_encryption/keydirectory/forceencrypt from
+# the /data record of the vendor fstab, then hand the GSI a wiped disk to format as a plain
+# ext4. The base VM has already booted by now, so its own boot is unaffected.
+if [ "${FSTAB_MODE:-patch}" = patch ] && [ "$MODE" != probe ]; then
+  milestone "$OUT" patch-vendor-fstab
+  adb_ root >"$OUT/vendor-root.txt" 2>&1 || log "adb root refused; the fstab patch may not apply"
+  adb_ wait-for-device >/dev/null 2>&1 || true
+  sleep 3
+  adb_ remount >"$OUT/vendor-remount.txt" 2>&1 || log "adb remount failed"
+  if ! adb_ shell 'touch /vendor/.rw-test 2>/dev/null && rm -f /vendor/.rw-test && echo VENDOR-RW' 2>/dev/null | tr -d '\r' | grep -q VENDOR-RW; then
+    adb_ shell 'mount -o rw,remount /vendor' >>"$OUT/vendor-remount.txt" 2>&1 || true
+  fi
+  adb_ shell 'ls /vendor/etc/fstab* 2>/dev/null' | tr -d '\r' > "$OUT/vendor-fstabs.txt" 2>/dev/null || true
+  while IFS= read -r f; do
+    [ -n "$f" ] || continue
+    log "vendor fstab: $f"
+    adb_ shell "cat $f" | tr -d '\r' > "$OUT/$(basename "$f").orig" 2>/dev/null || true
+    adb_ shell "sed -i -E '/[[:space:]]\/data[[:space:]]/ { s/metadata_encryption=[^,[:space:]]*//g; s/keydirectory=[^,[:space:]]*//g; s/forceencrypt=[^,[:space:]]*//g; s/,+/,/g; s/,$// }' $f" >/dev/null 2>&1 \
+      || log "warning: could not rewrite $f"
+  done < "$OUT/vendor-fstabs.txt"
+  adb_ shell 'grep -H " /data " /vendor/etc/fstab* 2>/dev/null' | tr -d '\r' > "$OUT/vendor-fstab-data.txt" 2>/dev/null || true
+  log "vendor fstab /data records after patching:"
+  sed 's/^/    /' "$OUT/vendor-fstab-data.txt" 2>/dev/null | head -8 >&2 || true
+  sync || true
+  milestone "$OUT" vendor-fstab-patched
+fi
+
 if [ "$MODE" = probe ]; then
   log "probe: collecting diagnostics"
   probe_diagnostics "$OUT" 900
