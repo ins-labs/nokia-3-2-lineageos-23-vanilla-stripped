@@ -34,6 +34,10 @@ LOGFILE_REL="logs/$RUNID-$VARIANT.log"
 SERIAL="$OUT/serial.log"
 MILESTONES="$OUT/milestones.txt"
 
+# The raw console is published from inside the pass now (live_publish in lib.sh), because a
+# detached publisher died within seconds in four lanes. This process keeps the check run and,
+# unless asked, leaves the branch alone: two publishers on one branch collide.
+BRANCH_PUSH=${LIVE_LOG_BRANCH_PUSH:-0}
 if [ -z "$REPO" ] || [ -z "$SHA" ] || [ -z "$TOKEN" ]; then
   echo "live-log: no repo/sha/token in the environment; not publishing" >&2
   exit 0
@@ -228,7 +232,7 @@ else
 fi
 tick=0
 while [ ! -f "$STATE/stop" ]; do
-  if tail_to_branch; then
+  if [ "$BRANCH_PUSH" = "1" ] && tail_to_branch; then
     now=$(date +%s)
     if [ $((now - LAST_PUSH_TRY)) -ge "$BACKOFF" ]; then
       LAST_PUSH_TRY=$now
@@ -249,7 +253,6 @@ while [ ! -f "$STATE/stop" ]; do
   tick=$((tick + 1))
   sleep "$INTERVAL"
 done
-tail_to_branch && push_branch
-verify_branch
+if [ "$BRANCH_PUSH" = "1" ]; then tail_to_branch && push_branch; verify_branch; fi
 update_check
 echo "live-log: stopped, branch $RUNBRANCH, $(wc -c < "$DIR/$LOGFILE_REL" 2>/dev/null || echo 0) bytes" >&2
