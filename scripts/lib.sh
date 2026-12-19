@@ -152,7 +152,14 @@ patch_first_stage_fstab() { # outdir loopdev
         cp -f "$dev" "$out/$lbl.orig.img" 2>/dev/null || true
         if python3 ./boot_fstab.py "$dev" "$dev.new" --strip >"$tmp/patch2.json" 2>"$tmp/patch2.err"; then
           cp -f "$dev.new" "$out/$lbl.patched.img" 2>/dev/null || true
-          if sudo dd if="$dev.new" of="$part" bs=4M conv=notrunc,fsync status=none 2>"$tmp/dd-write.err" \
+          # Write into the raw file at the partition's own start offset. A loop partition
+          # refused this write with "No space left on device" on a disk with 105 GB free, so
+          # the loop layer is not trustworthy here; the offset is exact and does not go
+          # through it. The loop partition stays as the fallback.
+          pstart=$(sudo sfdisk -d "$raw" 2>/dev/null | awk -v want="$lbl" 'index($0, "name=\"" want "\"") {for (i = 1; i <= NF; i++) if ($i ~ /^start=/) {gsub(/[^0-9]/, "", $i); print $i}}' | head -1)
+          milestone "$out" write-target "$lbl start=$pstart part=$part raw=$raw free=$(df -h "$out" | tail -1 | tr -s ' ')"
+          if { [ -n "$pstart" ] && sudo dd if="$dev.new" of="$raw" bs=512 seek="$pstart" conv=notrunc,fsync 2>"$tmp/dd-write.err"; } \
+             || sudo dd if="$dev.new" of="$part" bs=4M conv=notrunc,fsync 2>>"$tmp/dd-write.err" \
              || sudo dd if="$dev.new" of="$part" bs=512 conv=notrunc,fsync 2>>"$tmp/dd-write.err"; then
             sudo blockdev --flushbufs "$part" 2>/dev/null || true
             sudo sync || true
