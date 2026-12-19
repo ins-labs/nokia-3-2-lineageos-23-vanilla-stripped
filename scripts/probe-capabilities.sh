@@ -9,6 +9,7 @@ set -uo pipefail
 cd "$(dirname "$0")"
 source ./pins.env
 source ./lib.sh
+set +e   # lib.sh turns on errexit; these helpers use "cond && action" lists
 
 OUT=${1:?outdir}
 SERIAL_ARG=${2:-}

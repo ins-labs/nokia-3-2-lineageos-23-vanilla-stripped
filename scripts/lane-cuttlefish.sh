@@ -11,6 +11,7 @@ set -uo pipefail
 cd "$(dirname "$0")"
 source ./pins.env
 source ./lib.sh
+set +e   # lib.sh turns on errexit; these helpers use "cond && action" lists
 
 OUT="$WORK/out-cuttlefish"
 rm -rf "$OUT"; mkdir -p "$OUT/screens" "$OUT/live-state"

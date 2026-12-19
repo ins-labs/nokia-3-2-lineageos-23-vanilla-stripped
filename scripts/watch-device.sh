@@ -8,6 +8,7 @@
 set -uo pipefail
 cd "$(dirname "$0")"
 source ./lib.sh
+set +e   # lib.sh turns on errexit; these helpers use "cond && action" lists
 
 OUT=${1:?outdir}
 SERIAL=${2:-}

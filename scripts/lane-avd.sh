@@ -10,6 +10,7 @@ set -uo pipefail
 cd "$(dirname "$0")"
 source ./pins.env
 source ./lib.sh
+set +e   # lib.sh turns on errexit; these helpers use "cond && action" lists
 
 OUT="$WORK/out-avd"
 rm -rf "$OUT"; mkdir -p "$OUT/screens"
@@ -73,6 +74,12 @@ if ! kill -0 "$EMU_PID" 2>/dev/null; then
   exit 1
 fi
 milestone "$OUT" avd-running "emulator alive after 12s"
+if command -v emulator >/dev/null 2>&1; then
+  emulator -accel-check > "$OUT/accel-check.txt" 2>&1 || true
+  milestone "$OUT" avd-accel "$(tr '\n' ' ' < "$OUT/accel-check.txt" | tr -s ' ' | cut -c1-160)"
+fi
+grep -aE 'KVM|kvm|accel|HAXM|gvm|ERROR|WARNING' "$OUT/serial.log" 2>/dev/null | tail -4 > "$OUT/emulator-flags.txt" || true
+milestone "$OUT" avd-emulator-log "$(tr '\n' ' | ' < "$OUT/emulator-flags.txt" 2>/dev/null | cut -c1-240)"
 
 adb start-server >/dev/null 2>&1 || true
 nohup ./fail-fast.sh "$OUT" "$OUT/serial.log" "$$" > "$OUT/fail-fast.log" 2>&1 &

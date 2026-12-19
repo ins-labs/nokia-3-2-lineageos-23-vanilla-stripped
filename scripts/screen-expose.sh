@@ -10,6 +10,7 @@
 set -uo pipefail
 cd "$(dirname "$0")"
 source ./lib.sh
+set +e   # lib.sh turns on errexit; these helpers use "cond && action" lists
 
 OUT=${1:?outdir}
 VARIANT=${2:?variant}
@@ -34,10 +35,14 @@ CF_PID=$!
 echo "$CF_PID" > "$OUT/cloudflared.pid"
 
 url=""
-for _ in $(seq 1 30); do
-  url=$(grep -Eo 'https://[a-z0-9-]+\.trycloudflare\.com' "$OUT/cloudflared.log" 2>/dev/null | head -1)
-  [ -n "$url" ] && break
-  sleep 2
+i=0
+while [ "$i" -lt 90 ]; do
+  url=$(grep -Eo 'https://[a-z0-9-]+\.trycloudflare\.com' "$OUT/cloudflared.log" 2>/dev/null | head -1 || true)
+  if [ -n "$url" ]; then
+    break
+  fi
+  i=$((i + 1))
+  sleep 1
 done
 if [ -n "$url" ]; then
   milestone "$OUT" "screen-url-$VARIANT" "$LABEL: $url (public cloudflared quick tunnel - anyone with this link can see and drive the device; nothing sensitive is behind it)"
