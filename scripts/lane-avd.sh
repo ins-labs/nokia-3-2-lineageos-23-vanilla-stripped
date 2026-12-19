@@ -161,7 +161,7 @@ echo $! > "$OUT/screen-server.pid"
 nohup ./screen-expose.sh "$OUT" avd 8099 "AVD x86_64 (Android Emulator, KVM)" || true
 nohup ./watch-device.sh "$OUT" "" 10 "$$" > "$OUT/watch.log" 2>&1 &
 echo $! > "$OUT/watch.pid"
-deadline=$(( $(date +%s) + 420 ))
+deadline=$(( $(date +%s) + ${BOOT_WAIT_SECONDS:-420} ))
 booted=0
 while [ "$(date +%s)" -lt "$deadline" ]; do
   state=$(adb get-state 2>/dev/null | tr -d '\r')

@@ -24,6 +24,9 @@ on:
       hold_minutes:
         description: "avd only: keep the device and its screen link up this many minutes after the probe (0 = exit as soon as the probe finishes)"
         default: "0"
+      boot_wait:
+        description: "avd only: seconds to wait for sys.boot_completed (empty = 420); a stripped image can take longer than the default"
+        default: ""
       cuttlefish_image:
         description: "cuttlefish only: stock = the fetched AOSP build, gsi = our GSI as system.img"
         type: choice
@@ -74,6 +77,7 @@ jobs:
         env:
           ROM_WORK: /mnt/romtest
           HOLD_MINUTES: ${{ inputs.hold_minutes }}
+          BOOT_WAIT_SECONDS: ${{ inputs.boot_wait }}
           STRIP_LIST: ${{ inputs.strip_list }}
         run: ./scripts/lane-avd.sh
       - name: Hold window is over
