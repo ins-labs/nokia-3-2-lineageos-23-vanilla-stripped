@@ -47,6 +47,11 @@ on:
         # receives the string "false", which is not "off" and reads as on.
         options: ["off", "on"]
         default: "off"
+      selinux:
+        description: "permissive = add androidboot.selinux=permissive to the guest cmdline, so adbd's dyntransition into su is logged but not denied; enforcing = leave the ROM's own policy alone"
+        type: choice
+        options: ["enforcing", "permissive"]
+        default: "enforcing"
       firmware_pin:
         description: "pin the aarch64 UEFI firmware package to this version (e.g. 2024.02-2ubuntu0.10); empty = distro default"
         default: ""
@@ -80,6 +85,7 @@ jobs:
         env:
           ROM_WORK: /mnt/romtest
           INSECURE_ADB: ${{ inputs.insecure_adb }}
+          SELINUX_MODE: ${{ inputs.selinux }}
           CMDS_FILE: ${{ inputs.cmds_path }}
         run: ./scripts/strip.sh
 
@@ -221,6 +227,7 @@ jobs:
         env:
           ROM_WORK: /mnt/romtest
           INSECURE_ADB: ${{ inputs.insecure_adb }}
+          SELINUX_MODE: ${{ inputs.selinux }}
           CMDS_FILE: ${{ inputs.cmds_path }}
           MARKER_PATH: ${{ inputs.marker_path }}
           QEMU_MACHINE: ${{ inputs.qemu_machine }}

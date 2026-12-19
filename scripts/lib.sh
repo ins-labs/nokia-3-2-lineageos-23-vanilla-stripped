@@ -232,6 +232,13 @@ patch_vm_cmdline() { # path/to/vda.qcow2 outdir
           ""|off|false|0|no) : ;;
           *) extra=" androidboot.insecure_adb=1" ;;
         esac
+        # With the flag on, adbd starts as root and asks SELinux for a dyntransition into su;
+        # the ROM's policy denies it and adbd aborts. Permissive keeps the denial in the log
+        # and lets the transition through, which is the only way to have both root adb and a
+        # live adbd on this ROM.
+        if [ "$(printf %s "${SELINUX_MODE:-enforcing}" | tr 'A-Z' 'a-z')" = permissive ]; then
+          extra="$extra androidboot.selinux=permissive"
+        fi
         sudo sed -i "s|^\([[:space:]]*\)set kernel_cmdline_dynamic=[[:space:]]*$|\1set kernel_cmdline_dynamic=\" androidboot.hw_timeout_multiplier=${HW_TIMEOUT_MULTIPLIER} console=ttyAMA0 androidboot.console=ttyAMA0${extra}\"|" /mnt/esp/boot/grub/grub.cfg
         if grep -q hw_timeout_multiplier /mnt/esp/boot/grub/grub.cfg; then
           log "patched ESP grub.cfg: androidboot.hw_timeout_multiplier=${HW_TIMEOUT_MULTIPLIER}"
