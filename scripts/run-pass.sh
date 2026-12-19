@@ -48,7 +48,9 @@ log "image says: release=$IMAGE_RELEASE fingerprint=$IMAGE_FINGERPRINT"
 
 log "preparing the VM"
 fetch_verified "$VM_URL" "$WORK/vm.zip" "$VM_SIZE" "$VM_SHA256"
-[ -f "$WORK/vm/LineageOS_on_arm64.utm/Data/vda.qcow2" ] || unzip -o -q "$WORK/vm.zip" -d "$WORK/vm"
+if [ ! -f "$WORK/vm/LineageOS_on_arm64.utm/Data/vda.qcow2" ]; then
+  unzip -o -q "$WORK/vm.zip" -d "$WORK/vm" && rm -f "$WORK/vm.zip"
+fi
 VMDATA="$WORK/vm/LineageOS_on_arm64.utm/Data"
 cp -f "$VMDATA/efi_vars.fd" "$OUT/efi_vars.fd"
 cp --sparse=always -f "$VMDATA/vda.qcow2" "$OUT/vda.qcow2"

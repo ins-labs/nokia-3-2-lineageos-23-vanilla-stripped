@@ -183,7 +183,13 @@ patch_first_stage_fstab() { # outdir loopdev
 
 patch_vm_cmdline() { # path/to/vda.qcow2 outdir
   local disk=$1 out=$2 raw="$2/vda.raw" loop="" espdev="" persistdev="" p
+  milestone "$out" disk-free-before-convert "$(df -h "$out" | tail -1)"
   qemu-img convert -O raw -S 4k "$disk" "$raw" || { log "warning: could not convert $disk to raw"; return 0; }
+  # The raw copy is what QEMU boots; the qcow2 it came from is dead weight, and on a hosted
+  # runner that weight is the difference between writing the patched vendor_boot back and
+  # dd failing with "No space left on device".
+  if [ -s "$raw" ]; then rm -f "$disk"; fi
+  milestone "$out" disk-free-after-convert "$(df -h "$out" | tail -1)"
   loop=$(sudo losetup -Pf --show "$raw") || { log "warning: could not loop-mount $raw"; return 0; }
   log "raw disk $raw on $loop"
   espdev="${loop}p1"

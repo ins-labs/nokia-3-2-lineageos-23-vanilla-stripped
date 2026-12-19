@@ -121,6 +121,8 @@ def patch_fstab(raw):
         new = re.sub(r"metadata_encryption=[^,\s]*", "", text)
         new = re.sub(r"keydirectory=[^,\s]*", "", new)
         new = re.sub(r"forceencrypt=[^,\s]*", "", new)
+        new = re.sub(r"fileencryption=[^,\s]*", "", new)
+        new = re.sub(r"checkpoint=[^,\s]*", "", new)
         new = re.sub(r",{2,}", ",", new)
         new = re.sub(r",[ \t]*$", "", new, flags=re.M)
         after = [l for l in new.splitlines() if re.search(r"[ \t]/data[ \t]", l)]
