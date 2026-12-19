@@ -34,7 +34,15 @@ dump() { # label
   find /system /system_ext /product /vendor /apex /data/apex -name 'libstatspull.so' 2>/dev/null | head -20
   echo "--- activated packages (/data/apex/active)"
   ls -l /data/apex/active 2>&1 | head -80
-  echo "--- apexd status"; echo "apexd.status=$(getprop apexd.status)"; echo "apex.all_ready=$(getprop apex.all_ready)"
+  echo "--- apexd status"; echo "apexd.status=[$(getprop apexd.status)]"; echo "apex.all_ready=[$(getprop apex.all_ready)]"; echo "init.svc.apexd=[$(getprop init.svc.apexd)]"
+  # If apexd.status does not exist at all, every on-property trigger in the image that waits
+  # on it never fires either, which would explain later stages not starting and would make my
+  # own failed trigger a symptom rather than a mistake.
+  echo "--- rc files waiting on apexd.status"
+  grep -rn 'apexd.status' /system/etc/init /system/etc/init/hw /vendor/etc/init 2>/dev/null | head -20
+  echo "--- apexd property/service errors"
+  logcat -d -b all -v threadtime 2>&1 | grep -iE 'apexd.*(property|prop|service|binder|register)' | head -40
+  echo "--- apexd avc"; dmesg 2>&1 | grep -i avc | grep -i apexd | head -20
   echo "--- statsd APEX ld.config"
   ls -l /apex/com.android.os.statsd/etc/ld.config.txt 2>&1
   cat /apex/com.android.os.statsd/etc/ld.config.txt 2>&1 | head -60
