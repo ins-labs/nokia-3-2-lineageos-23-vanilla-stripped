@@ -208,7 +208,11 @@ wait_for_boot() { # outdir timeout_seconds [label]
     bc=$(adb_ shell getprop sys.boot_completed 2>/dev/null | tr -d '\r\n ')
     src=adb
     if [ "$bc" != "1" ]; then
-      if tail -c +$((offset + 1)) "$out/serial.log" 2>/dev/null | grep -qaE 'sys\.boot_completed=1'; then
+      # Match init's own action line, not any text that happens to contain the property name:
+      # our evidence dump writes logcat to the console, and keystore2 logs "monitoring for
+      # sys.boot_completed=1", which satisfied this gate in runs 50534650322 and 50534903413
+      # at guest t=131 while zygote had not started at all.
+      if tail -c +$((offset + 1)) "$out/serial.log" 2>/dev/null | grep -qaE 'processing action \(sys\.boot_completed=1\)'; then
         bc=1; src=serial
       fi
     fi

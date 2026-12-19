@@ -7,11 +7,14 @@
 # the vendor side, which the harness owns, and writes to /dev/ttyAMA0.
 #
 # usage: harness-evidence.sh [first_seconds] [second_seconds] [third_seconds]
+#
+# The first dump must land after apexd finishes activating (guest t~166 on this VM), or every
+# APEX path it reads answers "No such file or directory" and says nothing about reachability.
 
 OUT=/dev/ttyAMA0
-FIRST=${1:-60}
-SECOND=${2:-120}
-THIRD=${3:-240}
+FIRST=${1:-200}
+SECOND=${2:-260}
+THIRD=${3:-320}
 
 dump() { # label
   echo "===HARNESS-EVIDENCE-BEGIN $1==="
