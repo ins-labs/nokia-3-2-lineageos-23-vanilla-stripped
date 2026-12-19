@@ -66,7 +66,13 @@ dump() { # label
   echo "--- apex-info-list (what apexd thinks is active)"
   grep -o '<apex name="[^"]*"' /apex/apex-info-list.xml 2>&1 | head -60
   echo "--- apex-info-list statsd"; grep -o '<apex name="com.android.os.statsd"[^>]*' /apex/apex-info-list.xml 2>&1 | head -3
-  echo "--- mountinfo apex mounts"; grep -a ' /apex' /proc/self/mountinfo 2>&1 | head -20
+  echo "--- /system/apex contents"; ls -l /system/apex 2>&1 | head -80; echo "count=$(ls /system/apex 2>/dev/null | wc -l)"
+  echo "--- /data/apex/active"; ls -l /data/apex/active 2>&1 | head -80; echo "capex: $(ls -l /data/apex/active/*.capex 2>/dev/null | wc -l)"
+  # The success line is a summary; the reason it did not stick is an error beside it.
+  echo "--- apexd errors"
+  logcat -d -b all -v threadtime 2>&1 | grep -iE 'apexd.*(fail|error|cannot|no space|denied|enospc|mount)' | head -60
+  echo "--- apex mount count"; echo "mount-grep-apex=$(mount 2>&1 | grep -c apex)"
+  echo "--- mountinfo apex mounts"; grep -a ' /apex' /proc/self/mountinfo 2>&1 | head -25
   echo "--- linkerconfig"; ls -l /linkerconfig/ld.config.txt 2>&1; grep -n -i -A6 'statsd' /linkerconfig/ld.config.txt 2>&1 | head -30
   echo "--- odsign by hand (verify)"
   /apex/com.android.art/bin/odsign --verify-only 2>&1 | head -30; echo "rc=$?"
