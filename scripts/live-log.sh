@@ -48,7 +48,7 @@ api() { # method path [body]
 
 create_check() {
   local body id
-  body=$(jq -n --arg name "live pass ($VARIANT)" --arg sha "$SHA" \
+  body=$(jq -n --arg name "live pass ($VARIANT${VARIANT_LABEL:+ $VARIANT_LABEL})" --arg sha "$SHA" \
     '{name:$name, head_sha:$sha, status:"in_progress",
       output:{title:"pass starting", summary:"the pass has started; this check carries the guest console tail"}}')
   id=$(api POST "/check-runs" "$body" | jq -r '.id // empty')
@@ -110,7 +110,7 @@ push_logs() {
     cat "$MILESTONES" 2>/dev/null || echo "none yet"
     echo "-- guest console (last 300 lines)"
     tail -300 "$SERIAL" 2>/dev/null || echo "no serial output yet"
-  } > "$dir/logs/$VARIANT.log"
+  } > "$dir/logs/${GITHUB_RUN_ID:-0}-$VARIANT.log"
   git -C "$dir" add -A >/dev/null 2>&1 || return 0
   git -C "$dir" -c user.name="live-log" -c user.email="live-log@users.noreply.github.com" \
     commit -qm "live log: $VARIANT $(date -u '+%H:%M:%SZ')" >/dev/null 2>&1 || return 0

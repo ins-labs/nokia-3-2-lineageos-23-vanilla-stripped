@@ -1,10 +1,18 @@
 name: harness
 
+# Several runs are dispatched at once on purpose: the answer is one line of odsign output, a
+# bad guess should not cost a whole cycle, and this repository is public so the minutes are
+# free. The label names the run and keeps each run's live log in its own file.
+run-name: "harness ${{ inputs.variant_label }} (${{ inputs.stage }}, data=${{ inputs.userdata_mode }})"
+
 # Reproduces the stripped image from the published source, then boots and tests both the
 # untouched source and the stripped build in QEMU, and only then publishes.
 on:
   workflow_dispatch:
     inputs:
+      variant_label:
+        description: "short name for this run, shown in the run title and the live log"
+        default: "base"
       stage:
         description: "full = strip + both passes; strip = strip only; probe = one VM boot, no flash; control = untouched source image, full pass only"
         type: choice
@@ -219,6 +227,7 @@ jobs:
         run: |
           set -euo pipefail
           chmod +x scripts/live-log.sh
+          export VARIANT_LABEL="${{ inputs.variant_label }}"
           nohup ./scripts/live-log.sh "/mnt/romtest/out-${{ matrix.variant }}" "${{ matrix.variant }}" \
             > /mnt/romtest/live-log.out 2>&1 &
           if [ -n "${LOKI_URL:-}" ]; then
