@@ -158,24 +158,38 @@ qemu_stop() { # outdir
 adb_() { adb -s "$ADB_SERIAL" "$@"; }
 
 wait_for_boot() { # outdir timeout_seconds [label]
-  local out=$1 timeout=$2 label=${3:-boot} start now bc
+  local out=$1 timeout=$2 label=${3:-boot} start now bc src offset
   start=$(date +%s)
+  # The guest's own init writes `processing action (sys.boot_completed=1)` to the serial
+  # console as it fires the boot-completed actions, and that is the guest's word, not a
+  # convenience. adb is the convenience: on this ROM adbd can come up as shell and never take
+  # an adb connection at all while the guest is fully booted, which turned two booted VMs into
+  # 600s timeouts today (runs 50501376480 and moos-labs 50501553403). Gate on either, and say
+  # which one fired. Only serial output written after this call counts: on the image pass the
+  # log already holds the base VM's boot, and that must not satisfy the image's own gate.
+  offset=$(stat -c %s "$out/serial.log" 2>/dev/null || echo 0)
   milestone "$out" "${label}-wait-started" "budget ${timeout}s"
   while :; do
     now=$(date +%s)
     [ $((now - start)) -lt "$timeout" ] || { log "boot timeout after ${timeout}s"; milestone "$out" "${label}-timeout" "budget ${timeout}s expired"; return 1; }
     adb_pick_serial >/dev/null
     bc=$(adb_ shell getprop sys.boot_completed 2>/dev/null | tr -d '\r\n ')
+    src=adb
+    if [ "$bc" != "1" ]; then
+      if tail -c +$((offset + 1)) "$out/serial.log" 2>/dev/null | grep -qaE 'sys\.boot_completed=1'; then
+        bc=1; src=serial
+      fi
+    fi
     if [ "$bc" = "1" ]; then
-      log "boot_completed after $((now - start))s"
-      milestone "$out" "${label}-boot_completed" "after $((now - start))s"
+      log "boot_completed after $((now - start))s (evidence: $src)"
+      milestone "$out" "${label}-boot_completed" "after $((now - start))s, evidence=$src"
       return 0
     fi
     if [ $(((now - start) % 300)) -lt 25 ]; then
       mkdir -p "$out/screens"
       qemu_screendump "$out" "$out/screens/boot-$((now - start))s.ppm" || true
     fi
-    sleep 20
+    sleep "${BOOT_POLL_SECONDS:-20}"
   done
 }
 
