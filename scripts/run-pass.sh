@@ -130,7 +130,7 @@ if [ "${FSTAB_MODE:-patch}" = patch ] && [ "$MODE" != probe ]; then
   # or through fastbootd ("Device does not support fetch command"). The one route that works
   # is the base VM itself: it is up and rooted right now, and /vendor is writable after
   # remount, which is the same route the fstab patch above uses.
-  for f in zz-harness-serial.rc harness-evidence.sh harness-console.sh; do
+  for f in zz-harness-serial.rc harness-evidence.sh harness-dump.sh harness-console.sh; do
     # init parses /vendor/etc/init/*.rc, not /vendor/etc itself: the rc goes in the init
     # directory, the two scripts it calls stay one level up.
     case "$f" in *.rc) dest=/vendor/etc/init/ ;; *) dest=/vendor/etc/ ;; esac
@@ -145,7 +145,7 @@ if [ "${FSTAB_MODE:-patch}" = patch ] && [ "$MODE" != probe ]; then
     adb_ shell 'chmod 0755 /vendor/etc/harness-shim.sh; echo on > /vendor/etc/harness-shim.on' >>"$OUT/harness-push.log" 2>&1 || true
     milestone "$OUT" harness-shim-enabled "bind-mount test of the statsd APEX lib"
   fi
-  adb_ shell 'chmod 0644 /vendor/etc/init/zz-harness-serial.rc 2>/dev/null; chmod 0755 /vendor/etc/harness-evidence.sh /vendor/etc/harness-console.sh 2>/dev/null; ls -l /vendor/etc/init/zz-harness-serial.rc /vendor/etc/harness-*.sh /vendor/etc/harness-shim.on 2>/dev/null' \
+  adb_ shell 'chmod 0644 /vendor/etc/init/zz-harness-serial.rc 2>/dev/null; chmod 0755 /vendor/etc/harness-evidence.sh /vendor/etc/harness-dump.sh /vendor/etc/harness-console.sh 2>/dev/null; ls -l /vendor/etc/init/zz-harness-serial.rc /vendor/etc/harness-*.sh /vendor/etc/harness-shim.on 2>/dev/null' \
     | tr -d '\r' > "$OUT/harness-injected.txt" 2>/dev/null || true
   milestone "$OUT" harness-injected "$(tr '\n' '|' < "$OUT/harness-injected.txt" | tr -s ' ' | cut -c1-400)"
   sync || true

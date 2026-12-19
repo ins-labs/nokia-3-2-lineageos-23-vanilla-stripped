@@ -25,10 +25,11 @@ service harness-console /system/bin/sh /vendor/etc/harness-console.sh
 # mount namespace of the moment init forks it, so a dump started at t~12 sees /apex as it was
 # before apexd mounted anything - which is what the first rounds of dumps were reading.
 # apexd sets apexd.status=activated when mainline activation is done; start there.
-on property:apexd.status=activated
+on late-init
     start harness-evidence
 
 on late-init
+    start harness-evidence
     start harness-console
 
 on post-fs
