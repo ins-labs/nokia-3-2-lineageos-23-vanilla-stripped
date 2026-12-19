@@ -139,19 +139,35 @@ patch_first_stage_fstab() { # outdir loopdev
       *) continue ;;
     esac
     dev="$tmp/$lbl.img"
-    sudo dd if="$part" of="$dev" bs=4M status=none 2>/dev/null || continue
+    sudo dd if="$part" of="$dev" bs=4M status=none 2>"$tmp/dd-read.err" || continue
     sudo chown "$(id -u):$(id -g)" "$dev" 2>/dev/null || true
     milestone "$out" boot-partition-structure "$lbl: $(python3 ./boot_fstab.py "$dev" "$tmp/probe2.img" --dump 2>&1 | cut -c1-600)"
+    # What every fstab in this ramdisk says about /data, including the ROM's own GSI variants:
+    # that tells us which record first-stage will actually read, not which one we hope it reads.
+    milestone "$out" boot-partition-fstabs "$lbl: $(python3 ./boot_fstab.py "$dev" "$tmp/probe2.img" --fstabs 2>&1 | cut -c1-900)"
     probe=$(python3 ./boot_fstab.py "$dev" "$tmp/probe2.img" 2>&1)
     case "$probe" in
       *'"before"'*)
         log "first-stage fstab found in partition $lbl"
-        if python3 ./boot_fstab.py "$dev" "$dev.new" --strip >"$tmp/patch2.json" 2>"$tmp/patch2.err" \
-           && sudo dd if="$dev.new" of="$part" bs=4M conv=notrunc status=none 2>/dev/null; then
-          milestone "$out" first-stage-fstab-patched "partition:$lbl $(tr -d '\n' < "$tmp/patch2.json" | cut -c1-420)"
-          hit=1
+        cp -f "$dev" "$out/$lbl.orig.img" 2>/dev/null || true
+        if python3 ./boot_fstab.py "$dev" "$dev.new" --strip >"$tmp/patch2.json" 2>"$tmp/patch2.err"; then
+          cp -f "$dev.new" "$out/$lbl.patched.img" 2>/dev/null || true
+          if sudo dd if="$dev.new" of="$part" bs=4M conv=notrunc,fsync status=none 2>"$tmp/dd-write.err" \
+             || sudo dd if="$dev.new" of="$part" bs=512 conv=notrunc,fsync 2>>"$tmp/dd-write.err"; then
+            sudo blockdev --flushbufs "$part" 2>/dev/null || true
+            sudo sync || true
+            # Read the partition back: a milestone that says patched is worthless if the write
+            # did not land, so prove it from the device, not from the file we wrote.
+            sudo dd if="$part" of="$tmp/verify.img" bs=4M status=none 2>/dev/null || true
+            sudo chown "$(id -u):$(id -g)" "$tmp/verify.img" 2>/dev/null || true
+            milestone "$out" first-stage-fstab-patched "partition:$lbl $(tr -d '\n' < "$tmp/patch2.json" | cut -c1-420)"
+            milestone "$out" first-stage-fstab-verified "partition:$lbl read back: $(python3 ./boot_fstab.py "$tmp/verify.img" "$tmp/v.img" 2>&1 | cut -c1-400)"
+            hit=1
+          else
+            milestone "$out" first-stage-fstab-write-failed "partition $lbl: $(tail -2 "$tmp/dd-write.err" 2>/dev/null | tr '\n' ' ' | cut -c1-300)"
+          fi
         else
-          milestone "$out" first-stage-fstab-patch-failed "partition $lbl: $(tail -1 "$tmp/patch2.err" 2>/dev/null | cut -c1-200)"
+          milestone "$out" first-stage-fstab-patch-failed "partition $lbl: $(tail -2 "$tmp/patch2.err" 2>/dev/null | tr '\n' ' ' | cut -c1-300) | json: $(tr -d '\n' < "$tmp/patch2.json" 2>/dev/null | cut -c1-200)"
         fi
         ;;
       *)

@@ -128,6 +128,22 @@ def patch_fstab(raw):
     return None
 
 
+def fstab_texts(data, limit=1200):
+    """Every fstab entry in a ramdisk, with the /data record first, for diagnosis."""
+    try:
+        raw, kind = decompress(data)
+        out = []
+        for _f, name, data_off, filesize in cpio_entries(raw):
+            if not re.search(r"(^|/)fstab", name):
+                continue
+            text = raw[data_off:data_off + filesize].decode("utf-8", "replace")
+            keep = [l for l in text.splitlines() if re.search(r"[ \t]/data[ \t]", l)] or text.splitlines()[:2]
+            out.append({"name": name, "data": keep[:3]})
+        return out
+    except SystemExit as exc:
+        return [{"error": str(exc)}]
+
+
 def describe_ramdisk(data):
     """Report what a ramdisk blob holds without changing it."""
     info = {"bytes": len(data)}
@@ -313,10 +329,33 @@ def main():
     args = [a for a in sys.argv[1:] if not a.startswith("--")]
     strip = "--strip" in sys.argv
     dump = "--dump" in sys.argv
+    show_fstabs = "--fstabs" in sys.argv
     if len(args) < 2:
         raise SystemExit("usage: boot_fstab.py <in> <out> [--strip] [--dump]")
     src, dst = args[0], args[1]
     blob = open(src, "rb").read()
+    if show_fstabs:
+        result = {"kind": "fstabs", "path": src}
+        try:
+            if blob[:8] == VNDR_MAGIC:
+                info, frags, _t = vendor_boot_fragments(blob)
+                result["fragments"] = [{"name": f[0], "size": len(f[2]), "fstabs": fstab_texts(f[2])} for f in frags]
+            elif blob[:8] == ANDROID_MAGIC:
+                header_version = u32(blob, 40) if len(blob) >= 44 else 0
+                if header_version >= 3:
+                    kernel_size, ramdisk_size, page, header_size = u32(blob, 8), u32(blob, 12), PAGE, u32(blob, 20) or 1580
+                else:
+                    kernel_size, ramdisk_size = u32(blob, 8), u32(blob, 16)
+                    page = u32(blob, 36) or PAGE
+                    header_size = page
+                rd_off = round_up(header_size, page) + round_up(kernel_size, page)
+                result["fstabs"] = fstab_texts(blob[rd_off:rd_off + ramdisk_size])
+            else:
+                result["fstabs"] = fstab_texts(blob)
+        except SystemExit as exc:
+            result["error"] = str(exc)
+        print(json.dumps(result))
+        return
     try:
         if blob[:8] == ANDROID_MAGIC:
             result, _out = handle_boot_image(blob, dst, strip, dump)
