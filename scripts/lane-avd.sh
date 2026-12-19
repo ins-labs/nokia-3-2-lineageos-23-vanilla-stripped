@@ -56,7 +56,17 @@ milestone "$OUT" sdk-installed
 # list is written against the GSI's nested layout (/system/app/...), while an SDK system image
 # keeps those directories at its root, so each path is rebased by dropping the leading /system.
 STRIP_LIST=${STRIP_LIST:-}
+# The lane runs from scripts/, so a repo-relative list path has to be resolved against the
+# repo root or the file is simply not found and the strip silently does nothing.
+case "$STRIP_LIST" in
+  "") ;;
+  /*) ;;
+  *) STRIP_LIST="$(cd .. && pwd)/$STRIP_LIST" ;;
+esac
 STRIP_SYSTEM=""
+if [ -n "$STRIP_LIST" ] && [ ! -f "$STRIP_LIST" ]; then
+  milestone "$OUT" strip-list-missing "$STRIP_LIST does not exist; booting the image unstripped"
+fi
 if [ -n "$STRIP_LIST" ] && [ -f "$STRIP_LIST" ]; then
   IMGDIR="$SDK/system-images/android-35/google_apis/x86_64"
   milestone "$OUT" strip-list "$STRIP_LIST: $(grep -c . "$STRIP_LIST") commands"
