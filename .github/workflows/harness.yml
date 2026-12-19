@@ -80,8 +80,12 @@ on:
         options: [patch, as-is]
         default: patch
 
+# contents: write is for the live console branch only: the publisher pushes the raw guest
+# console to run-logs/<run_id> while the pass runs, because GitHub exposes a job's own log only
+# after the job ends. checks: write lets it keep a digest check run on the commit.
 permissions:
-  contents: read
+  contents: write
+  checks: write
 
 jobs:
   strip:
