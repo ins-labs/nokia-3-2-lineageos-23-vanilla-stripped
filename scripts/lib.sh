@@ -169,11 +169,13 @@ patch_vm_cmdline() { # path/to/vda.qcow2 outdir
       lbl=$(sudo lsblk -no PARTLABEL "$p" 2>/dev/null | tr -d ' \n')
       if [ "$lbl" = super ]; then superdev=$p; fi
     done
+    milestone "$out" disk-partitions "$(for p in "${loop}"p*; do [ -b "$p" ] && printf '%s:%s:%s ' "$(basename "$p")" "$(sudo lsblk -no PARTLABEL "$p" 2>/dev/null | tr -d ' \n')" "$(sudo blockdev --getsize64 "$p" 2>/dev/null)"; done | cut -c1-400)"
     if [ -z "$superdev" ]; then
       log "warning: no partition labelled super on this disk; vendor cannot be patched"
       milestone "$out" vendor-extract-failed "no partition labelled super; partitions seen: $(for p in "${loop}"p*; do [ -b "$p" ] && printf '%s=%s ' "$(basename "$p")" "$(sudo lsblk -no PARTLABEL "$p" 2>/dev/null | tr -d ' \n')"; done | cut -c1-200)"
     else
       log "super is $superdev; extracting vendor from its LP metadata"
+      milestone "$out" super-first-bytes "$(sudo dd if="$superdev" bs=1 count=16 2>/dev/null | od -An -tx1 | tr -d ' \n') (expect 6744c661 for LP geometry)"
       if sudo python3 ./lp_extract.py "$superdev" vendor "$out/vendor.img" > "$out/vendor-extract.json" 2>"$out/vendor-extract.err"; then
         milestone "$out" vendor-extracted "$(tr -d '\n' < "$out/vendor-extract.json" | cut -c1-260)"
         vfs=$(sudo dd if="$out/vendor.img" bs=1 skip=1080 count=2 2>/dev/null | od -An -tx1 | tr -d ' \n')
