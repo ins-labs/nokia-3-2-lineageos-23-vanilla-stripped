@@ -91,7 +91,7 @@ HW_TIMEOUT_MULTIPLIER="${HW_TIMEOUT_MULTIPLIER:-10}"
 # record can be rewritten where it actually takes effect.
 patch_first_stage_fstab() { # outdir loopdev
   set +e
-  local out=$1 loop=$2 f probe tmp="$out/first-stage" lbl dev part
+  local out=$1 loop=$2 f probe tmp="$out/first-stage" lbl dev part hit=0
   mkdir -p "$tmp"
   chown "$(id -u):$(id -g)" "$tmp" 2>/dev/null || true
   # 1. the ramdisk GRUB loads off the ESP
