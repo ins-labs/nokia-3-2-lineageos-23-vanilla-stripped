@@ -1,0 +1,32 @@
+name: runner-facts
+
+# What a runner actually offers: architecture, cores, memory, and whether /dev/kvm exists
+# and is usable by the runner user (x86_64 runners expose it after a udev rule; arm64 do not).
+on:
+  workflow_dispatch:
+    inputs:
+      runs_on:
+        description: "runner label to inspect"
+        default: "ubuntu-latest"
+
+permissions:
+  contents: read
+
+jobs:
+  facts:
+    runs-on: ${{ inputs.runs_on }}
+    timeout-minutes: 10
+    steps:
+      - name: Facts
+        run: |
+          set -x
+          uname -a
+          uname -m
+          nproc
+          free -m
+          ls -l /dev/kvm || echo "NO /dev/kvm"
+          test -r /dev/kvm && echo "kvm readable" || echo "kvm NOT readable"
+          test -w /dev/kvm && echo "kvm writable" || echo "kvm NOT writable"
+          id
+          qemu-system-aarch64 --version 2>/dev/null | head -1 || echo "no qemu yet"
+          cat /proc/cpuinfo | grep -m1 -i "model name\|CPU part" || true
