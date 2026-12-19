@@ -36,8 +36,11 @@ while [ "$i" -lt 400 ]; do
   # Method 2, once, whatever method 1 did: name the APEX dir in the system namespace.
   if [ -e "$SRC" ] && [ "$(grep -c 'com.android.os.statsd' /linkerconfig/ld.config.txt 2>/dev/null)" = "0" ]; then
     cp /linkerconfig/ld.config.txt /dev/harness-ldconfig.bak 2>&1
+    # Both lines matter: the linker searches search.paths and then refuses a library whose real
+    # path is not under permitted.paths, so naming the APEX in only one of them links nothing.
     sed -i 's|^namespace.default.search.paths = /system/|namespace.default.search.paths = /apex/com.android.os.statsd/lib64:/system/|' /linkerconfig/ld.config.txt 2>&1
-    say "HARNESS-SHIM-LDCONFIG rc=$? mentions=$(grep -c 'com.android.os.statsd' /linkerconfig/ld.config.txt 2>/dev/null)"
+    sed -i 's|^namespace.default.permitted.paths = /system/|namespace.default.permitted.paths = /apex/com.android.os.statsd/lib64:/system/|' /linkerconfig/ld.config.txt 2>&1
+    say "HARNESS-SHIM-LDCONFIG rc=$? mentions=$(grep -c 'com.android.os.statsd' /linkerconfig/ld.config.txt 2>/dev/null) search=$(grep -c 'search.paths = /apex/com.android.os.statsd' /linkerconfig/ld.config.txt 2>/dev/null) permitted=$(grep -c 'permitted.paths = /apex/com.android.os.statsd' /linkerconfig/ld.config.txt 2>/dev/null)"
     say "HARNESS-SHIM-LDD2 $(ldd /system/bin/odsign 2>&1 | head -2 | tr '\n' ' ')"
   fi
   sleep 1
