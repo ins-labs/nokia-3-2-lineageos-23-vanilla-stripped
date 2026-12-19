@@ -226,7 +226,7 @@ patch_vm_cmdline() { # path/to/vda.qcow2 outdir
         # console=ttyAMA0 androidboot.console=ttyAMA0 gives a serial root shell so the guest can
         # be read even when adb is down.
         extra=""
-        if [ "${INSECURE_ADB:-on}" != off ]; then extra=" androidboot.insecure_adb=1"; fi
+        if [ "${INSECURE_ADB:-off}" != off ]; then extra=" androidboot.insecure_adb=1"; fi
         sudo sed -i "s|^\([[:space:]]*\)set kernel_cmdline_dynamic=[[:space:]]*$|\1set kernel_cmdline_dynamic=\" androidboot.hw_timeout_multiplier=${HW_TIMEOUT_MULTIPLIER} console=ttyAMA0 androidboot.console=ttyAMA0${extra}\"|" /mnt/esp/boot/grub/grub.cfg
         if grep -q hw_timeout_multiplier /mnt/esp/boot/grub/grub.cfg; then
           log "patched ESP grub.cfg: androidboot.hw_timeout_multiplier=${HW_TIMEOUT_MULTIPLIER}"
@@ -238,7 +238,7 @@ patch_vm_cmdline() { # path/to/vda.qcow2 outdir
       # shipped kernel_cmdline_dynamic line, and a later line that appends to it), so leaving
       # that flag out of our replacement is not enough: the guest still got insecure_adb=1 and
       # adbd still died of the dyntransition denial. INSECURE_ADB=off has to remove it.
-      if [ "${INSECURE_ADB:-on}" = off ]; then
+      if [ "${INSECURE_ADB:-off}" = off ]; then
         sudo sed -i 's/ androidboot\.insecure_adb=1//g' /mnt/esp/boot/grub/grub.cfg
         log "ESP grub.cfg insecure_adb=1 occurrences left: $(sudo grep -c 'androidboot\.insecure_adb=1' /mnt/esp/boot/grub/grub.cfg || true)"
       fi
@@ -249,7 +249,7 @@ patch_vm_cmdline() { # path/to/vda.qcow2 outdir
   fi
   if [ -n "$persistdev" ] && sudo mount -o rw "$persistdev" /mnt/persist 2>/dev/null; then
     if [ -f /mnt/persist/grubenv ]; then
-      if [ "${INSECURE_ADB:-on}" = off ]; then
+      if [ "${INSECURE_ADB:-off}" = off ]; then
         sudo sed -i 's/^android_insecure_adb=1/android_insecure_adb=0/' /mnt/persist/grubenv || true
       else
         sudo sed -i 's/^android_insecure_adb=0/android_insecure_adb=1/' /mnt/persist/grubenv || true
