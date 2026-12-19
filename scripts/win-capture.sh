@@ -49,6 +49,27 @@ while :; do
     timeout 60 adb -s "$SERIAL" pull /data/local/tmp/harness-win.raw "$RAW" >> "$LOG" 2>&1 || true
     timeout 60 adb -s "$SERIAL" shell screencap -p /data/local/tmp/harness-win.png >> "$LOG" 2>&1
     timeout 60 adb -s "$SERIAL" pull /data/local/tmp/harness-win.png "$PNG" >> "$LOG" 2>&1 || true
+    # The win is Settings > About phone showing the ROM version, and a booted image sits on the
+    # launcher or the lock screen. Launch the page, let it settle, and only then capture: a
+    # screenshot of the launcher would be a boot without the evidence that decides the race.
+    LAUNCHER=untried
+    if [ "$BC" = "1" ]; then
+      if timeout 40 adb -s "$SERIAL" shell am start -a android.settings.DEVICE_INFO_SETTINGS >/dev/null 2>&1; then
+        LAUNCHER=intent:android.settings.DEVICE_INFO_SETTINGS
+      fi
+      sleep 6
+      FOCUS_NOW=$(timeout 30 adb -s "$SERIAL" shell dumpsys window 2>/dev/null | grep -m1 -E 'mCurrentFocus|mFocusedApp')
+      case "$FOCUS_NOW" in
+        *settings*|*Settings*) : ;;
+        *)
+          if timeout 40 adb -s "$SERIAL" shell am start -n 'com.android.settings/.Settings$MyDeviceInfoActivity' >/dev/null 2>&1; then
+            LAUNCHER=intent:component:com.android.settings/.Settings$DeviceInfoSettings
+          fi
+          sleep 6
+          ;;
+      esac
+      say "about page launch: $LAUNCHER"
+    fi
     timeout 60 adb -s "$SERIAL" shell dumpsys window 2>/dev/null | head -80 > "$OUT/guest-windows.txt"
     FOCUS=$(grep -m1 -E 'mCurrentFocus|mFocusedApp' "$OUT/guest-windows.txt" 2>/dev/null | tr -s ' ' | cut -c1-160)
     if [ -s "$PNG" ]; then
@@ -59,7 +80,7 @@ while :; do
     case "$FOCUS" in
       *settings*|*Settings*)
         if [ "$BC" = "1" ]; then
-          echo "win evidence: run $RUNID, guest uptime ${UP}s, sys.boot_completed=1, focused activity: $FOCUS" > "$VERDICT"
+          echo "win evidence: run $RUNID, guest uptime ${UP}s, sys.boot_completed=1, launched via ${LAUNCHER:-unknown}, focused activity: $FOCUS" > "$VERDICT"
           say "WIN-CANDIDATE run=$RUNID guest=${UP}s boot_completed=1 focus=$FOCUS"
           break
         fi
