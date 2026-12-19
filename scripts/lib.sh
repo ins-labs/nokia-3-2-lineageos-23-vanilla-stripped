@@ -218,7 +218,16 @@ patch_vm_cmdline() { # path/to/vda.qcow2 outdir
         log "ESP grub.cfg already carries hw_timeout_multiplier"
       else
         sudo cp /mnt/esp/boot/grub/grub.cfg /mnt/esp/boot/grub/grub.cfg.orig
-        sudo sed -i "s|^\([[:space:]]*\)set kernel_cmdline_dynamic=[[:space:]]*$|\1set kernel_cmdline_dynamic=\" androidboot.hw_timeout_multiplier=${HW_TIMEOUT_MULTIPLIER}\"|" /mnt/esp/boot/grub/grub.cfg
+        # androidboot.insecure_adb=1 makes adbd start as root, and on this ROM adbd then
+        # tries an SELinux dyntransition into su, which is denied:
+        #   avc: denied { dyntransition } for comm="adbd" scontext=u:r:adbd:s0 tcontext=u:r:su:s0
+        # and adbd aborts a second later. That abort looked like a runner-image fault for hours.
+        # INSECURE_ADB=off keeps adbd as shell, which is enough for adb, logcat and flashing.
+        # console=ttyAMA0 androidboot.console=ttyAMA0 gives a serial root shell so the guest can
+        # be read even when adb is down.
+        extra=""
+        if [ "${INSECURE_ADB:-on}" != off ]; then extra=" androidboot.insecure_adb=1"; fi
+        sudo sed -i "s|^\([[:space:]]*\)set kernel_cmdline_dynamic=[[:space:]]*$|\1set kernel_cmdline_dynamic=\" androidboot.hw_timeout_multiplier=${HW_TIMEOUT_MULTIPLIER} console=ttyAMA0 androidboot.console=ttyAMA0${extra}\"|" /mnt/esp/boot/grub/grub.cfg
         if grep -q hw_timeout_multiplier /mnt/esp/boot/grub/grub.cfg; then
           log "patched ESP grub.cfg: androidboot.hw_timeout_multiplier=${HW_TIMEOUT_MULTIPLIER}"
         else

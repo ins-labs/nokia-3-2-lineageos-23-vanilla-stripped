@@ -40,6 +40,11 @@ on:
         type: choice
         options: [erase, keep, format]
         default: erase
+      insecure_adb:
+        description: "on = androidboot.insecure_adb=1 (adbd as root; on this ROM that aborts in an SELinux dyntransition to su), off = leave adbd as shell"
+        type: choice
+        options: [on, off]
+        default: on
       firmware_pin:
         description: "pin the aarch64 UEFI firmware package to this version (e.g. 2024.02-2ubuntu0.10); empty = distro default"
         default: ""
@@ -72,6 +77,7 @@ jobs:
         if: inputs.stage == 'full' || inputs.stage == 'strip'
         env:
           ROM_WORK: /mnt/romtest
+          INSECURE_ADB: ${{ inputs.insecure_adb }}
           CMDS_FILE: ${{ inputs.cmds_path }}
         run: ./scripts/strip.sh
 
@@ -212,6 +218,7 @@ jobs:
       - name: Run the pass
         env:
           ROM_WORK: /mnt/romtest
+          INSECURE_ADB: ${{ inputs.insecure_adb }}
           CMDS_FILE: ${{ inputs.cmds_path }}
           MARKER_PATH: ${{ inputs.marker_path }}
           QEMU_MACHINE: ${{ inputs.qemu_machine }}
