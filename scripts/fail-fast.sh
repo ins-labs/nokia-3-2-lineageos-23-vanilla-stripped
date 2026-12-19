@@ -23,7 +23,14 @@ EXTRA=${4:-}
 # That is the VM's ROM misbehaving, not the harness or the image, and the thing that judges
 # the image is the boot gate and tests.py, not a grep over the base VM's log. Keep the
 # signals that mean this pass cannot produce a result, and adbd's own abort by name.
-PATTERN='Rebooting into recovery|init_user0_failed|Encryption failed|WATCHDOG KILLING|Kernel panic|PANIC:|emulator: ERROR|adb: device offline|Failed to get write lock|make_f2fs failed|No space left on device|comm="adbd"|name: (adbd)'
+PATTERN='Rebooting into recovery|init_user0_failed|Encryption failed|WATCHDOG KILLING|Kernel panic|PANIC:|emulator: ERROR|Failed to get write lock|make_f2fs failed|No space left on device'
+# Noise that must not end a pass, only be recorded. Run 50525748476 died at guest t=69 on
+#   avc: denied { dyntransition } for comm="adbd" ...
+# which is the expected permissive-mode denial that SELINUX_MODE=permissive exists to allow;
+# the pass was eleven minutes from the image. 'adb: device offline' is a command hitting a
+# device mid-restart (adb root does exactly that), not a stage that cannot finish - the boot
+# gates already treat a missing adb as a fact to record, not a reason to die.
+NOTE_PATTERN='comm="adbd"|adb: device offline|name: (adbd)|FATAL EXCEPTION|SIGABRT'
 [ -n "$EXTRA" ] && PATTERN="$PATTERN|$EXTRA"
 
 mkdir -p "$OUT/live-state"
@@ -32,8 +39,13 @@ while [ ! -f "$OUT/live-state/stop-fail-fast" ]; do
   if [ -f "$LOG" ]; then
     total=$(wc -l < "$LOG" 2>/dev/null || echo 0)
     if [ "$total" -gt "$seen" ]; then
-      hit=$(tail -n +$((seen + 1)) "$LOG" 2>/dev/null | grep -aE "$PATTERN" | head -1)
+      fresh=$(tail -n +$((seen + 1)) "$LOG" 2>/dev/null)
+      hit=$(printf '%s\n' "$fresh" | grep -aE "$PATTERN" | head -1)
+      note=$(printf '%s\n' "$fresh" | grep -aE "$NOTE_PATTERN" | head -1)
       seen=$total
+      if [ -n "$note" ] && [ -z "$hit" ]; then
+        milestone "$OUT" noteworthy "$(printf '%s' "$note" | cut -c1-200)"
+      fi
       if [ -n "$hit" ]; then
         printf '%s\n' "$hit" | cut -c1-300 > "$OUT/fatal.txt"
         milestone "$OUT" fatal "$(cut -c1-200 "$OUT/fatal.txt")"
