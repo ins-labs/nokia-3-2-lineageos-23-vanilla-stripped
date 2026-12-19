@@ -70,17 +70,9 @@ jobs:
           ROM_WORK: /mnt/romtest
           HOLD_MINUTES: ${{ inputs.hold_minutes }}
         run: ./scripts/lane-avd.sh
-      - name: End the run so the job does not sit until the cap
+      - name: Hold window is over
         if: always()
-        env:
-          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-        run: |
-          set -uo pipefail
-          if [ "${{ inputs.hold_minutes }}" != "0" ]; then
-            echo "hold finished; cancelling this run so the job stops here"
-            curl -s -X POST -H "Authorization: token $GH_TOKEN" \
-              "https://api.github.com/repos/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID/cancel" >/dev/null || true
-          fi
+        run: echo "hold window finished; the job ends here, well inside its timeout"
       - name: Stop the live log publisher
         if: always()
         run: |

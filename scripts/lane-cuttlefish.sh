@@ -70,6 +70,12 @@ if [ "${CUTTLEFISH_IMAGE:-stock}" = gsi ]; then
   milestone "$OUT" gsi-swapped "our GSI is system.img: $(stat -c %s "$WORK/gsi.img") bytes, stock kept at system.img.stock"
 fi
 
+# Cuttlefish refuses to create a device on a host it has not configured: "Host
+# configuration requirements not met. Run `cvd setup`". Do that first, and record what it did.
+milestone "$OUT" cf-setup
+cvd setup > "$OUT/cf-setup.log" 2>&1 || log "cvd setup returned non-zero; continuing to see what create says"
+milestone "$OUT" cf-setup-done "$(tail -2 "$OUT/cf-setup.log" 2>/dev/null | tr '\n' ' ' | cut -c1-160)"
+
 boot_start=$(date +%s)
 milestone "$OUT" cf-create
 nohup cvd create --host_path="$WORK/cf" --product_path="$WORK/cf" >> "$OUT/cf-start.log" 2>&1 &
@@ -85,6 +91,7 @@ nohup ./screen-expose.sh "$OUT" cuttlefish 8443 "Cuttlefish WebRTC control panel
 nohup ./screen-expose.sh "$OUT" cuttlefish-vnc 6444 "Cuttlefish VNC (native)" || true
 
 booted=0
+milestone "$OUT" cf-wait-started "waiting up to 900s for adb on 127.0.0.1:6520"
 deadline=$(( $(date +%s) + 900 ))
 while [ "$(date +%s)" -lt "$deadline" ]; do
   adb connect 127.0.0.1:6520 >/dev/null 2>&1 || true
