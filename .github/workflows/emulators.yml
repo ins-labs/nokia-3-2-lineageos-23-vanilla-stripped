@@ -89,7 +89,18 @@ jobs:
         if: always()
         with:
           name: lane-avd
-          path: /mnt/romtest/out-avd
+          # Text evidence only: the stripped system image is 3.5 GB and made the artifact a
+          # 1 GB download that could not be read back in one piece.
+          path: |
+            /mnt/romtest/out-avd/milestones.txt
+            /mnt/romtest/out-avd/serial.log
+            /mnt/romtest/out-avd/results.json
+            /mnt/romtest/out-avd/logcat.txt
+            /mnt/romtest/out-avd/probe.txt
+            /mnt/romtest/out-avd/strip-*.log
+            /mnt/romtest/out-avd/strip-*.cmds
+            /mnt/romtest/out-avd/screens/
+            /mnt/romtest/out-avd/*.txt
           retention-days: 14
 
   cuttlefish:
