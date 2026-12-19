@@ -244,6 +244,16 @@ jobs:
           fi
           sleep 3
           cat /mnt/romtest/live-log.out || true
+          {
+            echo "### live console"
+            echo
+            echo "raw guest console: branch \`run-logs/${GITHUB_RUN_ID}\`, file \`logs/${GITHUB_RUN_ID}-${{ matrix.variant }}.log\`"
+            echo
+            echo '```'
+            echo "git fetch origin run-logs/${GITHUB_RUN_ID}"
+            echo "git show origin/run-logs/${GITHUB_RUN_ID}:logs/${GITHUB_RUN_ID}-${{ matrix.variant }}.log | tail -50"
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"
 
       - name: Run the pass
         env:
@@ -271,6 +281,11 @@ jobs:
           touch "/mnt/romtest/out-${{ matrix.variant }}/live-state/stop" || true
           sleep 2
           cat /mnt/romtest/live-log.out 2>/dev/null | tail -5 || true
+          # The live channel is only worth having if its failure is loud: surface it here too.
+          grep -h 'HARNESS-LIVELOG' /mnt/romtest/live-log.out 2>/dev/null | tail -5 || true
+          if grep -q 'HARNESS-LIVELOG-FAILED' /mnt/romtest/live-log.out 2>/dev/null; then
+            grep -h 'HARNESS-LIVELOG-FAILED' /mnt/romtest/live-log.out | tail -3 >> "$GITHUB_STEP_SUMMARY"
+          fi
 
       - uses: actions/upload-artifact@v4
         if: always()
