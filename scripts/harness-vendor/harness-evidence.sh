@@ -9,11 +9,15 @@
 # it), and sys.boot_completed never fires here either. So take the dump from init's own
 # namespace instead of guessing a trigger: nsenter -t 1 -m.
 #
-# usage: harness-evidence.sh [first] [second] [third]
+# usage: harness-evidence.sh [first] [second] [third] [fourth]
+#
+# The fourth pass is late on purpose: apexd rewrites /linkerconfig/ld.config.txt around the
+# moment it finishes activating, and the first three passes can all land before that rewrite.
 
 FIRST=${1:-20}
 SECOND=${2:-80}
 THIRD=${3:-140}
+FOURTH=${4:-300}
 
 pass() { # label
   if nsenter -t 1 -m -- /system/bin/sh /vendor/etc/harness-dump.sh "$1" 2>/dev/null; then
@@ -29,3 +33,5 @@ sleep $((SECOND - FIRST))
 pass second
 sleep $((THIRD - SECOND))
 pass third
+sleep $((FOURTH - THIRD))
+pass fourth

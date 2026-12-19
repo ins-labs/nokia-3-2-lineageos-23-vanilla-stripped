@@ -329,6 +329,13 @@ nohup bash -c 'source ./pins.env; source ./lib.sh; source ./vm.sh; console_probe
   > "$OUT/console-probe.log" 2>&1 &
 echo $! > "$OUT/console-probe.pid"
 
+# The win evidence is a guest-side screenshot of the booted ROM, so start trying for it as soon
+# as the image boots rather than after the wait: the moment adb answers is the moment the picture
+# can exist, and a lane that wins should already hold it.
+nohup ./scripts/win-capture.sh "$OUT" "${ADB_SERIAL:-127.0.0.1:5555}" "$((STAGE_IMAGE_BOOT + 120))" \
+  > "$OUT/win-capture.out" 2>&1 &
+echo $! > "$OUT/win-capture.pid"
+
 log "waiting for the image under test to boot"
 # The image's own logcat is the only place its crashes explain themselves; the kernel serial
 # just shows init reaping crash_dump64. adb is already root here (fastboot and adb both use
