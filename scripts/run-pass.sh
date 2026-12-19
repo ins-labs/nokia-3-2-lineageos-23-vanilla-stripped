@@ -121,6 +121,16 @@ milestone "$OUT" partitions-deleted
 milestone "$OUT" flash-started "$(basename "$IMG") $(stat -c %s "$IMG") bytes, budget ${STAGE_FLASH}s"
 timeout "$STAGE_FLASH" fastboot -s "tcp:$FB_PORT" flash system "$IMG" || die "fastboot flash system failed or exceeded ${STAGE_FLASH}s"
 milestone "$OUT" flash-done
+# Clear the bootloader control block before rebooting. A boot-recovery command left in misc
+# (from an earlier fastboot -w, or from a failed boot) sends the next boot into recovery even
+# when the system is fine - the guest then prints "recovery: Clearing BCB" and starts recovery.
+log "clearing the bootloader control block in misc"
+if ! fb erase misc; then
+  log "erase misc refused; writing a zeroed BCB instead"
+  head -c 4096 /dev/zero > "$OUT/zero-bcb.img"
+  fb flash misc "$OUT/zero-bcb.img" || log "warning: could not clear misc; the next boot may go to recovery"
+fi
+milestone "$OUT" misc-cleared
 fb reboot || die "fastboot reboot failed"
 milestone "$OUT" rebooted-into-image
 
