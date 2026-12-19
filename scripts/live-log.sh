@@ -18,6 +18,10 @@ REPO=${GITHUB_REPOSITORY:-}
 SHA=${GITHUB_SHA:-}
 TOKEN=${GH_TOKEN:-${GITHUB_TOKEN:-}}
 INTERVAL=${LIVE_LOG_INTERVAL:-30}
+# One branch per run. The shared branch lost pushes whenever several runs were live at once,
+# which is exactly when a live view is worth having; a per-run ref cannot collide, and the
+# check run (already per run) stays the fast path.
+RUNBRANCH="run-logs/${GITHUB_RUN_ID:-0}"
 
 if [ -z "$REPO" ] || [ -z "$SHA" ] || [ -z "$TOKEN" ]; then
   echo "live-log: no repo/sha/token in the environment; not publishing" >&2
@@ -96,11 +100,11 @@ push_logs() {
   url="https://x-access-token:$TOKEN@github.com/$REPO.git"
   if [ ! -d "$dir/.git" ]; then
     rm -rf "$dir"
-    if ! git clone -q --depth 1 --branch run-logs "$url" "$dir" 2>/dev/null; then
+    if ! git clone -q --depth 1 --branch "$RUNBRANCH" "$url" "$dir" 2>/dev/null; then
       mkdir -p "$dir"
       git -C "$dir" init -q
       git -C "$dir" remote add origin "$url"
-      git -C "$dir" checkout -q -b run-logs
+      git -C "$dir" checkout -q -b "$RUNBRANCH"
     fi
   fi
   mkdir -p "$dir/logs"
@@ -114,8 +118,8 @@ push_logs() {
   git -C "$dir" add -A >/dev/null 2>&1 || return 0
   git -C "$dir" -c user.name="live-log" -c user.email="live-log@users.noreply.github.com" \
     commit -qm "live log: $VARIANT $(date -u '+%H:%M:%SZ')" >/dev/null 2>&1 || return 0
-  git -C "$dir" push -q origin run-logs >/dev/null 2>&1 \
-    || echo "live-log: push to run-logs failed (will retry)" >&2
+  git -C "$dir" push -q origin "$RUNBRANCH" >/dev/null 2>&1 \
+    || echo "live-log: push to $RUNBRANCH failed (will retry)" >&2
 }
 
 create_check
