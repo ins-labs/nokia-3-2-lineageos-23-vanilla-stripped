@@ -87,6 +87,8 @@ fi
 if [ "${FSTAB_MODE:-patch}" = patch ] && [ "$MODE" != probe ]; then
   milestone "$OUT" patch-vendor-fstab
   adb_ root >"$OUT/vendor-root.txt" 2>&1 || log "adb root refused; the fstab patch may not apply"
+  adb_ shell id 2>&1 | tr -d '\r' > "$OUT/vendor-id.txt" || true
+  milestone "$OUT" adb-root-result "$(tr -d '\r' < "$OUT/vendor-root.txt" | tr '\n' ' ' | cut -c1-90) / id: $(tr -d '\r' < "$OUT/vendor-id.txt" | cut -c1-90)"
   adb_ wait-for-device >/dev/null 2>&1 || true
   sleep 3
   adb_ remount >"$OUT/vendor-remount.txt" 2>&1 || log "adb remount failed"
@@ -140,6 +142,52 @@ milestone "$OUT" reboot-to-fastbootd "budget ${STAGE_FASTBOOT}s"
 adb_ reboot fastboot || true
 wait_for_fastboot "$STAGE_FASTBOOT" || die "never reached fastbootd within ${STAGE_FASTBOOT}s after adb reboot fastboot"
 milestone "$OUT" fastbootd-up
+
+# /data is where every second boot has died, and the cause is the vendor fstab: the VM's ROM
+# marks /data metadata-encrypted (keys held by its own keystore), and the image under test is
+# a different build that cannot do that encryption on this vendor - it formats /data, calls
+# `vdc cryptfs encryptFstab`, fails with "Encryption failed", and init reboots into recovery
+# with init_user0_failed. Keeping the base boot's /data instead only moves the failure to
+# keystore2 and a read-only /data.
+#
+# vendor is a logical partition inside super, so it cannot be edited by mounting the disk.
+# Take it from fastbootd instead: fetch it, rewrite the /data record of its fstab with
+# debugfs, and flash it back. Encryption is not part of any test this harness runs.
+if [ "${FSTAB_MODE:-patch}" = patch ]; then
+  milestone "$OUT" vendor-fetch
+  if timeout 900 fastboot -s "tcp:$FB_PORT" fetch vendor "$OUT/vendor.img" >"$OUT/vendor-fetch.log" 2>&1 \
+     && [ -s "$OUT/vendor.img" ]; then
+    log "vendor fetched: $(stat -c %s "$OUT/vendor.img") bytes"
+    FSTAB_IN_IMAGE=$(debugfs -R "ls -l /etc" "$OUT/vendor.img" 2>/dev/null | awk '$NF ~ /^fstab/ {print $NF; exit}')
+    if [ -n "$FSTAB_IN_IMAGE" ]; then
+      log "vendor fstab in the image: /etc/$FSTAB_IN_IMAGE"
+      debugfs -R "dump /etc/$FSTAB_IN_IMAGE $OUT/fstab.vendor.orig" "$OUT/vendor.img" >/dev/null 2>&1 || true
+      if [ -s "$OUT/fstab.vendor.orig" ]; then
+        milestone "$OUT" vendor-fstab-found "before=$(grep -E '[[:space:]]/data[[:space:]]' "$OUT/fstab.vendor.orig" | tr '\n' ' ' | tr -s ' ' | cut -c1-300)"
+        sed -E '/[[:space:]]\/data[[:space:]]/ { s/metadata_encryption=[^,[:space:]]*//g; s/keydirectory=[^,[:space:]]*//g; s/forceencrypt=[^,[:space:]]*//g; s/,+/,/g; s/,[[:space:]]*$// }' \
+          "$OUT/fstab.vendor.orig" > "$OUT/fstab.vendor.new" || cp -f "$OUT/fstab.vendor.orig" "$OUT/fstab.vendor.new"
+        milestone "$OUT" vendor-fstab-rewritten "after=$(grep -E '[[:space:]]/data[[:space:]]' "$OUT/fstab.vendor.new" | tr '\n' ' ' | tr -s ' ' | cut -c1-300)"
+        if debugfs -w -R "rm /etc/$FSTAB_IN_IMAGE" "$OUT/vendor.img" >/dev/null 2>&1 \
+           && debugfs -w -R "write $OUT/fstab.vendor.new /etc/$FSTAB_IN_IMAGE" "$OUT/vendor.img" >/dev/null 2>&1 \
+           && debugfs -w -R "set_inode_field /etc/$FSTAB_IN_IMAGE mode 0100644" "$OUT/vendor.img" >/dev/null 2>&1; then
+          if timeout 600 fastboot -s "tcp:$FB_PORT" flash vendor "$OUT/vendor.img" >"$OUT/vendor-flash.log" 2>&1; then
+            milestone "$OUT" vendor-flashed
+          else
+            log "warning: flashing the patched vendor failed: $(tail -2 "$OUT/vendor-flash.log")"
+          fi
+        else
+          log "warning: could not rewrite /etc/$FSTAB_IN_IMAGE inside the vendor image"
+        fi
+      else
+        log "warning: could not dump /etc/$FSTAB_IN_IMAGE from the vendor image"
+      fi
+    else
+      log "warning: no fstab found under /etc in the vendor image"
+    fi
+  else
+    log "warning: could not fetch vendor from fastbootd: $(tail -2 "$OUT/vendor-fetch.log" 2>/dev/null)"
+  fi
+fi
 
 # userdata is vdb.qcow2, a blank 8 GiB disk created fresh for every pass, and the base boot
 # already formats and initialises it: by the time the base VM reaches boot_completed, /data
