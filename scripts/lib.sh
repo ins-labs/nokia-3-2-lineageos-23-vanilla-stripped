@@ -234,6 +234,14 @@ patch_vm_cmdline() { # path/to/vda.qcow2 outdir
           log "warning: grub.cfg patch did not apply; the guest keeps its shipped timeouts"
         fi
       fi
+      # The ROM's own grub.cfg sets androidboot.insecure_adb=1 in more than one place (its
+      # shipped kernel_cmdline_dynamic line, and a later line that appends to it), so leaving
+      # that flag out of our replacement is not enough: the guest still got insecure_adb=1 and
+      # adbd still died of the dyntransition denial. INSECURE_ADB=off has to remove it.
+      if [ "${INSECURE_ADB:-on}" = off ]; then
+        sudo sed -i 's/ androidboot\.insecure_adb=1//g' /mnt/esp/boot/grub/grub.cfg
+        log "ESP grub.cfg insecure_adb=1 occurrences left: $(sudo grep -c 'androidboot\.insecure_adb=1' /mnt/esp/boot/grub/grub.cfg || true)"
+      fi
     fi
     sudo umount /mnt/esp
   else
@@ -241,7 +249,11 @@ patch_vm_cmdline() { # path/to/vda.qcow2 outdir
   fi
   if [ -n "$persistdev" ] && sudo mount -o rw "$persistdev" /mnt/persist 2>/dev/null; then
     if [ -f /mnt/persist/grubenv ]; then
-      sudo sed -i 's/^android_insecure_adb=0/android_insecure_adb=1/' /mnt/persist/grubenv || true
+      if [ "${INSECURE_ADB:-on}" = off ]; then
+        sudo sed -i 's/^android_insecure_adb=1/android_insecure_adb=0/' /mnt/persist/grubenv || true
+      else
+        sudo sed -i 's/^android_insecure_adb=0/android_insecure_adb=1/' /mnt/persist/grubenv || true
+      fi
       log "persist grubenv: $(sudo grep -c '^android_insecure_adb=1' /mnt/persist/grubenv) line(s) insecure_adb=1"
     fi
     sudo umount /mnt/persist
