@@ -61,6 +61,9 @@ trap cleanup EXIT
 log "booting the base VM"
 STOCK_START=$(date +%s)
 qemu_start "$OUT"
+# React to the log instead of waiting out a budget: a fatal line ends this pass at once.
+nohup ./fail-fast.sh "$OUT" "$OUT/serial.log" "$$" > "$OUT/fail-fast.log" 2>&1 &
+echo $! > "$OUT/fail-fast.pid"
 if [ "$MODE" != probe ]; then
   wait_for_boot "$OUT" "$STAGE_BASE_BOOT" base-vm || die "the base VM never reached boot_completed within ${STAGE_BASE_BOOT}s (see serial.log and screens/)"
 fi
@@ -120,7 +123,7 @@ if [ "${SCREEN:-on}" = on ]; then
   nohup python3 ./screen-server.py 8099 "$ADB_SERIAL" > "$OUT/screen-server.log" 2>&1 &
   echo $! > "$OUT/screen-server.pid"
   ./screen-expose.sh "$OUT" "$VARIANT" 8099 "$VARIANT QEMU guest ($ADB_SERIAL)" || true
-  nohup ./watch-device.sh "$OUT" "$ADB_SERIAL" 10 > "$OUT/watch.log" 2>&1 &
+  nohup ./watch-device.sh "$OUT" "$ADB_SERIAL" 10 "$$" > "$OUT/watch.log" 2>&1 &
   echo $! > "$OUT/watch.pid"
 fi
 

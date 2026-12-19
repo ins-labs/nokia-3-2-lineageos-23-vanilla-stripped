@@ -12,6 +12,8 @@ source ./lib.sh
 OUT=${1:?outdir}
 SERIAL=${2:-}
 INTERVAL=${3:-10}
+LANE_PID=${4:-}
+FATAL='FATAL EXCEPTION|WATCHDOG KILLING|WATCHDOG KILL|SIGABRT|ANR in |am_crash|Process .* has died' 
 mkdir -p "$OUT/frames"
 ADB=(adb)
 [ -n "$SERIAL" ] && ADB=(adb -s "$SERIAL")
@@ -31,6 +33,12 @@ while [ ! -f "$OUT/live-state/stop-watch" ]; do
   if [ $((ticks % 6)) -eq 0 ]; then
     "${ADB[@]}" logcat -d -v threadtime > "$OUT/logcat.tail.txt" 2>/dev/null || true
     bad=$(grep -cE 'FATAL EXCEPTION|ANR in |am_crash|Watchdog' "$OUT/logcat.tail.txt" 2>/dev/null || echo 0)
+    hit=$(grep -aE "$FATAL" "$OUT/logcat.tail.txt" 2>/dev/null | head -1)
+    if [ -n "$hit" ] && [ ! -f "$OUT/live-state/fatal" ]; then
+      printf '%s\n' "$hit" | cut -c1-300 > "$OUT/live-state/fatal"
+      milestone "$OUT" fatal "logcat: $(cut -c1-200 "$OUT/live-state/fatal")"
+      if [ -n "$LANE_PID" ]; then kill -TERM "$LANE_PID" 2>/dev/null || true; fi
+    fi
     top=$("${ADB[@]}" shell dumpsys window 2>/dev/null | grep -m1 mCurrentFocus | tr -d '\r' | cut -c1-70)
     bc=$("${ADB[@]}" shell getprop sys.boot_completed 2>/dev/null | tr -d '\r\n ')
     milestone "$OUT" watch "frames=$frames boot_completed=${bc:-0} crashes_or_anr=$bad focus=${top:-?}"

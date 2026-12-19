@@ -58,6 +58,8 @@ as_user "cvd fetch --default_build=aosp-main/aosp_cf_x86_64_phone-userdebug --ta
 milestone "$OUT" cf-fetched
 
 boot_start=$(date +%s)
+nohup ./fail-fast.sh "$OUT" "$OUT/cf-start.log" "$$" > "$OUT/fail-fast.log" 2>&1 &
+echo $! > "$OUT/fail-fast.pid"
 milestone "$OUT" cf-start
 as_user "cvd start --num_instances=1" > "$OUT/cf-start.log" 2>&1 \
   || { milestone "$OUT" cf-start-failed "$(tail -3 "$OUT/cf-start.log" | tr '\n' ' ' | cut -c1-200)"; exit 1; }
@@ -82,7 +84,7 @@ if [ "$booted" = 1 ]; then
   nohup python3 ./screen-server.py 8099 127.0.0.1:6520 > "$OUT/screen-server.log" 2>&1 &
   echo $! > "$OUT/screen-server.pid"
   ./screen-expose.sh "$OUT" cuttlefish-adb 8099 "Cuttlefish screen via adb (tap/swipe/keys)" || true
-  nohup ./watch-device.sh "$OUT" 127.0.0.1:6520 10 > "$OUT/watch.log" 2>&1 &
+  nohup ./watch-device.sh "$OUT" 127.0.0.1:6520 10 "$$" > "$OUT/watch.log" 2>&1 &
   echo $! > "$OUT/watch.pid"
   ./probe-capabilities.sh "$OUT" 127.0.0.1:6520 || true
   touch "$OUT/live-state/stop-watch" 2>/dev/null || true
