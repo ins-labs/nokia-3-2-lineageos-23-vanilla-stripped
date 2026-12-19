@@ -160,15 +160,20 @@ jobs:
       - name: Start the live log publisher
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          LOKI_URL: ${{ secrets.LOKI_URL }}
+          LOKI_USER: ${{ secrets.LOKI_USER }}
+          LOKI_TOKEN: ${{ secrets.LOKI_TOKEN }}
         run: |
           set -euo pipefail
           chmod +x scripts/live-log.sh
           nohup ./scripts/live-log.sh "/mnt/romtest/out-${{ matrix.variant }}" "${{ matrix.variant }}" \
             > /mnt/romtest/live-log.out 2>&1 &
-          if [ -n "${{ inputs.live_url }}" ]; then
-            nohup ./scripts/live-post.sh "/mnt/romtest/out-${{ matrix.variant }}" "${{ inputs.live_url }}" \
+          if [ -n "${LOKI_URL:-}" ]; then
+            nohup ./scripts/live-post.sh "/mnt/romtest/out-${{ matrix.variant }}" "${GITHUB_RUN_ID}" "${{ matrix.variant }}" \
               >> /mnt/romtest/live-log.out 2>&1 &
-            echo "live post to ${{ inputs.live_url }}" >> /mnt/romtest/live-log.out
+            echo "live post to loki enabled (run_id ${GITHUB_RUN_ID})" >> /mnt/romtest/live-log.out
+          else
+            echo "no LOKI_URL secret; live post disabled" >> /mnt/romtest/live-log.out
           fi
           sleep 3
           cat /mnt/romtest/live-log.out || true
