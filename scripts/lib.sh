@@ -122,6 +122,41 @@ patch_vm_cmdline() { # path/to/vda.qcow2 outdir
     fi
     sudo umount /mnt/persist
   fi
+  # /data: the VM's own ROM initialises it with metadata encryption (a dm device, keys in
+  # its keystore). The image under test is a different build and cannot unlock or recreate
+  # that state: wiped, fs_mgr formats /data and then dies in `vdc cryptfs encryptFstab`
+  # ("Encryption failed"), init reports init_user0_failed and reboots into recovery. Keeping
+  # the base boot's disk is no better - /data mounts read-only and keystore2 aborts.
+  # Encryption is not part of any test here, so take it out of the path: strip the
+  # metadata_encryption/keydirectory/forceencrypt flags from the /data record of every fstab
+  # on the disk, offline, with the disk already loop-mounted. This runs before the base VM
+  # boots, so the base boot also comes up with a plain /data - which is what makes its disk
+  # usable by the image under test afterwards.
+  if [ "${FSTAB_MODE:-patch}" = patch ]; then
+    local mnt=/mnt/vmroot f fstabs
+    for p in "${loop}"p*; do
+      [ -b "$p" ] || continue
+      sudo mkdir -p "$mnt"
+      if ! sudo mount -o rw "$p" "$mnt" 2>/dev/null; then
+        continue
+      fi
+      fstabs=$(sudo find "$mnt" -maxdepth 3 -type f -name 'fstab*' 2>/dev/null || true)
+      for f in $fstabs; do
+        if ! sudo grep -qE '[[:space:]]/data[[:space:]]' "$f" 2>/dev/null; then
+          continue
+        fi
+        log "fstab on $(basename "$p"): $f"
+        milestone "$out" fstab-found "$(basename "$p"):$f before=$(sudo grep -E '[[:space:]]/data[[:space:]]' "$f" | tr '\n' ' ' | tr -s ' ')"
+        log "  before: $(sudo grep -E '[[:space:]]/data[[:space:]]' "$f" | tr '\n' ' ')"
+        sudo cp -f "$f" "$f.orig-harness" 2>/dev/null || true
+        sudo sed -i -E '/[[:space:]]\/data[[:space:]]/ { s/metadata_encryption=[^,[:space:]]*//g; s/keydirectory=[^,[:space:]]*//g; s/forceencrypt=[^,[:space:]]*//g; s/,+/,/g; s/,[[:space:]]*$// }' "$f" 2>/dev/null || true
+        log "  after:  $(sudo grep -E '[[:space:]]/data[[:space:]]' "$f" | tr '\n' ' ')"
+        milestone "$out" fstab-patched "$(basename "$p"):$f after=$(sudo grep -E '[[:space:]]/data[[:space:]]' "$f" | tr '\n' ' ' | tr -s ' ')"
+      done
+      sudo sync || true
+      sudo umount "$mnt" 2>/dev/null || sudo umount -l "$mnt" 2>/dev/null || true
+    done
+  fi
   sudo losetup -d "$loop" 2>/dev/null || true
   log "patched VM disk ready at $raw"
   return 0
