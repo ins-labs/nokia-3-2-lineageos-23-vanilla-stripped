@@ -157,6 +157,60 @@ patch_vm_cmdline() { # path/to/vda.qcow2 outdir
       sudo umount "$mnt" 2>/dev/null || sudo umount -l "$mnt" 2>/dev/null || true
     done
   fi
+  # vendor is a logical partition inside super, so no amount of mounting the disk reaches
+  # its fstab. Pull it out of super with the LP metadata reader instead: read the partition
+  # straight off the loop device, then edit the fstab inside the extracted image with
+  # debugfs. run-pass.sh flashes that image back with `fastboot flash vendor`, so only the
+  # vendor partition changes - super is never repacked.
+  if [ "${FSTAB_MODE:-patch}" = patch ]; then
+    local superdev="" lbl vfs
+    for p in "${loop}"p*; do
+      [ -b "$p" ] || continue
+      lbl=$(sudo lsblk -no PARTLABEL "$p" 2>/dev/null | tr -d ' \n')
+      if [ "$lbl" = super ]; then superdev=$p; fi
+    done
+    if [ -z "$superdev" ]; then
+      log "warning: no partition labelled super on this disk; vendor cannot be patched"
+    else
+      log "super is $superdev; extracting vendor from its LP metadata"
+      if sudo python3 ./lp_extract.py "$superdev" vendor "$out/vendor.img" > "$out/vendor-extract.json" 2>"$out/vendor-extract.err"; then
+        milestone "$out" vendor-extracted "$(tr -d '\n' < "$out/vendor-extract.json" | cut -c1-260)"
+        vfs=$(sudo dd if="$out/vendor.img" bs=1 skip=1080 count=2 2>/dev/null | od -An -tx1 | tr -d ' \n')
+        log "vendor filesystem magic at 0x438: $vfs (53ef = ext4)"
+        if [ "$vfs" = "53ef" ]; then
+          sudo chown "$(id -u):$(id -g)" "$out/vendor.img" 2>/dev/null || true
+          FSTAB_IN_IMAGE=$(debugfs -R "ls -l /etc" "$out/vendor.img" 2>/dev/null | awk '$NF ~ /^fstab/ {print $NF; exit}')
+          if [ -n "$FSTAB_IN_IMAGE" ]; then
+            debugfs -R "dump /etc/$FSTAB_IN_IMAGE $out/fstab.vendor.orig" "$out/vendor.img" >/dev/null 2>&1 || true
+            if [ -s "$out/fstab.vendor.orig" ]; then
+              milestone "$out" vendor-fstab-found "before=$(grep -E '[[:space:]]/data[[:space:]]' "$out/fstab.vendor.orig" | tr '\n' ' ' | tr -s ' ' | cut -c1-300)"
+              sed -E '/[[:space:]]\/data[[:space:]]/ { s/metadata_encryption=[^,[:space:]]*//g; s/keydirectory=[^,[:space:]]*//g; s/forceencrypt=[^,[:space:]]*//g; s/,+/,/g; s/,[[:space:]]*$// }' \
+                "$out/fstab.vendor.orig" > "$out/fstab.vendor.new" || cp -f "$out/fstab.vendor.orig" "$out/fstab.vendor.new"
+              milestone "$out" vendor-fstab-rewritten "after=$(grep -E '[[:space:]]/data[[:space:]]' "$out/fstab.vendor.new" | tr '\n' ' ' | tr -s ' ' | cut -c1-300)"
+              if debugfs -w -R "rm /etc/$FSTAB_IN_IMAGE" "$out/vendor.img" >/dev/null 2>&1 \
+                 && debugfs -w -R "write $out/fstab.vendor.new /etc/$FSTAB_IN_IMAGE" "$out/vendor.img" >/dev/null 2>&1 \
+                 && debugfs -w -R "set_inode_field /etc/$FSTAB_IN_IMAGE mode 0100644" "$out/vendor.img" >/dev/null 2>&1 \
+                 && e2fsck -fy "$out/vendor.img" >/dev/null 2>&1; then
+                cp -f "$out/vendor.img" "$out/vendor-patched.img"
+                milestone "$out" vendor-patched "$(stat -c %s "$out/vendor-patched.img") bytes, /etc/$FSTAB_IN_IMAGE rewritten"
+              else
+                log "warning: could not rewrite /etc/$FSTAB_IN_IMAGE inside the vendor image"
+              fi
+            else
+              log "warning: could not dump /etc/$FSTAB_IN_IMAGE out of the vendor image"
+            fi
+          else
+            log "warning: no fstab under /etc in the vendor image"
+          fi
+        else
+          log "vendor is not ext4 (magic $vfs); debugfs cannot edit it"
+        fi
+      else
+        log "warning: could not extract vendor from super: $(tail -1 "$out/vendor-extract.err" 2>/dev/null)"
+      fi
+    fi
+  fi
+
   sudo losetup -d "$loop" 2>/dev/null || true
   log "patched VM disk ready at $raw"
   return 0
