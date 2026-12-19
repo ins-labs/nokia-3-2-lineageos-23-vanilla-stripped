@@ -12728,3 +12728,228 @@ capex: 0
 [  333.583136][    T1] libprocessgroup: Removed cgroup /sys/fs/cgroup/system/uid_0/pid_1798
 [  333.603115][    T1] init: process with updatable components 'odsign' exited 4 times before boot completed
 APEXD-WATCH t=333 apexd.status=[activated] init.svc.apexd=[running] apex.all_ready=[]
+01-01 00:02:12.990  1024  1024 I apexd   : Populating APEX database from mounts...
+[  338.204694][    T1] init: starting service 'odsign'...
+[  338.291655][    T1] init: ... started service 'odsign' has pid 1809
+[  338.357698][    T1] init: Service 'odsign' (pid 1809) exited with status 1
+[  338.367038][    T1] init: Sending SIGKILL to service 'odsign' (pid 1809) process group...
+[  338.379104][    T1] libprocessgroup: Removed cgroup /sys/fs/cgroup/system/uid_0/pid_1809
+[  338.387601][    T1] init: process with updatable components 'odsign' exited 4 times before boot completed
+01-01 00:04:02.822  1024  1024 E apexd   : Revert failed : Revert requested, when there are no active sessions.
+APEXD-WATCH t=339 apexd.status=[activated] init.svc.apexd=[running] apex.all_ready=[]
+--- apex mount count
+[  341.592882][  T274] type=1400 audit(341.472:1615): avc:  denied  { getattr } for  comm="mount" path="/mnt/installer" dev="tmpfs" ino=4 scontext=u:r:toolbox:s0 tcontext=u:object_r:mnt_user_file:s0 tclass=dir permissive=1
+[  341.621969][  T274] logd: HexToBytes: Invalid characters: ", /
+[  341.631468][  T274] type=1400 audit(341.472:1616): avc:  denied  { getattr } for  comm="mount" path="/metadata" dev="vda4" ino=2 scontext=u:r:toolbox:s0 tcontext=u:object_r:metadata_file:s0 tclass=dir permissive=1
+[  341.648437][  T274] logd: HexToBytes: Invalid size: 11
+[  341.663318][  T274] type=1400 audit(341.472:1617): avc:  denied  { getattr } for  comm="mount" path="/system_dlkm" dev="dm-0" ino=2 scontext=u:r:toolbox:s0 tcontext=u:object_r:system_dlkm_file:s0 tclass=dir permissive=1
+[  341.681451][  T274] logd: HexToBytes: Invalid characters: ", /
+[  341.694517][  T274] type=1400 audit(341.472:1618): avc:  denied  { getattr } for  comm="mount" path="/linkerconfig" dev="tmpfs" ino=3 scontext=u:r:toolbox:s0 tcontext=u:object_r:linkerconfig_file:s0 tclass=dir permissive=1
+mount-grep-apex=130
+--- mountinfo apex mounts (this process)
+[  341.722971][  T274] logd: HexToBytes: Invalid size: 15
+[  341.733889][  T274] type=1400 audit(341.476:1619): avc:  denied  { getattr } for  comm="mount" path="/tmp" dev="tmpfs" ino=1 scontext=u:r:toolbox:s0 tcontext=u:object_r:shell_data_file:s0 tclass=dir permissive=1
+[  341.763831][  T274] logd: HexToBytes: Invalid characters: ", /
+[  341.773930][  T274] type=1400 audit(341.476:1620): avc:  denied  { getattr } for  comm="mount" path="/mnt/vm" dev="tmpfs" ino=1 scontext=u:r:toolbox:s0 tcontext=u:object_r:vm_data_file:s0 tclass=dir permissive=1
+[  341.791650][  T274] logd: HexToBytes: Invalid size: 9
+[  341.800602][  T274] type=1400 audit(341.480:1621): avc:  denied  { search } for  comm="mount" name="vendor" dev="tmpfs" ino=2 scontext=u:r:toolbox:s0 tcontext=u:object_r:mnt_vendor_file:s0 tclass=dir permissive=1
+[  341.817038][  T274] type=1400 audit(341.480:1622): avc:  denied  { getattr } for  comm="mount" path="/mnt/vendor/EFI" dev="vda1" ino=1 scontext=u:r:toolbox:s0 tcontext=u:object_r:efi_file:s0 tclass=dir permissive=1
+[  341.836422][  T274] logd: HexToBytes: Invalid size: 17
+[  341.852733][  T274] type=1400 audit(341.480:1623): avc:  denied  { getattr } for  comm="mount" name="/" dev="vda1" ino=1 scontext=u:r:toolbox:s0 tcontext=u:object_r:efi_file:s0 tclass=filesystem permissive=1
+[  341.869774][  T274] type=1400 audit(341.480:1624): avc:  denied  { getattr } for  comm="mount" path="/mnt/vendor/persist" dev="vda9" ino=1 scontext=u:r:toolbox:s0 tcontext=u:object_r:persist_file:s0 tclass=dir permissive=1
+[  341.901407][  T274] logd: HexToBytes: Invalid size: 21
+[  341.917062][  T274] type=1400 audit(341.480:1625): avc:  denied  { getattr } for  comm="mount" name="/" dev="vda9" ino=1 scontext=u:r:toolbox:s0 tcontext=u:object_r:persist_file:s0 tclass=filesystem permissive=1
+[  341.945578][  T274] type=1400 audit(341.480:1626): avc:  denied  { getattr } for  comm="mount" path="/cache" dev="vda5" ino=2 scontext=u:r:toolbox:s0 tcontext=u:object_r:cache_file:s0 tclass=dir permissive=1
+51 37 0:25 / /apex rw,nosuid,nodev,noexec,relatime - tmpfs tmpfs rw,seclabel,mode=755
+163 51 7:72 / /apex/com.android.tzdata@361099999 ro,nodev,noatime - ext4 /dev/block/loop9 ro,dirsync,seclabel
+164 51 7:64 / /apex/com.android.hardware.drm.clearkey@1 ro,nodev,noatime - ext4 /dev/block/loop8 ro,dirsync,seclabel
+165 51 7:96 / /apex/com.android.hardware.boot@1 ro,nodev,noatime - ext4 /dev/block/loop12 ro,dirsync,seclabel
+166 51 7:88 / /apex/com.android.virt@3 ro,nodev,noatime - ext4 /dev/block/loop11 ro,dirsync,seclabel
+167 51 7:72 / /apex/com.android.tzdata ro,nodev,noatime - ext4 /dev/block/loop9 ro,dirsync,seclabel
+168 51 7:88 / /apex/com.android.virt ro,nodev,noatime - ext4 /dev/block/loop11 ro,dirsync,seclabel
+169 51 7:64 / /apex/com.android.hardware.drm.clearkey ro,nodev,noatime - ext4 /dev/block/loop8 ro,dirsync,seclabel
+170 51 7:96 / /apex/com.android.hardware.boot ro,nodev,noatime - ext4 /dev/block/loop12 ro,dirsync,seclabel
+171 51 7:104 / /apex/com.android.hardware.sensors@1 ro,nodev,noatime - ext4 /dev/block/loop13 ro,dirsync,seclabel
+172 51 253:55 / /apex/com.android.cellbroadcast@361099999 ro,nodev,noatime - ext4 /dev/block/dm-55 ro,dirsync,seclabel
+173 51 7:104 / /apex/com.android.hardware.sensors ro,nodev,noatime - ext4 /dev/block/loop13 ro,dirsync,seclabel
+174 51 253:55 / /apex/com.android.cellbroadcast ro,nodev,noatime - ext4 /dev/block/dm-55 ro,dirsync,seclabel
+175 51 7:112 / /apex/com.android.os.statsd@361099999 ro,nodev,noatime - ext4 /dev/block/loop14 ro,dirsync,seclabel
+176 51 7:120 / /apex/com.android.hardware.gatekeeper@1 ro,nodev,noatime - ext4 /dev/block/loop15 ro,dirsync,seclabel
+177 51 7:112 / /apex/com.android.os.statsd ro,nodev,noatime - ext4 /dev/block/loop14 ro,dirsync,seclabel
+178 51 7:152 / /apex/com.android.vndk.v29@1 ro,nodev,noatime - ext4 /dev/block/loop19 ro,dirsync,seclabel
+179 51 7:136 / /apex/com.android.vndk.v28@1 ro,nodev,noatime - ext4 /dev/block/loop17 ro,dirsync,seclabel
+180 51 7:120 / /apex/com.android.hardware.gatekeeper ro,nodev,noatime - ext4 /dev/block/loop15 ro,dirsync,seclabel
+181 51 7:160 / /apex/com.android.sdkext@361099999 ro,nodev,noatime - ext4 /dev/block/loop20 ro,dirsync,seclabel
+182 51 7:128 / /apex/org.lineageos.device.gralloc@1 ro,nodev,noatime - ext4 /dev/block/loop16 ro,dirsync,seclabel
+183 51 7:136 / /apex/com.android.vndk.v28 ro,nodev,noatime - ext4 /dev/block/loop17 ro,dirsync,seclabel
+184 51 7:168 / /apex/com.android.vndk.v34@1 ro,nodev,noatime - ext4 /dev/block/loop21 ro,dirsync,seclabel
+185 51 7:160 / /apex/com.android.sdkext ro,nodev,noatime - ext4 /dev/block/loop20 ro,dirsync,seclabel
+186 51 7:128 / /apex/org.lineageos.device.gralloc ro,nodev,noatime - ext4 /dev/block/loop16 ro,dirsync,seclabel
+187 51 7:168 / /apex/com.android.vndk.v34 ro,nodev,noatime - ext4 /dev/block/loop21 ro,dirsync,seclabel
+188 51 7:152 / /apex/com.android.vndk.v29 ro,nodev,noatime - ext4 /dev/block/loop19 ro,dirsync,seclabel
+189 51 7:144 / /apex/com.android.hardware.power@1 ro,nodev,noatime - ext4 /dev/block/loop18 ro,dirsync,seclabel
+190 51 7:144 / /apex/com.android.hardware.power ro,nodev,noatime - ext4 /dev/block/loop18 ro,dirsync,seclabel[  341.973474][  T274] logd: HexToBytes: Invalid characters: ", /
+
+191 51 7:184 / /apex/com.android.i18n@1 ro,nodev,noatime - ext4 /dev/block/loop23 ro,dirsync,seclabel
+--- mountinfo apex mounts (pid 1)
+[  341.987023][  T274] type=1400 audit(341.480:1627): avc:  denied  { getattr } for  comm="mount" path="/system/etc/permissions/android.hardware.fingerprint.xml" dev="tmpfs" ino=3 scontext=u:r:toolbox:s0 tcontext=u:object_r:phhsu_daemon_tmpfs:s0 tclass=file permissive=1
+[  342.017433][  T274] logd: HexToBytes: Invalid characters: ", /
+[  342.028447][  T274] type=1400 audit(341.480:1628): avc:  denied  { getattr } for  comm="mount" path="/data_mirror" dev="tmpfs" ino=1 scontext=u:r:toolbox:s0 tcontext=u:object_r:mirror_data_file:s0 tclass=dir permissive=1
+[  342.051453][  T274] logd: HexToBytes: Invalid characters: ", /
+[  342.066455][  T274] type=1400 audit(341.484:1629): avc:  denied  { search } for  comm="mount" name="/" dev="tmpfs" ino=1 scontext=u:r:toolbox:s0 tcontext=u:object_r:mirror_data_file:s0 tclass=dir permissive=1
+[  342.097455][  T274] type=1400 audit(341.484:1630): avc:  denied  { getattr } for  comm="mount" path="/data_mirror/cur_profiles" dev="vdb" ino=475183 scontext=u:r:toolbox:s0 tcontext=u:object_r:user_profile_root_file:s0 tclass=dir permissive=1
+[  342.125850][  T274] logd: HexToBytes: Invalid size: 27
+[  342.148160][  T274] type=1400 audit(341.484:1631): avc:  denied  { search } for  comm="mount" name="/" dev="tmpfs" ino=1 scontext=u:r:toolbox:s0 tcontext=u:object_r:mirror_data_file:s0 tclass=dir permissive=1
+[  342.174595][  T274] type=1400 audit(341.484:1632): avc:  denied  { getattr } for  comm="mount" path="/data_mirror/ref_profiles" dev="vdb" ino=475184 scontext=u:r:toolbox:s0 tcontext=u:object_r:user_profile_data_file:s0 tclass=dir permissive=1
+[  342.195256][  T274] logd: HexToBytes: Invalid size: 27
+[  342.207130][  T274] type=1400 audit(341.496:1633): avc:  denied  { getattr } for  comm="mount" path="/dev/block/dm-2" dev="tmpfs" ino=25 scontext=u:r:toolbox:s0 tcontext=u:object_r:dm_device:s0 tclass=blk_file permissive=1
+[  342.242096][  T274] logd: HexToBytes: Invalid size: 17
+[  342.259095][  T274] type=1400 audit(341.496:1634): avc:  denied  { getattr } for  comm="mount" path="/dev/block/vda4" dev="tmpfs" ino=12 scontext=u:r:toolbox:s0 tcontext=u:object_r:metadata_block_device:s0 tclass=blk_file permissive=1
+51 37 0:25 / /apex rw,nosuid,nodev,noexec,relatime - tmpfs tmpfs rw,seclabel,mode=755
+163 51 7:72 / /apex/com.android.tzdata@361099999 ro,nodev,noatime - ext4 /dev/block/loop9 ro,dirsync,seclabel
+164 51 7:64 / /apex/com.android.hardware.drm.clearkey@1 ro,nodev,noatime - ext4 /dev/block/loop8 ro,dirsync,seclabel
+165 51 7:96 / /apex/com.android.hardware.boot@1 ro,nodev,noatime - ext4 /dev/block/loop12 ro,dirsync,seclabel
+166 51 7:88 / /apex/com.android.virt@3 ro,nodev,noatime - ext4 /dev/block/loop11 ro,dirsync,seclabel
+167 51 7:72 / /apex/com.android.tzdata ro,nodev,noatime - ext4 /dev/block/loop9 ro,dirsync,seclabel
+168 51 7:88 / /apex/com.android.virt ro,nodev,noatime - ext4 /dev/block/loop11 ro,dirsync,seclabel
+169 51 7:64 / /apex/com.android.hardware.drm.clearkey ro,nodev,noatime - ext4 /dev/block/loop8 ro,dirsync,seclabel
+170 51 7:96 / /apex/com.android.hardware.boot ro,nodev,noatime - ext4 /dev/block/loop12 ro,dirsync,seclabel
+171 51 7:104 / /apex/com.android.hardware.sensors@1 ro,nodev,noatime - ext4 /dev/block/loop13 ro,dirsync,seclabel
+172 51 253:55 / /apex/com.android.cellbroadcast@361099999 ro,nodev,noatime - ext4 /dev/block/dm-55 ro,dirsync,seclabel
+173 51 7:104 / /apex/com.android.hardware.sensors ro,nodev,noatime - ext4 /dev/block/loop13 ro,dirsync,seclabel
+174 51 253:55 / /apex/com.android.cellbroadcast ro,nodev,noatime - ext4 /dev/block/dm-55 ro,dirsync,seclabel
+175 51 7:112 / /apex/com.android.os.statsd@361099999 ro,nodev,noatime - ext4 /dev/block/loop14 ro,dirsync,seclabel
+176 51 7:120 / /apex/com.android.hardware.gatekeeper@1 ro,nodev,noatime - ext4 /dev/block/loop15 ro,dirsync,seclabel
+177 51 7:112 / /apex/com.android.os.statsd ro,nodev,noatime - ext4 /dev/block/loop14 ro,dirsync,seclabel
+178 51 7:152 / /apex/com.android.vndk.v29@1 ro,nodev,noatime - ext4 /dev/block/loop19 ro,dirsync,seclabel
+179 51 7:136 / /apex/com.android.vndk.v28@1 ro,nodev,noatime - ext4 /dev/block/loop17 ro,dirsync,seclabel
+180 51 7:120 / /apex/com.android.hardware.gatekeeper ro,nodev,noatime - ext4 /dev/block/loop15 ro,dirsync,seclabel
+181 51 7:160 / /apex/com.android.sdkext@361099999 ro,nodev,noatime - ext4 /dev/block/loop20 ro,dirsync,seclabel
+182 51 7:128 / /apex/org.lineageos.device.gralloc@1 ro,nodev,noatime - ext4 /dev/block/loop16 ro,dirsync,seclabel
+183 51 7:136 / /apex/com.android.vndk.v28 ro,nodev,noatime - ext4 /dev/block/loop17 ro,dirsync,seclabel
+184 51 7:168 / /apex/com.android.vndk.v34@1 ro,nodev,noatime - ext4 /dev/block/loop21 ro,dirsync,seclabel
+185 51 7:160 / /apex/com.android.sdkext ro,nodev,noatime - ext4 /dev/block/loop20 ro,dirsync,seclabel
+186 51 7:128 / /apex/org.lineageos.device.gralloc ro,nodev,noatime - ext4 /dev/block/loop16 ro,dirsync,seclabel
+187 51 7:168 / /apex/com.android.vndk.v34 ro,nodev,noatime - ext4 /dev/block/loop21 ro,dirsync,seclabel
+188 51 7:152 / /apex/com.android.vndk.v29 ro,nodev,noatime - ext4 /dev/block/loop19 ro,dirsync,seclabel
+189 51 7:144 / /apex/com.android.hardware.power@1 ro,nodev,noatime - ext4 /dev/block/loop18 ro,dirsync,seclabel
+190 51 7:144 / /apex/com.android.hardware.power ro,nodev,noatime - ext4 /dev/block/loop18 ro,dirsync,seclabel
+191 51 7:184 / /apex/com.android.i18n@1 ro,nodev,noatime - ext4 /dev/block/loop23 ro,dirsync,seclabel
+[  342.292966][  T274] logd: HexToBytes: Invalid size: 17
+--- init root apex
+[  342.312367][  T274] type=1400 audit(341.496:1635): avc:  denied  { getattr } for  comm="mount" path="/dev/block/loop2" dev="tmpfs" ino=1101 scontext=u:r:toolbox:s0 tcontext=u:object_r:loop_device:s0 tclass=blk_file permissive=1
+[  342.347447][  T274] logd: HexToBytes: Invalid characters: ", /
+[  342.359111][  T274] type=1400 audit(341.500:1636): avc:  denied  { search } for  comm="mount" name="loop16" dev="sysfs" ino=27563 scontext=u:r:toolbox:s0 tcontext=u:object_r:sysfs_loop:s0 tclass=dir permissive=1
+[  342.377371][  T274] type=1400 audit(341.500:1637): avc:  denied  { read } for  comm="mount" name="backing_file" dev="sysfs" ino=40152 scontext=u:r:toolbox:s0 tcontext=u:object_r:sysfs_loop:s0 tclass=file permissive=1
+[  342.396471][  T274] type=1400 audit(341.500:1638): avc:  denied  { open } for  comm="mount" path="/sys/devices/virtual/block/loop16/loop/backing_file" dev="sysfs" ino=40152 scontext=u:r:toolbox:s0 tcontext=u:object_r:sysfs_loop:s0 tclass=file permissive=1
+[  342.429314][  T274] logd: HexToBytes: Invalid size: 53
+[  342.452198][  T274] type=1400 audit(341.500:1639): avc:  denied  { getattr } for  comm="mount" path="/sys/devices/virtual/block/loop16/loop/backing_file" dev="sysfs" ino=40152 scontext=u:r:toolbox:s0 tcontext=u:object_r:sysfs_loop:s0 tclass=file permissive=1
+[  342.486523][  T274] logd: HexToBytes: Invalid size: 53
+[  342.505153][  T274] type=1400 audit(341.520:1640): avc:  denied  { getattr } for  comm="mount" path="/dev/block/vda1" dev="tmpfs" ino=862 scontext=u:r:toolbox:s0 tcontext=u:object_r:vd_device:s0 tclass=blk_file permissive=1
+[  342.536723][  T274] logd: HexToBytes: Invalid size: 17
+[  342.552969][  T274] type=1400 audit(341.520:1641): avc:  denied  { getattr } for  comm="mount" path="/dev/block/vda9" dev="tmpfs" ino=854 scontext=u:r:toolbox:s0 tcontext=u:object_r:persist_block_device:s0 tclass=blk_file permissive=1
+apex-info-list.xml
+com.android.adbd
+com.android.adbd@361099999
+com.android.adservices
+com.android.adservices@361099999
+com.android.apex.cts.shim
+com.android.apex.cts.shim@1
+com.android.appsearch
+com.android.appsearch@361099999
+com.android.art
+com.android.art@361099999
+com.android.bt
+com.android.bt@361099999
+com.android.cellbroadcast
+com.android.cellbroadcast@361099999
+com.android.compos
+com.android.compos@3
+com.android.configinfrastructure
+com.android.configinfrastructure@361099999
+com.android.conscrypt
+com.android.conscrypt@361099999
+com.android.crashrecovery
+com.android.crashrecovery@361099999
+com.android.devicelock
+com.android.devicelock@1
+com.android.extservices
+com.android.extservices@361099999
+com.android.hardware.audio
+com.android.hardware.audio@1
+com.android.hardware.boot
+com.android.hardware.boot@1
+com.android.hardware.cas
+com.android.hardware.cas@1
+com.android.hardware.drm.clearkey
+com.android.hardware.drm.clearkey@1
+com.android.hardware.gatekeeper
+com.android.hardware.gatekeeper@1
+com.android.hardware.graphics.composer
+com.android.hardware.graphics.composer@1
+com.android.hardware.memtrack
+com.android.hardware.memtrack@1
+com.android.hardware.power
+com.android.hardware.power@1
+com.android.hardware.sensors
+com.android.hardware.sensors@1
+com.android.hardware.wpa_supplicant
+com.android.hardware.wpa_supplicant@1
+com.android.healthfitness
+com.android.healthfitness@361099999
+com.android.i18n
+com.android.i18n@1
+com.android.ipsec
+com.android.ipsec@361099999
+com.android.media
+com.android.media.swcodec
+com.android.media.swcodec@361099999
+com.android.media@361099999
+com.android.mediaprovider
+com.android.mediaprovider@361099999
+com.android.neuralnetworks
+[  342.584118][  T274] logd: HexToBytes: Invalid size: 17
+--- init root statsd lib
+[  342.601688][  T274] type=1400 audit(341.520:1642): avc:  denied  { getattr } for  comm="mount" path="/dev/block/vda5" dev="tmpfs" ino=869 scontext=u:r:toolbox:s0 tcontext=u:object_r:cache_block_device:s0 tclass=blk_file permissive=1
+[  342.625087][  T274] logd: HexToBytes: Invalid size: 17
+[  342.636692][  T274] type=1400 audit(341.520:1643): avc:  denied  { getattr } for  comm="mount" path="/dev/block/vdb" dev="tmpfs" ino=922 scontext=u:r:toolbox:s0 tcontext=u:object_r:userdata_block_device:s0 tclass=blk_file permissive=1
+[  342.664188][  T274] logd: HexToBytes: Invalid characters: ", /
+[  342.677750][  T274] type=1400 audit(342.140:1644): avc:  denied  { read } for  comm="grep" scontext=u:r:toolbox:s0 tcontext=u:r:init:s0 tclass=file permissive=1
+[  342.696214][  T274] type=1400 audit(342.140:1645): avc:  denied  { search } for  comm="grep" name="1" dev="proc" ino=979 scontext=u:r:toolbox:s0 tcontext=u:r:init:s0 tclass=dir permissive=1
+[  342.716838][  T274] type=1400 audit(342.140:1646): avc:  denied  { open } for  comm="grep" path="/proc/1/mountinfo" dev="proc" ino=10708 scontext=u:r:toolbox:s0 tcontext=u:r:init:s0 tclass=file permissive=1
+[  342.751388][  T274] logd: HexToBytes: Invalid size: 19
+[  342.772137][  T274] type=1400 audit(342.144:1647): avc:  denied  { getattr } for  comm="grep" path="/proc/1/mountinfo" dev="proc" ino=10708 scontext=u:r:toolbox:s0 tcontext=u:r:init:s0 tclass=file permissive=1
+[  342.791838][  T274] logd: HexToBytes: Invalid size: 19
+[  342.802418][  T274] type=1400 audit(342.408:1648): avc:  denied  { read } for  comm="ls" name="root" dev="proc" ino=10723 scontext=u:r:toolbox:s0 tcontext=u:r:init:s0 tclass=lnk_file permissive=1
+-rw-r--r-- 1 system system 155728 1970-01-01 00:00 /proc/1/root/apex/com.android.os.statsd/lib64/libstatspull.so
+--- apex-info-list count
+0
+--- linkerconfig
+[  343.244083][    T1] init: starting service 'odsign'...
+[  343.308184][    T1] init: ... started service 'odsign' has pid 1832
+[  343.397690][    T1] init: Service 'odsign' (pid 1832) exited with status 1
+-rw-r--r-- 1 root root 1 1970-01-01 00:00 /linkerconfig/ld.config.txt
+[  343.408177][    T1] init: Sending SIGKILL to service 'odsign' (pid 1832) process group...
+[  343.425581][    T1] libprocessgroup: Removed cgroup /sys/fs/cgroup/system/uid_0/pid_1832
+[  343.446508][    T1] init: process with updatable components 'odsign' exited 4 times before boot completed
+--- ld.config.txt paths
+0
+statsd-mentions=0
+--- apexd.status transitions as init logged them
+[  346.091193][  T269] logd: logdr: UID=0 GID=0 PID=1850 n tail=0 logMask=bf pid=0 start=0ns deadline=0ns
+APEXD-WATCH t=345 apexd.status=[activated] init.svc.apexd=[running] apex.all_ready=[]
+--- zygote triggers as init logged them
+[  347.134546][  T269] logd: logdr: UID=0 GID=0 PID=1859 n tail=0 logMask=bf pid=0 start=0ns deadline=0ns
+[  348.295322][    T1] init: starting service 'odsign'...
+[  348.396953][    T1] init: ... started service 'odsign' has pid 1864
+[  348.474953][    T1] init: Service 'odsign' (pid 1864) exited with status 1
+[  348.483676][    T1] init: Sending SIGKILL to service 'odsign' (pid 1864) process group...
+[  348.499871][    T1] libprocessgroup: Removed cgroup /sys/fs/cgroup/system/uid_0/pid_1864
+[  348.509749][    T1] init: process with updatable components 'odsign' exited 4 times before boot completed
+APEXD-WATCH t=352 apexd.status=[activated] init.svc.apexd=[running] apex.all_ready=[]
+[  353.324004][    T1] init: starting service 'odsign'...
+[  353.385081][    T1] init: ... started service 'odsign' has pid 1874
+[  353.454712][    T1] init: Service 'odsign' (pid 1874) exited with status 1
+[  353.466678][    T1] init: Sending SIGKILL to service 'odsign' (pid 1874) process group...
+[  353.484660][    T1] libprocessgroup: Removed cgroup /sys/fs/cgroup/system/uid_0/pid_1874
+[  353.499326][    T1] init: process with updatable components 'odsign' exited 4 times before boot completed
