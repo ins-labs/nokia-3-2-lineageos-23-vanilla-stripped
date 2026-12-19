@@ -2,9 +2,13 @@
 # The image under test is untouched; this only gives the harness a way to read the guest
 # when adb is not there and the boot never leaves post-fs-data.
 #
-# Both services are class core on purpose. This boot stalls inside post-fs-data waiting on
-# odsign, so early-boot, boot and class main never happen, zygote never starts, and adbd
-# (itself an APEX) never appears. Anything triggered later would never run.
+# Do not rely on a class. In this boot `class_start core` runs in the boot action -
+#   init: Command 'class_start core' action=boot (/system/etc/init/hw/init.rc:1286) ... took 842ms
+# at guest t=72.9s - and boot never fires, because post-fs-data is stuck on odsign. The first
+# two runs proved the file is parsed (init: Parsing file /vendor/etc/init/zz-harness-serial.rc)
+# and still started nothing. Start both explicitly, from actions that do fire: late-init and
+# post-fs, both before post-fs-data. `start` on an already-running service is a no-op, so the
+# second trigger costs nothing.
 
 service harness-evidence /system/bin/sh /vendor/etc/harness-evidence.sh
     class core
@@ -16,3 +20,11 @@ service harness-console /system/bin/sh /vendor/etc/harness-console.sh
     class core
     user root
     group root log system
+
+on late-init
+    start harness-evidence
+    start harness-console
+
+on post-fs
+    start harness-evidence
+    start harness-console

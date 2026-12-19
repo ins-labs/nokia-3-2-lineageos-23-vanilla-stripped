@@ -6,7 +6,7 @@
 # (itself an APEX) never appears - which is why there is no logcat over adb. This runs from
 # the vendor side, which the harness owns, and writes to /dev/ttyAMA0.
 #
-# usage: harness-evidence.sh [first_seconds] [second_seconds]
+# usage: harness-evidence.sh [first_seconds] [second_seconds] [third_seconds]
 
 OUT=/dev/ttyAMA0
 FIRST=${1:-60}
