@@ -12,9 +12,9 @@
 # APEX path it reads answers "No such file or directory" and says nothing about reachability.
 
 OUT=/dev/ttyAMA0
-FIRST=${1:-200}
-SECOND=${2:-260}
-THIRD=${3:-320}
+FIRST=${1:-20}
+SECOND=${2:-80}
+THIRD=${3:-140}
 
 dump() { # label
   echo "===HARNESS-EVIDENCE-BEGIN $1==="
@@ -72,7 +72,13 @@ dump() { # label
   echo "--- apexd errors"
   logcat -d -b all -v threadtime 2>&1 | grep -iE 'apexd.*(fail|error|cannot|no space|denied|enospc|mount)' | head -60
   echo "--- apex mount count"; echo "mount-grep-apex=$(mount 2>&1 | grep -c apex)"
-  echo "--- mountinfo apex mounts"; grep -a ' /apex' /proc/self/mountinfo 2>&1 | head -25
+  echo "--- mountinfo apex mounts (this process)"; grep -a ' /apex' /proc/self/mountinfo 2>&1 | head -30
+  # init's own view: a service inherits the namespace of the moment it was forked, so this is
+  # the only way to tell "the APEX is not mounted" from "I am looking from a stale namespace".
+  echo "--- mountinfo apex mounts (pid 1)"; grep -a ' /apex' /proc/1/mountinfo 2>&1 | head -30
+  echo "--- init root apex"; ls /proc/1/root/apex 2>&1 | head -60
+  echo "--- init root statsd lib"; ls -l /proc/1/root/apex/com.android.os.statsd/lib64/libstatspull.so 2>&1
+  echo "--- apex-info-list count"; grep -c '<apex ' /apex/apex-info-list.xml 2>&1; grep -o 'name="[^"]*"' /apex/apex-info-list.xml 2>&1 | head -60
   echo "--- linkerconfig"; ls -l /linkerconfig/ld.config.txt 2>&1; grep -n -i -A6 'statsd' /linkerconfig/ld.config.txt 2>&1 | head -30
   echo "--- odsign by hand (verify)"
   /apex/com.android.art/bin/odsign --verify-only 2>&1 | head -30; echo "rc=$?"

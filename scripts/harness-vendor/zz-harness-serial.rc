@@ -21,12 +21,17 @@ service harness-console /system/bin/sh /vendor/etc/harness-console.sh
     user root
     group root log system
 
-on late-init
+# harness-evidence is NOT started from late-init/post-fs on purpose. A service inherits the
+# mount namespace of the moment init forks it, so a dump started at t~12 sees /apex as it was
+# before apexd mounted anything - which is what the first rounds of dumps were reading.
+# apexd sets apexd.status=activated when mainline activation is done; start there.
+on property:apexd.status=activated
     start harness-evidence
+
+on late-init
     start harness-console
 
 on post-fs
-    start harness-evidence
     start harness-console
 
 # odsign's own stderr, with init running it in its own domain and stdio on the kernel log -
