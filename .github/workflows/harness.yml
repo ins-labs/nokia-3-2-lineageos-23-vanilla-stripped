@@ -41,10 +41,10 @@ on:
         options: [erase, keep, format]
         default: erase
       insecure_adb:
-        description: "on = androidboot.insecure_adb=1 (adbd as root; on this ROM that aborts in an SELinux dyntransition to su), off = leave adbd as shell"
+        description: "off = leave adbd as shell (default: androidboot.insecure_adb=1 makes adbd start as root, it asks SELinux for a dyntransition to su, that is denied and adbd aborts); on = set the flag"
         type: choice
-        options: [on, off]
-        default: on
+        options: [off, on]
+        default: off
       firmware_pin:
         description: "pin the aarch64 UEFI firmware package to this version (e.g. 2024.02-2ubuntu0.10); empty = distro default"
         default: ""
