@@ -52,6 +52,24 @@ cvd fetch --default_build=aosp-android-latest-release/aosp_cf_x86_64_only_phone-
   || { milestone "$OUT" cf-fetch-failed "$(tail -3 "$OUT/cf-fetch.log" | tr '\n' ' ' | cut -c1-200)"; exit 1; }
 milestone "$OUT" cf-fetched
 
+# The image under test: a GSI is a raw ext4 system image, which is exactly what Cuttlefish
+# boots as system.img. Swap it in after the fetch and before create.
+if [ "${CUTTLEFISH_IMAGE:-stock}" = gsi ]; then
+  milestone "$OUT" gsi-download
+  curl -fL --retry 6 --retry-delay 5 -o "$WORK/source.img.xz" "$GSI_ASSET_URL" > "$OUT/gsi-download.log" 2>&1 \
+    || { milestone "$OUT" gsi-download-failed; exit 1; }
+  echo "$GSI_ASSET_SHA256  $WORK/source.img.xz" | sha256sum -c - >> "$OUT/gsi-download.log" 2>&1 \
+    || { milestone "$OUT" gsi-download-failed "sha256 mismatch"; exit 1; }
+  xz -dc "$WORK/source.img.xz" > "$WORK/gsi.img"
+  echo "$GSI_RAW_SHA256  $WORK/gsi.img" | sha256sum -c - >> "$OUT/gsi-download.log" 2>&1 \
+    || { milestone "$OUT" gsi-download-failed "raw sha256 mismatch"; exit 1; }
+  if [ -f "$WORK/cf/system.img" ]; then
+    cp -f "$WORK/cf/system.img" "$WORK/cf/system.img.stock"
+  fi
+  cp -f "$WORK/gsi.img" "$WORK/cf/system.img"
+  milestone "$OUT" gsi-swapped "our GSI is system.img: $(stat -c %s "$WORK/gsi.img") bytes, stock kept at system.img.stock"
+fi
+
 boot_start=$(date +%s)
 milestone "$OUT" cf-create
 nohup cvd create --host_path="$WORK/cf" --product_path="$WORK/cf" >> "$OUT/cf-start.log" 2>&1 &

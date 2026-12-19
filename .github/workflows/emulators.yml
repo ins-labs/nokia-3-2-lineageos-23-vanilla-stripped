@@ -18,6 +18,14 @@ on:
       live_url:
         description: "Loki push URL (empty = no live push)"
         default: ""
+      hold_minutes:
+        description: "avd only: keep the device and its screen link up this many minutes after the probe (0 = exit as soon as the probe finishes)"
+        default: "0"
+      cuttlefish_image:
+        description: "cuttlefish only: stock = the fetched AOSP build, gsi = our GSI as system.img"
+        type: choice
+        options: [stock, gsi]
+        default: stock
 
 permissions:
   contents: read
@@ -26,9 +34,10 @@ jobs:
   avd:
     if: ${{ inputs.lanes == '' || contains(inputs.lanes, 'avd') }}
     runs-on: ubuntu-latest
-    timeout-minutes: 60
+    timeout-minutes: 90
     permissions:
       contents: write
+      actions: write
     steps:
       - uses: actions/checkout@v4
       - name: Make room
@@ -59,7 +68,19 @@ jobs:
       - name: Run the lane
         env:
           ROM_WORK: /mnt/romtest
+          HOLD_MINUTES: ${{ inputs.hold_minutes }}
         run: ./scripts/lane-avd.sh
+      - name: End the run so the job does not sit until the cap
+        if: always()
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -uo pipefail
+          if [ "${{ inputs.hold_minutes }}" != "0" ]; then
+            echo "hold finished; cancelling this run so the job stops here"
+            curl -s -X POST -H "Authorization: token $GH_TOKEN" \
+              "https://api.github.com/repos/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID/cancel" >/dev/null || true
+          fi
       - name: Stop the live log publisher
         if: always()
         run: |
@@ -109,6 +130,7 @@ jobs:
       - name: Run the lane
         env:
           ROM_WORK: /mnt/romtest
+          CUTTLEFISH_IMAGE: ${{ inputs.cuttlefish_image }}
         run: ./scripts/lane-cuttlefish.sh
       - name: Stop the live log publisher
         if: always()

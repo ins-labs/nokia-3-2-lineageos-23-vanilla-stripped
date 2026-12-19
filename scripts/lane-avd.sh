@@ -113,6 +113,20 @@ else
 fi
 
 ./probe-capabilities.sh "$OUT" || true
-touch "$OUT/live-state/stop-watch" 2>/dev/null || true
+
+HOLD=${HOLD_MINUTES:-0}
+if [ "$HOLD" -gt 0 ] 2>/dev/null; then
+  milestone "$OUT" avd-hold-started "staying up for ${HOLD} minutes so the screen link keeps working"
+  end=$(( $(date +%s) + HOLD * 60 ))
+  while [ "$(date +%s)" -lt "$end" ]; do
+    if ! kill -0 "$EMU_PID" 2>/dev/null; then
+      milestone "$OUT" avd-died-during-hold "the emulator exited while holding open"
+      break
+    fi
+    sleep 30
+  done
+  milestone "$OUT" avd-hold-ended "${HOLD} minutes elapsed; the screen link is about to stop working"
+fi
+touch "$OUT/live-state/stop-watch" "$OUT/live-state/stop-reader" 2>/dev/null || true
 kill "$EMU_PID" 2>/dev/null || true
 milestone "$OUT" lane-done "avd"
