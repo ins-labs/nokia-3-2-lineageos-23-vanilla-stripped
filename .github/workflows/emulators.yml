@@ -12,6 +12,9 @@ name: emulators
 on:
   workflow_dispatch:
     inputs:
+      strip_list:
+        description: "path in the repo to a strip command file (rm /system/...) to apply to the x86_64 system image before boot (empty = no stripping)"
+        default: ""
       lanes:
         description: "comma separated subset of avd,cuttlefish,stock-arm64 (empty = all)"
         default: ""
@@ -52,7 +55,7 @@ jobs:
         run: |
           sudo apt-get update
           sudo DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends \
-            unzip curl xz-utils e2fsprogs adb default-jre-headless
+            unzip curl xz-utils e2fsprogs adb default-jre-headless android-sdk-libsparse-utils
       - name: Start the live log publisher
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
@@ -71,6 +74,7 @@ jobs:
         env:
           ROM_WORK: /mnt/romtest
           HOLD_MINUTES: ${{ inputs.hold_minutes }}
+          STRIP_LIST: ${{ inputs.strip_list }}
         run: ./scripts/lane-avd.sh
       - name: Hold window is over
         if: always()

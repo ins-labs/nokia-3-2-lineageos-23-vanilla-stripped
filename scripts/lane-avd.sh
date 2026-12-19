@@ -51,6 +51,49 @@ sdkmanager --install "platform-tools" "emulator" "system-images;android-35;googl
   > "$OUT/sdk-install.log" 2>&1 || { milestone "$OUT" sdk-install-failed "$(tail -2 "$OUT/sdk-install.log" | tr '\n' ' ' | cut -c1-160)"; exit 1; }
 milestone "$OUT" sdk-installed
 
+# Optional: apply the project's strip list to the x86_64 system image before booting, so the
+# same list that is meant for the arm64 GSI is exercised on a device that boots here. The
+# list is written against the GSI's nested layout (/system/app/...), while an SDK system image
+# keeps those directories at its root, so each path is rebased by dropping the leading /system.
+STRIP_LIST=${STRIP_LIST:-}
+STRIP_SYSTEM=""
+if [ -n "$STRIP_LIST" ] && [ -f "$STRIP_LIST" ]; then
+  IMGDIR="$SDK/system-images/android-35/google_apis/x86_64"
+  milestone "$OUT" strip-list "$STRIP_LIST: $(grep -c . "$STRIP_LIST") commands"
+  milestone "$OUT" strip-image-dir "$(ls -l "$IMGDIR" 2>/dev/null | awk 'NR>1{printf "%s(%s) ", $9, $5}' | cut -c1-400)"
+  # Each strip target is a separate image in an SDK system image; a path under /product or
+  # /system_ext belongs to that image, everything else to system.img.
+  for part in system product system_ext; do
+    src="$IMGDIR/$part.img"
+    [ -f "$src" ] || continue
+    raw="$OUT/strip-$part.img"
+    if command -v simg2img >/dev/null 2>&1; then
+      simg2img "$src" "$raw" >"$OUT/strip-$part.simg2img.log" 2>&1 || cp -f "$src" "$raw"
+    else
+      cp -f "$src" "$raw"
+    fi
+    awk -v part="$part" '{
+      p=$2
+      if (part == "system" && p ~ /^\/system\/(product|system_ext)\//) next
+      if (part != "system" && index(p, "/system/" part "/") != 1) next
+      sub("^/system/" part, ""); sub("^/system", "")
+      if (p != "") print "rm \"" p "\""
+    }' "$STRIP_LIST" > "$OUT/strip-$part.cmds"
+    n=$(grep -c . "$OUT/strip-$part.cmds" 2>/dev/null || echo 0)
+    milestone "$OUT" strip-$part-paths "$n paths targeted in $part.img ($(stat -c %s "$raw" 2>/dev/null) bytes)"
+    if [ "$n" -gt 0 ]; then
+      debugfs -w -f "$OUT/strip-$part.cmds" "$raw" > "$OUT/strip-$part.debugfs.log" 2>&1
+      e2fsck -fy "$raw" > "$OUT/strip-$part.fsck.log" 2>&1 || true
+      removed=$(grep -c '^rm' "$OUT/strip-$part.debugfs.log" 2>/dev/null || echo 0)
+      missing=$(grep -ci 'not found\|File not found\|No such file' "$OUT/strip-$part.debugfs.log" 2>/dev/null || echo 0)
+      milestone "$OUT" strip-$part-done "attempted $n, removed-lines $removed, not-found $missing, fsck $(grep -c . "$OUT/strip-$part.fsck.log" 2>/dev/null) lines"
+    fi
+    [ "$part" = system ] && STRIP_SYSTEM="$raw"
+    [ "$part" = product ] && STRIP_PRODUCT="$raw"
+    [ "$part" = system_ext ] && STRIP_SYSTEMEXT="$raw"
+  done
+fi
+
 milestone "$OUT" avd-create
 echo no | avdmanager create avd --force -n harness -k "system-images;android-35;google_apis;x86_64" -d pixel_5 \
   > "$OUT/avd-create.log" 2>&1 || { milestone "$OUT" avd-create-failed "$(tail -2 "$OUT/avd-create.log" | tr '\n' ' ' | cut -c1-160)"; exit 1; }
@@ -63,7 +106,13 @@ milestone "$OUT" avd-visible "emulator -list-avds sees harness (avd home $ANDROI
 
 boot_start=$(date +%s)
 milestone "$OUT" avd-boot-started
+strip_args=()
+[ -n "${STRIP_SYSTEM:-}" ] && strip_args+=(-system "$STRIP_SYSTEM")
+[ -n "${STRIP_PRODUCT:-}" ] && strip_args+=(-product "$STRIP_PRODUCT")
+[ -n "${STRIP_SYSTEMEXT:-}" ] && strip_args+=(-system_ext "$STRIP_SYSTEMEXT")
+[ ${#strip_args[@]} -gt 0 ] && milestone "$OUT" strip-boot-images "${strip_args[*]}"
 nohup emulator -avd harness -no-window -no-audio -no-boot-anim -no-snapshot -wipe-data \
+  "${strip_args[@]}" \
   -gpu swiftshader_indirect -accel on -camera-back none -camera-front none \
   >> "$OUT/serial.log" 2>&1 &
 EMU_PID=$!
