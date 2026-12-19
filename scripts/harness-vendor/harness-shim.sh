@@ -43,6 +43,11 @@ while [ "$i" -lt 400 ]; do
     say "HARNESS-SHIM-LDCONFIG rc=$? mentions=$(grep -c 'com.android.os.statsd' /linkerconfig/ld.config.txt 2>/dev/null) search=$(grep -c 'search.paths = /apex/com.android.os.statsd' /linkerconfig/ld.config.txt 2>/dev/null) permitted=$(grep -c 'permitted.paths = /apex/com.android.os.statsd' /linkerconfig/ld.config.txt 2>/dev/null)"
     say "HARNESS-SHIM-LDD2 $(ldd /system/bin/odsign 2>&1 | head -2 | tr '\n' ' ')"
   fi
+  # A heartbeat, because "entered then silent" is exactly what the last four lanes looked like:
+  # it says whether the loop is alive and whether the APEX is visible to this namespace yet.
+  if [ $((i % 20)) -eq 0 ]; then
+    say "HARNESS-SHIM-ALIVE t=$i src=$([ -e "$SRC" ] && echo yes || echo no) target=$([ -e /system/lib64/libstatspull.so ] && echo present || echo absent) pid=$$"
+  fi
   sleep 1
   i=$((i + 1))
 done
