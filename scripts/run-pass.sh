@@ -186,15 +186,51 @@ milestone "$OUT" fastbootd-up
 # Take it from fastbootd instead: fetch it, rewrite the /data record of its fstab with
 # debugfs, and flash it back. Encryption is not part of any test this harness runs.
 if [ "${FSTAB_MODE:-patch}" = patch ]; then
+  # super reads as zeros in the offline copy, so take vendor from fastbootd instead: fetch
+  # the partition, edit the /data record of its fstab with debugfs, flash it back. Every
+  # outcome is a milestone, including the exact error, because a silent fetch failure costs
+  # a whole cycle.
+  if [ ! -s "$OUT/vendor-patched.img" ]; then
+    milestone "$OUT" vendor-fetch
+    if timeout 900 fastboot -s "tcp:$FB_PORT" fetch vendor "$OUT/vendor.img" >"$OUT/vendor-fetch.log" 2>&1 && [ -s "$OUT/vendor.img" ]; then
+      milestone "$OUT" vendor-fetched "$(stat -c %s "$OUT/vendor.img") bytes"
+      vfs=$(dd if="$OUT/vendor.img" bs=1 skip=1080 count=2 2>/dev/null | od -An -tx1 | tr -d ' \n')
+      milestone "$OUT" vendor-fs "magic at 0x438: $vfs (53ef = ext4)"
+      if [ "$vfs" = "53ef" ]; then
+        FSTAB_IN_IMAGE=$(debugfs -R "ls -l /etc" "$OUT/vendor.img" 2>/dev/null | awk '$NF ~ /^fstab/ {print $NF; exit}')
+        if [ -n "$FSTAB_IN_IMAGE" ] && debugfs -R "dump /etc/$FSTAB_IN_IMAGE $OUT/fstab.vendor.orig" "$OUT/vendor.img" >/dev/null 2>&1 && [ -s "$OUT/fstab.vendor.orig" ]; then
+          milestone "$OUT" vendor-fstab-found "before=$(grep -E '[[:space:]]/data[[:space:]]' "$OUT/fstab.vendor.orig" | tr '\n' ' ' | tr -s ' ' | cut -c1-300)"
+          sed -E '/[[:space:]]\/data[[:space:]]/ { s/metadata_encryption=[^,[:space:]]*//g; s/keydirectory=[^,[:space:]]*//g; s/forceencrypt=[^,[:space:]]*//g; s/,+/,/g; s/,[[:space:]]*$// }' \
+            "$OUT/fstab.vendor.orig" > "$OUT/fstab.vendor.new" || cp -f "$OUT/fstab.vendor.orig" "$OUT/fstab.vendor.new"
+          milestone "$OUT" vendor-fstab-rewritten "after=$(grep -E '[[:space:]]/data[[:space:]]' "$OUT/fstab.vendor.new" | tr '\n' ' ' | tr -s ' ' | cut -c1-300)"
+          if debugfs -w -R "rm /etc/$FSTAB_IN_IMAGE" "$OUT/vendor.img" >/dev/null 2>&1 \
+             && debugfs -w -R "write $OUT/fstab.vendor.new /etc/$FSTAB_IN_IMAGE" "$OUT/vendor.img" >/dev/null 2>&1 \
+             && debugfs -w -R "set_inode_field /etc/$FSTAB_IN_IMAGE mode 0100644" "$OUT/vendor.img" >/dev/null 2>&1 \
+             && e2fsck -fy "$OUT/vendor.img" >/dev/null 2>&1; then
+            cp -f "$OUT/vendor.img" "$OUT/vendor-patched.img"
+            milestone "$OUT" vendor-patched "$(stat -c %s "$OUT/vendor-patched.img") bytes, /etc/$FSTAB_IN_IMAGE rewritten"
+          else
+            milestone "$OUT" vendor-rewrite-failed "could not rewrite /etc/$FSTAB_IN_IMAGE in the fetched vendor image"
+          fi
+        else
+          milestone "$OUT" vendor-no-fstab "no fstab under /etc in the fetched vendor image"
+        fi
+      else
+        milestone "$OUT" vendor-not-ext4 "vendor is not ext4 (magic $vfs); debugfs cannot edit it"
+      fi
+    else
+      milestone "$OUT" vendor-fetch-failed "$(tail -3 "$OUT/vendor-fetch.log" 2>/dev/null | tr '\n' ' ' | cut -c1-220)"
+    fi
+  fi
   if [ -s "$OUT/vendor-patched.img" ]; then
     milestone "$OUT" vendor-flash-started "$(stat -c %s "$OUT/vendor-patched.img") bytes"
     if timeout 900 fastboot -s "tcp:$FB_PORT" flash vendor "$OUT/vendor-patched.img" >"$OUT/vendor-flash.log" 2>&1; then
       milestone "$OUT" vendor-flashed
     else
-      log "warning: flashing the patched vendor failed: $(tail -2 "$OUT/vendor-flash.log")"
+      milestone "$OUT" vendor-flash-failed "$(tail -3 "$OUT/vendor-flash.log" 2>/dev/null | tr '\n' ' ' | cut -c1-200)"
     fi
   else
-    log "warning: no patched vendor image was built; the vendor fstab is unchanged"
+    log "warning: no patched vendor image; the vendor fstab is unchanged"
   fi
 fi
 
