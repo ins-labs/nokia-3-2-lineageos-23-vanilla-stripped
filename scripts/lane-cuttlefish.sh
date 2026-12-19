@@ -62,8 +62,8 @@ nohup python3 ./log-reader.py "$OUT" cuttlefish "$OUT/cf-start.log" > "$OUT/log-
 echo $! > "$OUT/log-reader.pid"
 
 # Cuttlefish's own interactive views: the WebRTC control panel on 8443 and VNC on 6444.
-./screen-expose.sh "$OUT" cuttlefish 8443 "Cuttlefish WebRTC control panel (native)" || true
-./screen-expose.sh "$OUT" cuttlefish-vnc 6444 "Cuttlefish VNC (native)" || true
+nohup ./screen-expose.sh "$OUT" cuttlefish 8443 "Cuttlefish WebRTC control panel (native)" || true
+nohup ./screen-expose.sh "$OUT" cuttlefish-vnc 6444 "Cuttlefish VNC (native)" || true
 
 booted=0
 deadline=$(( $(date +%s) + 900 ))
@@ -83,7 +83,7 @@ if [ "$booted" = 1 ]; then
   milestone "$OUT" cf-boot_completed "$(( $(date +%s) - boot_start ))s"
   nohup python3 ./screen-server.py 8099 127.0.0.1:6520 > "$OUT/screen-server.log" 2>&1 &
   echo $! > "$OUT/screen-server.pid"
-  ./screen-expose.sh "$OUT" cuttlefish-adb 8099 "Cuttlefish screen via adb (tap/swipe/keys)" || true
+  nohup ./screen-expose.sh "$OUT" cuttlefish-adb 8099 "Cuttlefish screen via adb (tap/swipe/keys)" || true
   nohup ./watch-device.sh "$OUT" 127.0.0.1:6520 10 "$$" > "$OUT/watch.log" 2>&1 &
   echo $! > "$OUT/watch.pid"
   ./probe-capabilities.sh "$OUT" 127.0.0.1:6520 || true

@@ -37,6 +37,11 @@ if [ ! -x "$SDK/cmdline-tools/latest/bin/sdkmanager" ]; then
   mv "$SDK/cmdline-tools/cmdline-tools" "$SDK/cmdline-tools/latest" 2>/dev/null || true
 fi
 export ANDROID_HOME="$SDK" ANDROID_SDK_ROOT="$SDK"
+# avdmanager and the emulator must agree on where AVDs live, or the emulator answers
+# "Unknown AVD name" even though the AVD was just created.
+export ANDROID_USER_HOME="$HOME/.android"
+export ANDROID_AVD_HOME="$HOME/.android/avd"
+mkdir -p "$ANDROID_AVD_HOME"
 export PATH="$SDK/cmdline-tools/latest/bin:$SDK/platform-tools:$SDK/emulator:$PATH"
 
 milestone "$OUT" sdk-install
@@ -46,8 +51,14 @@ sdkmanager --install "platform-tools" "emulator" "system-images;android-35;googl
 milestone "$OUT" sdk-installed
 
 milestone "$OUT" avd-create
-echo no | avdmanager create avd -n harness -k "system-images;android-35;google_apis;x86_64" -d pixel_5 \
+echo no | avdmanager create avd --force -n harness -k "system-images;android-35;google_apis;x86_64" -d pixel_5 \
   > "$OUT/avd-create.log" 2>&1 || { milestone "$OUT" avd-create-failed "$(tail -2 "$OUT/avd-create.log" | tr '\n' ' ' | cut -c1-160)"; exit 1; }
+emulator -list-avds > "$OUT/avd-list.txt" 2>&1 || true
+if ! grep -qx harness "$OUT/avd-list.txt"; then
+  milestone "$OUT" avd-create-failed "the emulator does not see the AVD; -list-avds says: $(tr '\n' ' ' < "$OUT/avd-list.txt" | cut -c1-160)"
+  exit 1
+fi
+milestone "$OUT" avd-visible "emulator -list-avds sees harness (avd home $ANDROID_AVD_HOME)"
 
 boot_start=$(date +%s)
 milestone "$OUT" avd-boot-started
@@ -56,6 +67,12 @@ nohup emulator -avd harness -no-window -no-audio -no-boot-anim -no-snapshot -wip
   >> "$OUT/serial.log" 2>&1 &
 EMU_PID=$!
 echo "$EMU_PID" > "$OUT/emulator.pid"
+sleep 12
+if ! kill -0 "$EMU_PID" 2>/dev/null; then
+  milestone "$OUT" avd-died "emulator exited within 12s: $(grep -aE 'ERROR|error' "$OUT/serial.log" | tail -2 | tr '\n' ' ' | cut -c1-200)"
+  exit 1
+fi
+milestone "$OUT" avd-running "emulator alive after 12s"
 
 adb start-server >/dev/null 2>&1 || true
 nohup ./fail-fast.sh "$OUT" "$OUT/serial.log" "$$" > "$OUT/fail-fast.log" 2>&1 &
@@ -66,7 +83,7 @@ echo $! > "$OUT/log-reader.pid"
 # The screen a human can open and drive, and a watcher that keeps looking.
 nohup python3 ./screen-server.py 8099 > "$OUT/screen-server.log" 2>&1 &
 echo $! > "$OUT/screen-server.pid"
-./screen-expose.sh "$OUT" avd 8099 "AVD x86_64 (Android Emulator, KVM)" || true
+nohup ./screen-expose.sh "$OUT" avd 8099 "AVD x86_64 (Android Emulator, KVM)" || true
 nohup ./watch-device.sh "$OUT" "" 10 "$$" > "$OUT/watch.log" 2>&1 &
 echo $! > "$OUT/watch.pid"
 deadline=$(( $(date +%s) + 420 ))

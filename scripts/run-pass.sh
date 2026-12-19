@@ -126,7 +126,7 @@ fi
 if [ "${SCREEN:-on}" = on ]; then
   nohup python3 ./screen-server.py 8099 "$ADB_SERIAL" > "$OUT/screen-server.log" 2>&1 &
   echo $! > "$OUT/screen-server.pid"
-  ./screen-expose.sh "$OUT" "$VARIANT" 8099 "$VARIANT QEMU guest ($ADB_SERIAL)" || true
+  nohup ./screen-expose.sh "$OUT" "$VARIANT" 8099 "$VARIANT QEMU guest ($ADB_SERIAL)" || true
   nohup ./watch-device.sh "$OUT" "$ADB_SERIAL" 10 "$$" > "$OUT/watch.log" 2>&1 &
   echo $! > "$OUT/watch.pid"
 fi
