@@ -171,6 +171,7 @@ patch_vm_cmdline() { # path/to/vda.qcow2 outdir
     done
     if [ -z "$superdev" ]; then
       log "warning: no partition labelled super on this disk; vendor cannot be patched"
+      milestone "$out" vendor-extract-failed "no partition labelled super; partitions seen: $(for p in "${loop}"p*; do [ -b "$p" ] && printf '%s=%s ' "$(basename "$p")" "$(sudo lsblk -no PARTLABEL "$p" 2>/dev/null | tr -d ' \n')"; done | cut -c1-200)"
     else
       log "super is $superdev; extracting vendor from its LP metadata"
       if sudo python3 ./lp_extract.py "$superdev" vendor "$out/vendor.img" > "$out/vendor-extract.json" 2>"$out/vendor-extract.err"; then
@@ -195,18 +196,22 @@ patch_vm_cmdline() { # path/to/vda.qcow2 outdir
                 milestone "$out" vendor-patched "$(stat -c %s "$out/vendor-patched.img") bytes, /etc/$FSTAB_IN_IMAGE rewritten"
               else
                 log "warning: could not rewrite /etc/$FSTAB_IN_IMAGE inside the vendor image"
+              milestone "$out" vendor-rewrite-failed "could not rewrite /etc/$FSTAB_IN_IMAGE in the extracted vendor image"
               fi
             else
               log "warning: could not dump /etc/$FSTAB_IN_IMAGE out of the vendor image"
             fi
           else
             log "warning: no fstab under /etc in the vendor image"
+            milestone "$out" vendor-no-fstab "/etc in the extracted vendor image has no fstab* file"
           fi
         else
           log "vendor is not ext4 (magic $vfs); debugfs cannot edit it"
+          milestone "$out" vendor-not-ext4 "magic at 0x438 is $vfs (53ef = ext4); debugfs cannot edit this filesystem"
         fi
       else
         log "warning: could not extract vendor from super: $(tail -1 "$out/vendor-extract.err" 2>/dev/null)"
+        milestone "$out" vendor-extract-failed "$(tail -2 "$out/vendor-extract.err" 2>/dev/null | tr '\n' ' ' | cut -c1-200)"
       fi
     fi
   fi
