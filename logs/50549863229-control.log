@@ -12739,3 +12739,493 @@ statsd-mentions=0
 [  270.777681][  T263] logd: logdr: UID=0 GID=0 PID=1785 n tail=0 logMask=bf pid=0 start=0ns deadline=0ns
 --- zygote triggers as init logged them
 [  271.266932][  T263] logd: logdr: UID=0 GID=0 PID=1790 n tail=0 logMask=bf pid=0 start=0ns deadline=0ns
+APEXD-WATCH t=271 apexd.status=[activated] init.svc.apexd=[running] apex.all_ready=[]
+[  274.787837][    T1] init: starting service 'odsign'...
+[  274.836796][    T1] init: ... started service 'odsign' has pid 1802
+[  274.899536][    T1] init: Service 'odsign' (pid 1802) exited with status 1
+[  274.912518][    T1] init: Sending SIGKILL to service 'odsign' (pid 1802) process group...
+[  274.924688][    T1] libprocessgroup: Removed cgroup /sys/fs/cgroup/system/uid_0/pid_1802
+[  274.936566][    T1] init: process with updatable components 'odsign' exited 4 times before boot completed
+--- odsign by hand (verify)
+/vendor/etc/harness-dump.sh[113]: /apex/com.android.art/bin/odsign: inaccessible or not found
+rc=0
+--- odsign by hand (sign)
+/vendor/etc/harness-dump.sh[113]: /apex/com.android.art/bin/odsign: inaccessible or not found
+rc=0
+--- logcat, odsign tag only
+[  275.480762][  T263] logd: logdr: UID=0 GID=0 PID=1807 n tail=0 logMask=bf pid=0 start=0ns deadline=0ns
+--- logcat, apexd/keystore2 tags
+[  275.812512][  T263] logd: logdr: UID=0 GID=0 PID=1810 n tail=0 logMask=bf pid=0 start=0ns deadline=0ns
+--------- beginning of kernel
+01-01 00:00:13.858   109   109 I apexd   : Started. subcommand = --bootstrap
+--------- beginning of system
+01-01 00:01:29.493   949   949 I keystore2: system/security/keystore2/src/keystore2_main.rs:61 - Keystore2 is starting.
+01-01 00:01:29.496   949   949 I keystore2: system/security/keystore2/src/keystore2_main.rs:67 - Setting up sqlite logging for keystore2
+01-01 00:01:29.519   949   962 I keystore2: system/security/keystore2/src/maintenance.rs:277 - start monitoring 'apexd.status' property
+01-01 00:01:29.521   949   962 I keystore2: system/security/keystore2/src/maintenance.rs:282 - property 'apexd.status' is now 'Err(SystemPropertyAbsent)'
+01-01 00:01:29.522   949   962 I keystore2: system/security/keystore2/src/maintenance.rs:287 - await a change to 'apexd.status'...
+01-01 00:01:29.526   949   949 I keystore2: system/security/keystore2/src/keystore2_main.rs:105 - Starting thread pool now.
+01-01 00:01:29.527   949   963 I keystore2: system/security/keystore2/src/globals.rs:466 - monitoring for sys.boot_completed=1
+01-01 00:01:29.634   949   949 I keystore2: system/security/keystore2/src/globals.rs:281 - KeyMint device is current version (Some(400)) for security level: r#TRUSTED_ENVIRONMENT
+--------- beginning of main
+01-01 00:01:29.690   949   949 I keystore2: KeystoreCompatService::getKeyMintDevice(STRONGBOX)
+01-01 00:01:29.690   949   949 I keystore2: createMintDevice(STRONGBOX)
+01-01 00:01:29.693   949   949 I keystore2: failed to create compat KeyMint device for STRONGBOX
+01-01 00:01:29.735   949   949 I keystore2: system/security/keystore2/src/keystore2_main.rs:157 - Successfully registered Keystore 2.0 service.
+01-01 00:01:29.735   949   949 I keystore2: system/security/keystore2/src/keystore2_main.rs:159 - Joining thread pool now.
+01-01 00:01:29.786   949   964 I keystore2: system/security/keystore2/src/shared_secret_negotiation.rs:49 - Shared secret negotiation concluded successfully.
+01-01 00:01:29.790   949   964 I keystore2: KeystoreCompatService::getKeyMintDevice(STRONGBOX)
+01-01 00:01:29.790   949   964 I keystore2: createMintDevice(STRONGBOX)
+01-01 00:01:29.791   949   964 I keystore2: failed to create compat KeyMint device for STRONGBOX
+01-01 00:01:29.791   949   964 I keystore2: system/security/keystore2/src/shared_secret_negotiation.rs:287 - No StrongBox Keymint available, so no RoT transfer
+01-01 00:01:32.699   949   949 I keystore2: system/security/keystore2/src/audit_log.rs:39 - Not logging audit event for key with domain r#BLOB
+01-01 00:01:32.703   949   949 E keystore2: system/security/keystore2/src/error.rs:184 - system/security/keystore2/src/security_level.rs:680
+01-01 00:01:32.703   949   949 E keystore2: 
+01-01 00:01:32.703   949   949 E keystore2: Caused by:
+01-01 00:01:32.703   949   949 E keystore2:     0: system/security/keystore2/src/security_level.rs:674: While generating without a provided attestation key and params: [KeyParameter { tag: r#ALGORITHM, value: Algorithm(r#AES) }, KeyParameter { tag: r#KEY_SIZE, value: Integer(256) }, KeyParameter { tag: r#PURPOSE, value: KeyPurpose(r#ENCRYPT) }, KeyParameter { tag: r#PURPOSE, value: KeyPurpose(r#DECRYPT) }, KeyParameter { tag: r#BLOCK_MODE, value: BlockMode(r#GCM) }, KeyParameter { tag: r#PADDING, value: PaddingMode(r#NONE) }, KeyParameter { tag: r#MIN_MAC_LENGTH, value: Integer(128) }, KeyParameter { tag: r#NO_AUTH_REQUIRED, value: BoolValue(true) }, KeyParameter { tag: r#ROLLBACK_RESISTANCE, value: BoolValue(true) }, KeyParameter { tag: r#CREATION_DATETIME, value: DateTime(92684) }].
+01-01 00:01:32.703   949   949 E keystore2:     1: Error::Km(r#ROLLBACK_RESISTANCE_UNAVAILABLE)
+01-01 00:01:32.738   949   949 I keystore2: system/security/keystore2/src/audit_log.rs:39 - Not logging audit event for key with domain r#BLOB
+01-01 00:01:33.329   949   949 I keystore2: system/security/keystore2/src/maintenance.rs:621 - earlyBootEnded()
+01-01 00:01:33.333   949   949 I keystore2: system/security/keystore2/src/maintenance.rs:235 - In early_boot_ended.
+01-01 00:01:33.475   949   949 I keystore2: system/security/keystore2/src/globals.rs:82 - Touching Keystore 2.0 database for this first time since boot.
+01-01 00:01:33.475   949   949 I keystore2: system/security/keystore2/src/globals.rs:83 - Calling cleanup leftovers.
+01-01 00:01:33.483   949   949 I keystore2: system/security/keystore2/src/boot_level_keys.rs:62 - ro.keystore.boot_level_key.strategy not set, inferring from installed KM instances
+01-01 00:01:33.483   949   949 I keystore2: system/security/keystore2/src/boot_level_keys.rs:120 - In get_level_zero_key: security_level=r#SOFTWARE, deny_later_strategy=EarlyBootOnly
+01-01 00:01:33.525   949   992 E keystore2: system/security/keystore2/src/keystore2_main.rs:69 - [SQLITE3] 17: statement aborts at 28: database schema has changed; [CREATE TABLE IF NOT EXISTS persistent.version (
+01-01 00:01:33.525   949   992 E keystore2:                 id INTEGER PRIMARY KEY,
+01-01 00:01:33.525   949   992 E keystore2:                 version INTEGER);]
+01-01 00:01:33.533   949   992 I keystore2: system/security/keystore2/src/gc.rs:148 - skip GC as boot not completed
+01-01 00:01:33.537   949   949 I keystore2: system/security/keystore2/src/super_key.rs:318 - Starting boot level watcher.
+01-01 00:01:33.541   949   993 I keystore2: system/security/keystore2/src/super_key.rs:350 - Read keystore.boot_level value BootLevel(30)
+01-01 00:01:33.544   949   949 I keystore2: system/security/keystore2/src/maintenance.rs:214 - Call to earlyBootEnded succeeded for security level TRUSTED_ENVIRONMENT
+01-01 00:01:33.544   949   993 I keystore2: system/security/keystore2/src/super_key.rs:350 - Read keystore.boot_level value BootLevel(30)
+01-01 00:01:33.547   949   949 I keystore2: KeystoreCompatService::getKeyMintDevice(STRONGBOX)
+01-01 00:01:33.547   949   949 I keystore2: createMintDevice(STRONGBOX)
+01-01 00:01:33.547   949   949 I keystore2: failed to create compat KeyMint device for STRONGBOX
+01-01 00:01:33.548   949   949 I keystore2: system/security/keystore2/src/maintenance.rs:221 - Call to earlyBootEnded failed for StrongBox as it is not available
+01-01 00:01:33.761   949   962 I keystore2: system/security/keystore2/src/maintenance.rs:289 - await a change to 'apexd.status'...notified
+01-01 00:01:33.763   949   962 I keystore2: system/security/keystore2/src/maintenance.rs:282 - property 'apexd.status' is now 'Ok("")'
+01-01 00:01:33.763   949   962 I keystore2: system/security/keystore2/src/maintenance.rs:287 - await a change to 'apexd.status'...
+01-01 00:01:34.209   995   995 I apexd   : Started. subcommand = (null)
+01-01 00:01:34.285   995   995 I apexd   : Scanning /system/apex for pre-installed ApexFiles
+01-01 00:01:34.302   995   995 I apexd   : Found pre-installed APEX /system/apex/com.android.cellbroadcast.capex
+01-01 00:01:34.316   995   995 I apexd   : Found pre-installed APEX /system/apex/com.android.os.statsd.apex
+01-01 00:01:34.331   995   995 I apexd   : Found pre-installed APEX /system/apex/com.android.wifi.capex
+01-01 00:01:34.342   995   995 I apexd   : Found pre-installed APEX /system/apex/com.android.adbd.capex
+01-01 00:01:34.353   995   995 I apexd   : Found pre-installed APEX /system/apex/com.android.conscrypt.capex
+01-01 00:01:34.363   995   995 I apexd   : Found pre-installed APEX /system/apex/com.android.extservices.capex
+01-01 00:01:34.371   995   995 I apexd   : Found pre-installed APEX /system/apex/com.android.uprobestats.capex
+01-01 00:01:34.385   995   995 I apexd   : Found pre-installed APEX /system/apex/com.android.bt.capex
+01-01 00:01:34.416   995   995 I apexd   : Found pre-installed APEX /system/apex/com.android.runtime.apex
+01-01 00:01:34.448   995   995 I apexd   : Found pre-installed APEX /system/apex/com.android.crashrecovery.capex
+01-01 00:01:34.542   995   995 I apexd   : Found pre-installed APEX /system/apex/com.android.apex.cts.shim.apex
+01-01 00:01:34.550   995   995 I apexd   : Found pre-installed APEX /system/apex/com.android.virt.apex
+01-01 00:01:34.560   995   995 I apexd   : Found pre-installed APEX /system/apex/com.android.healthfitness.apex
+01-01 00:01:34.571   995   995 I apexd   : Found pre-installed APEX /system/apex/com.android.ondevicepersonalization.capex
+01-01 00:01:34.582   995   995 I apexd   : Found pre-installed APEX /system/apex/com.android.devicelock.apex
+01-01 00:01:34.594   995   995 I apexd   : Found pre-installed APEX /system/apex/com.android.media.swcodec.capex
+01-01 00:01:34.605   995   995 I apexd   : Found pre-installed APEX /system/apex/com.android.art.capex
+01-01 00:01:34.616   995   995 I apexd   : Found pre-installed APEX /system/apex/com.android.scheduling.capex
+01-01 00:01:34.628   995   995 I apexd   : Found pre-installed APEX /system/apex/com.android.neuralnetworks.capex
+01-01 00:01:34.641   995   995 I apexd   : Found pre-installed APEX /system/apex/com.android.uwb.capex
+01-01 00:01:34.651   995   995 I apexd   : Found pre-installed APEX /system/apex/com.android.permission.capex
+01-01 00:01:34.670   995   995 I apexd   : Found pre-installed APEX /system/apex/com.android.mediaprovider.capex
+01-01 00:01:34.682   995   995 I apexd   : Found pre-installed APEX /system/apex/com.android.tethering.capex
+01-01 00:01:34.699   995   995 I apexd   : Found pre-installed APEX /system/apex/com.android.configinfrastructure.capex
+01-01 00:01:34.709   995   995 I apexd   : Found pre-installed APEX /system/apex/com.android.rkpd.apex
+01-01 00:01:34.729   995   995 I apexd   : Found pre-installed APEX /system/apex/com.android.resolv.capex
+01-01 00:01:34.729   995   995 I apexd   : Found pre-installed APEX /system/apex/com.android.media.capex
+01-01 00:01:34.729   995   995 I apexd   : Found pre-installed APEX /system/apex/com.android.profiling.capex
+01-01 00:01:34.729   995   995 I apexd   : Found pre-installed APEX /system/apex/com.android.telephonycore.capex
+01-01 00:01:34.729   995   995 I apexd   : Found pre-installed APEX /system/apex/com.android.ipsec.capex
+01-01 00:01:34.730   995   995 I apexd   : Found pre-installed APEX /system/apex/com.android.nfcservices.capex
+01-01 00:01:34.730   995   995 I apexd   : Found pre-installed APEX /system/apex/com.android.adservices.capex
+01-01 00:01:34.730   995   995 I apexd   : Found pre-installed APEX /system/apex/com.android.i18n.apex
+01-01 00:01:34.730   995   995 I apexd   : Found pre-installed APEX /system/apex/com.android.appsearch.capex
+01-01 00:01:34.730   995   995 I apexd   : Found pre-installed APEX /system/apex/com.android.tzdata.apex
+01-01 00:01:34.730   995   995 I apexd   : Found pre-installed APEX /system/apex/com.android.sdkext.apex
+01-01 00:01:34.730   995   995 I apexd   : Scanning /system_ext/apex for pre-installed ApexFiles
+01-01 00:01:34.731   995   995 I apexd   : Found pre-installed APEX /system_ext/apex/com.android.vndk.v29.apex
+01-01 00:01:34.731   995   995 I apexd   : Found pre-installed APEX /system_ext/apex/com.android.compos.apex
+01-01 00:01:34.731   995   995 I apexd   : Found pre-installed APEX /system_ext/apex/com.android.vndk.v31.apex
+01-01 00:01:34.731   995   995 I apexd   : Found pre-installed APEX /system_ext/apex/com.android.vndk.v34.apex
+01-01 00:01:34.731   995   995 I apexd   : Found pre-installed APEX /system_ext/apex/com.android.vndk.v33.apex
+01-01 00:01:34.731   995   995 I apexd   : Found pre-installed APEX /system_ext/apex/com.android.vndk.v30.apex
+01-01 00:01:34.732   995   995 I apexd   : Found pre-installed APEX /system_ext/apex/com.android.vndk.v28.apex
+01-01 00:01:34.732   995   995 I apexd   : Found pre-installed APEX /system_ext/apex/com.android.vndk.v32.apex
+01-01 00:01:34.732   995   995 I apexd   : Scanning /product/apex for pre-installed ApexFiles
+01-01 00:01:34.732   995   995 W apexd   : /product/apex does not exist. Skipping
+01-01 00:01:34.732   995   995 I apexd   : Scanning /vendor/apex for pre-installed ApexFiles
+01-01 00:01:34.733   995   995 I apexd   : Found pre-installed APEX /vendor/apex/com.android.hardware.gatekeeper.nonsecure.apex
+01-01 00:01:34.733   995   995 I apexd   : Found pre-installed APEX /vendor/apex/com.android.hardware.power.apex
+01-01 00:01:34.733   995   995 I apexd   : Found pre-installed APEX /vendor/apex/com.android.hardware.graphics.composer.drm_hwcomposer_upstream.apex
+01-01 00:01:34.733   995   995 I apexd   : Found pre-installed APEX /vendor/apex/com.android.hardware.boot.grub.apex
+01-01 00:01:34.733   995   995 I apexd   : Found pre-installed APEX /vendor/apex/com.google.cf.health.apex
+01-01 00:01:34.733   995   995 I apexd   : Found pre-installed APEX /vendor/apex/com.android.hardware.drm.clearkey.apex
+01-01 00:01:34.733   995   995 I apexd   : Found pre-installed APEX /vendor/apex/com.android.hardware.sensors.apex
+01-01 00:01:34.733   995   995 I apexd   : Found pre-installed APEX /vendor/apex/org.lineageos.device.gralloc.minigbm_upstream.apex
+01-01 00:01:34.733   995   995 I apexd   : Found pre-installed APEX /vendor/apex/com.android.hardware.wpa_supplicant.mainline_common.apex
+01-01 00:01:34.733   995   995 I apexd   : Found pre-installed APEX /vendor/apex/com.android.hardware.memtrack.apex
+01-01 00:01:34.733   995   995 I apexd   : Found pre-installed APEX /vendor/apex/com.android.hardware.audio.apex
+01-01 00:01:34.733   995   995 I apexd   : Found pre-installed APEX /vendor/apex/com.android.hardware.cas.apex
+01-01 00:01:34.734   995   995 I apexd   : Scanning /odm/apex for pre-installed ApexFiles
+01-01 00:01:34.734   995   995 W apexd   : /odm/apex does not exist. Skipping
+01-01 00:01:34.969   995   995 I apexd   : Populating APEX database from mounts...
+01-01 00:01:34.995   995   995 I apexd   : 0 packages restored.
+01-01 00:01:35.008   995   995 I apexd   : Marking APEXd as starting
+01-01 00:01:34.966   949   962 I keystore2: system/security/keystore2/src/maintenance.rs:289 - await a change to 'apexd.status'...notified
+01-01 00:01:34.966   949   962 I keystore2: system/security/keystore2/src/maintenance.rs:282 - property 'apexd.status' is now 'Ok("starting")'
+01-01 00:01:34.967   949   962 I keystore2: system/security/keystore2/src/maintenance.rs:287 - await a change to 'apexd.status'...
+01-01 00:01:35.042   995   995 I apexd   : No sessions to revert/activate.
+01-01 00:01:35.056   995   995 I apexd   : Scanning /data/apex/active for data ApexFiles
+01-01 00:01:35.070   995   995 I apexd   : Processing compressed APEX /system/apex/com.android.appsearch.capex
+01-01 00:01:35.088   995   995 I apexd   : Decompressing/system/apex/com.android.appsearch.capex to /data/apex/decompressed/com.android.appsearch@361099999.decompressed.apex
+01-01 00:01:36.066   995   995 I apexd   : Processing compressed APEX /system/apex/com.android.nfcservices.capex
+01-01 00:01:36.073   995   995 I apexd   : Decompressing/system/apex/com.android.nfcservices.capex to /data/apex/decompressed/com.android.nfcservices@361099999.decompressed.apex
+01-01 00:01:37.396   995   995 I apexd   : Processing compressed APEX /system/apex/com.android.ipsec.capex
+01-01 00:01:37.404   995   995 I apexd   : Decompressing/system/apex/com.android.ipsec.capex to /data/apex/decompressed/com.android.ipsec@361099999.decompressed.apex
+01-01 00:01:37.537   995   995 I apexd   : Processing compressed APEX /system/apex/com.android.resolv.capex
+01-01 00:01:37.543   995   995 I apexd   : Decompressing/system/apex/com.android.resolv.capex to /data/apex/decompressed/com.android.resolv@361099999.decompressed.apex
+01-01 00:01:38.248   995   995 I apexd   : Processing compressed APEX /system/apex/com.android.configinfrastructure.capex
+01-01 00:01:38.254   995   995 I apexd   : Decompressing/system/apex/com.android.configinfrastructure.capex to /data/apex/decompressed/com.android.configinfrastructure@361099999.decompressed.apex
+01-01 00:01:39.030   995   995 I apexd   : Processing compressed APEX /system/apex/com.android.mediaprovider.capex
+01-01 00:01:39.038   995   995 I apexd   : Decompressing/system/apex/com.android.mediaprovider.capex to /data/apex/decompressed/com.android.mediaprovider@361099999.decompressed.apex
+01-01 00:01:43.764   995   995 I apexd   : Processing compressed APEX /system/apex/com.android.telephonycore.capex
+01-01 00:01:43.774   995   995 I apexd   : Decompressing/system/apex/com.android.telephonycore.capex to /data/apex/decompressed/com.android.telephonycore@361099999.decompressed.apex
+01-01 00:01:43.907   995   995 I apexd   : Processing compressed APEX /system/apex/com.android.extservices.capex
+01-01 00:01:43.915   995   995 I apexd   : Decompressing/system/apex/com.android.extservices.capex to /data/apex/decompressed/com.android.extservices@361099999.decompressed.apex
+01-01 00:01:47.521   995   995 I apexd   : Processing compressed APEX /system/apex/com.android.neuralnetworks.capex
+01-01 00:01:47.529   995   995 I apexd   : Decompressing/system/apex/com.android.neuralnetworks.capex to /data/apex/decompressed/com.android.neuralnetworks@361099999.decompressed.apex
+01-01 00:01:48.686   995   995 I apexd   : Processing compressed APEX /system/apex/com.android.ondevicepersonalization.capex
+01-01 00:01:48.694   995   995 I apexd   : Decompressing/system/apex/com.android.ondevicepersonalization.capex to /data/apex/decompressed/com.android.ondevicepersonalization@361099999.decompressed.apex
+01-01 00:01:50.627   995   995 I apexd   : Processing compressed APEX /system/apex/com.android.uwb.capex
+01-01 00:01:50.635   995   995 I apexd   : Decompressing/system/apex/com.android.uwb.capex to /data/apex/decompressed/com.android.uwb@361099999.decompressed.apex
+01-01 00:01:51.723   995   995 I apexd   : Processing compressed APEX /system/apex/com.android.adbd.capex
+01-01 00:01:51.731   995   995 I apexd   : Decompressing/system/apex/com.android.adbd.capex to /data/apex/decompressed/com.android.adbd@361099999.decompressed.apex
+01-01 00:01:53.678   995   995 I apexd   : Processing compressed APEX /system/apex/com.android.uprobestats.capex
+01-01 00:01:53.686   995   995 I apexd   : Decompressing/system/apex/com.android.uprobestats.capex to /data/apex/decompressed/com.android.uprobestats@361099999.decompressed.apex
+01-01 00:01:54.169   995   995 I apexd   : Processing compressed APEX /system/apex/com.android.permission.capex
+01-01 00:01:54.178   995   995 I apexd   : Decompressing/system/apex/com.android.permission.capex to /data/apex/decompressed/com.android.permission@361099999.decompressed.apex
+01-01 00:01:57.743   995   995 I apexd   : Processing compressed APEX /system/apex/com.android.media.swcodec.capex
+01-01 00:01:57.751   995   995 I apexd   : Decompressing/system/apex/com.android.media.swcodec.capex to /data/apex/decompressed/com.android.media.swcodec@361099999.decompressed.apex
+01-01 00:02:02.116   995   995 I apexd   : Processing compressed APEX /system/apex/com.android.adservices.capex
+01-01 00:02:02.124   995   995 I apexd   : Decompressing/system/apex/com.android.adservices.capex to /data/apex/decompressed/com.android.adservices@361099999.decompressed.apex
+01-01 00:02:05.521   995   995 I apexd   : Processing compressed APEX /system/apex/com.android.profiling.capex
+01-01 00:02:05.530   995   995 I apexd   : Decompressing/system/apex/com.android.profiling.capex to /data/apex/decompressed/com.android.profiling@361099999.decompressed.apex
+01-01 00:02:05.791   995   995 I apexd   : Processing compressed APEX /system/apex/com.android.bt.capex
+01-01 00:02:05.798   995   995 I apexd   : Decompressing/system/apex/com.android.bt.capex to /data/apex/decompressed/com.android.bt@361099999.decompressed.apex
+01-01 00:02:08.735   995   995 I apexd   : Processing compressed APEX /system/apex/com.android.crashrecovery.capex
+01-01 00:02:08.743   995   995 I apexd   : Decompressing/system/apex/com.android.crashrecovery.capex to /data/apex/decompressed/com.android.crashrecovery@361099999.decompressed.apex
+01-01 00:02:08.858   995   995 I apexd   : Processing compressed APEX /system/apex/com.android.scheduling.capex
+01-01 00:02:08.866   995   995 I apexd   : Decompressing/system/apex/com.android.scheduling.capex to /data/apex/decompressed/com.android.scheduling@361099999.decompressed.apex
+01-01 00:02:08.954   995   995 I apexd   : Processing compressed APEX /system/apex/com.android.conscrypt.capex
+01-01 00:02:08.962   995   995 I apexd   : Decompressing/system/apex/com.android.conscrypt.capex to /data/apex/decompressed/com.android.conscrypt@361099999.decompressed.apex
+01-01 00:02:09.907   995   995 I apexd   : Processing compressed APEX /system/apex/com.android.art.capex
+01-01 00:02:09.915   995   995 I apexd   : Decompressing/system/apex/com.android.art.capex to /data/apex/decompressed/com.android.art@361099999.decompressed.apex
+01-01 00:02:15.471   995   995 I apexd   : Processing compressed APEX /system/apex/com.android.tethering.capex
+01-01 00:02:15.479   995   995 I apexd   : Decompressing/system/apex/com.android.tethering.capex to /data/apex/decompressed/com.android.tethering@361099999.decompressed.apex
+01-01 00:02:19.331   995   995 I apexd   : Processing compressed APEX /system/apex/com.android.cellbroadcast.capex
+01-01 00:02:19.339   995   995 I apexd   : Decompressing/system/apex/com.android.cellbroadcast.capex to /data/apex/decompressed/com.android.cellbroadcast@361099999.decompressed.apex
+01-01 00:02:24.251   995   995 I apexd   : Processing compressed APEX /system/apex/com.android.media.capex
+01-01 00:02:24.285   995   995 I apexd   : Decompressing/system/apex/com.android.media.capex to /data/apex/decompressed/com.android.media@361099999.decompressed.apex
+01-01 00:02:26.538   995   995 I apexd   : Processing compressed APEX /system/apex/com.android.wifi.capex
+01-01 00:02:26.556   995   995 I apexd   : Decompressing/system/apex/com.android.wifi.capex to /data/apex/decompressed/com.android.wifi@361099999.decompressed.apex
+01-01 00:02:32.074   995   995 I apexd   : Activated 56 packages.
+01-01 00:02:32.134   995   995 I apexd   : OnStart done, duration=57105
+01-01 00:02:32.223   995   995 I apexd   : Marking APEXd as activated
+01-01 00:02:32.236   949   962 I keystore2: system/security/keystore2/src/maintenance.rs:289 - await a change to 'apexd.status'...notified
+01-01 00:02:32.238   949   962 I keystore2: system/security/keystore2/src/maintenance.rs:282 - property 'apexd.status' is now 'Ok("activated")'
+01-01 00:02:32.395  1351  1351 I apexd   : getActivePackages received by ApexService
+01-01 00:02:32.488   949   962 I keystore2: system/security/keystore2/src/maintenance.rs:326 - apex modules += com.android.adbd version 361099999
+01-01 00:02:32.489   949   962 I keystore2: system/security/keystore2/src/maintenance.rs:326 - apex modules += com.android.adservices version 361099999
+01-01 00:02:32.492   949   962 I keystore2: system/security/keystore2/src/maintenance.rs:326 - apex modules += com.android.apex.cts.shim version 1
+01-01 00:02:32.493   949   962 I keystore2: system/security/keystore2/src/maintenance.rs:326 - apex modules += com.android.appsearch version 361099999
+01-01 00:02:32.494   949   962 I keystore2: system/security/keystore2/src/maintenance.rs:326 - apex modules += com.android.art version 361099999
+01-01 00:02:32.494   949   962 I keystore2: system/security/keystore2/src/maintenance.rs:326 - apex modules += com.android.bt version 361099999
+01-01 00:02:32.495   949   962 I keystore2: system/security/keystore2/src/maintenance.rs:326 - apex modules += com.android.cellbroadcast version 361099999
+01-01 00:02:32.495   949   962 I keystore2: system/security/keystore2/src/maintenance.rs:326 - apex modules += com.android.compos version 3
+01-01 00:02:32.496   949   962 I keystore2: system/security/keystore2/src/maintenance.rs:326 - apex modules += com.android.configinfrastructure version 361099999
+01-01 00:02:32.497   949   962 I keystore2: system/security/keystore2/src/maintenance.rs:326 - apex modules += com.android.conscrypt version 361099999
+01-01 00:02:32.498   949   962 I keystore2: system/security/keystore2/src/maintenance.rs:326 - apex modules += com.android.crashrecovery version 361099999
+01-01 00:02:32.498   949   962 I keystore2: system/security/keystore2/src/maintenance.rs:326 - apex modules += com.android.devicelock version 1
+01-01 00:02:32.499   949   962 I keystore2: system/security/keystore2/src/maintenance.rs:326 - apex modules += com.android.extservices version 361099999
+01-01 00:02:32.499   949   962 I keystore2: system/security/keystore2/src/maintenance.rs:326 - apex modules += com.android.hardware.audio version 1
+01-01 00:02:32.500   949   962 I keystore2: system/security/keystore2/src/maintenance.rs:326 - apex modules += com.android.hardware.boot version 1
+01-01 00:02:32.500   949   962 I keystore2: system/security/keystore2/src/maintenance.rs:326 - apex modules += com.android.hardware.cas version 1
+01-01 00:02:32.501   949   962 I keystore2: system/security/keystore2/src/maintenance.rs:326 - apex modules += com.android.hardware.drm.clearkey version 1
+01-01 00:02:32.501   949   962 I keystore2: system/security/keystore2/src/maintenance.rs:326 - apex modules += com.android.hardware.gatekeeper version 1
+01-01 00:02:32.502   949   962 I keystore2: system/security/keystore2/src/maintenance.rs:326 - apex modules += com.android.hardware.graphics.composer version 1
+01-01 00:02:32.503   949   962 I keystore2: system/security/keystore2/src/maintenance.rs:326 - apex modules += com.android.hardware.memtrack version 1
+--- fs-verity (dmesg)
+[    3.188789] init: AVB is not enabled, skip verity setup for '/metadata'
+[    3.440118] init: AVB is not enabled, skip verity setup for '/system'
+[    3.520191] init: AVB is not enabled, skip verity setup for '/odm'
+[    3.552559] init: AVB is not enabled, skip verity setup for '/system_dlkm'
+[    3.583431] init: AVB is not enabled, skip verity setup for '/vendor'
+[    4.226818] init: AVB is not enabled, skip verity setup for '/vendor_dlkm'
+[   91.751482] init: [libfs_mgr] Enabling ext4 verity on /dev/block/vdb
+[  150.535149] device-mapper: verity: sha256 using shash "sha256-ce" (multibuffer)
+[  150.958726] device-mapper: verity: sha256 using shash "sha256-ce" (multibuffer)
+[  151.050121] device-mapper: verity: sha256 using shash "sha256-ce" (multibuffer)
+[  151.058877] device-mapper: verity: sha256 using shash "sha256-ce" (multibuffer)
+[  151.061653] device-mapper: verity: sha256 using shash "sha256-ce" (multibuffer)
+[  151.070273] device-mapper: verity: sha256 using shash "sha256-ce" (multibuffer)
+[  151.072956] device-mapper: verity: sha256 using shash "sha256-ce" (multibuffer)
+[  151.084122] device-mapper: verity: sha256 using shash "sha256-ce" (multibuffer)
+[  151.110713] device-mapper: verity: sha256 using shash "sha256-ce" (multibuffer)
+[  151.150475] device-mapper: verity: sha256 using shash "sha256-ce" (multibuffer)
+[  151.167859] device-mapper: verity: sha256 using shash "sha256-ce" (multibuffer)
+[  151.170766] device-mapper: verity: sha256 using shash "sha256-ce" (multibuffer)
+[  151.231094] device-mapper: verity: sha256 using shash "sha256-ce" (multibuffer)
+[  151.253061] device-mapper: verity: sha256 using shash "sha256-ce" (multibuffer)
+[  151.275096] device-mapper: verity: sha256 using shash "sha256-ce" (multibuffer)
+[  151.294292] device-mapper: verity: sha256 using shash "sha256-ce" (multibuffer)
+[  151.330627] device-mapper: verity: sha256 using shash "sha256-ce" (multibuffer)
+[  151.359742] device-mapper: verity: sha256 using shash "sha256-ce" (multibuffer)
+[  151.448382] device-mapper: verity: sha256 using shash "sha256-ce" (multibuffer)
+[  151.480246] device-mapper: verity: sha256 using shash "sha256-ce" (multibuffer)
+[  151.496725] device-mapper: verity: sha256 using shash "sha256-ce" (multibuffer)
+[  151.632447] device-mapper: verity: sha256 using shash "sha256-ce" (multibuffer)
+[  151.636151] device-mapper: verity: sha256 using shash "sha256-ce" (multibuffer)
+[  151.785051] device-mapper: verity: sha256 using shash "sha256-ce" (multibuffer)
+[  151.893690] device-mapper: verity: sha256 using shash "sha256-ce" (multibuffer)
+[  151.935448] device-mapper: verity: sha256 using shash "sha256-ce" (multibuffer)
+--- fs-verity (logcat)
+[  278.009808][  T263] logd: logdr: UID=0 GID=0 PID=1818 n tail=0 logMask=bf pid=0 start=0ns deadline=0ns
+01-01 00:00:03.188     1     1 I init    : AVB is not enabled, skip verity setup for '/metadata'
+01-01 00:00:03.440     1     1 I init    : AVB is not enabled, skip verity setup for '/system'
+01-01 00:00:03.520     1     1 I init    : AVB is not enabled, skip verity setup for '/odm'
+01-01 00:00:03.552     1     1 I init    : AVB is not enabled, skip verity setup for '/system_dlkm'
+01-01 00:00:03.583     1     1 I init    : AVB is not enabled, skip verity setup for '/vendor'
+01-01 00:00:04.226     1     1 I init    : AVB is not enabled, skip verity setup for '/vendor_dlkm'
+APEXD-WATCH t=277 apexd.status=[activated] init.svc.apexd=[running] apex.all_ready=[]
+01-01 00:01:31.751     1     1 I init    : [libfs_mgr] Enabling ext4 verity on /dev/block/vdb
+01-01 00:02:30.535  1223  1223 I device-mapper: verity: sha256 using shash "sha256-ce" (multibuffer)
+01-01 00:02:30.958  1213  1213 I device-mapper: verity: sha256 using shash "sha256-ce" (multibuffer)
+01-01 00:02:31.050  1219  1219 I device-mapper: verity: sha256 using shash "sha256-ce" (multibuffer)
+01-01 00:02:31.058  1220  1220 I device-mapper: verity: sha256 using shash "sha256-ce" (multibuffer)
+01-01 00:02:31.061  1216  1216 I device-mapper: verity: sha256 using shash "sha256-ce" (multibuffer)
+01-01 00:02:31.070  1217  1217 I device-mapper: verity: sha256 using shash "sha256-ce" (multibuffer)
+01-01 00:02:31.072  1224  1224 I device-mapper: verity: sha256 using shash "sha256-ce" (multibuffer)
+01-01 00:02:31.084  1226  1226 I device-mapper: verity: sha256 using shash "sha256-ce" (multibuffer)
+01-01 00:02:31.110  1232  1232 I device-mapper: verity: sha256 using shash "sha256-ce" (multibuffer)
+01-01 00:02:31.150  1225  1225 I device-mapper: verity: sha256 using shash "sha256-ce" (multibuffer)
+01-01 00:02:31.167  1227  1227 I device-mapper: verity: sha256 using shash "sha256-ce" (multibuffer)
+01-01 00:02:31.170  1228  1228 I device-mapper: verity: sha256 using shash "sha256-ce" (multibuffer)
+01-01 00:02:31.231  1241  1241 I device-mapper: verity: sha256 using shash "sha256-ce" (multibuffer)
+01-01 00:02:31.253  1222  1222 I device-mapper: verity: sha256 using shash "sha256-ce" (multibuffer)
+01-01 00:02:31.275  1229  1229 I device-mapper: verity: sha256 using shash "sha256-ce" (multibuffer)
+01-01 00:02:31.294  1233  1233 I device-mapper: verity: sha256 using shash "sha256-ce" (multibuffer)
+01-01 00:02:31.330  1235  1235 I device-mapper: verity: sha256 using shash "sha256-ce" (multibuffer)
+01-01 00:02:31.359  1244  1244 I device-mapper: verity: sha256 using shash "sha256-ce" (multibuffer)
+01-01 00:02:31.448  1238  1238 I device-mapper: verity: sha256 using shash "sha256-ce" (multibuffer)
+01-01 00:02:31.480  1236  1236 I device-mapper: verity: sha256 using shash "sha256-ce" (multibuffer)
+01-01 00:02:31.496  1230  1230 I device-mapper: verity: sha256 using shash "sha256-ce" (multibuffer)
+01-01 00:02:31.632  1249  1249 I device-mapper: verity: sha256 using shash "sha256-ce" (multibuffer)
+01-01 00:02:31.636  1245  1245 I device-mapper: verity: sha256 using shash "sha256-ce" (multibuffer)
+01-01 00:02:31.785  1248  1248 I device-mapper: verity: sha256 using shash "sha256-ce" (multibuffer)
+01-01 00:02:31.893  1252  1252 I device-mapper: verity: sha256 using shash "sha256-ce" (multibuffer)
+01-01 00:02:31.935  1253  1253 I device-mapper: verity: sha256 using shash "sha256-ce" (multibuffer)
+[  279.819111][    T1] init: starting service 'odsign'...
+[  279.874616][    T1] init: ... started service 'odsign' has pid 1828
+[  279.930853][    T1] init: Service 'odsign' (pid 1828) exited with status 1
+[  279.937603][    T1] init: Sending SIGKILL to service 'odsign' (pid 1828) process group...
+[  279.946324][    T1] libprocessgroup: Removed cgroup /sys/fs/cgroup/system/uid_0/pid_1828
+[  279.953129][    T1] init: process with updatable components 'odsign' exited 4 times before boot completed
+--- logcat filtered
+[  281.267171][  T263] logd: logdr: UID=0 GID=0 PID=1830 n tail=0 logMask=bf pid=0 start=0ns deadline=0ns
+APEXD-WATCH t=283 apexd.status=[activated] init.svc.apexd=[running] apex.all_ready=[]
+[  284.843167][    T1] init: starting service 'odsign'...
+[  284.904889][    T1] init: ... started service 'odsign' has pid 1842
+[  284.966497][    T1] init: Service 'odsign' (pid 1842) exited with status 1
+[  284.973929][    T1] init: Sending SIGKILL to service 'odsign' (pid 1842) process group...
+[  284.986152][    T1] libprocessgroup: Removed cgroup /sys/fs/cgroup/system/uid_0/pid_1842
+[  284.995611][    T1] init: process with updatable components 'odsign' exited 4 times before boot completed
+[  289.866489][    T1] init: starting service 'odsign'...
+[  289.959592][    T1] init: ... started service 'odsign' has pid 1851
+[  290.048805][    T1] init: Service 'odsign' (pid 1851) exited with status 1
+[  290.059411][    T1] init: Sending SIGKILL to service 'odsign' (pid 1851) process group...
+[  290.073492][    T1] libprocessgroup: Removed cgroup /sys/fs/cgroup/system/uid_0/pid_1851
+[  290.084082][    T1] init: process with updatable components 'odsign' exited 4 times before boot completed
+APEXD-WATCH t=289 apexd.status=[activated] init.svc.apexd=[running] apex.all_ready=[]
+01-01 00:04:10.008  1654  1654 I auditd  : type=1400 audit(0.0:1352): avc:  denied  { getattr } for  comm="getprop" path="/dev/__properties__/u:object_r:device_config_sys_traced_prop:s0" dev="tmpfs" ino=172 scontext=u:r:toolbox:s0 tcontext=u:object_r:device_config_sys_traced_prop:s0 tclass=file permissive=1
+01-01 00:04:10.008  1654  1654 I getprop : type=1400 audit(0.0:1352): avc:  denied  { getattr } for  path="/dev/__properties__/u:object_r:device_config_sys_traced_prop:s0" dev="tmpfs" ino=172 scontext=u:r:toolbox:s0 tcontext=u:object_r:device_config_sys_traced_prop:s0 tclass=file permissive=1
+01-01 00:04:10.008  1654  1654 I auditd  : type=1400 audit(0.0:1353): avc:  denied  { map } for  comm="getprop" path="/dev/__properties__/u:object_r:device_config_sys_traced_prop:s0" dev="tmpfs" ino=172 scontext=u:r:toolbox:s0 tcontext=u:object_r:device_config_sys_traced_prop:s0 tclass=file permissive=1
+01-01 00:04:10.008  1654  1654 I getprop : type=1400 audit(0.0:1353): avc:  denied  { map } for  path="/dev/__properties__/u:object_r:device_config_sys_traced_prop:s0" dev="tmpfs" ino=172 scontext=u:r:toolbox:s0 tcontext=u:object_r:device_config_sys_traced_prop:s0 tclass=file permissive=1
+01-01 00:04:10.008  1654  1654 I auditd  : type=1400 audit(0.0:1354): avc:  denied  { open } for  comm="getprop" path="/dev/__properties__/u:object_r:device_config_tethering_u_or_later_native_prop:s0" dev="tmpfs" ino=173 scontext=u:r:toolbox:s0 tcontext=u:object_r:device_config_tethering_u_or_later_native_prop:s0 tclass=file permissive=1
+01-01 00:04:10.008  1654  1654 I getprop : type=1400 audit(0.0:1354): avc:  denied  { open } for  path="/dev/__properties__/u:object_r:device_config_tethering_u_or_later_native_prop:s0" dev="tmpfs" ino=173 scontext=u:r:toolbox:s0 tcontext=u:object_r:device_config_tethering_u_or_later_native_prop:s0 tclass=file permissive=1
+01-01 00:04:10.008  1654  1654 I auditd  : type=1400 audit(0.0:1355): avc:  denied  { getattr } for  comm="getprop" path="/dev/__properties__/u:object_r:device_config_tethering_u_or_later_native_prop:s0" dev="tmpfs" ino=173 scontext=u:r:toolbox:s0 tcontext=u:object_r:device_config_tethering_u_or_later_native_prop:s0 tclass=file permissive=1
+01-01 00:04:10.008  1654  1654 I getprop : type=1400 audit(0.0:1355): avc:  denied  { getattr } for  path="/dev/__properties__/u:object_r:device_config_tethering_u_or_later_native_prop:s0" dev="tmpfs" ino=173 scontext=u:r:toolbox:s0 tcontext=u:object_r:device_config_tethering_u_or_later_native_prop:s0 tclass=file permissive=1
+01-01 00:04:10.008  1654  1654 I auditd  : type=1400 audit(0.0:1356): avc:  denied  { map } for  comm="getprop" path="/dev/__properties__/u:object_r:device_config_tethering_u_or_later_native_prop:s0" dev="tmpfs" ino=173 scontext=u:r:toolbox:s0 tcontext=u:object_r:device_config_tethering_u_or_later_native_prop:s0 tclass=file permissive=1
+01-01 00:04:10.008  1654  1654 I getprop : type=1400 audit(0.0:1356): avc:  denied  { map } for  path="/dev/__properties__/u:object_r:device_config_tethering_u_or_later_native_prop:s0" dev="tmpfs" ino=173 scontext=u:r:toolbox:s0 tcontext=u:object_r:device_config_tethering_u_or_later_native_prop:s0 tclass=file permissive=1
+01-01 00:04:10.008  1654  1654 I auditd  : type=1400 audit(0.0:1357): avc:  denied  { open } for  comm="getprop" path="/dev/__properties__/u:object_r:device_config_vendor_system_native_boot_prop:s0" dev="tmpfs" ino=174 scontext=u:r:toolbox:s0 tcontext=u:object_r:device_config_vendor_system_native_boot_prop:s0 tclass=file permissive=1
+01-01 00:04:10.008  1654  1654 I getprop : type=1400 audit(0.0:1357): avc:  denied  { open } for  path="/dev/__properties__/u:object_r:device_config_vendor_system_native_boot_prop:s0" dev="tmpfs" ino=174 scontext=u:r:toolbox:s0 tcontext=u:object_r:device_config_vendor_system_native_boot_prop:s0 tclass=file permissive=1
+01-01 00:04:10.008  1654  1654 I auditd  : type=1400 audit(0.0:1358): avc:  denied  { getattr } for  comm="getprop" path="/dev/__properties__/u:object_r:device_config_vendor_system_native_boot_prop:s0" dev="tmpfs" ino=174 scontext=u:r:toolbox:s0 tcontext=u:object_r:device_config_vendor_system_native_boot_prop:s0 tclass=file permissive=1
+01-01 00:04:10.008  1654  1654 I getprop : type=1400 audit(0.0:1358): avc:  denied  { getattr } for  path="/dev/__properties__/u:object_r:device_config_vendor_system_native_boot_prop:s0" dev="tmpfs" ino=174 scontext=u:r:toolbox:s0 tcontext=u:object_r:device_config_vendor_system_native_boot_prop:s0 tclass=file permissive=1
+01-01 00:04:10.008  1654  1654 I auditd  : type=1400 audit(0.0:1359): avc:  denied  { map } for  comm="getprop" path="/dev/__properties__/u:object_r:device_config_vendor_system_native_boot_prop:s0" dev="tmpfs" ino=174 scontext=u:r:toolbox:s0 tcontext=u:object_r:device_config_vendor_system_native_boot_prop:s0 tclass=file permissive=1
+01-01 00:04:10.008  1654  1654 I getprop : type=1400 audit(0.0:1359): avc:  denied  { map } for  path="/dev/__properties__/u:object_r:device_config_vendor_system_native_boot_prop:s0" dev="tmpfs" ino=174 scontext=u:r:toolbox:s0 tcontext=u:object_r:device_config_vendor_system_native_boot_prop:s0 tclass=file permissive=1
+01-01 00:04:10.008  1654  1654 I auditd  : type=1400 audit(0.0:1360): avc:  denied  { open } for  comm="getprop" path="/dev/__properties__/u:object_r:device_config_vendor_system_native_prop:s0" dev="tmpfs" ino=175 scontext=u:r:toolbox:s0 tcontext=u:object_r:device_config_vendor_system_native_prop:s0 tclass=file permissive=1
+01-01 00:04:10.008  1654  1654 I getprop : type=1400 audit(0.0:1360): avc:  denied  { open } for  path="/dev/__properties__/u:object_r:device_config_vendor_system_native_prop:s0" dev="tmpfs" ino=175 scontext=u:r:toolbox:s0 tcontext=u:object_r:device_config_vendor_system_native_prop:s0 tclass=file permissive=1
+01-01 00:04:10.008  1654  1654 I auditd  : type=1400 audit(0.0:1361): avc:  denied  { getattr } for  comm="getprop" path="/dev/__properties__/u:object_r:device_config_vendor_system_native_prop:s0" dev="tmpfs" ino=175 scontext=u:r:toolbox:s0 tcontext=u:object_r:device_config_vendor_system_native_prop:s0 tclass=file permissive=1
+01-01 00:04:10.008  1654  1654 I getprop : type=1400 audit(0.0:1361): avc:  denied  { getattr } for  path="/dev/__properties__/u:object_r:device_config_vendor_system_native_prop:s0" dev="tmpfs" ino=175 scontext=u:r:toolbox:s0 tcontext=u:object_r:device_config_vendor_system_native_prop:s0 tclass=file permissive=1
+01-01 00:04:10.008  1654  1654 I auditd  : type=1400 audit(0.0:1362): avc:  denied  { map } for  comm="getprop" path="/dev/__properties__/u:object_r:device_config_vendor_system_native_prop:s0" dev="tmpfs" ino=175 scontext=u:r:toolbox:s0 tcontext=u:object_r:device_config_vendor_system_native_prop:s0 tclass=file permissive=1
+01-01 00:04:10.008  1654  1654 I getprop : type=1400 audit(0.0:1362): avc:  denied  { map } for  path="/dev/__properties__/u:object_r:device_config_vendor_system_native_prop:s0" dev="tmpfs" ino=175 scontext=u:r:toolbox:s0 tcontext=u:object_r:device_config_vendor_system_native_prop:s0 tclass=file permissive=1
+01-01 00:04:10.008  1654  1654 I auditd  : type=1400 audit(0.0:1363): avc:  denied  { open } for  comm="getprop" path="/dev/__properties__/u:object_r:device_config_virtualization_framework_native_prop:s0" dev="tmpfs" ino=176 scontext=u:r:toolbox:s0 tcontext=u:object_r:device_config_virtualization_framework_native_prop:s0 tclass=file permissive=1
+01-01 00:04:10.008  1654  1654 I getprop : type=1400 audit(0.0:1363): avc:  denied  { open } for  path="/dev/__properties__/u:object_r:device_config_virtualization_framework_native_prop:s0" dev="tmpfs" ino=176 scontext=u:r:toolbox:s0 tcontext=u:object_r:device_config_virtualization_framework_native_prop:s0 tclass=file permissive=1
+01-01 00:04:10.008  1654  1654 I auditd  : type=1400 audit(0.0:1364): avc:  denied  { getattr } for  comm="getprop" path="/dev/__properties__/u:object_r:device_config_virtualization_framework_native_prop:s0" dev="tmpfs" ino=176 scontext=u:r:toolbox:s0 tcontext=u:object_r:device_config_virtualization_framework_native_prop:s0 tclass=file permissive=1
+01-01 00:04:10.008  1654  1654 I getprop : type=1400 audit(0.0:1364): avc:  denied  { getattr } for  path="/dev/__properties__/u:object_r:device_config_virtualization_framework_native_prop:s0" dev="tmpfs" ino=176 scontext=u:r:toolbox:s0 tcontext=u:object_r:device_config_virtualization_framework_native_prop:s0 tclass=file permissive=1
+01-01 00:04:10.008  1654  1654 I auditd  : type=1400 audit(0.0:1365): avc:  denied  { map } for  comm="getprop" path="/dev/__properties__/u:object_r:device_config_virtualization_framework_native_prop:s0" dev="tmpfs" ino=176 scontext=u:r:toolbox:s0 tcontext=u:object_r:device_config_virtualization_framework_native_prop:s0 tclass=file permissive=1
+01-01 00:04:10.008  1654  1654 I getprop : type=1400 audit(0.0:1365): avc:  denied  { map } for  path="/dev/__properties__/u:object_r:device_config_virtualization_framework_native_prop:s0" dev="tmpfs" ino=176 scontext=u:r:toolbox:s0 tcontext=u:object_r:device_config_virtualization_framework_native_prop:s0 tclass=file permissive=1
+01-01 00:04:10.008  1654  1654 I auditd  : type=1400 audit(0.0:1366): avc:  denied  { open } for  comm="getprop" path="/dev/__properties__/u:object_r:device_config_window_manager_native_boot_prop:s0" dev="tmpfs" ino=177 scontext=u:r:toolbox:s0 tcontext=u:object_r:device_config_window_manager_native_boot_prop:s0 tclass=file permissive=1
+01-01 00:04:10.008  1654  1654 I getprop : type=1400 audit(0.0:1366): avc:  denied  { open } for  path="/dev/__properties__/u:object_r:device_config_window_manager_native_boot_prop:s0" dev="tmpfs" ino=177 scontext=u:r:toolbox:s0 tcontext=u:object_r:device_config_window_manager_native_boot_prop:s0 tclass=file permissive=1
+01-01 00:04:10.008  1654  1654 I auditd  : type=1400 audit(0.0:1367): avc:  denied  { getattr } for  comm="getprop" path="/dev/__properties__/u:object_r:device_config_window_manager_native_boot_prop:s0" dev="tmpfs" ino=177 scontext=u:r:toolbox:s0 tcontext=u:object_r:device_config_window_manager_native_boot_prop:s0 tclass=file permissive=1
+01-01 00:04:10.008  1654  1654 I getprop : type=1400 audit(0.0:1367): avc:  denied  { getattr } for  path="/dev/__properties__/u:object_r:device_config_window_manager_native_boot_prop:s0" dev="tmpfs" ino=177 scontext=u:r:toolbox:s0 tcontext=u:object_r:device_config_window_manager_native_boot_prop:s0 tclass=file permissive=1
+01-01 00:04:10.008  1654  1654 I auditd  : type=1400 audit(0.0:1368): avc:  denied  { map } for  comm="getprop" path="/dev/__properties__/u:object_r:device_config_window_manager_native_boot_prop:s0" dev="tmpfs" ino=177 scontext=u:r:toolbox:s0 tcontext=u:object_r:device_config_window_manager_native_boot_prop:s0 tclass=file permissive=1
+01-01 00:04:10.008  1654  1654 I getprop : type=1400 audit(0.0:1368): avc:  denied  { map } for  path="/dev/__properties__/u:object_r:device_config_window_manager_native_boot_prop:s0" dev="tmpfs" ino=177 scontext=u:r:toolbox:s0 tcontext=u:object_r:device_config_window_manager_native_boot_prop:s0 tclass=file permissive=1
+01-01 00:04:10.008  1654  1654 I auditd  : type=1400 audit(0.0:1369): avc:  denied  { open } for  comm="getprop" path="/dev/__properties__/u:object_r:device_logging_prop:s0" dev="tmpfs" ino=178 scontext=u:r:toolbox:s0 tcontext=u:object_r:device_logging_prop:s0 tclass=file permissive=1
+01-01 00:04:10.008  1654  1654 I getprop : type=1400 audit(0.0:1369): avc:  denied  { open } for  path="/dev/__properties__/u:object_r:device_logging_prop:s0" dev="tmpfs" ino=178 scontext=u:r:toolbox:s0 tcontext=u:object_r:device_logging_prop:s0 tclass=file permissive=1
+01-01 00:04:10.008  1654  1654 I auditd  : type=1400 audit(0.0:1370): avc:  denied  { getattr } for  comm="getprop" path="/dev/__properties__/u:object_r:device_logging_prop:s0" dev="tmpfs" ino=178 scontext=u:r:toolbox:s0 tcontext=u:object_r:device_logging_prop:s0 tclass=file permissive=1
+01-01 00:04:10.008  1654  1654 I getprop : type=1400 audit(0.0:1370): avc:  denied  { getattr } for  path="/dev/__properties__/u:object_r:device_logging_prop:s0" dev="tmpfs" ino=178 scontext=u:r:toolbox:s0 tcontext=u:object_r:device_logging_prop:s0 tclass=file permissive=1
+01-01 00:04:10.008  1654  1654 I auditd  : type=1400 audit(0.0:1371): avc:  denied  { map } for  comm="getprop" path="/dev/__properties__/u:object_r:device_logging_prop:s0" dev="tmpfs" ino=178 scontext=u:r:toolbox:s0 tcontext=u:object_r:device_logging_prop:s0 tclass=file permissive=1
+01-01 00:04:10.008  1654  1654 I getprop : type=1400 audit(0.0:1371): avc:  denied  { map } for  path="/dev/__properties__/u:object_r:device_logging_prop:s0" dev="tmpfs" ino=178 scontext=u:r:toolbox:s0 tcontext=u:object_r:device_logging_prop:s0 tclass=file permissive=1
+01-01 00:04:10.008  1654  1654 I auditd  : type=1400 audit(0.0:1372): avc:  denied  { open } for  comm="getprop" path="/dev/__properties__/u:object_r:dmesgd_start_prop:s0" dev="tmpfs" ino=180 scontext=u:r:toolbox:s0 tcontext=u:object_r:dmesgd_start_prop:s0 tclass=file permissive=1
+01-01 00:04:10.008  1654  1654 I getprop : type=1400 audit(0.0:1372): avc:  denied  { open } for  path="/dev/__properties__/u:object_r:dmesgd_start_prop:s0" dev="tmpfs" ino=180 scontext=u:r:toolbox:s0 tcontext=u:object_r:dmesgd_start_prop:s0 tclass=file permissive=1
+01-01 00:04:10.008  1654  1654 I auditd  : type=1400 audit(0.0:1373): avc:  denied  { getattr } for  comm="getprop" path="/dev/__properties__/u:object_r:dmesgd_start_prop:s0" dev="tmpfs" ino=180 scontext=u:r:toolbox:s0 tcontext=u:object_r:dmesgd_start_prop:s0 tclass=file permissive=1
+01-01 00:04:10.008  1654  1654 I getprop : type=1400 audit(0.0:1373): avc:  denied  { getattr } for  path="/dev/__properties__/u:object_r:dmesgd_start_prop:s0" dev="tmpfs" ino=180 scontext=u:r:toolbox:s0 tcontext=u:object_r:dmesgd_start_prop:s0 tclass=file permissive=1
+01-01 00:04:10.008  1654  1654 I auditd  : type=1400 audit(0.0:1374): avc:  denied  { map } for  comm="getprop" path="/dev/__properties__/u:object_r:dmesgd_start_prop:s0" dev="tmpfs" ino=180 scontext=u:r:toolbox:s0 tcontext=u:object_r:dmesgd_start_prop:s0 tclass=file permissive=1
+01-01 00:04:10.008  1654  1654 I getprop : type=1400 audit(0.0:1374): avc:  denied  { map } for  path="/dev/__properties__/u:object_r:dmesgd_start_prop:s0" dev="tmpfs" ino=180 scontext=u:r:toolbox:s0 tcontext=u:object_r:dmesgd_start_prop:s0 tclass=file permissive=1
+01-01 00:04:10.008  1654  1654 I auditd  : type=1400 audit(0.0:1375): avc:  denied  { open } for  comm="getprop" path="/dev/__properties__/u:object_r:drm_config_prop:s0" dev="tmpfs" ino=181 scontext=u:r:toolbox:s0 tcontext=u:object_r:drm_config_prop:s0 tclass=file permissive=1
+01-01 00:04:10.008  1654  1654 I getprop : type=1400 audit(0.0:1375): avc:  denied  { open } for  path="/dev/__properties__/u:object_r:drm_config_prop:s0" dev="tmpfs" ino=181 scontext=u:r:toolbox:s0 tcontext=u:object_r:drm_config_prop:s0 tclass=file permissive=1
+01-01 00:04:10.008  1654  1654 I auditd  : type=1400 audit(0.0:1376): avc:  denied  { getattr } for  comm="getprop" path="/dev/__properties__/u:object_r:drm_config_prop:s0" dev="tmpfs" ino=181 scontext=u:r:toolbox:s0 tcontext=u:object_r:drm_config_prop:s0 tclass=file permissive=1
+01-01 00:04:10.008  1654  1654 I getprop : type=1400 audit(0.0:1376): avc:  denied  { getattr } for  path="/dev/__properties__/u:object_r:drm_config_prop:s0" dev="tmpfs" ino=181 scontext=u:r:toolbox:s0 tcontext=u:object_r:drm_config_prop:s0 tclass=file permissive=1
+01-01 00:04:10.012  1654  1654 I auditd  : type=1400 audit(0.0:1377): avc:  denied  { map } for  comm="getprop" path="/dev/__properties__/u:object_r:drm_config_prop:s0" dev="tmpfs" ino=181 scontext=u:r:toolbox:s0 tcontext=u:object_r:drm_config_prop:s0 tclass=file permissive=1
+01-01 00:04:10.012  1654  1654 I getprop : type=1400 audit(0.0:1377): avc:  denied  { map } for  path="/dev/__properties__/u:object_r:drm_config_prop:s0" dev="tmpfs" ino=181 scontext=u:r:toolbox:s0 tcontext=u:object_r:drm_config_prop:s0 tclass=file permissive=1
+01-01 00:04:10.012  1654  1654 I auditd  : type=1400 audit(0.0:1378): avc:  denied  { open } for  comm="getprop" path="/dev/__properties__/u:object_r:drm_forcel3_prop:s0" dev="tmpfs" ino=182 scontext=u:r:toolbox:s0 tcontext=u:object_r:drm_forcel3_prop:s0 tclass=file permissive=1
+01-01 00:04:10.012  1654  1654 I getprop : type=1400 audit(0.0:1378): avc:  denied  { open } for  path="/dev/__properties__/u:object_r:drm_forcel3_prop:s0" dev="tmpfs" ino=182 scontext=u:r:toolbox:s0 tcontext=u:object_r:drm_forcel3_prop:s0 tclass=file permissive=1
+01-01 00:04:10.012  1654  1654 I auditd  : type=1400 audit(0.0:1379): avc:  denied  { getattr } for  comm="getprop" path="/dev/__properties__/u:object_r:drm_forcel3_prop:s0" dev="tmpfs" ino=182 scontext=u:r:toolbox:s0 tcontext=u:object_r:drm_forcel3_prop:s0 tclass=file permissive=1
+01-01 00:04:10.012  1654  1654 I getprop : type=1400 audit(0.0:1379): avc:  denied  { getattr } for  path="/dev/__properties__/u:object_r:drm_forcel3_prop:s0" dev="tmpfs" ino=182 scontext=u:r:toolbox:s0 tcontext=u:object_r:drm_forcel3_prop:s0 tclass=file permissive=1
+01-01 00:04:10.012  1654  1654 I auditd  : type=1400 audit(0.0:1380): avc:  denied  { map } for  comm="getprop" path="/dev/__properties__/u:object_r:drm_forcel3_prop:s0" dev="tmpfs" ino=182 scontext=u:r:toolbox:s0 tcontext=u:object_r:drm_forcel3_prop:s0 tclass=file permissive=1
+01-01 00:04:10.012  1654  1654 I getprop : type=1400 audit(0.0:1380): avc:  denied  { map } for  path="/dev/__properties__/u:object_r:drm_forcel3_prop:s0" dev="tmpfs" ino=182 scontext=u:r:toolbox:s0 tcontext=u:object_r:drm_forcel3_prop:s0 tclass=file permissive=1
+01-01 00:04:10.012  1654  1654 I auditd  : type=1400 audit(0.0:1381): avc:  denied  { open } for  comm="getprop" path="/dev/__properties__/u:object_r:drm_service_config_prop:s0" dev="tmpfs" ino=183 scontext=u:r:toolbox:s0 tcontext=u:object_r:drm_service_config_prop:s0 tclass=file permissive=1
+01-01 00:04:10.012  1654  1654 I getprop : type=1400 audit(0.0:1381): avc:  denied  { open } for  path="/dev/__properties__/u:object_r:drm_service_config_prop:s0" dev="tmpfs" ino=183 scontext=u:r:toolbox:s0 tcontext=u:object_r:drm_service_config_prop:s0 tclass=file permissive=1
+01-01 00:04:10.012  1654  1654 I auditd  : type=1400 audit(0.0:1382): avc:  denied  { getattr } for  comm="getprop" path="/dev/__properties__/u:object_r:drm_service_config_prop:s0" dev="tmpfs" ino=183 scontext=u:r:toolbox:s0 tcontext=u:object_r:drm_service_config_prop:s0 tclass=file permissive=1
+01-01 00:04:10.012  1654  1654 I getprop : type=1400 audit(0.0:1382): avc:  denied  { getattr } for  path="/dev/__properties__/u:object_r:drm_service_config_prop:s0" dev="tmpfs" ino=183 scontext=u:r:toolbox:s0 tcontext=u:object_r:drm_service_config_prop:s0 tclass=file permissive=1
+01-01 00:04:10.036  1654  1654 I auditd  : type=1400 audit(0.0:1383): avc:  denied  { open } for  comm="getprop" path="/dev/__properties__/u:object_r:dumpstate_options_prop:s0" dev="tmpfs" ino=184 scontext=u:r:toolbox:s0 tcontext=u:object_r:dumpstate_options_prop:s0 tclass=file permissive=1
+01-01 00:04:10.036  1654  1654 I getprop : type=1400 audit(0.0:1383): avc:  denied  { open } for  path="/dev/__properties__/u:object_r:dumpstate_options_prop:s0" dev="tmpfs" ino=184 scontext=u:r:toolbox:s0 tcontext=u:object_r:dumpstate_options_prop:s0 tclass=file permissive=1
+01-01 00:04:10.036  1654  1654 I auditd  : type=1400 audit(0.0:1384): avc:  denied  { getattr } for  comm="getprop" path="/dev/__properties__/u:object_r:dumpstate_options_prop:s0" dev="tmpfs" ino=184 scontext=u:r:toolbox:s0 tcontext=u:object_r:dumpstate_options_prop:s0 tclass=file permissive=1
+01-01 00:04:10.036  1654  1654 I getprop : type=1400 audit(0.0:1384): avc:  denied  { getattr } for  path="/dev/__properties__/u:object_r:dumpstate_options_prop:s0" dev="tmpfs" ino=184 scontext=u:r:toolbox:s0 tcontext=u:object_r:dumpstate_options_prop:s0 tclass=file permissive=1
+01-01 00:04:10.080  1654  1654 I auditd  : type=1400 audit(0.0:1385): avc:  denied  { open } for  comm="getprop" path="/dev/__properties__/u:object_r:dynamic_system_prop:s0" dev="tmpfs" ino=186 scontext=u:r:toolbox:s0 tcontext=u:object_r:dynamic_system_prop:s0 tclass=file permissive=1
+01-01 00:04:10.080  1654  1654 I getprop : type=1400 audit(0.0:1385): avc:  denied  { open } for  path="/dev/__properties__/u:object_r:dynamic_system_prop:s0" dev="tmpfs" ino=186 scontext=u:r:toolbox:s0 tcontext=u:object_r:dynamic_system_prop:s0 tclass=file permissive=1
+01-01 00:04:10.092  1654  1654 I auditd  : type=1400 audit(0.0:1386): avc:  denied  { map } for  comm="getprop" path="/dev/__properties__/u:object_r:dynamic_system_prop:s0" dev="tmpfs" ino=186 scontext=u:r:toolbox:s0 tcontext=u:object_r:dynamic_system_prop:s0 tclass=file permissive=1
+01-01 00:04:10.092  1654  1654 I getprop : type=1400 audit(0.0:1386): avc:  denied  { map } for  path="/dev/__properties__/u:object_r:dynamic_system_prop:s0" dev="tmpfs" ino=186 scontext=u:r:toolbox:s0 tcontext=u:object_r:dynamic_system_prop:s0 tclass=file permissive=1
+01-01 00:04:10.372  1657  1657 I auditd  : type=1400 audit(0.0:1387): avc:  denied  { search } for  comm="ls" name="apex" dev="vdb" ino=491521 scontext=u:r:toolbox:s0 tcontext=u:object_r:apex_data_file:s0 tclass=dir permissive=1
+01-01 00:04:10.372  1657  1657 I ls      : type=1400 audit(0.0:1387): avc:  denied  { search } for  name="apex" dev="vdb" ino=491521 scontext=u:r:toolbox:s0 tcontext=u:object_r:apex_data_file:s0 tclass=dir permissive=1
+01-01 00:04:10.372  1657  1657 I auditd  : type=1400 audit(0.0:1388): avc:  denied  { getattr } for  comm="ls" path="/data/apex/active" dev="vdb" ino=491522 scontext=u:r:toolbox:s0 tcontext=u:object_r:apex_data_file:s0 tclass=dir permissive=1
+01-01 00:04:10.372  1657  1657 I ls      : type=1400 audit(0.0:1388): avc:  denied  { getattr } for  path="/data/apex/active" dev="vdb" ino=491522 scontext=u:r:toolbox:s0 tcontext=u:object_r:apex_data_file:s0 tclass=dir permissive=1
+01-01 00:04:10.376  1657  1657 I auditd  : type=1400 audit(0.0:1389): avc:  denied  { read } for  comm="ls" name="active" dev="vdb" ino=491522 scontext=u:r:toolbox:s0 tcontext=u:object_r:apex_data_file:s0 tclass=dir permissive=1
+01-01 00:04:10.376  1657  1657 I ls      : type=1400 audit(0.0:1389): avc:  denied  { read } for  name="active" dev="vdb" ino=491522 scontext=u:r:toolbox:s0 tcontext=u:object_r:apex_data_file:s0 tclass=dir permissive=1
+01-01 00:04:10.376  1657  1657 I auditd  : type=1400 audit(0.0:1390): avc:  denied  { open } for  comm="ls" path="/data/apex/active" dev="vdb" ino=491522 scontext=u:r:toolbox:s0 tcontext=u:object_r:apex_data_file:s0 tclass=dir permissive=1
+01-01 00:04:10.376  1657  1657 I ls      : type=1400 audit(0.0:1390): avc:  denied  { open } for  path="/data/apex/active" dev="vdb" ino=491522 scontext=u:r:toolbox:s0 tcontext=u:object_r:apex_data_file:s0 tclass=dir permissive=1
+01-01 00:04:19.681     1     1 I init    : starting service 'odsign'...
+01-01 00:04:10.384  1657  1657 I auditd  : type=1400 audit(0.0:1391): avc:  denied  { getattr } for  comm="ls" path="/data/apex/decompressed/com.android.mediaprovider@361099999.decompressed.apex" dev="vdb" ino=491532 scontext=u:r:toolbox:s0 tcontext=u:object_r:staging_data_file:s0 tclass=file permissive=1
+01-01 00:04:10.384  1657  1657 I ls      : type=1400 audit(0.0:1391): avc:  denied  { getattr } for  path="/data/apex/decompressed/com.android.mediaprovider@361099999.decompressed.apex" dev="vdb" ino=491532 scontext=u:r:toolbox:s0 tcontext=u:object_r:staging_data_file:s0 tclass=file permissive=1
+01-01 00:04:10.392  1658  1658 I auditd  : type=1400 audit(0.0:1392): avc:  denied  { getattr } for  comm="head" path="/dev/ttyAMA0" dev="tmpfs" ino=846 scontext=u:r:toolbox:s0 tcontext=u:object_r:console_device:s0 tclass=chr_file permissive=1
+01-01 00:04:10.392  1658  1658 I head    : type=1400 audit(0.0:1392): avc:  denied  { getattr } for  path="/dev/ttyAMA0" dev="tmpfs" ino=846 scontext=u:r:toolbox:s0 tcontext=u:object_r:console_device:s0 tclass=chr_file permissive=1
+01-01 00:04:10.580  1659  1659 I auditd  : type=1400 audit(0.0:1393): avc:  denied  { getattr } for  comm="ls" path="/data/misc/odsign" dev="vdb" ino=475195 scontext=u:r:toolbox:s0 tcontext=u:object_r:odsign_data_file:s0 tclass=dir permissive=1
+01-01 00:04:10.580  1659  1659 I ls      : type=1400 audit(0.0:1393): avc:  denied  { getattr } for  path="/data/misc/odsign" dev="vdb" ino=475195 scontext=u:r:toolbox:s0 tcontext=u:object_r:odsign_data_file:s0 tclass=dir permissive=1
+01-01 00:04:19.795     1     1 I init    : ... started service 'odsign' has pid 1719
+01-01 00:04:10.580  1659  1659 I auditd  : type=1400 audit(0.0:1394): avc:  denied  { read } for  comm="ls" name="odsign" dev="vdb" ino=475195 scontext=u:r:toolbox:s0 tcontext=u:object_r:odsign_data_file:s0 tclass=dir permissive=1
+01-01 00:04:10.580  1659  1659 I ls      : type=1400 audit(0.0:1394): avc:  denied  { read } for  name="odsign" dev="vdb" ino=475195 scontext=u:r:toolbox:s0 tcontext=u:object_r:odsign_data_file:s0 tclass=dir permissive=1
+01-01 00:04:10.580  1659  1659 I auditd  : type=1400 audit(0.0:1395): avc:  denied  { open } for  comm="ls" path="/data/misc/odsign" dev="vdb" ino=475195 scontext=u:r:toolbox:s0 tcontext=u:object_r:odsign_data_file:s0 tclass=dir permissive=1
+01-01 00:04:10.580  1659  1659 I ls      : type=1400 audit(0.0:1395): avc:  denied  { open } for  path="/data/misc/odsign" dev="vdb" ino=475195 scontext=u:r:toolbox:s0 tcontext=u:object_r:odsign_data_file:s0 tclass=dir permissive=1
+01-01 00:04:19.858  1719  1719 F linker  : CANNOT LINK EXECUTABLE "/system/bin/odsign": library "libstatspull.so" not found: needed by main executable
+01-01 00:04:10.580  1659  1659 I auditd  : type=1400 audit(0.0:1396): avc:  denied  { search } for  comm="ls" name="odsign" dev="vdb" ino=475195 scontext=u:r:toolbox:s0 tcontext=u:object_r:odsign_data_file:s0 tclass=dir permissive=1
+01-01 00:04:10.580  1659  1659 I ls      : type=1400 audit(0.0:1396): avc:  denied  { search } for  name="odsign" dev="vdb" ino=475195 scontext=u:r:toolbox:s0 tcontext=u:object_r:odsign_data_file:s0 tclass=dir permissive=1
+01-01 00:04:19.947     1     1 I init    : Service 'odsign' (pid 1719) exited with status 1
+01-01 00:04:10.580  1659  1659 I auditd  : type=1400 audit(0.0:1397): avc:  denied  { getattr } for  comm="ls" path="/data/misc/odsign/metrics" dev="vdb" ino=475196 scontext=u:r:toolbox:s0 tcontext=u:object_r:odsign_metrics_file:s0 tclass=dir permissive=1
+01-01 00:04:10.580  1659  1659 I ls      : type=1400 audit(0.0:1397): avc:  denied  { getattr } for  path="/data/misc/odsign/metrics" dev="vdb" ino=475196 scontext=u:r:toolbox:s0 tcontext=u:object_r:odsign_metrics_file:s0 tclass=dir permissive=1
+01-01 00:04:19.990     1     1 I init    : Sending SIGKILL to service 'odsign' (pid 1719) process group...
+01-01 00:04:20.018     1     1 E init    : process with updatable components 'odsign' exited 4 times before boot completed
+01-01 00:04:10.588  1659  1659 I auditd  : type=1400 audit(0.0:1398): avc:  denied  { read } for  comm="ls" name="metrics" dev="vdb" ino=475196 scontext=u:r:toolbox:s0 tcontext=u:object_r:odsign_metrics_file:s0 tclass=dir permissive=1
+01-01 00:04:10.588  1659  1659 I ls      : type=1400 audit(0.0:1398): avc:  denied  { read } for  name="metrics" dev="vdb" ino=475196 scontext=u:r:toolbox:s0 tcontext=u:object_r:odsign_metrics_file:s0 tclass=dir permissive=1
+01-01 00:04:10.588  1659  1659 I auditd  : type=1400 audit(0.0:1399): avc:  denied  { open } for  comm="ls" path="/data/misc/odsign/metrics" dev="vdb" ino=475196 scontext=u:r:toolbox:s0 tcontext=u:object_r:odsign_metrics_file:s0 tclass=dir permissive=1
+01-01 00:04:10.588  1659  1659 I ls      : type=1400 audit(0.0:1399): avc:  denied  { open } for  path="/data/misc/odsign/metrics" dev="vdb" ino=475196 scontext=u:r:toolbox:s0 tcontext=u:object_r:odsign_metrics_file:s0 tclass=dir permissive=1
+01-01 00:04:10.612  1661  1661 I auditd  : type=1400 audit(0.0:1400): avc:  denied  { execute_no_trans } for  comm="sh" path="/system/bin/service" dev="dm-2" ino=591 scontext=u:r:toolbox:s0 tcontext=u:object_r:system_file:s0 tclass=file permissive=1
+01-01 00:04:10.612  1661  1661 I sh      : type=1400 audit(0.0:1400): avc:  denied  { execute_no_trans } for  path="/system/bin/service" dev="dm-2" ino=591 scontext=u:r:toolbox:s0 tcontext=u:object_r:system_file:s0 tclass=file permissive=1
+01-01 00:04:10.732  1661  1661 I auditd  : type=1400 audit(0.0:1401): avc:  denied  { call } for  comm="service" scontext=u:r:toolbox:s0 tcontext=u:r:servicemanager:s0 tclass=binder permissive=1
+01-01 00:04:10.732  1661  1661 I service : type=1400 audit(0.0:1401): avc:  denied  { call } for  scontext=u:r:toolbox:s0 tcontext=u:r:servicemanager:s0 tclass=binder permissive=1
+01-01 00:04:12.428  1675  1675 I auditd  : type=1400 audit(0.0:1402): avc:  denied  { ioctl } for  comm="ls" path="/dev/ttyAMA0" dev="tmpfs" ino=846 ioctlcmd=0x5401 scontext=u:r:toolbox:s0 tcontext=u:object_r:console_device:s0 tclass=chr_file permissive=1
+01-01 00:04:12.428  1675  1675 I ls      : type=1400 audit(0.0:1402): avc:  denied  { ioctl } for  path="/dev/ttyAMA0" dev="tmpfs" ino=846 ioctlcmd=0x5401 scontext=u:r:toolbox:s0 tcontext=u:object_r:console_device:s0 tclass=chr_file permissive=1
+01-01 00:04:12.888  1678  1678 I auditd  : type=1400 audit(0.0:1403): avc:  denied  { getattr } for  comm="find" path="/system/system_ext/etc/selinux/system_ext_mac_permissions.xml" dev="dm-2" ino=4891 scontext=u:r:toolbox:s0 tcontext=u:object_r:mac_perms_file:s0 tclass=file permissive=1
+01-01 00:04:12.888  1678  1678 I find    : type=1400 audit(0.0:1403): avc:  denied  { getattr } for  path="/system/system_ext/etc/selinux/system_ext_mac_permissions.xml" dev="dm-2" ino=4891 scontext=u:r:toolbox:s0 tcontext=u:object_r:mac_perms_file:s0 tclass=file permissive=1
+01-01 00:04:12.888  1678  1678 I auditd  : type=1400 audit(0.0:1404): avc:  denied  { getattr } for  comm="find" path="/system/system_ext/etc/selinux/system_ext_tee_service_contexts" dev="dm-2" ino=4897 scontext=u:r:toolbox:s0 tcontext=u:object_r:tee_service_contexts_file:s0 tclass=file permissive=1
+01-01 00:04:12.888  1678  1678 I find    : type=1400 audit(0.0:1404): avc:  denied  { getattr } for  path="/system/system_ext/etc/selinux/system_ext_tee_service_contexts" dev="dm-2" ino=4897 scontext=u:r:toolbox:s0 tcontext=u:object_r:tee_service_contexts_file:s0 tclass=file permissive=1
+01-01 00:04:12.888  1678  1678 I auditd  : type=1400 audit(0.0:1405): avc:  denied  { getattr } for  comm="find" path="/system/system_ext/etc/selinux/system_ext_seapp_contexts" dev="dm-2" ino=4893 scontext=u:r:toolbox:s0 tcontext=u:object_r:seapp_contexts_file:s0 tclass=file permissive=1
+01-01 00:04:12.888  1678  1678 I find    : type=1400 audit(0.0:1405): avc:  denied  { getattr } for  path="/system/system_ext/etc/selinux/system_ext_seapp_contexts" dev="dm-2" ino=4893 scontext=u:r:toolbox:s0 tcontext=u:object_r:seapp_contexts_file:s0 tclass=file permissive=1
+01-01 00:04:12.888  1678  1678 I auditd  : type=1400 audit(0.0:1406): avc:  denied  { getattr } for  comm="find" path="/system/system_ext/etc/selinux/system_ext_keystore2_key_contexts" dev="dm-2" ino=4890 scontext=u:r:toolbox:s0 tcontext=u:object_r:keystore2_key_contexts_file:s0 tclass=file permissive=1
+01-01 00:04:12.888  1678  1678 I find    : type=1400 audit(0.0:1406): avc:  denied  { getattr } for  path="/system/system_ext/etc/selinux/system_ext_keystore2_key_contexts" dev="dm-2" ino=4890 scontext=u:r:toolbox:s0 tcontext=u:object_r:keystore2_key_contexts_file:s0 tclass=file permissive=1
+01-01 00:04:12.888  1678  1678 I auditd  : type=1400 audit(0.0:1407): avc:  denied  { getattr } for  comm="find" path="/system/system_ext/etc/selinux/system_ext_service_contexts" dev="dm-2" ino=4896 scontext=u:r:toolbox:s0 tcontext=u:object_r:service_contexts_file:s0 tclass=file permissive=1
+01-01 00:04:12.888  1678  1678 I find    : type=1400 audit(0.0:1407): avc:  denied  { getattr } for  path="/system/system_ext/etc/selinux/system_ext_service_contexts" dev="dm-2" ino=4896 scontext=u:r:toolbox:s0 tcontext=u:object_r:service_contexts_file:s0 tclass=file permissive=1
+01-01 00:04:12.888  1678  1678 I auditd  : type=1400 audit(0.0:1408): avc:  denied  { getattr } for  comm="find" path="/system/system_ext/etc/selinux/system_ext_file_contexts" dev="dm-2" ino=4888 scontext=u:r:toolbox:s0 tcontext=u:object_r:file_contexts_file:s0 tclass=file permissive=1
+01-01 00:04:12.888  1678  1678 I find    : type=1400 audit(0.0:1408): avc:  denied  { getattr } for  path="/system/system_ext/etc/selinux/system_ext_file_contexts" dev="dm-2" ino=4888 scontext=u:r:toolbox:s0 tcontext=u:object_r:file_contexts_file:s0 tclass=file permissive=1
+01-01 00:04:12.892  1678  1678 I auditd  : type=1400 audit(0.0:1409): avc:  denied  { getattr } for  comm="find" path="/system/system_ext/etc/selinux/system_ext_hwservice_contexts" dev="dm-2" ino=4889 scontext=u:r:toolbox:s0 tcontext=u:object_r:hwservice_contexts_file:s0 tclass=file permissive=1
+01-01 00:04:12.892  1678  1678 I find    : type=1400 audit(0.0:1409): avc:  denied  { getattr } for  path="/system/system_ext/etc/selinux/system_ext_hwservice_contexts" dev="dm-2" ino=4889 scontext=u:r:toolbox:s0 tcontext=u:object_r:hwservice_contexts_file:s0 tclass=file permissive=1
+01-01 00:04:12.972  1678  1678 I auditd  : type=1400 audit(0.0:1410): avc:  denied  { getattr } for  comm="find" path="/system/system_ext/bin/hw/android.hidl.allocator@1.0-service" dev="dm-2" ino=4754 scontext=u:r:toolbox:s0 tcontext=u:object_r:hal_allocator_default_exec:s0 tclass=file permissive=1
+01-01 00:04:12.972  1678  1678 I find    : type=1400 audit(0.0:1410): avc:  denied  { getattr } for  path="/system/system_ext/bin/hw/android.hidl.allocator@1.0-service" dev="dm-2" ino=4754 scontext=u:r:toolbox:s0 tcontext=u:object_r:hal_allocator_default_exec:s0 tclass=file permissive=1
+01-01 00:04:12.972  1678  1678 I auditd  : type=1400 audit(0.0:1411): avc:  denied  { getattr } for  comm="find" path="/system/system_ext/bin/adb_root" dev="dm-2" ino=4750 scontext=u:r:toolbox:s0 tcontext=u:object_r:adbroot_exec:s0 tclass=file permissive=1
+01-01 00:04:12.972  1678  1678 I find    : type=1400 audit(0.0:1411): avc:  denied  { getattr } for  path="/system/system_ext/bin/adb_root" dev="dm-2" ino=4750 scontext=u:r:toolbox:s0 tcontext=u:object_r:adbroot_exec:s0 tclass=file permissive=1
+01-01 00:04:12.976  1678  1678 I auditd  : type=1400 audit(0.0:1412): avc:  denied  { getattr } for  comm="find" path="/system/system_ext/overlay" dev="dm-2" ino=7140 scontext=u:r:toolbox:s0 tcontext=u:object_r:vendor_overlay_file:s0 tclass=dir permissive=1
+01-01 00:04:12.976  1678  1678 I find    : type=1400 audit(0.0:1412): avc:  denied  { getattr } for  path="/system/system_ext/overlay" dev="dm-2" ino=7140 scontext=u:r:toolbox:s0 tcontext=u:object_r:vendor_overlay_file:s0 tclass=dir permissive=1
+01-01 00:04:12.976  1678  1678 I auditd  : type=1400 audit(0.0:1413): avc:  denied  { read } for  comm="find" name="overlay" dev="dm-2" ino=7140 scontext=u:r:toolbox:s0 tcontext=u:object_r:vendor_overlay_file:s0 tclass=dir permissive=1
+01-01 00:04:12.976  1678  1678 I find    : type=1400 audit(0.0:1413): avc:  denied  { read } for  name="overlay" dev="dm-2" ino=7140 scontext=u:r:toolbox:s0 tcontext=u:object_r:vendor_overlay_file:s0 tclass=dir permissive=1
+01-01 00:04:12.976  1678  1678 I auditd  : type=1400 audit(0.0:1414): avc:  denied  { open } for  comm="find" path="/system/system_ext/overlay" dev="dm-2" ino=7140 scontext=u:r:toolbox:s0 tcontext=u:object_r:vendor_overlay_file:s0 tclass=dir permissive=1
+01-01 00:04:12.976  1678  1678 I find    : type=1400 audit(0.0:1414): avc:  denied  { open } for  path="/system/system_ext/overlay" dev="dm-2" ino=7140 scontext=u:r:toolbox:s0 tcontext=u:object_r:vendor_overlay_file:s0 tclass=dir permissive=1
+01-01 00:04:12.976  1678  1678 I auditd  : type=1400 audit(0.0:1415): avc:  denied  { search } for  comm="find" name="overlay" dev="dm-2" ino=7140 scontext=u:r:toolbox:s0 tcontext=u:object_r:vendor_overlay_file:s0 tclass=dir permissive=1
+01-01 00:04:12.976  1678  1678 I find    : type=1400 audit(0.0:1415): avc:  denied  { search } for  name="overlay" dev="dm-2" ino=7140 scontext=u:r:toolbox:s0 tcontext=u:object_r:vendor_overlay_file:s0 tclass=dir permissive=1
+01-01 00:04:12.980  1678  1678 I auditd  : type=1400 audit(0.0:1416): avc:  denied  { getattr } for  comm="find" path="/system/lib/bootstrap" dev="dm-2" ino=2223 scontext=u:r:toolbox:s0 tcontext=u:object_r:system_bootstrap_lib_file:s0 tclass=dir permissive=1
+01-01 00:04:12.980  1678  1678 I find    : type=1400 audit(0.0:1416): avc:  denied  { getattr } for  path="/system/lib/bootstrap" dev="dm-2" ino=2223 scontext=u:r:toolbox:s0 tcontext=u:object_r:system_bootstrap_lib_file:s0 tclass=dir permissive=1
+01-01 00:04:12.980  1678  1678 I auditd  : type=1400 audit(0.0:1417): avc:  denied  { read } for  comm="find" name="bootstrap" dev="dm-2" ino=2223 scontext=u:r:toolbox:s0 tcontext=u:object_r:system_bootstrap_lib_file:s0 tclass=dir permissive=1
+01-01 00:04:12.980  1678  1678 I find    : type=1400 audit(0.0:1417): avc:  denied  { read } for  name="bootstrap" dev="dm-2" ino=2223 scontext=u:r:toolbox:s0 tcontext=u:object_r:system_bootstrap_lib_file:s0 tclass=dir permissive=1
+01-01 00:04:12.980  1678  1678 I auditd  : type=1400 audit(0.0:1418): avc:  denied  { open } for  comm="find" path="/system/lib/bootstrap" dev="dm-2" ino=2223 scontext=u:r:toolbox:s0 tcontext=u:object_r:system_bootstrap_lib_file:s0 tclass=dir permissive=1
+01-01 00:04:12.980  1678  1678 I find    : type=1400 audit(0.0:1418): avc:  denied  { open } for  path="/system/lib/bootstrap" dev="dm-2" ino=2223 scontext=u:r:toolbox:s0 tcontext=u:object_r:system_bootstrap_lib_file:s0 tclass=dir permissive=1
+01-01 00:04:12.980  1678  1678 I auditd  : type=1400 audit(0.0:1419): avc:  denied  { search } for  comm="find" name="bootstrap" dev="dm-2" ino=2223 scontext=u:r:toolbox:s0 tcontext=u:object_r:system_bootstrap_lib_file:s0 tclass=dir permissive=1
+01-01 00:04:12.980  1678  1678 I find    : type=1400 audit(0.0:1419): avc:  denied  { search } for  name="bootstrap" dev="dm-2" ino=2223 scontext=u:r:toolbox:s0 tcontext=u:object_r:system_bootstrap_lib_file:s0 tclass=dir permissive=1
+01-01 00:04:12.980  1678  1678 I auditd  : type=1400 audit(0.0:1420): avc:  denied  { getattr } for  comm="find" path="/system/lib/bootstrap/libdl_android.so" dev="dm-2" ino=2226 scontext=u:r:toolbox:s0 tcontext=u:object_r:system_bootstrap_lib_file:s0 tclass=file permissive=1
+01-01 00:04:12.980  1678  1678 I find    : type=1400 audit(0.0:1420): avc:  denied  { getattr } for  path="/system/lib/bootstrap/libdl_android.so" dev="dm-2" ino=2226 scontext=u:r:toolbox:s0 tcontext=u:object_r:system_bootstrap_lib_file:s0 tclass=file permissive=1
+01-01 00:04:13.008  1678  1678 I auditd  : type=1400 audit(0.0:1421): avc:  denied  { getattr } for  comm="find" path="/system/etc/selinux/mapping/30.0.cil" dev="dm-2" ino=1113 scontext=u:r:toolbox:s0 tcontext=u:object_r:sepolicy_file:s0 tclass=file permissive=1
+01-01 00:04:13.008  1678  1678 I find    : type=1400 audit(0.0:1421): avc:  denied  { getattr } for  path="/system/etc/selinux/mapping/30.0.cil" dev="dm-2" ino=1113 scontext=u:r:toolbox:s0 tcontext=u:object_r:sepolicy_file:s0 tclass=file permissive=1
+01-01 00:04:13.016  1678  1678 I auditd  : type=1400 audit(0.0:1422): avc:  denied  { getattr } for  comm="find" path="/system/etc/00-fix-metadata.sh" dev="dm-2" ino=727 scontext=u:r:toolbox:s0 tcontext=u:object_r:phhsu_exec:s0 tclass=file permissive=1
+01-01 00:04:13.016  1678  1678 I find    : type=1400 audit(0.0:1422): avc:  denied  { getattr } for  path="/system/etc/00-fix-metadata.sh" dev="dm-2" ino=727 scontext=u:r:toolbox:s0 tcontext=u:object_r:phhsu_exec:s0 tclass=file permissive=1
+01-01 00:04:13.016  1678  1678 I auditd  : type=1400 audit(0.0:1423): avc:  denied  { getattr } for  comm="find" path="/system/etc/font_fallback.xml" dev="dm-2" ino=777 scontext=u:r:toolbox:s0 tcontext=u:object_r:system_font_fallback_file:s0 tclass=file permissive=1
+01-01 00:04:13.016  1678  1678 I find    : type=1400 audit(0.0:1423): avc:  denied  { getattr } for  path="/system/etc/font_fallback.xml" dev="dm-2" ino=777 scontext=u:r:toolbox:s0 tcontext=u:object_r:system_font_fallback_file:s0 tclass=file permissive=1
+01-01 00:04:13.020  1678  1678 I auditd  : type=1400 audit(0.0:1424): avc:  denied  { getattr } for  comm="find" path="/system/etc/perfetto" dev="dm-2" ino=905 scontext=u:r:toolbox:s0 tcontext=u:object_r:system_perfetto_config_file:s0 tclass=dir permissive=1
+01-01 00:04:13.020  1678  1678 I find    : type=1400 audit(0.0:1424): avc:  denied  { getattr } for  path="/system/etc/perfetto" dev="dm-2" ino=905 scontext=u:r:toolbox:s0 tcontext=u:object_r:system_perfetto_config_file:s0 tclass=dir permissive=1
+01-01 00:04:13.020  1678  1678 I auditd  : type=1400 audit(0.0:1425): avc:  denied  { read } for  comm="find" name="perfetto" dev="dm-2" ino=905 scontext=u:r:toolbox:s0 tcontext=u:object_r:system_perfetto_config_file:s0 tclass=dir permissive=1
+01-01 00:04:13.020  1678  1678 I find    : type=1400 audit(0.0:1425): avc:  denied  { read } for  name="perfetto" dev="dm-2" ino=905 scontext=u:r:toolbox:s0 tcontext=u:object_r:system_perfetto_config_file:s0 tclass=dir permissive=1
+01-01 00:04:13.020  1678  1678 I auditd  : type=1400 audit(0.0:1426): avc:  denied  { open } for  comm="find" path="/system/etc/perfetto" dev="dm-2" ino=905 scontext=u:r:toolbox:s0 tcontext=u:object_r:system_perfetto_config_file:s0 tclass=dir permissive=1
+01-01 00:04:13.020  1678  1678 I find    : type=1400 audit(0.0:1426): avc:  denied  { open } for  path="/system/etc/perfetto" dev="dm-2" ino=905 scontext=u:r:toolbox:s0 tcontext=u:object_r:system_perfetto_config_file:s0 tclass=dir permissive=1
+01-01 00:04:13.020  1678  1678 I auditd  : type=1400 audit(0.0:1427): avc:  denied  { search } for  comm="find" name="perfetto" dev="dm-2" ino=905 scontext=u:r:toolbox:s0 tcontext=u:object_r:system_perfetto_config_file:s0 tclass=dir permissive=1
+01-01 00:04:13.020  1678  1678 I find    : type=1400 audit(0.0:1427): avc:  denied  { search } for  name="perfetto" dev="dm-2" ino=905 scontext=u:r:toolbox:s0 tcontext=u:object_r:system_perfetto_config_file:s0 tclass=dir permissive=1
+01-01 00:04:13.020  1678  1678 I auditd  : type=1400 audit(0.0:1428): avc:  denied  { getattr } for  comm="find" path="/system/etc/perfetto/persistent_cfg.pbtxt" dev="dm-2" ino=906 scontext=u:r:toolbox:s0 tcontext=u:object_r:system_perfetto_config_file:s0 tclass=file permissive=1
+01-01 00:04:13.020  1678  1678 I find    : type=1400 audit(0.0:1428): avc:  denied  { getattr } for  path="/system/etc/perfetto/persistent_cfg.pbtxt" dev="dm-2" ino=906 scontext=u:r:toolbox:s0 tcontext=u:object_r:system_perfetto_config_file:s0 tclass=file permissive=1
+01-01 00:04:13.024  1678  1678 I auditd  : type=1400 audit(0.0:1429): avc:  denied  { getattr } for  comm="find" path="/system/bin/aconfigd-system" dev="dm-2" ino=227 scontext=u:r:toolbox:s0 tcontext=u:object_r:aconfigd_exec:s0 tclass=file permissive=1
+01-01 00:04:13.024  1678  1678 I find    : type=1400 audit(0.0:1429): avc:  denied  { getattr } for  path="/system/bin/aconfigd-system" dev="dm-2" ino=227 scontext=u:r:toolbox:s0 tcontext=u:object_r:aconfigd_exec:s0 tclass=file permissive=1
+01-01 00:04:13.024  1678  1678 I auditd  : type=1400 audit(0.0:1430): avc:  denied  { getattr } for  comm="find" path="/system/bin/apexd" dev="dm-2" ino=233 scontext=u:r:toolbox:s0 tcontext=u:object_r:apexd_exec:s0 tclass=file permissive=1
+01-01 00:04:13.024  1678  1678 I find    : type=1400 audit(0.0:1430): avc:  denied  { getattr } for  path="/system/bin/apexd" dev="dm-2" ino=233 scontext=u:r:toolbox:s0 tcontext=u:object_r:apexd_exec:s0 tclass=file permissive=1
+01-01 00:04:13.024  1678  1678 I auditd  : type=1400 audit(0.0:1431): avc:  denied  { getattr } for  comm="find" path="/system/bin/app_process32" dev="dm-2" ino=236 scontext=u:r:toolbox:s0 tcontext=u:object_r:zygote_exec:s0 tclass=file permissive=1
+01-01 00:04:13.024  1678  1678 I find    : type=1400 audit(0.0:1431): avc:  denied  { getattr } for  path="/system/bin/app_process32" dev="dm-2" ino=236 scontext=u:r:toolbox:s0 tcontext=u:object_r:zygote_exec:s0 tclass=file permissive=1
+01-01 00:04:13.024  1678  1678 I auditd  : type=1400 audit(0.0:1432): avc:  denied  { getattr } for  comm="find" path="/system/bin/atrace" dev="dm-2" ino=242 scontext=u:r:toolbox:s0 tcontext=u:object_r:atrace_exec:s0 tclass=file permissive=1
+01-01 00:04:13.024  1678  1678 I find    : type=1400 audit(0.0:1432): avc:  denied  { getattr } for  path="/system/bin/atrace" dev="dm-2" ino=242 scontext=u:r:toolbox:s0 tcontext=u:object_r:atrace_exec:s0 tclass=file permissive=1
+01-01 00:04:13.024  1678  1678 I auditd  : type=1400 audit(0.0:1433): avc:  denied  { getattr } for  comm="find" path="/system/bin/audioserver" dev="dm-2" ino=243 scontext=u:r:toolbox:s0 tcontext=u:object_r:audioserver_exec:s0 tclass=file permissive=1
+01-01 00:04:13.024  1678  1678 I find    : type=1400 audit(0.0:1433): avc:  denied  { getattr } for  path="/system/bin/audioserver" dev="dm-2" ino=243 scontext=u:r:toolbox:s0 tcontext=u:object_r:audioserver_exec:s0 tclass=file permissive=1
+01-01 00:04:13.024  1678  1678 I auditd  : type=1400 audit(0.0:1434): avc:  denied  { getattr } for  comm="find" path="/system/bin/auditctl" dev="dm-2" ino=244 scontext=u:r:toolbox:s0 tcontext=u:object_r:auditctl_exec:s0 tclass=file permissive=1
+01-01 00:04:13.024  1678  1678 I find    : type=1400 audit(0.0:1434): avc:  denied  { getattr } for  path="/system/bin/auditctl" dev="dm-2" ino=244 scontext=u:r:toolbox:s0 tcontext=u:object_r:auditctl_exec:s0 tclass=file permissive=1
+01-01 00:04:13.024  1678  1678 I auditd  : type=1400 audit(0.0:1435): avc:  denied  { getattr } for  comm="find" path="/system/bin/backuptool_ab.functions" dev="dm-2" ino=247 scontext=u:r:toolbox:s0 tcontext=u:object_r:postinstall_exec:s0 tclass=file permissive=1
+01-01 00:04:13.024  1678  1678 I find    : type=1400 audit(0.0:1435): avc:  denied  { getattr } for  path="/system/bin/backuptool_ab.functions" dev="dm-2" ino=247 scontext=u:r:toolbox:s0 tcontext=u:object_r:postinstall_exec:s0 tclass=file permissive=1
+01-01 00:04:13.024  1678  1678 I auditd  : type=1400 audit(0.0:1436): avc:  denied  { getattr } for  comm="find" path="/system/bin/bcc" dev="dm-2" ino=253 scontext=u:r:toolbox:s0 tcontext=u:object_r:rs_exec:s0 tclass=file permissive=1
+01-01 00:04:13.024  1678  1678 I find    : type=1400 audit(0.0:1436): avc:  denied  { getattr } for  path="/system/bin/bcc" dev="dm-2" ino=253 scontext=u:r:toolbox:s0 tcontext=u:object_r:rs_exec:s0 tclass=file permissive=1
+01-01 00:04:13.024  1678  1678 I auditd  : type=1400 audit(0.0:1437): avc:  denied  { getattr } for  comm="find" path="/system/bin/blank_screen" dev="dm-2" ino=254 scontext=u:r:toolbox:s0 tcontext=u:object_r:blank_screen_exec:s0 tclass=file permissive=1
+01-01 00:04:13.024  1678  1678 I find    : type=1400 audit(0.0:1437): avc:  denied  { getattr } for  path="/system/bin/blank_screen" dev="dm-2" ino=254 scontext=u:r:toolbox:s0 tcontext=u:object_r:blank_screen_exec:s0 tclass=file permissive=1
+01-01 00:04:13.024  1678  1678 I auditd  : type=1400 audit(0.0:1438): avc:  denied  { getattr } for  comm="find" path="/system/bin/blkid" dev="dm-2" ino=256 scontext=u:r:toolbox:s0 tcontext=u:object_r:blkid_exec:s0 tclass=file permissive=1
+01-01 00:04:13.024  1678  1678 I find    : type=1400 audit(0.0:1438): avc:  denied  { getattr } for  path="/system/bin/blkid" dev="dm-2" ino=256 scontext=u:r:toolbox:s0 tcontext=u:object_r:blkid_exec:s0 tclass=file permissive=1
+01-01 00:04:13.024  1678  1678 I auditd  : type=1400 audit(0.0:1439): avc:  
