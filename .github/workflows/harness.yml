@@ -52,6 +52,9 @@ on:
         type: choice
         options: ["enforcing", "permissive"]
         default: "enforcing"
+      base_boot_seconds:
+        description: "how long the base VM gets to reach boot_completed (empty = 600). A TCG boot of this VM takes 8-10 minutes of host time; 900 is a realistic floor for a full pass."
+        default: "900"
       firmware_pin:
         description: "pin the aarch64 UEFI firmware package to this version (e.g. 2024.02-2ubuntu0.10); empty = distro default"
         default: ""
@@ -86,6 +89,7 @@ jobs:
           ROM_WORK: /mnt/romtest
           INSECURE_ADB: ${{ inputs.insecure_adb }}
           SELINUX_MODE: ${{ inputs.selinux }}
+          STAGE_BASE_BOOT: ${{ inputs.base_boot_seconds }}
           CMDS_FILE: ${{ inputs.cmds_path }}
         run: ./scripts/strip.sh
 
@@ -228,6 +232,7 @@ jobs:
           ROM_WORK: /mnt/romtest
           INSECURE_ADB: ${{ inputs.insecure_adb }}
           SELINUX_MODE: ${{ inputs.selinux }}
+          STAGE_BASE_BOOT: ${{ inputs.base_boot_seconds }}
           CMDS_FILE: ${{ inputs.cmds_path }}
           MARKER_PATH: ${{ inputs.marker_path }}
           QEMU_MACHINE: ${{ inputs.qemu_machine }}
