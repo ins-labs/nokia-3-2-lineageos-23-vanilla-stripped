@@ -17,11 +17,11 @@ milestone() { # outdir name [detail]
   printf '%s\n' "$line" | tee -a "$out/milestones.txt" >&2
 }
 
-STAGE_BASE_BOOT="${STAGE_BASE_BOOT:-3600}"      # base VM to sys.boot_completed
+STAGE_BASE_BOOT="${STAGE_BASE_BOOT:-1200}"      # base VM to sys.boot_completed (proven: 483-524s)
 STAGE_FASTBOOT="${STAGE_FASTBOOT:-1200}"        # adb reboot fastboot -> fastbootd answering
 STAGE_WIPE="${STAGE_WIPE:-900}"                 # erase userdata + delete logical partitions
 STAGE_FLASH="${STAGE_FLASH:-2400}"              # fastboot flash system
-STAGE_IMAGE_BOOT="${STAGE_IMAGE_BOOT:-3600}"    # flashed image to sys.boot_completed
+STAGE_IMAGE_BOOT="${STAGE_IMAGE_BOOT:-1800}"    # flashed image to sys.boot_completed (half the proven base, 30 min ceiling)
 STAGE_TESTS="${STAGE_TESTS:-2400}"              # the test suite
 
 verify_file() { # path size sha256
