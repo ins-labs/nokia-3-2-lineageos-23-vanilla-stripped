@@ -58,6 +58,13 @@ EMU_PID=$!
 echo "$EMU_PID" > "$OUT/emulator.pid"
 
 adb start-server >/dev/null 2>&1 || true
+
+# The screen a human can open and drive, and a watcher that keeps looking.
+nohup python3 ./screen-server.py 8099 > "$OUT/screen-server.log" 2>&1 &
+echo $! > "$OUT/screen-server.pid"
+./screen-expose.sh "$OUT" avd 8099 "AVD x86_64 (Android Emulator, KVM)" || true
+nohup ./watch-device.sh "$OUT" "" 10 > "$OUT/watch.log" 2>&1 &
+echo $! > "$OUT/watch.pid"
 deadline=$(( $(date +%s) + 420 ))
 booted=0
 while [ "$(date +%s)" -lt "$deadline" ]; do
@@ -78,5 +85,6 @@ else
 fi
 
 ./probe-capabilities.sh "$OUT" || true
+touch "$OUT/live-state/stop-watch" 2>/dev/null || true
 kill "$EMU_PID" 2>/dev/null || true
 milestone "$OUT" lane-done "avd"

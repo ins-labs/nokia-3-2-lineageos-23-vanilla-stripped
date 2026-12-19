@@ -112,6 +112,18 @@ if [ "${FSTAB_MODE:-patch}" = patch ] && [ "$MODE" != probe ]; then
   milestone "$OUT" vendor-fstab-adb-attempt-done
 fi
 
+# A human has to be able to open the running ROM's screen and drive it, and the automated
+# side has to keep looking at it rather than check once. Both start here, as soon as the base
+# VM is up: a browser screen with tap/swipe/keys through adb, published on a public
+# cloudflared quick tunnel, and a watcher that keeps taking frames and logging state.
+if [ "${SCREEN:-on}" = on ]; then
+  nohup python3 ./screen-server.py 8099 "$ADB_SERIAL" > "$OUT/screen-server.log" 2>&1 &
+  echo $! > "$OUT/screen-server.pid"
+  ./screen-expose.sh "$OUT" "$VARIANT" 8099 "$VARIANT QEMU guest ($ADB_SERIAL)" || true
+  nohup ./watch-device.sh "$OUT" "$ADB_SERIAL" 10 > "$OUT/watch.log" 2>&1 &
+  echo $! > "$OUT/watch.pid"
+fi
+
 # Lane: the stock VM itself, with nothing flashed. Same harness, same milestones, same live
 # log, but the device under test is the VM's own LineageOS build rather than our image. If
 # this lane passes and the flashed pass fails, the fault is in the image or the flash, not in

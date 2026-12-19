@@ -62,6 +62,11 @@ milestone "$OUT" cf-start
 as_user "cvd start --num_instances=1" > "$OUT/cf-start.log" 2>&1 \
   || { milestone "$OUT" cf-start-failed "$(tail -3 "$OUT/cf-start.log" | tr '\n' ' ' | cut -c1-200)"; exit 1; }
 
+# Cuttlefish's own interactive views first: the WebRTC control panel on 8443 and VNC on 6444.
+mkdir -p "$OUT/live-state"
+./screen-expose.sh "$OUT" cuttlefish 8443 "Cuttlefish WebRTC control panel (native)" || true
+./screen-expose.sh "$OUT" cuttlefish-vnc 6444 "Cuttlefish VNC (native)" || true
+
 # Cuttlefish exposes adb on 127.0.0.1:6520 for instance 1.
 booted=0
 deadline=$(( $(date +%s) + 600 ))
@@ -74,7 +79,13 @@ while [ "$(date +%s)" -lt "$deadline" ]; do
 done
 if [ "$booted" = 1 ]; then
   milestone "$OUT" cf-boot_completed "$(( $(date +%s) - boot_start ))s"
+  nohup python3 ./screen-server.py 8099 127.0.0.1:6520 > "$OUT/screen-server.log" 2>&1 &
+  echo $! > "$OUT/screen-server.pid"
+  ./screen-expose.sh "$OUT" cuttlefish-adb 8099 "Cuttlefish screen via adb (tap/swipe/keys)" || true
+  nohup ./watch-device.sh "$OUT" 127.0.0.1:6520 10 > "$OUT/watch.log" 2>&1 &
+  echo $! > "$OUT/watch.pid"
   ./probe-capabilities.sh "$OUT" 127.0.0.1:6520 || true
+  touch "$OUT/live-state/stop-watch" 2>/dev/null || true
 else
   milestone "$OUT" cf-boot-timeout "$(( $(date +%s) - boot_start ))s"
 fi
