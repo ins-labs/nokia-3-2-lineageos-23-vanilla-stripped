@@ -2365,3 +2365,36 @@ console:/ $ [    9.461314][    T1] init: processing action (init) from (/system/
 [  276.806248][    T1] init: ... started service 'idmap2d' has pid 1446
 [  276.823081][    T1] init: Control message: Processed ctl.start for 'idmap2d' from pid: 749 (system_server)
 [  279.621223][  T234] servicemanager: Caller(pid=749,uid=1000,sid=u:r:system_server:s0) Could not find android.hardware.input.processor.IInputProcessor/default in the VINTF manifest. No alternative instances declared in VINTF.
+[  282.354530][  T234] servicemanager: Caller(pid=749,uid=1000,sid=u:r:system_server:s0) Found android.hardware.graphics.allocator.IAllocator/default in device VINTF manifest.
+[  282.430603][  T234] servicemanager: Caller(pid=749,uid=1000,sid=u:r:system_server:s0) Found android.hardware.graphics.allocator.IAllocator/default in device VINTF manifest.
+[  282.474820][  T234] servicemanager: Caller(pid=749,uid=1000,sid=u:r:system_server:s0) Found mapper/minigbm_upstream in device VINTF manifest.
+[  287.610569][    T1] init: Sending SIGKILL to service 'idmap2d' (pid 1446) process group...
+[  287.647624][    T1] libprocessgroup: Removed cgroup /sys/fs/cgroup/system/uid_1000/pid_1446
+[  287.666902][    T1] init: Control message: Processed ctl.stop for 'idmap2d' from pid: 749 (system_server)
+[  287.682658][    T1] init: Service 'idmap2d' (pid 1446) received SIGKILL
+[  287.695433][    T1] init: Sending SIGKILL to service 'idmap2d' (pid 1446) process group...
+[  287.707775][    T1] libprocessgroup: Failed to write 1 to /sys/fs/cgroup/system/uid_1000/pid_1446/cgroup.kill: No such file or directory
+[  287.721049][    T1] libprocessgroup: Failed to open /sys/fs/cgroup/system/uid_1000/pid_1446/cgroup.procs: No such file or directory
+[  294.155684][  T245] type=1400 audit(1797722176.884:86): avc:  denied  { getopt } for  comm="server_socket" laddr=::ffff:10.0.2.15 lport=5555 faddr=::ffff:10.0.2.2 fport=56065 scontext=u:r:su:s0 tcontext=u:r:su:s0 tclass=tcp_socket permissive=1
+[  294.214520][  T245] type=1400 audit(1797722176.888:87): avc:  denied  { write } for  comm="server_socket" name="fwmarkd" dev="tmpfs" ino=944 scontext=u:r:su:s0 tcontext=u:object_r:fwmarkd_socket:s0 tclass=sock_file permissive=1
+[  294.304696][  T245] type=1400 audit(1797722176.920:88): avc:  denied  { connectto } for  comm="server_socket" path="/dev/socket/fwmarkd" scontext=u:r:su:s0 tcontext=u:r:netd:s0 tclass=unix_stream_socket permissive=1
+[  294.326581][  T245] logd: HexToBytes: Invalid size: 21
+[  294.338631][  T245] type=1400 audit(1797722176.920:89): avc:  denied  { use } for  comm="binder:515_2" path="socket:[8463]" dev="sockfs" ino=8463 scontext=u:r:netd:s0 tcontext=u:r:su:s0 tclass=fd permissive=1
+[  294.355948][  T245] logd: HexToBytes: Invalid size: 15
+[  294.370674][  T245] type=1400 audit(1797722176.920:90): avc:  denied  { read write } for  comm="binder:515_2" path="socket:[8463]" dev="sockfs" ino=8463 scontext=u:r:netd:s0 tcontext=u:r:su:s0 tclass=tcp_socket permissive=1
+[  294.420185][  T245] logd: HexToBytes: Invalid size: 15
+[  294.433962][  T245] type=1400 audit(1797722176.920:91): avc:  denied  { getopt } for  comm="binder:515_2" laddr=::ffff:10.0.2.15 lport=5555 faddr=::ffff:10.0.2.2 fport=56065 scontext=u:r:netd:s0 tcontext=u:r:su:s0 tclass=tcp_socket permissive=1
+[  294.461343][  T245] type=1400 audit(1797722176.920:92): avc:  denied  { setopt } for  comm="binder:515_2" laddr=::ffff:10.0.2.15 lport=5555 faddr=::ffff:10.0.2.2 fport=56065 scontext=u:r:netd:s0 tcontext=u:r:su:s0 tclass=tcp_socket permissive=1
+[  294.484032][  T245] type=1400 audit(1797722176.924:93): avc:  denied  { setopt } for  comm="server_socket" laddr=::ffff:10.0.2.15 lport=5555 faddr=::ffff:10.0.2.2 fport=56065 scontext=u:r:su:s0 tcontext=u:r:su:s0 tclass=tcp_socket permissive=1
+[  294.505103][  T245] type=1400 audit(1797722176.928:94): avc:  denied  { accept } for  comm="server_socket" lport=5555 scontext=u:r:su:s0 tcontext=u:r:su:s0 tclass=tcp_socket permissive=1
+[  294.519807][  T245] type=1400 audit(1797722176.944:95): avc:  denied  { read } for  comm="adbd" path="socket:[8463]" dev="sockfs" ino=8463 scontext=u:r:su:s0 tcontext=u:r:su:s0 tclass=tcp_socket permissive=1
+[  294.544943][  T245] logd: HexToBytes: Invalid size: 15
+[  294.558267][  T245] type=1400 audit(1797722176.948:96): avc:  denied  { read } for  comm="adbd" name="u:object_r:persist_debug_prop:s0" dev="tmpfs" ino=291 scontext=u:r:su:s0 tcontext=u:object_r:persist_debug_prop:s0 tclass=file permissive=1
+[  294.584833][  T245] type=1400 audit(1797722176.952:97): avc:  denied  { open } for  comm="adbd" path="/dev/__properties__/u:object_r:persist_debug_prop:s0" dev="tmpfs" ino=291 scontext=u:r:su:s0 tcontext=u:object_r:persist_debug_prop:s0 tclass=file permissive=1
+[  294.610734][  T245] logd: HexToBytes: Invalid characters: ", /
+[  294.625416][  T245] type=1400 audit(1797722176.952:98): avc:  denied  { getattr } for  comm="adbd" path="/dev/__properties__/u:object_r:persist_debug_prop:s0" dev="tmpfs" ino=291 scontext=u:r:su:s0 tcontext=u:object_r:persist_debug_prop:s0 tclass=file permissive=1
+[  294.672349][  T245] logd: HexToBytes: Invalid characters: ", /
+[  294.695810][  T245] type=1400 audit(1797722176.952:99): avc:  denied  { map } for  comm="adbd" path="/dev/__properties__/u:object_r:persist_debug_prop:s0" dev="tmpfs" ino=291 scontext=u:r:su:s0 tcontext=u:object_r:persist_debug_prop:s0 tclass=file permissive=1
+[  294.728651][  T245] logd: HexToBytes: Invalid characters: ", /
+[  294.744909][  T245] type=1400 audit(1797722177.040:100): avc:  denied  { write } for  comm="adbd" path="socket:[8463]" dev="sockfs" ino=8463 scontext=u:r:su:s0 tcontext=u:r:su:s0 tclass=tcp_socket permissive=1
+[  294.774051][  T245] logd: HexToBytes: Invalid size: 15
