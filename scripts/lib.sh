@@ -28,13 +28,9 @@ STAGE_TESTS="${STAGE_TESTS:-2400}"              # the test suite
 # dex2oat on an emulated core legitimately takes longer. Say which one this was, from the
 # evidence the guest left behind, and write it where the job can quote it.
 classify_image_boot() { # outdir
-  local out=$1 serial="$1/serial.log" last age restarts apex lines verdict
+  local out=$1 serial="$1/serial.log" last restarts apex lines verdict
   lines=$(wc -l < "$serial" 2>/dev/null || echo 0)
   last=$(grep -ao '^\[ *[0-9]*\.[0-9]*\]' "$serial" 2>/dev/null | tail -1 | tr -dc '0-9.')
-  age="unknown"
-  if [ -n "$last" ]; then
-    age=$(( $(date +%s) - $(date -u +%s) ))   # guest clock, not wall clock: keep it simple below
-  fi
   restarts=$(grep -ac "onrestart" "$serial" 2>/dev/null || echo 0)
   apex=$(grep -acE "apexd: (Processing|Decompressing)" "$serial" 2>/dev/null || echo 0)
   if [ "${restarts:-0}" -gt 0 ]; then
