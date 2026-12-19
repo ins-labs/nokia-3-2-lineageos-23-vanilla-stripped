@@ -72,13 +72,16 @@ fi
 
 # Cuttlefish refuses to create a device on a host it has not configured: "Host
 # configuration requirements not met. Run `cvd setup`". Do that first, and record what it did.
+# cvd checks the calling process's own groups, and usermod only affects a new login session,
+# so both setup and create run through a fresh login shell for this user.
+as_user() { sudo su - "$USER" -c "cd '$WORK' && $*"; }
 milestone "$OUT" cf-setup
-cvd setup > "$OUT/cf-setup.log" 2>&1 || log "cvd setup returned non-zero; continuing to see what create says"
+as_user "cvd setup" > "$OUT/cf-setup.log" 2>&1 || log "cvd setup returned non-zero; continuing to see what create says"
 milestone "$OUT" cf-setup-done "$(tail -2 "$OUT/cf-setup.log" 2>/dev/null | tr '\n' ' ' | cut -c1-160)"
 
 boot_start=$(date +%s)
 milestone "$OUT" cf-create
-nohup cvd create --host_path="$WORK/cf" --product_path="$WORK/cf" >> "$OUT/cf-start.log" 2>&1 &
+nohup sudo su - "$USER" -c "cd '$WORK' && cvd create --host_path='$WORK/cf' --product_path='$WORK/cf'" >> "$OUT/cf-start.log" 2>&1 &
 CF_PID=$!
 echo "$CF_PID" > "$OUT/cvd.pid"
 nohup ./fail-fast.sh "$OUT" "$OUT/cf-start.log" "$$" > "$OUT/fail-fast.log" 2>&1 &
