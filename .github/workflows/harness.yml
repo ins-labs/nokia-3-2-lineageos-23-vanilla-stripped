@@ -99,6 +99,9 @@ jobs:
     needs: [strip, plan]
     if: inputs.stage != 'strip'
     runs-on: ${{ inputs.runs_on }}
+    permissions:
+      contents: write   # push the live log to the run-logs branch
+      checks: write     # keep a check run carrying the guest console tail
     timeout-minutes: 360
     strategy:
       fail-fast: false
@@ -151,6 +154,17 @@ jobs:
           fi
           df -h "$ROM_WORK"
 
+      - name: Start the live log publisher
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -euo pipefail
+          chmod +x scripts/live-log.sh
+          nohup ./scripts/live-log.sh "/mnt/romtest/out-${{ matrix.variant }}" "${{ matrix.variant }}" \
+            > /mnt/romtest/live-log.out 2>&1 &
+          sleep 3
+          cat /mnt/romtest/live-log.out || true
+
       - name: Run the pass
         env:
           ROM_WORK: /mnt/romtest
@@ -163,6 +177,13 @@ jobs:
           set -euo pipefail
           if [ "${{ matrix.variant }}" = control ]; then IMG=/mnt/romtest/base.img; else IMG=/mnt/romtest/stripped.img; fi
           ./scripts/run-pass.sh "${{ matrix.variant }}" "$IMG" "${{ inputs.stage == 'probe' && 'probe' || 'full' }}"
+
+      - name: Stop the live log publisher
+        if: always()
+        run: |
+          touch "/mnt/romtest/out-${{ matrix.variant }}/live-state/stop" || true
+          sleep 2
+          cat /mnt/romtest/live-log.out 2>/dev/null | tail -5 || true
 
       - uses: actions/upload-artifact@v4
         if: always()
