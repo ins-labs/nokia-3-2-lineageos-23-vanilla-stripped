@@ -10,6 +10,11 @@ run-name: "harness ${{ inputs.variant_label }} (${{ inputs.stage }}, data=${{ in
 on:
   workflow_dispatch:
     inputs:
+      shim:
+        description: "on = bind-mount the statsd APEX's libstatspull.so where a /system/bin binary looks (diagnostic only, the image is untouched); off = no shim"
+        type: choice
+        options: ["off", "on"]
+        default: "off"
       variant_label:
         description: "short name for this run, shown in the run title and the live log"
         default: "base"
@@ -254,6 +259,7 @@ jobs:
           QEMU_MEM: ${{ inputs.qemu_mem }}
           USERDATA_MODE: ${{ inputs.userdata_mode }}
           FSTAB_MODE: ${{ inputs.fstab_mode }}
+          SHIM: ${{ inputs.shim }}
         run: |
           set -euo pipefail
           if [ "${{ matrix.variant }}" = control ]; then IMG=/mnt/romtest/base.img; else IMG=/mnt/romtest/stripped.img; fi

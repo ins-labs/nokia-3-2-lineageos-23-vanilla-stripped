@@ -42,3 +42,30 @@ service odsign-probe /system/bin/odsign
 
 on post-fs-data
     start odsign-probe
+
+# The same binary again with the linker's own search log on stderr, which stdio_to_kmsg puts
+# on the kernel console. LD_DEBUG is what names the paths the linker tried.
+service odsign-probe-debug /system/bin/odsign
+    user root
+    group root system
+    oneshot
+    disabled
+    stdio_to_kmsg
+    setenv LD_DEBUG libs
+
+on post-fs-data
+    start odsign-probe-debug
+
+# Reachability test, not an image patch: if libstatspull.so is present in the statsd APEX but
+# unreachable from a /system/bin binary, bind-mounting it where the system namespace looks
+# makes odsign link - and tells us whether the linker failure is the only fault in front of
+# zygote. It does nothing unless /vendor/etc/harness-shim.on exists, so only the lane that
+# asks for it is affected, and the image under test is never modified.
+service harness-shim /system/bin/sh /vendor/etc/harness-shim.sh
+    class core
+    user root
+    group root system
+    oneshot
+
+on post-fs
+    start harness-shim

@@ -44,6 +44,11 @@ dump() { # label
   echo "--- activated packages (/data/apex/active)"
   ls -l /data/apex/active 2>&1 | head -80
   echo "--- apexd status"; echo "apexd.status=$(getprop apexd.status)"; echo "apex.all_ready=$(getprop apex.all_ready)"
+  echo "--- statsd APEX ld.config"
+  ls -l /apex/com.android.os.statsd/etc/ld.config.txt 2>&1
+  cat /apex/com.android.os.statsd/etc/ld.config.txt 2>&1 | head -60
+  echo "--- ldd /system/bin/odsign"
+  ldd /system/bin/odsign 2>&1 | head -40
   echo "--- ld.config for /system/bin"
   ls -l /system/etc/ld.config*.txt 2>&1
   for f in /system/etc/ld.config*.txt; do

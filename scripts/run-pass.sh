@@ -140,7 +140,12 @@ if [ "${FSTAB_MODE:-patch}" = patch ] && [ "$MODE" != probe ]; then
       milestone "$OUT" harness-push-failed "$f: $(tail -2 "$OUT/harness-push.log" 2>/dev/null | tr '\n' ' ' | cut -c1-200)"
     fi
   done
-  adb_ shell 'chmod 0644 /vendor/etc/init/zz-harness-serial.rc 2>/dev/null; chmod 0755 /vendor/etc/harness-evidence.sh /vendor/etc/harness-console.sh 2>/dev/null; ls -l /vendor/etc/init/zz-harness-serial.rc /vendor/etc/harness-*.sh' \
+  if [ "${SHIM:-off}" = on ]; then
+    adb_ push ./harness-vendor/harness-shim.sh /vendor/etc/ >>"$OUT/harness-push.log" 2>&1 || log "warning: could not push harness-shim.sh"
+    adb_ shell 'chmod 0755 /vendor/etc/harness-shim.sh; echo on > /vendor/etc/harness-shim.on' >>"$OUT/harness-push.log" 2>&1 || true
+    milestone "$OUT" harness-shim-enabled "bind-mount test of the statsd APEX lib"
+  fi
+  adb_ shell 'chmod 0644 /vendor/etc/init/zz-harness-serial.rc 2>/dev/null; chmod 0755 /vendor/etc/harness-evidence.sh /vendor/etc/harness-console.sh 2>/dev/null; ls -l /vendor/etc/init/zz-harness-serial.rc /vendor/etc/harness-*.sh /vendor/etc/harness-shim.on 2>/dev/null' \
     | tr -d '\r' > "$OUT/harness-injected.txt" 2>/dev/null || true
   milestone "$OUT" harness-injected "$(tr '\n' '|' < "$OUT/harness-injected.txt" | tr -s ' ' | cut -c1-400)"
   sync || true
