@@ -32,6 +32,13 @@ dump() { # label
   echo "--- odsign.info"; cat /data/misc/odsign/odsign.info 2>&1 | head -20
   # odsign's own words, without logcat in the way: init only records "exited with status 1",
   # so run the binary the same way init does and keep its stderr.
+  # Is the library anywhere in the image, or genuinely absent? And what did the linker
+  # namespace actually look like when odsign tried to link?
+  echo "--- libstatspull"
+  ls -l /apex/com.android.os.statsd/lib64/libstatspull.so /system/lib64/libstatspull.so 2>&1
+  ls -l /apex/com.android.os.statsd/lib64 2>&1 | head -25
+  echo "--- odsign binary"; ls -l /system/bin/odsign 2>&1
+  echo "--- apex mounts"; ls /apex 2>&1 | head -60; echo "ro.apex.updatable=$(getprop ro.apex.updatable)"
   echo "--- odsign by hand (verify)"
   /apex/com.android.art/bin/odsign --verify-only 2>&1 | head -30; echo "rc=$?"
   echo "--- odsign by hand (sign)"

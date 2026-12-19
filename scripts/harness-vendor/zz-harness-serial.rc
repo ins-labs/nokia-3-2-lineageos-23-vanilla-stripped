@@ -28,3 +28,17 @@ on late-init
 on post-fs
     start harness-evidence
     start harness-console
+
+# odsign's own stderr, with init running it in its own domain and stdio on the kernel log -
+# no shell wrapper, no /data write, no logd socket. The real binary in this image is
+# /system/bin/odsign (the ART APEX path does not exist here), and a shell-run copy only ever
+# says "inaccessible or not found" because of the mount namespace.
+service odsign-probe /system/bin/odsign
+    user root
+    group root system
+    oneshot
+    disabled
+    stdio_to_kmsg
+
+on post-fs-data
+    start odsign-probe
