@@ -46,6 +46,7 @@ mkdir -p "$STATE" "$OUT"
 CHECK_ID=""
 OFFSET=0
 PUSH_OK=0
+PUSHES=0
 LAST_VERIFIED=0
 LAST_PUSH_TRY=0
 BACKOFF=0
@@ -53,11 +54,11 @@ BACKOFF=0
 api() { # method path [body]
   local method=$1 path=$2 body=${3:-}
   if [ -n "$body" ]; then
-    curl -sS -X "$method" \
+    curl -sS -m 15 -X "$method" \
       -H "Authorization: Bearer $TOKEN" -H "Accept: application/vnd.github+json" \
       -H "X-GitHub-Api-Version: 2022-11-28" -d "$body" "$API$path"
   else
-    curl -sS -X "$method" \
+    curl -sS -m 15 -X "$method" \
       -H "Authorization: Bearer $TOKEN" -H "Accept: application/vnd.github+json" \
       -H "X-GitHub-Api-Version: 2022-11-28" "$API$path"
   fi
@@ -65,6 +66,8 @@ api() { # method path [body]
 
 # A failure has to be visible where a person is looking: the job log, the run summary, and the
 # console file itself (marked as written by the host, so the guest evidence stays honest).
+dbg() { echo "$(date -u +%H:%M:%SZ) $*" >> "$OUT/live-log-debug.log"; }
+
 livelog_fail() {
   local reason=$1
   echo "HARNESS-LIVELOG-FAILED $RUNID $reason"
@@ -178,7 +181,7 @@ push_branch() {
   # Explicit refspec: a bare `push origin run-logs/<id>` depends on resolving a local ref by
   # that name and silently did nothing in the first per-run attempt, leaving no branch at all.
   local err
-  if ! err=$(git -C "$DIR" push -q origin "HEAD:refs/heads/$RUNBRANCH" 2>&1); then
+  if ! err=$(timeout 45 git -C "$DIR" push -q origin "HEAD:refs/heads/$RUNBRANCH" 2>&1); then
     livelog_fail "push to $RUNBRANCH failed: $(echo "$err" | tail -1)"
     return 1
   fi
@@ -190,11 +193,11 @@ push_branch() {
 verify_branch() {
   local local_bytes remote_bytes
   local_bytes=$(wc -c < "$DIR/$LOGFILE_REL" 2>/dev/null || echo 0)
-  if ! git -C "$DIR" fetch -q origin "+refs/heads/$RUNBRANCH:refs/remotes/origin/$RUNBRANCH" 2>/dev/null; then
+  if ! timeout 30 git -C "$DIR" fetch -q origin "+refs/heads/$RUNBRANCH:refs/remotes/origin/$RUNBRANCH" 2>/dev/null; then
     livelog_fail "branch $RUNBRANCH not fetchable after push"
     return 1
   fi
-  remote_bytes=$(git -C "$DIR" show "origin/$RUNBRANCH:$LOGFILE_REL" 2>/dev/null | wc -c)
+  remote_bytes=$(timeout 30 git -C "$DIR" show "origin/$RUNBRANCH:$LOGFILE_REL" 2>/dev/null | wc -c)
   if [ "${remote_bytes:-0}" -lt "$local_bytes" ]; then
     livelog_fail "branch $RUNBRANCH has $remote_bytes bytes, expected $local_bytes"
     return 1
@@ -231,10 +234,16 @@ while [ ! -f "$STATE/stop" ]; do
       LAST_PUSH_TRY=$now
       if push_branch; then
         BACKOFF=0
-        verify_branch || BACKOFF=$((BACKOFF + 15))
+        PUSHES=$((PUSHES + 1))
+        dbg "pushed #$PUSHES, $(wc -c < "$DIR/$LOGFILE_REL") bytes"
+        # Verify every third push: a fetch that hangs must not be able to stop the stream.
+        if [ $((PUSHES % 3)) -eq 0 ]; then
+          verify_branch || BACKOFF=$((BACKOFF + 15))
+        fi
       else
         BACKOFF=$((BACKOFF + 15))
         [ "$BACKOFF" -gt 60 ] && BACKOFF=60
+        dbg "push failed, backoff $BACKOFF"
       fi
     fi
   fi
