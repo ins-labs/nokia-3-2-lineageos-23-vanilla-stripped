@@ -76,6 +76,17 @@ dump() { # label
   echo "--- init root statsd lib"; ls -l /proc/1/root/apex/com.android.os.statsd/lib64/libstatspull.so 2>&1
   echo "--- apex-info-list count"; grep -c '<apex ' /apex/apex-info-list.xml 2>&1; grep -o 'name="[^"]*"' /apex/apex-info-list.xml 2>&1 | head -60
   echo "--- linkerconfig"; ls -l /linkerconfig/ld.config.txt 2>&1; grep -n -i -A6 'statsd' /linkerconfig/ld.config.txt 2>&1 | head -30
+  # Which paths the linker will actually search, and whether the statsd APEX is among them.
+  echo "--- ld.config.txt paths"; grep -c '/apex/' /linkerconfig/ld.config.txt 2>&1
+  grep -n 'namespace.default.search.paths' /linkerconfig/ld.config.txt 2>&1 | head -6
+  grep -n 'namespace.default.permitted.paths' /linkerconfig/ld.config.txt 2>&1 | head -4
+  grep -o '/apex/[a-zA-Z0-9._]*/lib64' /linkerconfig/ld.config.txt 2>&1 | sort -u | head -20
+  echo "statsd-mentions=$(grep -c 'com.android.os.statsd' /linkerconfig/ld.config.txt 2>&1)"
+  echo "--- apexd.status transitions as init logged them"
+  dmesg 2>&1 | grep -a 'property:apexd\.status' | head -10
+  logcat -d -b all -v threadtime 2>&1 | grep -a 'property:apexd\.status' | head -10
+  echo "--- zygote triggers as init logged them"
+  logcat -d -b all -v threadtime 2>&1 | grep -aE 'processing action \(property:apexd\.status|Starting service .zygote' | head -10
   echo "--- odsign by hand (verify)"
   /apex/com.android.art/bin/odsign --verify-only 2>&1 | head -30; echo "rc=$?"
   echo "--- odsign by hand (sign)"
