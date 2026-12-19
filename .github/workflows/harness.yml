@@ -287,6 +287,12 @@ jobs:
           cat /mnt/romtest/live-log.out 2>/dev/null | tail -5 || true
           # The live channel is only worth having if its failure is loud: surface it here too.
           grep -h 'HARNESS-LIVELOG' /mnt/romtest/live-log.out 2>/dev/null | tail -5 || true
+          if [ -s "/mnt/romtest/out-${{ matrix.variant }}/win-verdict.txt" ]; then
+            echo "### win evidence" >> "$GITHUB_STEP_SUMMARY"
+            echo >> "$GITHUB_STEP_SUMMARY"
+            cat "/mnt/romtest/out-${{ matrix.variant }}/win-verdict.txt" >> "$GITHUB_STEP_SUMMARY"
+            echo >> "$GITHUB_STEP_SUMMARY"
+          fi
           if grep -q 'HARNESS-LIVELOG-FAILED' /mnt/romtest/live-log.out 2>/dev/null; then
             grep -h 'HARNESS-LIVELOG-FAILED' /mnt/romtest/live-log.out | tail -3 >> "$GITHUB_STEP_SUMMARY"
           fi
@@ -313,6 +319,7 @@ jobs:
             /mnt/romtest/out-${{ matrix.variant }}/win-capture.log
             /mnt/romtest/out-${{ matrix.variant }}/guest-lineage-version.txt
             /mnt/romtest/out-${{ matrix.variant }}/guest-windows.txt
+            /mnt/romtest/out-${{ matrix.variant }}/win-verdict.txt
             /mnt/romtest/out-${{ matrix.variant }}/milestones.txt
             /mnt/romtest/out-${{ matrix.variant }}/image-boot-verdict.txt
             /mnt/romtest/out-${{ matrix.variant }}/vendor_boot.orig.img

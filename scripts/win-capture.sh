@@ -2,45 +2,77 @@
 # Take the win evidence the moment it exists: a guest-side screenshot of the booted ROM.
 #
 # The picture has to come from the guest itself (`screencap` over adb), because that is also the
-# proof of a working control path. A host-side screendump of the QEMU window is not the same
-# claim and is already captured separately.
+# proof of a working control path. A host-side screendump of the QEMU window is a different claim
+# and is captured separately as screens/boot-*.ppm.
 #
-# Runs beside the boot wait and keeps trying: adb answers late on this ROM, and the interesting
-# moment is the first one where the shell answers at all.
+# Two rules this follows, because the artifact is what gets judged:
+#   - every capture is named with the run id and the guest's own uptime, so it cannot be confused
+#     with another run's screen, and the raw screencap is kept beside the png so nobody has to
+#     trust a conversion;
+#   - a capture is never reported as the win. The verdict line says what the screen actually is:
+#     "adb up, UI not there yet" until Settings is the focused activity.
 #
-# usage: win-capture.sh <outdir> <adb-serial> <deadline-seconds>
+# usage: win-capture.sh <outdir> <adb-serial> <deadline-seconds> [run-id]
 set -uo pipefail
 
 OUT=${1:?outdir}
 SERIAL=${2:-127.0.0.1:5555}
 DEADLINE=${3:-900}
+RUNID=${4:-${GITHUB_RUN_ID:-norun}}
 mkdir -p "$OUT/screens"
 LOG="$OUT/win-capture.log"
+VERDICT="$OUT/win-verdict.txt"
 : > "$LOG"
 start=$(date +%s)
 i=0
+say() { echo "$(date -u +%Y-%m-%dT%H:%M:%SZ) $*" | tee -a "$LOG"; }
+
 while :; do
   now=$(date +%s)
-  [ $((now - start)) -ge "$DEADLINE" ] && { echo "$(date -u +%H:%M:%SZ) deadline reached without a guest screencap" >> "$LOG"; break; }
+  if [ $((now - start)) -ge "$DEADLINE" ]; then
+    say "deadline reached without a guest screencap"
+    echo "no guest screencap: adb never answered within ${DEADLINE}s (run $RUNID)" > "$VERDICT"
+    break
+  fi
   if timeout 20 adb -s "$SERIAL" shell true >/dev/null 2>&1; then
     i=$((i + 1))
-    echo "$(date -u +%H:%M:%SZ) adb answered (attempt $i)" >> "$LOG"
-    timeout 30 adb -s "$SERIAL" shell getprop sys.boot_completed >> "$LOG" 2>&1
+    UP=$(timeout 20 adb -s "$SERIAL" shell cut -d. -f1 /proc/uptime 2>/dev/null | tr -d '\r\n ')
+    [ -n "$UP" ] || UP=unknown
+    BC=$(timeout 20 adb -s "$SERIAL" shell getprop sys.boot_completed 2>/dev/null | tr -d '\r\n ')
+    say "adb answered (attempt $i, guest uptime ${UP}s, sys.boot_completed='${BC}')"
     timeout 30 adb -s "$SERIAL" shell getprop ro.lineage.version > "$OUT/guest-lineage-version.txt" 2>&1
     timeout 30 adb -s "$SERIAL" shell getprop ro.build.version.release >> "$OUT/guest-lineage-version.txt" 2>&1
     timeout 30 adb -s "$SERIAL" shell getprop ro.system.build.fingerprint >> "$OUT/guest-lineage-version.txt" 2>&1
+    RAW="$OUT/screens/guest-screencap-${RUNID}-t${UP}s.raw"
+    PNG="$OUT/screens/guest-screencap-${RUNID}-t${UP}s.png"
+    timeout 60 adb -s "$SERIAL" shell screencap /data/local/tmp/harness-win.raw >> "$LOG" 2>&1
+    timeout 60 adb -s "$SERIAL" pull /data/local/tmp/harness-win.raw "$RAW" >> "$LOG" 2>&1 || true
     timeout 60 adb -s "$SERIAL" shell screencap -p /data/local/tmp/harness-win.png >> "$LOG" 2>&1
-    if timeout 60 adb -s "$SERIAL" pull /data/local/tmp/harness-win.png "$OUT/screens/guest-screencap-$i.png" >> "$LOG" 2>&1; then
-      echo "$(date -u +%H:%M:%SZ) GUEST-SCREENCAP-OK screens/guest-screencap-$i.png" >> "$LOG"
+    timeout 60 adb -s "$SERIAL" pull /data/local/tmp/harness-win.png "$PNG" >> "$LOG" 2>&1 || true
+    timeout 60 adb -s "$SERIAL" shell dumpsys window 2>/dev/null | head -80 > "$OUT/guest-windows.txt"
+    FOCUS=$(grep -m1 -E 'mCurrentFocus|mFocusedApp' "$OUT/guest-windows.txt" 2>/dev/null | tr -s ' ' | cut -c1-160)
+    if [ -s "$PNG" ]; then
+      say "GUEST-SCREENCAP-OK run=$RUNID guest=${UP}s png=$PNG raw=$RAW"
     else
-      echo "$(date -u +%H:%M:%SZ) screencap failed; retrying" >> "$LOG"
+      say "screencap produced no file; retrying"
     fi
-    timeout 60 adb -s "$SERIAL" shell dumpsys window 2>/dev/null | head -60 > "$OUT/guest-windows.txt"
-    # Once the guest has answered and a screencap landed, keep going only until boot_completed.
-    if [ -s "$OUT/screens/guest-screencap-$i.png" ] && [ "$(timeout 20 adb -s "$SERIAL" shell getprop sys.boot_completed 2>/dev/null | tr -d '\r\n ')" = "1" ]; then
-      echo "$(date -u +%H:%M:%SZ) boot_completed with a guest screencap in hand" >> "$LOG"
-      break
-    fi
+    case "$FOCUS" in
+      *settings*|*Settings*)
+        if [ "$BC" = "1" ]; then
+          echo "win evidence: run $RUNID, guest uptime ${UP}s, sys.boot_completed=1, focused activity: $FOCUS" > "$VERDICT"
+          say "WIN-CANDIDATE run=$RUNID guest=${UP}s boot_completed=1 focus=$FOCUS"
+          break
+        fi
+        echo "Settings focused but sys.boot_completed='${BC}' (run $RUNID, guest ${UP}s): not the win" > "$VERDICT"
+        ;;
+      "")
+        echo "adb up, UI not there yet: no focused window (run $RUNID, guest ${UP}s, sys.boot_completed='${BC}')" > "$VERDICT"
+        ;;
+      *)
+        echo "adb up, UI not there yet: focus is '$FOCUS' (run $RUNID, guest ${UP}s, sys.boot_completed='${BC}')" > "$VERDICT"
+        ;;
+    esac
   fi
   sleep 10
 done
+say "verdict: $(cat "$VERDICT" 2>/dev/null)"
