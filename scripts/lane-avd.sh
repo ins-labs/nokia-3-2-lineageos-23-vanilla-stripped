@@ -1,0 +1,82 @@
+#!/usr/bin/env bash
+# Lane: Android Emulator (AVD, x86_64) on an x86_64 runner with KVM. This is the fast lane
+# for testing apps: a KVM-accelerated x86_64 AVD boots in a minute or two, not eight.
+#
+# Free: GitHub-hosted runners, the Android command line tools, and the emulator's own
+# software rendering. No account, no licence purchase.
+#
+# usage: lane-avd.sh
+set -uo pipefail
+cd "$(dirname "$0")"
+source ./pins.env
+source ./lib.sh
+
+OUT="$WORK/out-avd"
+rm -rf "$OUT"; mkdir -p "$OUT/screens"
+: > "$OUT/serial.log"
+
+log "KVM check"
+ls -l /dev/kvm > "$OUT/kvm.txt" 2>&1 || true
+cat /proc/cpuinfo | grep -m1 -E 'vmx|svm' >> "$OUT/kvm.txt" 2>&1 || true
+if [ -e /dev/kvm ]; then
+  sudo chmod 666 /dev/kvm 2>/dev/null || true
+  echo "KERNEL==\"kvm\", GROUP=\"kvm\", MODE=\"0666\"" | sudo tee /etc/udev/rules.d/99-kvm.rules >/dev/null 2>&1 || true
+  sudo udevadm control --reload-rules 2>/dev/null || true
+  sudo udevadm trigger 2>/dev/null || true
+fi
+milestone "$OUT" kvm "$(grep -c . "$OUT/kvm.txt" 2>/dev/null || echo 0) lines: $(tail -1 "$OUT/kvm.txt" 2>/dev/null | cut -c1-80)"
+
+SDK="$WORK/android-sdk"
+mkdir -p "$SDK/cmdline-tools"
+if [ ! -x "$SDK/cmdline-tools/latest/bin/sdkmanager" ]; then
+  milestone "$OUT" sdk-download
+  curl -fL --retry 4 --retry-delay 3 -o "$WORK/cmdline-tools.zip" \
+    https://dl.google.com/android/repository/commandlinetools-linux-11076708_latest.zip \
+    > "$OUT/sdk-download.log" 2>&1 || { milestone "$OUT" sdk-download-failed; log "could not download the command line tools"; exit 1; }
+  unzip -q -o "$WORK/cmdline-tools.zip" -d "$SDK/cmdline-tools" >> "$OUT/sdk-download.log" 2>&1
+  mv "$SDK/cmdline-tools/cmdline-tools" "$SDK/cmdline-tools/latest" 2>/dev/null || true
+fi
+export ANDROID_HOME="$SDK" ANDROID_SDK_ROOT="$SDK"
+export PATH="$SDK/cmdline-tools/latest/bin:$SDK/platform-tools:$SDK/emulator:$PATH"
+
+milestone "$OUT" sdk-install
+yes | sdkmanager --licenses > "$OUT/sdk-licenses.log" 2>&1 || true
+sdkmanager --install "platform-tools" "emulator" "system-images;android-35;google_apis;x86_64" \
+  > "$OUT/sdk-install.log" 2>&1 || { milestone "$OUT" sdk-install-failed "$(tail -2 "$OUT/sdk-install.log" | tr '\n' ' ' | cut -c1-160)"; exit 1; }
+milestone "$OUT" sdk-installed
+
+milestone "$OUT" avd-create
+echo no | avdmanager create avd -n harness -k "system-images;android-35;google_apis;x86_64" -d pixel_5 \
+  > "$OUT/avd-create.log" 2>&1 || { milestone "$OUT" avd-create-failed "$(tail -2 "$OUT/avd-create.log" | tr '\n' ' ' | cut -c1-160)"; exit 1; }
+
+boot_start=$(date +%s)
+milestone "$OUT" avd-boot-started
+nohup emulator -avd harness -no-window -no-audio -no-boot-anim -no-snapshot -wipe-data \
+  -gpu swiftshader_indirect -accel on -camera-back none -camera-front none \
+  >> "$OUT/serial.log" 2>&1 &
+EMU_PID=$!
+echo "$EMU_PID" > "$OUT/emulator.pid"
+
+adb start-server >/dev/null 2>&1 || true
+deadline=$(( $(date +%s) + 420 ))
+booted=0
+while [ "$(date +%s)" -lt "$deadline" ]; do
+  state=$(adb get-state 2>/dev/null | tr -d '\r')
+  bc=$(adb shell getprop sys.boot_completed 2>/dev/null | tr -d '\r\n ')
+  echo "$(date -u '+%H:%M:%SZ') state=${state:-none} boot_completed=${bc:-0}" >> "$OUT/serial.log"
+  if [ "$bc" = 1 ]; then booted=1; break; fi
+  if ! kill -0 "$EMU_PID" 2>/dev/null; then
+    milestone "$OUT" avd-died "emulator process exited; see serial.log"
+    break
+  fi
+  sleep 5
+done
+if [ "$booted" = 1 ]; then
+  milestone "$OUT" avd-boot_completed "$(( $(date +%s) - boot_start ))s"
+else
+  milestone "$OUT" avd-boot-timeout "$(( $(date +%s) - boot_start ))s, boot_completed=${bc:-0}"
+fi
+
+./probe-capabilities.sh "$OUT" || true
+kill "$EMU_PID" 2>/dev/null || true
+milestone "$OUT" lane-done "avd"

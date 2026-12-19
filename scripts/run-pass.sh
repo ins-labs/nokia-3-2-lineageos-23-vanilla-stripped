@@ -59,6 +59,7 @@ cleanup() { qemu_stop "$OUT" || true; }
 trap cleanup EXIT
 
 log "booting the base VM"
+STOCK_START=$(date +%s)
 qemu_start "$OUT"
 if [ "$MODE" != probe ]; then
   wait_for_boot "$OUT" "$STAGE_BASE_BOOT" base-vm || die "the base VM never reached boot_completed within ${STAGE_BASE_BOOT}s (see serial.log and screens/)"
@@ -109,6 +110,17 @@ if [ "${FSTAB_MODE:-patch}" = patch ] && [ "$MODE" != probe ]; then
   sed 's/^/    /' "$OUT/vendor-fstab-data.txt" 2>/dev/null | head -8 >&2 || true
   sync || true
   milestone "$OUT" vendor-fstab-adb-attempt-done
+fi
+
+# Lane: the stock VM itself, with nothing flashed. Same harness, same milestones, same live
+# log, but the device under test is the VM's own LineageOS build rather than our image. If
+# this lane passes and the flashed pass fails, the fault is in the image or the flash, not in
+# the harness; if this lane fails, the harness cannot test arm64 Android at all.
+if [ "$MODE" = stock ]; then
+  milestone "$OUT" stock-boot_completed "$(( $(date +%s) - STOCK_START ))s"
+  ./probe-capabilities.sh "$OUT" "$ADB_SERIAL" || true
+  milestone "$OUT" lane-done "stock-arm64"
+  exit 0
 fi
 
 if [ "$MODE" = probe ]; then
