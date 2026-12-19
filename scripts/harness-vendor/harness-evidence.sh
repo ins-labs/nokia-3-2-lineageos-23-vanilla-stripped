@@ -59,7 +59,15 @@ dump() { # label
     echo "== $f statsd stanzas"; grep -n -i -B2 -A8 'statsd' "$f" 2>/dev/null | head -50
   done
   echo "--- odsign binary"; ls -l /system/bin/odsign 2>&1
-  echo "--- apex mounts"; ls /apex 2>&1 | head -60; echo "ro.apex.updatable=$(getprop ro.apex.updatable)"
+  echo "--- apex mounts"; ls /apex 2>&1 | head -80; echo "ro.apex.updatable=$(getprop ro.apex.updatable)"
+  # apexd says it activated 56 packages, yet /apex shows only the bootstrap set. Either the
+  # mounts are in a namespace this process cannot see, or apexd's activation did not reach
+  # them. These four reads separate those two.
+  echo "--- apex-info-list (what apexd thinks is active)"
+  grep -o '<apex name="[^"]*"' /apex/apex-info-list.xml 2>&1 | head -60
+  echo "--- apex-info-list statsd"; grep -o '<apex name="com.android.os.statsd"[^>]*' /apex/apex-info-list.xml 2>&1 | head -3
+  echo "--- mountinfo apex mounts"; grep -a ' /apex' /proc/self/mountinfo 2>&1 | head -20
+  echo "--- linkerconfig"; ls -l /linkerconfig/ld.config.txt 2>&1; grep -n -i -A6 'statsd' /linkerconfig/ld.config.txt 2>&1 | head -30
   echo "--- odsign by hand (verify)"
   /apex/com.android.art/bin/odsign --verify-only 2>&1 | head -30; echo "rc=$?"
   echo "--- odsign by hand (sign)"
