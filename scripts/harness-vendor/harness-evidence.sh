@@ -21,7 +21,14 @@ dump() { # label
   echo "--- boot props"; getprop ro.debuggable; getprop ro.boot.selinux; getprop sys.boot_completed
   echo "--- odsign props"; getprop | grep -i odsign
   echo "--- apex dirs"; ls -l /data/apex/active /data/apex/decompressed 2>&1 | head -40
-  echo "--- /data/misc/odsign"; ls -lR /data/misc/odsign 2>&1 | head -40
+  echo "--- /data/misc/odsign (recursive, with sizes and times)"; ls -laR /data/misc/odsign 2>&1 | head -80
+  # Whether keystore2 was up before odsign asked it for a key. `service check` is the binder
+  # registry, init.svc.<name> is init's own view; they answer different questions.
+  echo "--- service states"
+  for s in keystore2 apexd odsign zygote system_server; do
+    echo "service check $s: $(service check "$s" 2>&1)"
+    echo "init.svc.$s: $(getprop init.svc.$s)"
+  done
   echo "--- odsign.info"; cat /data/misc/odsign/odsign.info 2>&1 | head -20
   # odsign's own words, without logcat in the way: init only records "exited with status 1",
   # so run the binary the same way init does and keep its stderr.
@@ -29,6 +36,16 @@ dump() { # label
   /apex/com.android.art/bin/odsign --verify-only 2>&1 | head -30; echo "rc=$?"
   echo "--- odsign by hand (sign)"
   /apex/com.android.art/bin/odsign 2>&1 | head -30; echo "rc=$?"
+  # The odsign tag, by tag and not by tailing a mixed stream: the getprop AVC audit lines
+  # flood a tail and push odsign's own words out of it. Not capped on purpose.
+  echo "--- logcat, odsign tag only"
+  logcat -d -b all -v threadtime -s odsign 2>&1
+  echo "--- logcat, apexd/keystore2 tags"
+  logcat -d -b all -v threadtime -s apexd keystore2 keymint 2>&1 | head -200
+  echo "--- fs-verity (dmesg)"
+  dmesg 2>&1 | grep -i -E 'fs-verity|fsverity|verity' | head -60
+  echo "--- fs-verity (logcat)"
+  logcat -d -b all -v threadtime 2>&1 | grep -i -E 'fs-verity|fsverity|verity' | head -60
   echo "--- logcat filtered"
   logcat -d -b all -v threadtime 2>&1 | grep -iE 'odsign|apex|keystore|keymint|gatekeeper|avc: *denied|zygote|system_server|FATAL|crash_dump|installd|dexopt' | tail -500
   echo "--- logcat tail"
