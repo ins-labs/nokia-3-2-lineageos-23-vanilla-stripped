@@ -225,8 +225,13 @@ patch_vm_cmdline() { # path/to/vda.qcow2 outdir
         # INSECURE_ADB=off keeps adbd as shell, which is enough for adb, logcat and flashing.
         # console=ttyAMA0 androidboot.console=ttyAMA0 gives a serial root shell so the guest can
         # be read even when adb is down.
+        # YAML 1.1 turned the workflow's unquoted `off` into boolean false, so the job got the
+        # string "false" and every `= off` test failed. Read the flag the way a human means it.
         extra=""
-        if [ "${INSECURE_ADB:-off}" != off ]; then extra=" androidboot.insecure_adb=1"; fi
+        case "$(printf %s "${INSECURE_ADB:-off}" | tr 'A-Z' 'a-z')" in
+          ""|off|false|0|no) : ;;
+          *) extra=" androidboot.insecure_adb=1" ;;
+        esac
         sudo sed -i "s|^\([[:space:]]*\)set kernel_cmdline_dynamic=[[:space:]]*$|\1set kernel_cmdline_dynamic=\" androidboot.hw_timeout_multiplier=${HW_TIMEOUT_MULTIPLIER} console=ttyAMA0 androidboot.console=ttyAMA0${extra}\"|" /mnt/esp/boot/grub/grub.cfg
         if grep -q hw_timeout_multiplier /mnt/esp/boot/grub/grub.cfg; then
           log "patched ESP grub.cfg: androidboot.hw_timeout_multiplier=${HW_TIMEOUT_MULTIPLIER}"
@@ -238,10 +243,12 @@ patch_vm_cmdline() { # path/to/vda.qcow2 outdir
       # shipped kernel_cmdline_dynamic line, and a later line that appends to it), so leaving
       # that flag out of our replacement is not enough: the guest still got insecure_adb=1 and
       # adbd still died of the dyntransition denial. INSECURE_ADB=off has to remove it.
-      if [ "${INSECURE_ADB:-off}" = off ]; then
+      case "$(printf %s "${INSECURE_ADB:-off}" | tr 'A-Z' 'a-z')" in
+      ""|off|false|0|no)
         sudo sed -i 's/ androidboot\.insecure_adb=1//g' /mnt/esp/boot/grub/grub.cfg
         log "ESP grub.cfg insecure_adb=1 occurrences left: $(sudo grep -c 'androidboot\.insecure_adb=1' /mnt/esp/boot/grub/grub.cfg || true)"
-      fi
+        ;;
+      esac
     fi
     sudo umount /mnt/esp
   else
@@ -249,11 +256,10 @@ patch_vm_cmdline() { # path/to/vda.qcow2 outdir
   fi
   if [ -n "$persistdev" ] && sudo mount -o rw "$persistdev" /mnt/persist 2>/dev/null; then
     if [ -f /mnt/persist/grubenv ]; then
-      if [ "${INSECURE_ADB:-off}" = off ]; then
-        sudo sed -i 's/^android_insecure_adb=1/android_insecure_adb=0/' /mnt/persist/grubenv || true
-      else
-        sudo sed -i 's/^android_insecure_adb=0/android_insecure_adb=1/' /mnt/persist/grubenv || true
-      fi
+      case "$(printf %s "${INSECURE_ADB:-off}" | tr 'A-Z' 'a-z')" in
+      ""|off|false|0|no) sudo sed -i 's/^android_insecure_adb=1/android_insecure_adb=0/' /mnt/persist/grubenv || true ;;
+      *) sudo sed -i 's/^android_insecure_adb=0/android_insecure_adb=1/' /mnt/persist/grubenv || true ;;
+      esac
       log "persist grubenv: $(sudo grep -c '^android_insecure_adb=1' /mnt/persist/grubenv) line(s) insecure_adb=1"
     fi
     sudo umount /mnt/persist

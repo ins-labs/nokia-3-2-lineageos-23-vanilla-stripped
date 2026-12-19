@@ -43,8 +43,10 @@ on:
       insecure_adb:
         description: "off = leave adbd as shell (default: androidboot.insecure_adb=1 makes adbd start as root, it asks SELinux for a dyntransition to su, that is denied and adbd aborts); on = set the flag"
         type: choice
-        options: [off, on]
-        default: off
+        # Quoted on purpose: unquoted `off` is YAML 1.1 boolean false, and the job then
+        # receives the string "false", which is not "off" and reads as on.
+        options: ["off", "on"]
+        default: "off"
       firmware_pin:
         description: "pin the aarch64 UEFI firmware package to this version (e.g. 2024.02-2ubuntu0.10); empty = distro default"
         default: ""
