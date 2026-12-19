@@ -205,6 +205,8 @@ wait_for_boot() { # outdir timeout_seconds [label]
     now=$(date +%s)
     [ $((now - start)) -lt "$timeout" ] || { log "boot timeout after ${timeout}s"; milestone "$out" "${label}-timeout" "budget ${timeout}s expired"; return 1; }
     adb_pick_serial >/dev/null
+    # Keep this run's console branch current from inside the pass itself.
+    live_publish "$out" || true
     bc=$(adb_ shell getprop sys.boot_completed 2>/dev/null | tr -d '\r\n ')
     src=adb
     if [ "$bc" != "1" ]; then

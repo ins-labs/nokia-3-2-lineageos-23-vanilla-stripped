@@ -261,6 +261,7 @@ jobs:
 
       - name: Run the pass
         env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           ROM_WORK: /mnt/romtest
           INSECURE_ADB: ${{ inputs.insecure_adb }}
           SELINUX_MODE: ${{ inputs.selinux }}
@@ -322,6 +323,7 @@ jobs:
             /mnt/romtest/out-${{ matrix.variant }}/win-verdict.txt
             /mnt/romtest/out-${{ matrix.variant }}/live-log-debug.log
             /mnt/romtest/out-${{ matrix.variant }}/live-fail.log
+            /mnt/romtest/out-${{ matrix.variant }}/live-push.log
             /mnt/romtest/out-${{ matrix.variant }}/milestones.txt
             /mnt/romtest/out-${{ matrix.variant }}/image-boot-verdict.txt
             /mnt/romtest/out-${{ matrix.variant }}/vendor_boot.orig.img

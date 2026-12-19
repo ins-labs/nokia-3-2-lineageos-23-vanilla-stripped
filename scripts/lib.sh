@@ -441,3 +441,46 @@ extract_serial_evidence() { # outdir
   grep -aiE 'FATAL EXCEPTION|apex.*(fail|error|mismatch)|digest|verity|signature' "$ev" 2>/dev/null | head -5 \
     | while IFS= read -r l; do milestone "$out" evidence-key-line "$(printf '%s' "$l" | cut -c1-220)"; done
 }
+
+# Publish the raw guest console to this run's branch, from inside the pass.
+#
+# A detached background publisher died within seconds in four separate lanes, whatever its loop
+# looked like, so this runs in the process that lives for the whole pass: there is nothing to
+# outlive. It is called from the boot wait, which is already running every 20 seconds.
+live_publish() { # outdir
+  local out=$1 tok=${GH_TOKEN:-${GITHUB_TOKEN:-}}
+  [ -n "${GITHUB_RUN_ID:-}" ] && [ -n "${GITHUB_REPOSITORY:-}" ] && [ -n "$tok" ] || return 0
+  local state="$out/live-state" dir="$out/live-state/repo" variant br repo off size rel
+  variant=$(basename "$out"); variant=${variant#out-}
+  br="run-logs/$GITHUB_RUN_ID"
+  rel="logs/$GITHUB_RUN_ID-$variant.log"
+  repo="https://x-access-token:$tok@github.com/$GITHUB_REPOSITORY.git"
+  mkdir -p "$state" "$out" 2>/dev/null || return 0
+  if [ ! -d "$dir/.git" ]; then
+    if ! git clone -q --depth 1 --branch "$br" "$repo" "$dir" 2>/dev/null; then
+      rm -rf "$dir"; mkdir -p "$dir/logs"
+      git -C "$dir" init -q 2>/dev/null || return 0
+      git -C "$dir" remote add origin "$repo" 2>/dev/null || true
+      git -C "$dir" checkout -q -b "$br" 2>/dev/null || true
+    fi
+    mkdir -p "$dir/logs" 2>/dev/null || true
+    if [ ! -f "$dir/$rel" ]; then
+      { echo "# raw guest console, run $GITHUB_RUN_ID, variant $variant"
+        echo "# appended as the guest writes it; timestamps are the guest's own"; } > "$dir/$rel"
+    fi
+  fi
+  off=$(cat "$state/offset" 2>/dev/null || echo 0)
+  size=$(stat -c %s "$out/serial.log" 2>/dev/null || echo 0)
+  [ "${size:-0}" -gt "${off:-0}" ] 2>/dev/null || return 0
+  tail -c +$((off + 1)) "$out/serial.log" >> "$dir/$rel" 2>/dev/null || return 0
+  echo "$size" > "$state/offset" 2>/dev/null || true
+  git -C "$dir" add -A >/dev/null 2>&1 || true
+  git -C "$dir" -c user.name=live-log -c user.email=live-log@users.noreply.github.com \
+    commit -qm "console $(date -u '+%H:%M:%SZ')" >/dev/null 2>&1 || true
+  if timeout 45 git -C "$dir" push -q origin "HEAD:refs/heads/$br" >/dev/null 2>>"$out/live-push.log"; then
+    echo "$(date -u '+%Y-%m-%dT%H:%M:%SZ') pushed $(wc -c < "$dir/$rel" 2>/dev/null) bytes" >> "$out/live-push.log"
+  else
+    echo "$(date -u '+%Y-%m-%dT%H:%M:%SZ') HARNESS-LIVELOG-FAILED $GITHUB_RUN_ID push rejected or timed out" >> "$out/live-push.log"
+  fi
+  return 0
+}
