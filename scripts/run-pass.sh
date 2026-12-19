@@ -111,7 +111,7 @@ milestone "$OUT" fastbootd-up
 # Debian build of that tool rejects the arguments fastboot passes, failing with
 # "make_f2fs failed with status 1 / Cannot generate image for userdata".
 milestone "$OUT" erase-userdata "budget ${STAGE_WIPE}s"
-timeout "$STAGE_WIPE" bash -c "$(declare -f fb); FB_SERIAL='$FB_SERIAL' fb erase userdata" \
+timeout "$STAGE_WIPE" fastboot -s "tcp:$FB_PORT" erase userdata \
   || log "erase userdata: not present, the disk is already blank"
 for p in product product_a product_b system_ext system_ext_a system_ext_b; do
   fb delete-logical-partition "$p" >/dev/null || log "delete-logical-partition $p: not present"
