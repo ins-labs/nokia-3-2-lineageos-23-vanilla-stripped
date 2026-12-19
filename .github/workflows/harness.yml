@@ -172,6 +172,38 @@ jobs:
           sudo mkdir -p /mnt/romtest
           sudo chown "$(id -u):$(id -g)" /mnt/romtest
           df -h / /mnt
+      - name: Start the live log publisher
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          LOKI_URL: ${{ secrets.LOKI_URL }}
+          LOKI_USER: ${{ secrets.LOKI_USER }}
+          LOKI_TOKEN: ${{ secrets.LOKI_TOKEN }}
+        run: |
+          set -euo pipefail
+          chmod +x scripts/live-log.sh
+          export VARIANT_LABEL="${{ inputs.variant_label }}"
+          nohup ./scripts/live-log.sh "/mnt/romtest/out-${{ matrix.variant }}" "${{ matrix.variant }}" \
+            > /mnt/romtest/live-log.out 2>&1 &
+          if [ -n "${LOKI_URL:-}" ]; then
+            nohup ./scripts/live-post.sh "/mnt/romtest/out-${{ matrix.variant }}" "${GITHUB_RUN_ID}" "${{ matrix.variant }}" \
+              >> /mnt/romtest/live-log.out 2>&1 &
+            echo "live post to loki enabled (run_id ${GITHUB_RUN_ID})" >> /mnt/romtest/live-log.out
+          else
+            echo "no LOKI_URL secret; live post disabled" >> /mnt/romtest/live-log.out
+          fi
+          sleep 3
+          cat /mnt/romtest/live-log.out || true
+          {
+            echo "### live console"
+            echo
+            echo "raw guest console: branch \`run-logs/${GITHUB_RUN_ID}\`, file \`logs/${GITHUB_RUN_ID}-${{ matrix.variant }}.log\`"
+            echo
+            echo '```'
+            echo "git fetch origin run-logs/${GITHUB_RUN_ID}"
+            echo "git show origin/run-logs/${GITHUB_RUN_ID}:logs/${GITHUB_RUN_ID}-${{ matrix.variant }}.log | tail -50"
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"
+
 
       - name: Install QEMU, adb, fastboot
         env:
@@ -226,38 +258,6 @@ jobs:
             stat -c '%s bytes %n' "$ROM_WORK/stripped.img"
           fi
           df -h "$ROM_WORK"
-
-      - name: Start the live log publisher
-        env:
-          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-          LOKI_URL: ${{ secrets.LOKI_URL }}
-          LOKI_USER: ${{ secrets.LOKI_USER }}
-          LOKI_TOKEN: ${{ secrets.LOKI_TOKEN }}
-        run: |
-          set -euo pipefail
-          chmod +x scripts/live-log.sh
-          export VARIANT_LABEL="${{ inputs.variant_label }}"
-          nohup ./scripts/live-log.sh "/mnt/romtest/out-${{ matrix.variant }}" "${{ matrix.variant }}" \
-            > /mnt/romtest/live-log.out 2>&1 &
-          if [ -n "${LOKI_URL:-}" ]; then
-            nohup ./scripts/live-post.sh "/mnt/romtest/out-${{ matrix.variant }}" "${GITHUB_RUN_ID}" "${{ matrix.variant }}" \
-              >> /mnt/romtest/live-log.out 2>&1 &
-            echo "live post to loki enabled (run_id ${GITHUB_RUN_ID})" >> /mnt/romtest/live-log.out
-          else
-            echo "no LOKI_URL secret; live post disabled" >> /mnt/romtest/live-log.out
-          fi
-          sleep 3
-          cat /mnt/romtest/live-log.out || true
-          {
-            echo "### live console"
-            echo
-            echo "raw guest console: branch \`run-logs/${GITHUB_RUN_ID}\`, file \`logs/${GITHUB_RUN_ID}-${{ matrix.variant }}.log\`"
-            echo
-            echo '```'
-            echo "git fetch origin run-logs/${GITHUB_RUN_ID}"
-            echo "git show origin/run-logs/${GITHUB_RUN_ID}:logs/${GITHUB_RUN_ID}-${{ matrix.variant }}.log | tail -50"
-            echo '```'
-          } >> "$GITHUB_STEP_SUMMARY"
 
       - name: Run the pass
         env:
