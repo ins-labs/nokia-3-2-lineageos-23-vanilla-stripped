@@ -1,0 +1,31 @@
+name: alert-selftest
+
+# Proves the alert path end to end: pushes one synthetic fatal line to the same Loki stream
+# the lanes use, so the "rom-harness fatal line" rule has to fire and notify the contact
+# point. Nothing else runs; this exists so an alert rule is never left as a rule nobody has
+# seen fire.
+on:
+  workflow_dispatch: {}
+
+permissions:
+  contents: read
+
+jobs:
+  push:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - name: Push one synthetic fatal line
+        env:
+          LOKI_URL: ${{ secrets.LOKI_URL }}
+          LOKI_USER: ${{ secrets.LOKI_USER }}
+          LOKI_TOKEN: ${{ secrets.LOKI_TOKEN }}
+        run: |
+          set -euo pipefail
+          mkdir -p /tmp/selftest
+          printf '%s\n' \
+            "FATAL EXCEPTION: rom-harness alert self test - this line exists only to prove the fatal-line alert fires (alert-selftest)" \
+            > /tmp/selftest/chunk
+          python3 scripts/loki-post.py /tmp/selftest/chunk "alert-selftest" "alert-selftest" "serial" "selftest"
+          echo "pushed one synthetic fatal line with run_id=alert-selftest"
