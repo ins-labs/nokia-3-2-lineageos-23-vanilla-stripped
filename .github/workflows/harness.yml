@@ -32,6 +32,9 @@ on:
       runs_on:
         description: "runner label: ubuntu-latest (x86_64, arm64 emulated in TCG) or ubuntu-24.04-arm (native arm64)"
         default: "ubuntu-latest"
+      live_url:
+        description: "log receiver URL for live guest-console lines (empty = no live post)"
+        default: ""
 
 permissions:
   contents: read
@@ -162,6 +165,11 @@ jobs:
           chmod +x scripts/live-log.sh
           nohup ./scripts/live-log.sh "/mnt/romtest/out-${{ matrix.variant }}" "${{ matrix.variant }}" \
             > /mnt/romtest/live-log.out 2>&1 &
+          if [ -n "${{ inputs.live_url }}" ]; then
+            nohup ./scripts/live-post.sh "/mnt/romtest/out-${{ matrix.variant }}" "${{ inputs.live_url }}" \
+              >> /mnt/romtest/live-log.out 2>&1 &
+            echo "live post to ${{ inputs.live_url }}" >> /mnt/romtest/live-log.out
+          fi
           sleep 3
           cat /mnt/romtest/live-log.out || true
 
