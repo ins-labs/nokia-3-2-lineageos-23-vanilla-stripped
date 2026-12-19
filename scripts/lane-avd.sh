@@ -60,6 +60,8 @@ echo "$EMU_PID" > "$OUT/emulator.pid"
 adb start-server >/dev/null 2>&1 || true
 nohup ./fail-fast.sh "$OUT" "$OUT/serial.log" "$$" > "$OUT/fail-fast.log" 2>&1 &
 echo $! > "$OUT/fail-fast.pid"
+nohup python3 ./log-reader.py "$OUT" avd "$OUT/serial.log" > "$OUT/log-reader.log" 2>&1 &
+echo $! > "$OUT/log-reader.pid"
 
 # The screen a human can open and drive, and a watcher that keeps looking.
 nohup python3 ./screen-server.py 8099 > "$OUT/screen-server.log" 2>&1 &

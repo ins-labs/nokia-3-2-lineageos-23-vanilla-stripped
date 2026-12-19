@@ -64,6 +64,10 @@ qemu_start "$OUT"
 # React to the log instead of waiting out a budget: a fatal line ends this pass at once.
 nohup ./fail-fast.sh "$OUT" "$OUT/serial.log" "$$" > "$OUT/fail-fast.log" 2>&1 &
 echo $! > "$OUT/fail-fast.pid"
+# And a reader over the whole stream, not just the error patterns: every line is classified
+# and a digest goes out every minute.
+nohup python3 ./log-reader.py "$OUT" "$VARIANT" "$OUT/serial.log" > "$OUT/log-reader.log" 2>&1 &
+echo $! > "$OUT/log-reader.pid"
 if [ "$MODE" != probe ]; then
   wait_for_boot "$OUT" "$STAGE_BASE_BOOT" base-vm || die "the base VM never reached boot_completed within ${STAGE_BASE_BOOT}s (see serial.log and screens/)"
 fi

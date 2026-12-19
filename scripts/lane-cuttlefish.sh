@@ -60,6 +60,8 @@ milestone "$OUT" cf-fetched
 boot_start=$(date +%s)
 nohup ./fail-fast.sh "$OUT" "$OUT/cf-start.log" "$$" > "$OUT/fail-fast.log" 2>&1 &
 echo $! > "$OUT/fail-fast.pid"
+nohup python3 ./log-reader.py "$OUT" cuttlefish "$OUT/cf-start.log" > "$OUT/log-reader.log" 2>&1 &
+echo $! > "$OUT/log-reader.pid"
 milestone "$OUT" cf-start
 as_user "cvd start --num_instances=1" > "$OUT/cf-start.log" 2>&1 \
   || { milestone "$OUT" cf-start-failed "$(tail -3 "$OUT/cf-start.log" | tr '\n' ' ' | cut -c1-200)"; exit 1; }
