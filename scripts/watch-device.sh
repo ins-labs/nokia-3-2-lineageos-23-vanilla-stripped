@@ -14,7 +14,9 @@ OUT=${1:?outdir}
 SERIAL=${2:-}
 INTERVAL=${3:-10}
 LANE_PID=${4:-}
-FATAL='FATAL EXCEPTION|WATCHDOG KILLING|WATCHDOG KILL|SIGABRT|ANR in |am_crash|Process .* has died' 
+# Only real crash signatures. "Process X has died" is normal Android churn (WebView
+# loaders, isolated services) and treating it as fatal killed a healthy lane once.
+FATAL='FATAL EXCEPTION|WATCHDOG KILLING|WATCHDOG KILL|SIGABRT|ANR in |am_crash' 
 mkdir -p "$OUT/frames"
 ADB=(adb)
 [ -n "$SERIAL" ] && ADB=(adb -s "$SERIAL")
@@ -33,12 +35,13 @@ while [ ! -f "$OUT/live-state/stop-watch" ]; do
   ticks=$((ticks + 1))
   if [ $((ticks % 6)) -eq 0 ]; then
     "${ADB[@]}" logcat -d -v threadtime > "$OUT/logcat.tail.txt" 2>/dev/null || true
-    bad=$(grep -cE 'FATAL EXCEPTION|ANR in |am_crash|Watchdog' "$OUT/logcat.tail.txt" 2>/dev/null || echo 0)
+    bad=$(grep -cE 'FATAL EXCEPTION|ANR in |am_crash' "$OUT/logcat.tail.txt" 2>/dev/null || echo 0)
     hit=$(grep -aE "$FATAL" "$OUT/logcat.tail.txt" 2>/dev/null | head -1)
+    # Report, never kill: a crash inside an app under test is a finding, not a reason to
+    # end the lane. Only the lane's own boot log can end it, through fail-fast.sh.
     if [ -n "$hit" ] && [ ! -f "$OUT/live-state/fatal" ]; then
       printf '%s\n' "$hit" | cut -c1-300 > "$OUT/live-state/fatal"
-      milestone "$OUT" fatal "logcat: $(cut -c1-200 "$OUT/live-state/fatal")"
-      if [ -n "$LANE_PID" ]; then kill -TERM "$LANE_PID" 2>/dev/null || true; fi
+      milestone "$OUT" logcat-crash "logcat: $(cut -c1-200 "$OUT/live-state/fatal")"
     fi
     top=$("${ADB[@]}" shell dumpsys window 2>/dev/null | grep -m1 mCurrentFocus | tr -d '\r' | cut -c1-70)
     bc=$("${ADB[@]}" shell getprop sys.boot_completed 2>/dev/null | tr -d '\r\n ')
