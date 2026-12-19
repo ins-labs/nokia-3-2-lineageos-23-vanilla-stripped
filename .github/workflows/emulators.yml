@@ -34,7 +34,9 @@ jobs:
   avd:
     if: ${{ inputs.lanes == '' || contains(inputs.lanes, 'avd') }}
     runs-on: ubuntu-latest
-    timeout-minutes: 90
+    # Must outlast hold_minutes: a job timeout cancels the lane and takes its tunnel with
+    # it, which is what killed a hold 33 minutes before the expiry I had reported.
+    timeout-minutes: 360
     permissions:
       contents: write
       actions: write
