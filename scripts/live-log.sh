@@ -236,10 +236,6 @@ while [ ! -f "$STATE/stop" ]; do
         BACKOFF=0
         PUSHES=$((PUSHES + 1))
         dbg "pushed #$PUSHES, $(wc -c < "$DIR/$LOGFILE_REL") bytes"
-        # Verify every third push: a fetch that hangs must not be able to stop the stream.
-        if [ $((PUSHES % 3)) -eq 0 ]; then
-          verify_branch || BACKOFF=$((BACKOFF + 15))
-        fi
       else
         BACKOFF=$((BACKOFF + 15))
         [ "$BACKOFF" -gt 60 ] && BACKOFF=60
@@ -253,6 +249,7 @@ while [ ! -f "$STATE/stop" ]; do
   tick=$((tick + 1))
   sleep "$INTERVAL"
 done
-tail_to_branch && push_branch && verify_branch
+tail_to_branch && push_branch
+verify_branch
 update_check
 echo "live-log: stopped, branch $RUNBRANCH, $(wc -c < "$DIR/$LOGFILE_REL" 2>/dev/null || echo 0) bytes" >&2
