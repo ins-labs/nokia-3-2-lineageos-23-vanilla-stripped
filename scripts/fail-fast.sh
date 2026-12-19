@@ -16,7 +16,14 @@ LOG=${2:?logfile}
 PID=${3:-}
 EXTRA=${4:-}
 
-PATTERN='Rebooting into recovery|init_user0_failed|Encryption failed|FATAL EXCEPTION|WATCHDOG KILLING|WATCHDOG KILL|SIGABRT|Kernel panic|PANIC:|emulator: ERROR|adb: device offline|Failed to get write lock|make_f2fs failed|No space left on device'
+# App crashes are deliberately not in this list. The base VM's own ROM crashes apps on this
+# slow TCG host - run 50522690544 died at 18:34:23 on
+#   init: Untracked process (pid: 2330 name: (droid.bluetooth) ... received SIGABRT
+# during reboot-to-fastbootd, eleven minutes before the image under test was ever flashed.
+# That is the VM's ROM misbehaving, not the harness or the image, and the thing that judges
+# the image is the boot gate and tests.py, not a grep over the base VM's log. Keep the
+# signals that mean this pass cannot produce a result, and adbd's own abort by name.
+PATTERN='Rebooting into recovery|init_user0_failed|Encryption failed|WATCHDOG KILLING|Kernel panic|PANIC:|emulator: ERROR|adb: device offline|Failed to get write lock|make_f2fs failed|No space left on device|comm="adbd"|name: (adbd)'
 [ -n "$EXTRA" ] && PATTERN="$PATTERN|$EXTRA"
 
 mkdir -p "$OUT/live-state"
