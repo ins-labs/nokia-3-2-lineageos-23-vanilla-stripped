@@ -84,6 +84,81 @@ HW_TIMEOUT_MULTIPLIER="${HW_TIMEOUT_MULTIPLIER:-10}"
 # Done on a raw copy of the disk: qemu-nbd holds the qcow2 write lock asynchronously, and
 # starting QEMU against a disk it has not released fails with "Failed to get write lock".
 # The raw file is what QEMU boots afterwards, so there is no second writer at all.
+# /data is mounted by FIRST-STAGE init, and first-stage does not read the vendor fstab: it
+# reads the copy the ramdisk carries at /first_stage_ramdisk/fstab.<hw>. Vendor lives inside
+# super and is unreachable offline, but the ramdisk is reachable two ways on this disk - the
+# ESP carries it as a file GRUB loads, and the boot partition is plain GPT - so the /data
+# record can be rewritten where it actually takes effect.
+patch_first_stage_fstab() { # outdir loopdev
+  set +e
+  local out=$1 loop=$2 f probe tmp="$out/first-stage" lbl dev part
+  mkdir -p "$tmp"
+  chown "$(id -u):$(id -g)" "$tmp" 2>/dev/null || true
+  # 1. the ramdisk GRUB loads off the ESP
+  sudo mkdir -p /mnt/esp
+  if sudo mount -o rw "${loop}p1" /mnt/esp 2>/dev/null; then
+    milestone "$out" esp-boot-listing "$(sudo find /mnt/esp/boot -maxdepth 2 -type f 2>/dev/null | head -20 | tr '\n' ' ' | cut -c1-300)"
+    for f in $(sudo find /mnt/esp/boot -maxdepth 2 -type f 2>/dev/null | head -40); do
+      probe=$(sudo python3 ./boot_fstab.py "$f" "$tmp/probe.img" 2>&1)
+      case "$probe" in
+        *'"before"'*)
+          log "first-stage fstab found in $f"
+          if sudo python3 ./boot_fstab.py "$f" "$tmp/patched.img" --strip >"$tmp/patch.json" 2>"$tmp/patch.err"; then
+            sudo cp -f "$f" "$f.orig-harness" 2>/dev/null || true
+            if sudo cp -f "$tmp/patched.img" "$f"; then
+              milestone "$out" first-stage-fstab-patched "esp:$f $(tr -d '\n' < "$tmp/patch.json" | cut -c1-420)"
+              hit=1
+            else
+              milestone "$out" first-stage-fstab-write-failed "could not write $f back"
+            fi
+          else
+            milestone "$out" first-stage-fstab-patch-failed "$(tail -1 "$tmp/patch.err" 2>/dev/null | cut -c1-200)"
+          fi
+          ;;
+        *'"fstab_entries"'*)
+          milestone "$out" first-stage-ramdisk-listed "$(basename "$f"): $(printf '%s' "$probe" | cut -c1-260)"
+          ;;
+      esac
+    done
+    sudo sync || true
+    sudo umount /mnt/esp 2>/dev/null || sudo umount -l /mnt/esp 2>/dev/null || true
+  else
+    milestone "$out" esp-unavailable "could not mount ${loop}p1 to reach the ramdisk"
+  fi
+  # 2. any boot-ish partition, in case this disk boots from one instead
+  for part in "${loop}"p*; do
+    [ -b "$part" ] || continue
+    lbl=$(sudo lsblk -no PARTLABEL "$part" 2>/dev/null | tr -d ' \n')
+    case "$lbl" in
+      *boot*) ;;
+      *) continue ;;
+    esac
+    dev="$tmp/$lbl.img"
+    sudo dd if="$part" of="$dev" bs=4M status=none 2>/dev/null || continue
+    sudo chown "$(id -u):$(id -g)" "$dev" 2>/dev/null || true
+    probe=$(python3 ./boot_fstab.py "$dev" "$tmp/probe2.img" 2>&1)
+    case "$probe" in
+      *'"before"'*)
+        log "first-stage fstab found in partition $lbl"
+        if python3 ./boot_fstab.py "$dev" "$dev.new" --strip >"$tmp/patch2.json" 2>"$tmp/patch2.err" \
+           && sudo dd if="$dev.new" of="$part" bs=4M conv=notrunc status=none 2>/dev/null; then
+          milestone "$out" first-stage-fstab-patched "partition:$lbl $(tr -d '\n' < "$tmp/patch2.json" | cut -c1-420)"
+          hit=1
+        else
+          milestone "$out" first-stage-fstab-patch-failed "partition $lbl: $(tail -1 "$tmp/patch2.err" 2>/dev/null | cut -c1-200)"
+        fi
+        ;;
+      *)
+        milestone "$out" boot-partition-no-fstab "$lbl: $(printf '%s' "$probe" | cut -c1-240)"
+        ;;
+    esac
+  done
+  if [ "$hit" = 0 ]; then
+    milestone "$out" first-stage-no-fstab "no ramdisk fstab with a /data record was reachable (see esp-boot-listing / boot-partition-no-fstab)"
+  fi
+  set -e
+}
+
 patch_vm_cmdline() { # path/to/vda.qcow2 outdir
   local disk=$1 out=$2 raw="$2/vda.raw" loop="" espdev="" persistdev="" p
   qemu-img convert -O raw -S 4k "$disk" "$raw" || { log "warning: could not convert $disk to raw"; return 0; }
@@ -121,6 +196,9 @@ patch_vm_cmdline() { # path/to/vda.qcow2 outdir
       log "persist grubenv: $(sudo grep -c '^android_insecure_adb=1' /mnt/persist/grubenv) line(s) insecure_adb=1"
     fi
     sudo umount /mnt/persist
+  fi
+  if [ "${FSTAB_MODE:-patch}" = patch ]; then
+    patch_first_stage_fstab "$out" "$loop"
   fi
   # /data: the VM's own ROM initialises it with metadata encryption (a dm device, keys in
   # its keystore). The image under test is a different build and cannot unlock or recreate
