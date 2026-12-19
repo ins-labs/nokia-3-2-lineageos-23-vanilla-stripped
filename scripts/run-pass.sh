@@ -131,13 +131,16 @@ if [ "${FSTAB_MODE:-patch}" = patch ] && [ "$MODE" != probe ]; then
   # is the base VM itself: it is up and rooted right now, and /vendor is writable after
   # remount, which is the same route the fstab patch above uses.
   for f in zz-harness-serial.rc harness-evidence.sh harness-console.sh; do
-    if adb_ push "./harness-vendor/$f" /vendor/etc/ >>"$OUT/harness-push.log" 2>&1; then
+    # init parses /vendor/etc/init/*.rc, not /vendor/etc itself: the rc goes in the init
+    # directory, the two scripts it calls stay one level up.
+    case "$f" in *.rc) dest=/vendor/etc/init/ ;; *) dest=/vendor/etc/ ;; esac
+    if adb_ push "./harness-vendor/$f" "$dest" >>"$OUT/harness-push.log" 2>&1; then
       log "pushed /vendor/etc/$f"
     else
       milestone "$OUT" harness-push-failed "$f: $(tail -2 "$OUT/harness-push.log" 2>/dev/null | tr '\n' ' ' | cut -c1-200)"
     fi
   done
-  adb_ shell 'chmod 0644 /vendor/etc/zz-harness-serial.rc 2>/dev/null; chmod 0755 /vendor/etc/harness-evidence.sh /vendor/etc/harness-console.sh 2>/dev/null; ls -l /vendor/etc/zz-harness-serial.rc /vendor/etc/harness-*.sh' \
+  adb_ shell 'chmod 0644 /vendor/etc/init/zz-harness-serial.rc 2>/dev/null; chmod 0755 /vendor/etc/harness-evidence.sh /vendor/etc/harness-console.sh 2>/dev/null; ls -l /vendor/etc/init/zz-harness-serial.rc /vendor/etc/harness-*.sh' \
     | tr -d '\r' > "$OUT/harness-injected.txt" 2>/dev/null || true
   milestone "$OUT" harness-injected "$(tr '\n' '|' < "$OUT/harness-injected.txt" | tr -s ' ' | cut -c1-400)"
   sync || true

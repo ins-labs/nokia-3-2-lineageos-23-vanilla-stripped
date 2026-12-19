@@ -406,17 +406,18 @@ vendor_inject_harness() { # outdir
       continue
     fi
     case "$f" in *.sh) mode=0100755 ;; *) mode=0100644 ;; esac
-    debugfs -w -R "rm /etc/$f" "$img" >/dev/null 2>&1 || true
-    if debugfs -w -R "write $src/$f /etc/$f" "$img" >"$out/harness-inject-$f.log" 2>&1; then
-      debugfs -w -R "set_inode_field /etc/$f mode $mode" "$img" >/dev/null 2>&1 || true
-      debugfs -w -R "set_inode_field /etc/$f uid 0" "$img" >/dev/null 2>&1 || true
-      debugfs -w -R "set_inode_field /etc/$f gid 0" "$img" >/dev/null 2>&1 || true
+    case "$f" in *.rc) dir=/etc/init ;; *) dir=/etc ;; esac
+    debugfs -w -R "rm $dir/$f" "$img" >/dev/null 2>&1 || true
+    if debugfs -w -R "write $src/$f $dir/$f" "$img" >"$out/harness-inject-$f.log" 2>&1; then
+      debugfs -w -R "set_inode_field $dir/$f mode $mode" "$img" >/dev/null 2>&1 || true
+      debugfs -w -R "set_inode_field $dir/$f uid 0" "$img" >/dev/null 2>&1 || true
+      debugfs -w -R "set_inode_field $dir/$f gid 0" "$img" >/dev/null 2>&1 || true
     else
       milestone "$out" harness-inject-failed "$f: $(tail -2 "$out/harness-inject-$f.log" 2>/dev/null | tr '\n' ' ' | cut -c1-200)"
     fi
   done
   e2fsck -fy "$img" >"$out/harness-inject-fsck.log" 2>&1 || true
-  milestone "$out" harness-injected-image "$(debugfs -R 'ls -l /etc' "$img" 2>/dev/null | grep -E 'harness' | tr -s ' ' | tr '\n' '|' | cut -c1-400)"
+  milestone "$out" harness-injected-image "$(debugfs -R 'ls -l /etc/init' "$img" 2>/dev/null | grep -E 'harness' | tr -s ' ' | tr '\n' '|' | cut -c1-400)"
 }
 
 # In this state the guest cannot answer over adb, so what it wrote to the kernel console is
