@@ -156,7 +156,12 @@ patch_first_stage_fstab() { # outdir loopdev
           # refused this write with "No space left on device" on a disk with 105 GB free, so
           # the loop layer is not trustworthy here; the offset is exact and does not go
           # through it. The loop partition stays as the fallback.
-          pstart=$(sudo sfdisk -d "$raw" 2>/dev/null | awk -v want="$lbl" 'index($0, "name=\"" want "\"") {for (i = 1; i <= NF; i++) if ($i ~ /^start=/) {gsub(/[^0-9]/, "", $i); print $i}}' | head -1)
+          # lsblk reports the partition start in 512-byte sectors; sfdisk -d pads "start=" so
+          # field splitting misses the number, which is why the first attempt got an empty start.
+          pstart=$(sudo lsblk -no START "$part" 2>/dev/null | tr -d ' ' | head -1)
+          if [ -z "$pstart" ]; then
+            pstart=$(sudo sfdisk -d "$raw" 2>/dev/null | grep -F "name=\"$lbl\"" | sed -E 's/.*start=[[:space:]]*([0-9]+),.*/\1/' | head -1)
+          fi
           milestone "$out" write-target "$lbl start=$pstart part=$part raw=$raw free=$(df -h "$out" | tail -1 | tr -s ' ')"
           if { [ -n "$pstart" ] && sudo dd if="$dev.new" of="$raw" bs=512 seek="$pstart" conv=notrunc,fsync 2>"$tmp/dd-write.err"; } \
              || sudo dd if="$dev.new" of="$part" bs=4M conv=notrunc,fsync 2>>"$tmp/dd-write.err" \
