@@ -61,7 +61,7 @@ trap cleanup EXIT
 log "booting the base VM"
 qemu_start "$OUT"
 if [ "$MODE" != probe ]; then
-  wait_for_boot "$OUT" 5400 || die "the base VM never reached boot_completed (see serial.log and screens/)"
+  wait_for_boot "$OUT" "$STAGE_BASE_BOOT" base-vm || die "the base VM never reached boot_completed within ${STAGE_BASE_BOOT}s (see serial.log and screens/)"
 fi
 
 if [ "$MODE" != probe ]; then
@@ -101,26 +101,31 @@ if [ "$MODE" = probe ]; then
   exit 0
 fi
 
-log "rebooting into fastbootd"
+milestone "$OUT" reboot-to-fastbootd "budget ${STAGE_FASTBOOT}s"
 adb_ reboot fastboot || true
-wait_for_fastboot 1200 || die "never reached fastbootd after adb reboot fastboot"
+wait_for_fastboot "$STAGE_FASTBOOT" || die "never reached fastbootd within ${STAGE_FASTBOOT}s after adb reboot fastboot"
+milestone "$OUT" fastbootd-up
 
 # userdata in this VM is a blank disk created fresh for every pass (vdb.qcow2), so Android
 # formats it on first boot. `fastboot -w` is not used: it shells out to make_f2fs, and the
 # Debian build of that tool rejects the arguments fastboot passes, failing with
 # "make_f2fs failed with status 1 / Cannot generate image for userdata".
-log "erasing userdata (the disk is blank; Android formats it on first boot)"
-fb erase userdata || log "erase userdata: not present, the disk is already blank"
+milestone "$OUT" erase-userdata "budget ${STAGE_WIPE}s"
+timeout "$STAGE_WIPE" bash -c "$(declare -f fb); FB_SERIAL='$FB_SERIAL' fb erase userdata" \
+  || log "erase userdata: not present, the disk is already blank"
 for p in product product_a product_b system_ext system_ext_a system_ext_b; do
   fb delete-logical-partition "$p" >/dev/null || log "delete-logical-partition $p: not present"
 done
+milestone "$OUT" partitions-deleted
 
-log "flashing $(basename "$IMG") into the system partition"
-fb flash system "$IMG" || die "fastboot flash system failed"
+milestone "$OUT" flash-started "$(basename "$IMG") $(stat -c %s "$IMG") bytes, budget ${STAGE_FLASH}s"
+timeout "$STAGE_FLASH" fastboot -s "tcp:$FB_PORT" flash system "$IMG" || die "fastboot flash system failed or exceeded ${STAGE_FLASH}s"
+milestone "$OUT" flash-done
 fb reboot || die "fastboot reboot failed"
+milestone "$OUT" rebooted-into-image
 
 log "waiting for the image under test to boot"
-wait_for_boot "$OUT" 5400 || die "the image under test never reached boot_completed (see serial.log and screens/)"
+wait_for_boot "$OUT" "$STAGE_IMAGE_BOOT" image || die "the image under test never reached boot_completed within ${STAGE_IMAGE_BOOT}s (see serial.log and screens/)"
 
 adb_ shell getprop > "$OUT/device-props.txt" 2>/dev/null || true
 DEV_FINGERPRINT=$(grep -m1 '^\[ro\.system\.build\.fingerprint\]' "$OUT/device-props.txt" | sed 's/.*: \[\(.*\)\]/\1/' || true)

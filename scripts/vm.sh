@@ -157,16 +157,18 @@ qemu_stop() { # outdir
 
 adb_() { adb -s "$ADB_SERIAL" "$@"; }
 
-wait_for_boot() { # outdir timeout_seconds
-  local out=$1 timeout=$2 start now bc
+wait_for_boot() { # outdir timeout_seconds [label]
+  local out=$1 timeout=$2 label=${3:-boot} start now bc
   start=$(date +%s)
+  milestone "$out" "${label}-wait-started" "budget ${timeout}s"
   while :; do
     now=$(date +%s)
-    [ $((now - start)) -lt "$timeout" ] || { log "boot timeout after ${timeout}s"; return 1; }
+    [ $((now - start)) -lt "$timeout" ] || { log "boot timeout after ${timeout}s"; milestone "$out" "${label}-timeout" "budget ${timeout}s expired"; return 1; }
     adb_pick_serial >/dev/null
     bc=$(adb_ shell getprop sys.boot_completed 2>/dev/null | tr -d '\r\n ')
     if [ "$bc" = "1" ]; then
       log "boot_completed after $((now - start))s"
+      milestone "$out" "${label}-boot_completed" "after $((now - start))s"
       return 0
     fi
     if [ $(((now - start) % 300)) -lt 25 ]; then

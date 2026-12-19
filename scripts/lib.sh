@@ -8,6 +8,22 @@ die() { log "FAIL: $*"; exit 1; }
 WORK="${ROM_WORK:-${RUNNER_TEMP:-/tmp}/romtest}"
 mkdir -p "$WORK"
 
+# Milestones: one line per stage, appended to $OUT/milestones.txt and printed, so a partial
+# log or the uploaded artifact says exactly how far a pass got. Stage budgets make a hang
+# fail fast with the stage named, instead of sitting inside one long boot wait.
+milestone() { # outdir name [detail]
+  local out=$1 name=$2 detail=${3:-} line
+  line="$(date -u '+%Y-%m-%dT%H:%M:%SZ') ${name}${detail:+ ${detail}}"
+  printf '%s\n' "$line" | tee -a "$out/milestones.txt" >&2
+}
+
+STAGE_BASE_BOOT="${STAGE_BASE_BOOT:-3600}"      # base VM to sys.boot_completed
+STAGE_FASTBOOT="${STAGE_FASTBOOT:-1200}"        # adb reboot fastboot -> fastbootd answering
+STAGE_WIPE="${STAGE_WIPE:-900}"                 # erase userdata + delete logical partitions
+STAGE_FLASH="${STAGE_FLASH:-2400}"              # fastboot flash system
+STAGE_IMAGE_BOOT="${STAGE_IMAGE_BOOT:-3600}"    # flashed image to sys.boot_completed
+STAGE_TESTS="${STAGE_TESTS:-2400}"              # the test suite
+
 verify_file() { # path size sha256
   local p=$1 want_size=$2 want_sha=$3 as ah
   [ -f "$p" ] || die "missing $p"
