@@ -40,6 +40,9 @@ on:
         type: choice
         options: [erase, keep, format]
         default: erase
+      firmware_pin:
+        description: "pin the aarch64 UEFI firmware package to this version (e.g. 2024.02-2ubuntu0.10); empty = distro default"
+        default: ""
       fstab_mode:
         description: "patch = while the base VM is up, drop metadata_encryption/keydirectory/forceencrypt from the vendor fstab's /data record so the image under test mounts a plain ext4; as-is = leave the VM's fstab alone"
         type: choice
@@ -132,10 +135,28 @@ jobs:
           df -h / /mnt
 
       - name: Install QEMU, adb, fastboot
+        env:
+          FIRMWARE_PIN: ${{ inputs.firmware_pin }}
         run: |
           sudo apt-get update
           sudo DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends \
             qemu-system-arm qemu-efi-aarch64 qemu-utils e2fsprogs f2fs-tools android-sdk-libsparse-utils xz-utils lz4 unzip curl adb fastboot
+          # The firmware line decides whether this VM boots at all: the 2024.02 edk2 is the
+          # last one in our record where the base VM reached boot_completed with adb up. Pin it
+          # by version, and if the pocket no longer carries that version, take the .deb from the
+          # archive pool and install it directly.
+          if [ -n "${FIRMWARE_PIN:-}" ]; then
+            echo "pinning aarch64 firmware to $FIRMWARE_PIN"
+            sudo DEBIAN_FRONTEND=noninteractive apt-get install -y --allow-downgrades \
+              "qemu-efi-aarch64=${FIRMWARE_PIN}" \
+              || {
+                url="http://archive.ubuntu.com/ubuntu/pool/main/e/edk2/qemu-efi-aarch64_${FIRMWARE_PIN}_all.deb"
+                echo "apt could not install the pin; trying $url"
+                curl -fL --retry 3 -o /tmp/fw.deb "$url" && sudo dpkg -i /tmp/fw.deb
+              }
+            dpkg-query -W -f='firmware package ${Version}\n' qemu-efi-aarch64 || true
+            strings /usr/share/AAVMF/AAVMF_CODE.fd 2>/dev/null | grep -m1 -o 'version [0-9][^ ]* built at [^ ]*' || true
+          fi
           qemu-system-aarch64 --version | head -1 || true
           adb version | head -1 || true
           fastboot --version 2>&1 | head -2 || true
