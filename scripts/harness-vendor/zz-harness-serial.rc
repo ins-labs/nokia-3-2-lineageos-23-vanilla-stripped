@@ -72,6 +72,9 @@ service harness-shim /system/bin/sh /vendor/etc/harness-shim.sh
     user root
     group root system
     oneshot
+    # Its output has to reach the console: a shim that fails silently is indistinguishable
+    # from a shim that worked, which cost us a whole lane earlier tonight.
+    stdio_to_kmsg
 
 on post-fs
     start harness-shim
