@@ -66,7 +66,7 @@ def compress(data, kind):
             gz.write(data)
         return buf.getvalue()
     if kind in ("lz4", "lz4-legacy"):
-        args = ["lz4", "-l", "-c"] if kind == "lz4-legacy" else ["lz4", "-c"]
+        args = ["lz4", "-l", "-9", "-c"] if kind == "lz4-legacy" else ["lz4", "-9", "-c"]
         out = subprocess.run(args, input=data, capture_output=True)
         if out.returncode != 0:
             raise SystemExit("lz4 compress failed")
@@ -241,6 +241,10 @@ def handle_boot_image(blob, dst, strip, dump):
     out = bytes(head) + new_rd + b"\x00" * ((-len(new_rd)) % page)
     tail_off = round_up(rd_off + ramdisk_size, page)
     out += blob[tail_off:]
+    if len(out) > len(blob):
+        out = out[:len(blob)]
+    elif len(out) < len(blob):
+        out += b"\x00" * (len(blob) - len(out))
     open(dst, "wb").write(out)
     result.update({"changed": True, "entry": entry, "before": before, "after": after,
                    "new_ramdisk_size": len(new_rd), "out_bytes": len(out)})
@@ -302,6 +306,15 @@ def handle_vendor_boot(blob, dst, strip, dump):
     if new_table is not None:
         out += bytes(new_table) + b"\x00" * ((-len(new_table)) % page)
     out += blob[round_up(tail_start, page):]
+    # The input is a whole partition dump. Write back exactly the same number of bytes: a
+    # recompressed ramdisk can be a little larger than the original, and a write past the
+    # partition's end is what "No space left on device" was. The tail is zero padding, so
+    # trimming it loses nothing.
+    if len(out) > len(blob):
+        result["trimmed_bytes"] = len(out) - len(blob)
+        out = out[:len(blob)]
+    elif len(out) < len(blob):
+        out += b"\x00" * (len(blob) - len(out))
     open(dst, "wb").write(bytes(out))
     result.update({"out_bytes": len(out), "new_vendor_ramdisk_size": len(vr)})
     return result, bytes(out)
