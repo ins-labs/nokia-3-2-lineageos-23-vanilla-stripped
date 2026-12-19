@@ -298,11 +298,11 @@ log "waiting for the image under test to boot"
 # The image's own logcat is the only place its crashes explain themselves; the kernel serial
 # just shows init reaping crash_dump64. adb is already root here (fastboot and adb both use
 # it), so start reading it before the wait instead of after a success that may never come.
-nohup adb_ logcat -b all -v threadtime > "$OUT/logcat-image.txt" 2>&1 &
+nohup timeout "$((STAGE_IMAGE_BOOT + 120))" adb_ logcat -b all -v threadtime > "$OUT/logcat-image.txt" 2>&1 &
 LOGCAT_IMAGE_PID=$!
 if ! wait_for_boot "$OUT" "$STAGE_IMAGE_BOOT" image; then
   kill "$LOGCAT_IMAGE_PID" 2>/dev/null || true
-  adb_ logcat -b all -d -v threadtime > "$OUT/logcat-image-tail.txt" 2>/dev/null || true
+  timeout 60 adb_ logcat -b all -d -v threadtime > "$OUT/logcat-image-tail.txt" 2>/dev/null || true
   classify_image_boot "$OUT"
   die "the image under test did not reach boot_completed within ${STAGE_IMAGE_BOOT}s: $(cat "$OUT/image-boot-verdict.txt") (serial.log, logcat-image.txt, logcat-image-tail.txt and screens/ are uploaded)"
 fi
