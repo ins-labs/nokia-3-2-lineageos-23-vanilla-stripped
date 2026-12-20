@@ -98,6 +98,13 @@ qemu_start() { # outdir
   local mem="${QEMU_MEM:-4096}"
   local smp="${QEMU_SMP:-4}"
   log "qemu: machine=$machine cpu=$cpu mem=$mem smp=$smp"
+  # Keep QMP on a private Unix socket; never tunnel it or bind it on TCP.
+  local qmp_args=() qmp_dir="$out/qmp-private"
+  if [ "${QMP_INPUT:-off}" = on ]; then
+    install -d -m 0700 "$qmp_dir" || return 1
+    rm -f "$qmp_dir/control.sock"
+    qmp_args=(-qmp "unix:$qmp_dir/control.sock,server=on,wait=off")
+  fi
   # Two ways in. The image ships an ESP with GRUB, so UEFI is the documented route; if
   # KERNEL_PATH and INITRD_PATH are set we load the same kernel and ramdisk straight from
   # that ESP with GRUB's own command line, which takes the firmware and the boot menu out
@@ -149,10 +156,15 @@ qemu_start() { # outdir
     -device virtconsole,chardev=guestconsole \
     -chardev socket,id=harnessconsole,path="$out/hvc1.sock",server=on,wait=off,logfile="$out/hvc-console.log" \
     -device virtconsole,chardev=harnessconsole \
+    "${qmp_args[@]}" \
     -monitor unix:"$out/monitor.sock",server,nowait \
     -pidfile "$out/qemu.pid" \
     -daemonize
   log "qemu started, pid $(cat "$out/qemu.pid" 2>/dev/null || echo '?')"
+  if [ "${QMP_INPUT:-off}" = on ]; then
+    [ -S "$qmp_dir/control.sock" ] || die "QMP socket not created: $qmp_dir/control.sock"
+    milestone "$out" qmp-local-socket "$qmp_dir/control.sock (runner-local Unix socket)"
+  fi
   # The second virtio console is where the guest's root shell listens (harness-vendor/
   # optional root shell, off by default). QEMU only writes a socket chardev's logfile while a client is
   # attached, so keep one attached for the whole pass and pump typed lines into it.

@@ -139,3 +139,19 @@ fastboot flash system LineageOS-23.2-20260524-VANILLA-EXT4-GSI-libhwui-fix-strip
 It is the same shape as the source image: plain raw ext4, same size, same geometry, so it
 takes `fastboot flash system` exactly like the original. `strip/MANIFEST.md` lists what is
 no longer inside it.
+
+### Local QMP display/input
+
+On a disposable harness VM, dispatch `harness.yml` with `qmp_input: on` (default
+`off`). QEMU listens only on `<outdir>/qmp-private/control.sock`, under a
+user-only directory. The pass records the socket path as `qmp-local-socket`.
+No browser tunnel, host port, or remote QMP listener is created. The socket and
+its frames are only accessible on the VM host while the lane is running.
+Disable by leaving `qmp_input` off on the next run.
+
+On the VM host, use `python3 scripts/qmp-display.py OUTDIR shot before.ppm`.
+Inspect the returned image before choosing a target. Use `move X Y WIDTH HEIGHT`
+or `tap X Y WIDTH HEIGHT` in place of `shot before.ppm`, taking coordinates and
+dimensions from the latest frame. Then take another `shot` with a new name to
+verify the change. `key QCODE` sends a single key press and release. A successful
+QMP command only confirms delivery to QEMU, not a visible guest change.

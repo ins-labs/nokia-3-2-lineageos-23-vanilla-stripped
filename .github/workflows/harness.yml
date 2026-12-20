@@ -28,6 +28,11 @@ on:
         type: choice
         options: ["off", "on"]
         default: "on"
+      qmp_input:
+        description: "on = enable a local-only JSON QMP socket for framebuffer and input testing; off = no QMP socket"
+        type: choice
+        options: ["off", "on"]
+        default: "off"
       screen:
         description: "on = start the human-drivable console stack for this run (browser screen over adb, a public cloudflared quick tunnel, a frame watcher); off = unattended, nothing published"
         type: choice
@@ -295,6 +300,7 @@ jobs:
           FSTAB_MODE: ${{ inputs.fstab_mode }}
           WINCAP: ${{ inputs.wincap }}
           LIVE_CONTROL: ${{ inputs.live_control }}
+          QMP_INPUT: ${{ inputs.qmp_input }}
           VNDK_VERSION: ${{ inputs.vndk }}
           INJECT_MODE: ${{ inputs.inject_mode }}
         run: |
