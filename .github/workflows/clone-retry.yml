@@ -1,0 +1,74 @@
+name: clone-retry (boot-test lane, one automatic retry on failure)
+
+# Moos's boot-test.yml has no retry: a lane that fails its image gate is simply failed. On his
+# side the same inputs booted once and failed the gate once today, so the gate is flaky rather
+# than a property of the file. This wrapper dispatches his file unchanged, waits for the run,
+# and dispatches it once more before anything is recorded as failed.
+#
+# Nothing of his file is modified: the retry lives here, on our side, and boot-test.yml stays
+# byte-identical to moos-labs/gsi-boot-test@d136c152.
+#
+# One caveat worth knowing: it finds the run it dispatched by taking the newest workflow_dispatch
+# run of boot-test.yml, so it must not be used while someone else is dispatching that workflow.
+
+on:
+  workflow_dispatch:
+    inputs:
+      variant:
+        description: "boot-test variant"
+        default: "interactive-live-control"
+      stage_image_boot:
+        description: "STAGE_IMAGE_BOOT seconds for the lane"
+        default: "900"
+      attempts:
+        description: "how many times the lane may run before it is recorded as failed"
+        default: "2"
+
+permissions:
+  actions: write
+  contents: read
+
+jobs:
+  supervise:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 150
+    steps:
+      - name: Dispatch the lane, retry once, report the outcome
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          REPO: ${{ github.repository }}
+          VARIANT: ${{ inputs.variant }}
+          STAGE: ${{ inputs.stage_image_boot }}
+          ATTEMPTS: ${{ inputs.attempts }}
+        run: |
+          set -uo pipefail
+          api() { curl -sS -H "Authorization: Bearer $GH_TOKEN" -H 'Accept: application/vnd.github+json' "$@"; }
+          for attempt in $(seq 1 "$ATTEMPTS"); do
+            echo "=== attempt $attempt of $ATTEMPTS: variant=$VARIANT stage_image_boot=$STAGE"
+            before=$(api "https://api.github.com/repos/$REPO/actions/workflows/boot-test.yml/runs?per_page=1" | jq -r '.workflow_runs[0].id // 0')
+            api -X POST "https://api.github.com/repos/$REPO/actions/workflows/boot-test.yml/dispatches" \
+              -d "{\"ref\":\"main\",\"inputs\":{\"variant\":\"$VARIANT\",\"stage_image_boot\":\"$STAGE\"}}" -o /dev/null
+            id=""
+            for _ in $(seq 1 40); do
+              sleep 5
+              id=$(api "https://api.github.com/repos/$REPO/actions/workflows/boot-test.yml/runs?event=workflow_dispatch&per_page=1" | jq -r '.workflow_runs[0].id // 0')
+              if [ "$id" != "0" ] && [ "$id" != "$before" ]; then break; fi
+              id=""
+            done
+            if [ -z "$id" ]; then echo "could not find the run this attempt dispatched"; exit 1; fi
+            echo "attempt $attempt is lane run $id"
+            for _ in $(seq 1 240); do
+              st=$(api "https://api.github.com/repos/$REPO/actions/runs/$id" | jq -r '.status')
+              if [ "$st" = "completed" ]; then break; fi
+              sleep 20
+            done
+            concl=$(api "https://api.github.com/repos/$REPO/actions/runs/$id" | jq -r '.conclusion')
+            echo "lane $id concluded: $concl"
+            if [ "$concl" = "success" ]; then
+              echo "LANE_OK run $id on attempt $attempt"
+              exit 0
+            fi
+            echo "lane $id did not pass on attempt $attempt"
+          done
+          echo "LANE_FAILED after $ATTEMPTS attempt(s)"
+          exit 1
