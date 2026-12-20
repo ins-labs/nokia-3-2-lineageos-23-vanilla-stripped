@@ -59,6 +59,8 @@ jobs:
       - name: Start the Slack poster
         env:
           SLACK_WEBHOOK_URL: ${{ secrets.SLACK_WEBHOOK_URL }}
+          SLACK_BOT_TOKEN: ${{ secrets.SLACK_BOT_TOKEN }}
+          WAKE_KEY: ${{ secrets.WAKE_KEY }}
           SLACK_RACE_WEBHOOK_URL: ${{ secrets.SLACK_RACE_WEBHOOK_URL }}
         run: |
           if [ -n "${SLACK_WEBHOOK_URL:-}" ]; then echo "slack: webhook present"; else echo "slack: webhook missing"; fi
@@ -80,6 +82,8 @@ jobs:
           INSECURE_ADB: "on"
           STAGE_ADB_TRIES: "40"
           SLACK_WEBHOOK_URL: ${{ secrets.SLACK_WEBHOOK_URL }}
+          SLACK_BOT_TOKEN: ${{ secrets.SLACK_BOT_TOKEN }}
+          WAKE_KEY: ${{ secrets.WAKE_KEY }}
         run: |
           set +e
           timeout --signal=TERM --kill-after=60 5400 ./scripts/replica-pass.sh > /mnt/romtest/replica.out 2>&1

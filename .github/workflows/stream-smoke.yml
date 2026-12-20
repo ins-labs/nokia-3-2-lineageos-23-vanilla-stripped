@@ -19,6 +19,9 @@ jobs:
       - name: Run console-stream.sh against the canned log
         env:
           SLACK_WEBHOOK_URL: ${{ secrets.SLACK_WEBHOOK_URL }}
+          SLACK_BOT_TOKEN: ${{ secrets.SLACK_BOT_TOKEN }}
+          WAKE_KEY: ${{ secrets.WAKE_KEY }}
+          WAKE_DISABLE: "1"
         run: |
           set -uo pipefail
           if [ -n "${SLACK_WEBHOOK_URL:-}" ]; then echo "slack: webhook present"; else echo "slack: webhook missing"; exit 1; fi
