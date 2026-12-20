@@ -10106,3 +10106,96 @@ HARNESS-WIN-SCREENCAP attempt=1 uptime=822
 [  822.680019][  T274] logd: HexToBytes: Invalid characters: ", /
 [  822.696499][  T274] type=1400 audit(1797800334.787:203): avc:  denied  { execute_no_trans } for  comm="sh" path="/system/bin/screencap" dev="dm-2" ino=582 scontext=u:r:init:s0 tcontext=u:object_r:system_file:s0 tclass=file permissive=1
 [  822.731415][  T274] logd: HexToBytes: Invalid size: 23
+[  825.808468][  T274] type=1400 audit(1797800338.031:204): avc:  denied  { call } for  comm="screencap" scontext=u:r:init:s0 tcontext=u:r:servicemanager:s0 tclass=binder permissive=1
+[  825.859016][  T260] SELinux: avc:  denied  { find } for pid=3875 uid=0 name=SurfaceFlingerAIDL scontext=u:r:init:s0 tcontext=u:object_r:surfaceflinger_service:s0 tclass=service_manager permissive=1
+[  825.910828][  T274] type=1400 audit(1797800338.127:205): avc:  denied  { transfer } for  comm="servicemanager" scontext=u:r:servicemanager:s0 tcontext=u:r:init:s0 tclass=binder permissive=1
+[  825.966423][  T274] type=1400 audit(1797800338.183:206): avc:  denied  { call } for  comm="screencap" scontext=u:r:init:s0 tcontext=u:r:surfaceflinger:s0 tclass=binder permissive=1
+[  826.000569][  T274] type=1400 audit(1797800338.207:207): avc:  denied  { transfer } for  comm="screencap" scontext=u:r:init:s0 tcontext=u:r:surfaceflinger:s0 tclass=binder permissive=1
+[  826.938943][  T260] SELinux: avc:  denied  { find } for pid=3875 uid=0 name=android.hardware.graphics.allocator.IAllocator/default scontext=u:r:init:s0 tcontext=u:object_r:hal_graphics_allocator_service:s0 tclass=service_manager permissive=1
+[  826.970943][  T274] type=1400 audit(1797800339.139:208): avc:  denied  { call } for  comm="binder:1219_1" scontext=u:r:surfaceflinger:s0 tcontext=u:r:init:s0 tclass=binder permissive=1
+[  826.999493][  T260] servicemanager: Caller(pid=3875,uid=0,sid=u:r:init:s0) Found android.hardware.graphics.allocator.IAllocator/default in device VINTF manifest.
+[  827.024244][  T274] type=1400 audit(1797800339.139:209): avc:  denied  { use } for  comm="binder:1219_1" path="/dmabuf:screenshot" dev="dmabuf" ino=100 scontext=u:r:init:s0 tcontext=u:r:hal_graphics_allocator_default:s0 tclass=fd permissive=1
+[  827.077873][  T274] logd: HexToBytes: Invalid characters: ", /
+[  827.078414][  T260] servicemanager: Caller(pid=3875,uid=0,sid=u:r:init:s0) Found android.hardware.graphics.allocator.IAllocator/default in device VINTF manifest.
+[  827.095582][  T274] type=1400 audit(1797800339.151:210): avc:  denied  { call } for  comm="binder:3875_1" scontext=u:r:init:s0 tcontext=u:r:servicemanager:s0 tclass=binder permissive=1
+[  827.133274][  T260] SELinux: avc:  denied  { find } for pid=3875 uid=0 name=mapper/minigbm_upstream scontext=u:r:init:s0 tcontext=u:object_r:hal_graphics_mapper_service:s0 tclass=service_manager permissive=1
+[  827.155324][  T274] type=1400 audit(1797800339.279:211): avc:  denied  { call } for  comm="binder:3875_1" scontext=u:r:init:s0 tcontext=u:r:hal_graphics_allocator_default:s0 tclass=binder permissive=1
+[  827.187487][  T260] servicemanager: Caller(pid=3875,uid=0,sid=u:r:init:s0) Found mapper/minigbm_upstream in device VINTF manifest.
+[  827.264653][  T274] type=1400 audit(1797800339.487:212): avc:  denied  { execute } for  comm="binder:3875_1" path="/vendor/lib64/android.hardware.graphics.common-V7-ndk.so" dev="dm-4" ino=380 scontext=u:r:init:s0 tcontext=u:object_r:same_process_hal_file:s0 tclass=file permissive=1
+[  827.310487][  T274] logd: HexToBytes: Invalid characters: ", /
+[  827.471986][  T274] type=1400 audit(1797800339.695:213): avc:  denied  { read write } for  comm="binder:3875_1" name="renderD128" dev="tmpfs" ino=879 scontext=u:r:init:s0 tcontext=u:object_r:gpu_device:s0 tclass=chr_file permissive=1
+[  827.523675][  T274] type=1400 audit(1797800339.731:214): avc:  denied  { open } for  comm="binder:3875_1" path="/dev/dri/renderD128" dev="tmpfs" ino=879 scontext=u:r:init:s0 tcontext=u:object_r:gpu_device:s0 tclass=chr_file permissive=1
+[  827.571746][ T3875] audit: audit_lost=3 audit_rate_limit=5 audit_backlog_limit=64
+[  827.591781][  T274] logd: HexToBytes: Invalid size: 21
+[  827.609251][  T274] type=1400 audit(1797800339.731:215): avc:  denied  { ioctl } for  comm="binder:3875_1" path="/dev/dri/renderD128" dev="tmpfs" ino=879 ioctlcmd=0x6400 scontext=u:r:init:s0 tcontext=u:object_r:gpu_device:s0 tclass=chr_file permissive=1
+[  827.646021][ T3875] audit: rate limit exceeded
+[  827.678287][  T274] logd: HexToBytes: Invalid size: 21
+[  827.711443][  T274] type=1400 audit(1797800339.791:216): avc:  denied  { map } for  comm="screencap" path="/dev/dri/renderD128" dev="tmpfs" ino=879 scontext=u:r:init:s0 tcontext=u:object_r:gpu_device:s0 tclass=chr_file permissive=1
+[  827.763277][  T274] logd: HexToBytes: Invalid size: 21
+[  828.839804][    T1] init: Sending SIGKILL to service 'idmap2d' (pid 3780) process group...
+[  828.882786][  T274] type=1400 audit(1797800341.103:221): avc:  denied  { execute_no_trans } for  comm="screencap" path="/system/bin/am" dev="dm-2" ino=232 scontext=u:r:init:s0 tcontext=u:object_r:system_file:s0 tclass=file permissive=1
+[  828.942602][    T1] libprocessgroup: Removed cgroup /sys/fs/cgroup/system/uid_1000/pid_3780
+[  828.948857][  T274] logd: HexToBytes: Invalid characters: ", /
+[  828.965404][    T1] init: Control message: Processed ctl.stop for 'idmap2d' from pid: 2596 (system_server)
+[  829.009424][    T1] init: Service 'idmap2d' (pid 3780) received SIGKILL
+[  829.046301][    T1] init: Sending SIGKILL to service 'idmap2d' (pid 3780) process group...
+[  829.079432][    T1] libprocessgroup: Failed to write 1 to /sys/fs/cgroup/system/uid_1000/pid_3780/cgroup.kill: No such file or directory
+[  829.107269][    T1] libprocessgroup: Failed to open /sys/fs/cgroup/system/uid_1000/pid_3780/cgroup.procs: No such file or directory
+[  829.718657][  T274] type=1400 audit(1797800341.943:222): avc:  denied  { transfer } for  comm="servicemanager" scontext=u:r:servicemanager:s0 tcontext=u:r:init:s0 tclass=binder permissive=1
+[  829.772438][  T274] type=1400 audit(1797800341.955:223): avc:  denied  { call } for  comm="cmd" scontext=u:r:init:s0 tcontext=u:r:system_server:s0 tclass=binder permissive=1
+[  829.808174][  T274] type=1400 audit(1797800341.955:224): avc:  denied  { transfer } for  comm="cmd" scontext=u:r:init:s0 tcontext=u:r:system_server:s0 tclass=binder permissive=1
+[  830.424624][  T274] type=1400 audit(1797800342.647:225): avc:  denied  { call } for  comm="binder:2596_D" scontext=u:r:system_server:s0 tcontext=u:r:init:s0 tclass=binder permissive=1
+[  832.004274][  T274] type=1400 audit(1797800344.227:226): avc:  denied  { search } for  comm="mv" name="tmp" dev="vdb" ino=180226 scontext=u:r:toolbox:s0 tcontext=u:object_r:shell_data_file:s0 tclass=dir permissive=1
+[  832.004687][ T3951] audit: audit_lost=7 audit_rate_limit=5 audit_backlog_limit=64
+[  832.010781][  T274] type=1400 audit(1797800344.227:227): avc:  denied  { dac_override } for  comm="mv" capability=1  scontext=u:r:toolbox:s0 tcontext=u:r:toolbox:s0 tclass=capability permissive=1
+[  832.034873][ T3951] audit: rate limit exceeded
+[  832.052386][  T274] type=1400 audit(1797800344.227:228): avc:  denied  { write } for  comm="mv" name="tmp" dev="vdb" ino=180226 scontext=u:r:toolbox:s0 tcontext=u:object_r:shell_data_file:s0 tclass=dir permissive=1
+[  832.151475][  T274] type=1400 audit(1797800344.227:229): avc:  denied  { remove_name } for  comm="mv" name="harness-win.tmp" dev="vdb" ino=180233 scontext=u:r:toolbox:s0 tcontext=u:object_r:shell_data_file:s0 tclass=dir permissive=1
+[  832.186350][  T274] type=1400 audit(1797800344.227:230): avc:  denied  { rename } for  comm="mv" name="harness-win.tmp" dev="vdb" ino=180233 scontext=u:r:toolbox:s0 tcontext=u:object_r:shell_data_file:s0 tclass=file permissive=1
+HARNESS-WIN-SIZE attempt=1 bytes=16745
+[  835.034771][  T260] servicemanager: Caller(pid=2974,uid=10137,sid=u:r:platform_app:s0:c512,c768) Found android.hardware.media.c2.IComponentStore/software in framework VINTF manifest.
+[  836.102764][  T260] servicemanager: Caller(pid=3837,uid=1001,sid=u:r:radio:s0) Could not find android.hardware.radio.data.IRadioData/slot1 in the VINTF manifest. No alternative instances declared in VINTF.
+[  836.155877][  T260] servicemanager: Caller(pid=3837,uid=1001,sid=u:r:radio:s0) Could not find android.hardware.radio.messaging.IRadioMessaging/slot1 in the VINTF manifest. No alternative instances declared in VINTF.
+[  836.207388][  T260] servicemanager: Caller(pid=3837,uid=1001,sid=u:r:radio:s0) Could not find android.hardware.radio.modem.IRadioModem/slot1 in the VINTF manifest. No alternative instances declared in VINTF.
+[  836.244992][  T260] servicemanager: Caller(pid=3837,uid=1001,sid=u:r:radio:s0) Could not find android.hardware.radio.network.IRadioNetwork/slot1 in the VINTF manifest. No alternative instances declared in VINTF.
+[  836.283275][  T260] servicemanager: Caller(pid=3837,uid=1001,sid=u:r:radio:s0) Could not find android.hardware.radio.sim.IRadioSim/slot1 in the VINTF manifest. No alternative instances declared in VINTF.
+[  836.339636][  T260] servicemanager: Caller(pid=3837,uid=1001,sid=u:r:radio:s0) Could not find android.hardware.radio.voice.IRadioVoice/slot1 in the VINTF manifest. No alternative instances declared in VINTF.
+[  836.405329][  T260] servicemanager: Caller(pid=3837,uid=1001,sid=u:r:radio:s0) Could not find android.hardware.radio.ims.IRadioIms/slot1 in the VINTF manifest. No alternative instances declared in VINTF.
+[  836.474134][  T260] servicemanager: Caller(pid=3837,uid=1001,sid=u:r:radio:s0) Could not find android.hardware.radio.data.IRadioData/slot1 in the VINTF manifest. No alternative instances declared in VINTF.
+[  836.512783][  T260] servicemanager: Caller(pid=3837,uid=1001,sid=u:r:radio:s0) Could not find android.hardware.radio.messaging.IRadioMessaging/slot1 in the VINTF manifest. No alternative instances declared in VINTF.
+[  836.559209][  T260] servicemanager: Caller(pid=3837,uid=1001,sid=u:r:radio:s0) Could not find android.hardware.radio.modem.IRadioModem/slot1 in the VINTF manifest. No alternative instances declared in VINTF.
+[  836.598371][  T260] servicemanager: Caller(pid=3837,uid=1001,sid=u:r:radio:s0) Could not find android.hardware.radio.network.IRadioNetwork/slot1 in the VINTF manifest. No alternative instances declared in VINTF.
+[  836.640052][  T260] servicemanager: Caller(pid=3837,uid=1001,sid=u:r:radio:s0) Could not find android.hardware.radio.sim.IRadioSim/slot1 in the VINTF manifest. No alternative instances declared in VINTF.
+[  836.675641][  T260] servicemanager: Caller(pid=3837,uid=1001,sid=u:r:radio:s0) Could not find android.hardware.radio.voice.IRadioVoice/slot1 in the VINTF manifest. No alternative instances declared in VINTF.
+[  836.718146][  T260] servicemanager: Caller(pid=3837,uid=1001,sid=u:r:radio:s0) Could not find android.hardware.radio.ims.IRadioIms/slot1 in the VINTF manifest. No alternative instances declared in VINTF.
+[  836.770833][  T260] servicemanager: Caller(pid=3837,uid=1001,sid=u:r:radio:s0) Could not find android.hardware.radio.voice.IRadioVoice/slot1 in the VINTF manifest. No alternative instances declared in VINTF.
+[  836.813450][  T260] servicemanager: Caller(pid=3837,uid=1001,sid=u:r:radio:s0) Could not find android.hardware.radio.data.IRadioData/slot1 in the VINTF manifest. No alternative instances declared in VINTF.
+[  836.857795][  T260] servicemanager: Caller(pid=3837,uid=1001,sid=u:r:radio:s0) Could not find android.hardware.radio.messaging.IRadioMessaging/slot1 in the VINTF manifest. No alternative instances declared in VINTF.
+[  836.900660][  T260] servicemanager: Caller(pid=3837,uid=1001,sid=u:r:radio:s0) Could not find android.hardware.radio.ims.IRadioIms/slot1 in the VINTF manifest. No alternative instances declared in VINTF.
+[  837.275260][    T1] init: Untracked process (pid: 3788 name: (crash_dump64) ppid: 1 pgrp: 3776 state: Z) received SIGALRM
+[  837.306278][    T1] init: Untracked process (pid: 3788 name: (crash_dump64) ppid: 1 pgrp: 3776 state: Z) did not have an associated service entry and will not be reaped
+[  837.331052][  T260] servicemanager: Caller(pid=3837,uid=1001,sid=u:r:radio:s0) Could not find android.hardware.radio.data.IRadioData/slot1 in the VINTF manifest. No alternative instances declared in VINTF.
+[  837.837525][  T260] servicemanager: Caller(pid=3837,uid=1001,sid=u:r:radio:s0) Could not find android.hardware.radio.data.IRadioData/slot1 in the VINTF manifest. No alternative instances declared in VINTF.
+[  838.218475][  T260] servicemanager: Caller(pid=3837,uid=1001,sid=u:r:radio:s0) Could not find android.hardware.radio.messaging.IRadioMessaging/slot1 in the VINTF manifest. No alternative instances declared in VINTF.
+[  838.704529][  T260] servicemanager: Caller(pid=3837,uid=1001,sid=u:r:radio:s0) Could not find android.hardware.radio.messaging.IRadioMessaging/slot1 in the VINTF manifest. No alternative instances declared in VINTF.
+[  838.761816][  T260] servicemanager: Caller(pid=3837,uid=1001,sid=u:r:radio:s0) Could not find android.hardware.radio.modem.IRadioModem/slot1 in the VINTF manifest. No alternative instances declared in VINTF.
+[  838.811487][  T260] servicemanager: Caller(pid=3837,uid=1001,sid=u:r:radio:s0) Could not find android.hardware.radio.modem.IRadioModem/slot1 in the VINTF manifest. No alternative instances declared in VINTF.
+[  838.856770][  T260] servicemanager: Caller(pid=3837,uid=1001,sid=u:r:radio:s0) Could not find android.hardware.radio.network.IRadioNetwork/slot1 in the VINTF manifest. No alternative instances declared in VINTF.
+[  838.989401][  T260] servicemanager: Caller(pid=3837,uid=1001,sid=u:r:radio:s0) Could not find android.hardware.radio.network.IRadioNetwork/slot1 in the VINTF manifest. No alternative instances declared in VINTF.
+[  839.040841][  T260] servicemanager: Caller(pid=3837,uid=1001,sid=u:r:radio:s0) Could not find android.hardware.radio.sim.IRadioSim/slot1 in the VINTF manifest. No alternative instances declared in VINTF.
+[  839.088131][  T260] servicemanager: Caller(pid=3837,uid=1001,sid=u:r:radio:s0) Could not find android.hardware.radio.sim.IRadioSim/slot1 in the VINTF manifest. No alternative instances declared in VINTF.
+[  839.136519][  T260] servicemanager: Caller(pid=3837,uid=1001,sid=u:r:radio:s0) Could not find android.hardware.radio.voice.IRadioVoice/slot1 in the VINTF manifest. No alternative instances declared in VINTF.
+[  839.181691][  T260] servicemanager: Caller(pid=3837,uid=1001,sid=u:r:radio:s0) Could not find android.hardware.radio.voice.IRadioVoice/slot1 in the VINTF manifest. No alternative instances declared in VINTF.
+[  839.240155][  T260] servicemanager: Caller(pid=3837,uid=1001,sid=u:r:radio:s0) Could not find android.hardware.radio.ims.IRadioIms/slot1 in the VINTF manifest. No alternative instances declared in VINTF.
+[  839.364889][    T1] init: Untracked process (pid: 3824 name: (system_server) ppid: 1 pgrp: 3824 state: Z) exited with status 0
+[  839.394652][    T1] init: Untracked process (pid: 3824 name: (system_server) ppid: 1 pgrp: 3824 state: Z) did not have an associated service entry and will not be reaped
+[  839.861131][   T38] binder: undelivered TRANSACTION_COMPLETE
+[  839.883334][   T38] binder: undelivered transaction 92975, process died.
+[  839.910058][   T38] binder: undelivered TRANSACTION_COMPLETE
+[  839.926361][   T38] binder: undelivered transaction 93020, process died.
+[  839.946890][   T38] binder: undelivered transaction 94955, process died.
+[  839.974913][   T38] binder: undelivered transaction 93060, process died.
+[  839.990102][   T38] binder: undelivered transaction 94953, process died.
+[  841.764929][   T38] binder: undelivered TRANSACTION_COMPLETE
+[  841.789921][   T38] binder: undelivered transaction 92857, process died.
+[  841.815912][   T38] binder: undelivered TRANSACTION_COMPLETE
