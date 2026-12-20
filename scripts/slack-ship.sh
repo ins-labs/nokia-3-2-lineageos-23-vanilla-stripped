@@ -12,6 +12,10 @@
 set -uo pipefail
 OUT=${1:?outdir}; RUN=${2:-local}; VARIANT=${3:-replica}; BRANCH=${4:-unknown}
 HOOK=${SLACK_WEBHOOK_URL:-}
+# #logs does not reach main: its first post from the run was in the channel and produced no
+# inbound event. An app mention is delivered as its own event type, so every post now opens
+# with one, outside the code fence, before the header block.
+MENTION=${SLACK_MENTION-U0C8EE0RXQE}
 if [ -z "$HOOK" ]; then
   echo "slack-ship: SLACK_WEBHOOK_URL not set; not posting"
   exit 0
@@ -29,7 +33,7 @@ IMMEDIATE='FAIL|FATAL|Kernel panic|Fatal signal|SIGABRT|dyntransition|adbd|fastb
 
 post() { # stream body
   local stream=$1 body=$2 text code
-  text='```source: '"$BRANCH"' | '"$RUN"' | '"$STAGE"' | '"$stream"'```'$'\n'"$body"
+  text="<@$MENTION>"$'\n''```source: '"$BRANCH"' | '"$RUN"' | '"$STAGE"' | '"$stream"'```'$'\n'"$body"
   printf '%s' "$text" | python3 -c 'import json,sys; print(json.dumps({"text": sys.stdin.read()}))' > "$STATE/payload.json" || return 0
   [ -s "$STATE/payload.json" ] || return 0
   code=$(curl -sS -o "$STATE/resp" -w '%{http_code}' -H 'Content-Type: application/json' \
