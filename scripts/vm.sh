@@ -299,6 +299,10 @@ wait_for_fastboot() { # timeout_seconds
   while :; do
     now=$(date +%s)
     [ $((now - start)) -lt "$timeout" ] || return 1
+    # Publish while we wait. Nothing else in the pass runs a loop before the image boot now
+    # that the base VM is gone, and without this the console branch stays empty for the whole
+    # disk-prep and fastbootd phase, which reads exactly like a dead guest.
+    live_publish "$OUT" 2>/dev/null || true
     if fb_detect; then
       log "fastbootd reachable after $((now - start))s (serial form $FB_SERIAL)"
       return 0
