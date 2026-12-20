@@ -9762,3 +9762,513 @@ APEXD-WATCH t=162 apexd.status=[activated] init.svc.apexd=[running] apex.all_rea
 [  163.594787][    T1] init: Service 'odsign' (pid 1321) exited with status 1
 [  163.606331][    T1] init: Sending SIGKILL to service 'odsign' (pid 1321) process group...
 [  163.616178][    T1] libprocessgroup: Removed cgroup /sys/fs/cgroup/system/uid_0/pid_1321
+--- apex mount count
+[  164.910931][  T253] type=1400 audit(164.824:1046): avc:  denied  { getattr } for  comm="mount" path="/mnt/installer" dev="tmpfs" ino=4 scontext=u:r:toolbox:s0 tcontext=u:object_r:mnt_user_file:s0 tclass=dir permissive=1
+[  164.931592][  T253] logd: HexToBytes: Invalid characters: ", /
+[  164.939206][  T253] type=1400 audit(164.828:1047): avc:  denied  { getattr } for  comm="mount" path="/metadata" dev="vda4" ino=2 scontext=u:r:toolbox:s0 tcontext=u:object_r:metadata_file:s0 tclass=dir permissive=1
+[  164.954391][  T253] logd: HexToBytes: Invalid size: 11
+[  164.964469][  T253] type=1400 audit(164.828:1048): avc:  denied  { getattr } for  comm="mount" path="/system_dlkm" dev="dm-0" ino=2 scontext=u:r:toolbox:s0 tcontext=u:object_r:system_dlkm_file:s0 tclass=dir permissive=1
+[  164.982657][  T253] logd: HexToBytes: Invalid characters: ", /
+mount-grep-apex=114
+--- mountinfo apex mounts (this process)
+[  164.994401][  T253] type=1400 audit(164.828:1049): avc:  denied  { getattr } for  comm="mount" path="/linkerconfig" dev="tmpfs" ino=3 scontext=u:r:toolbox:s0 tcontext=u:object_r:linkerconfig_file:s0 tclass=dir permissive=1
+[  165.017313][  T253] logd: HexToBytes: Invalid size: 15
+[  165.028087][  T253] type=1400 audit(164.832:1050): avc:  denied  { getattr } for  comm="mount" path="/tmp" dev="tmpfs" ino=1 scontext=u:r:toolbox:s0 tcontext=u:object_r:shell_data_file:s0 tclass=dir permissive=1
+[  165.049043][  T253] logd: HexToBytes: Invalid characters: ", /
+[  165.061306][  T253] type=1400 audit(164.832:1051): avc:  denied  { getattr } for  comm="mount" path="/mnt/vm" dev="tmpfs" ino=1 scontext=u:r:toolbox:s0 tcontext=u:object_r:vm_data_file:s0 tclass=dir permissive=1
+[  165.085279][  T253] logd: HexToBytes: Invalid size: 9
+[  165.096307][  T253] type=1400 audit(164.832:1052): avc:  denied  { search } for  comm="mount" name="vendor" dev="tmpfs" ino=2 scontext=u:r:toolbox:s0 tcontext=u:object_r:mnt_vendor_file:s0 tclass=dir permissive=1
+[  165.119460][  T253] type=1400 audit(164.832:1053): avc:  denied  { getattr } for  comm="mount" path="/mnt/vendor/EFI" dev="vda1" ino=1 scontext=u:r:toolbox:s0 tcontext=u:object_r:efi_file:s0 tclass=dir permissive=1
+[  165.140559][  T253] logd: HexToBytes: Invalid size: 17
+[  165.148350][  T253] type=1400 audit(164.836:1054): avc:  denied  { getattr } for  comm="mount" name="/" dev="vda1" ino=1 scontext=u:r:toolbox:s0 tcontext=u:object_r:efi_file:s0 tclass=filesystem permissive=1
+51 37 0:25 / /apex rw,nosuid,nodev,noexec,relatime - tmpfs tmpfs rw,seclabel,mode=755
+157 51 7:56 / /apex/com.android.hardware.memtrack@1 ro,nodev,noatime - ext4 /dev/block/loop7 ro,dirsync,seclabel
+158 51 7:56 / /apex/com.android.hardware.memtrack ro,nodev,noatime - ext4 /dev/block/loop7 ro,dirsync,seclabel
+159 51 7:72 / /apex/com.android.hardware.gatekeeper@1 ro,nodev,noatime - ext4 /dev/block/loop9 ro,dirsync,seclabel
+160 51 7:72 / /apex/com.android.hardware.gatekeeper ro,nodev,noatime - ext4 /dev/block/loop9 ro,dirsync,seclabel
+161 51 253:5 / /apex/com.android.ipsec@361099999 ro,nodev,noatime - ext4 /dev/block/dm-5 ro,dirsync,seclabel
+162 51 253:5 / /apex/com.android.ipsec ro,nodev,noatime - ext4 /dev/block/dm-5 ro,dirsync,seclabel
+163 51 7:96 / /apex/com.android.hardware.sensors@1 ro,nodev,noatime - ext4 /dev/block/loop12 ro,dirsync,seclabel
+164 51 7:96 / /apex/com.android.hardware.sensors ro,nodev,noatime - ext4 /dev/block/loop12 ro,dirsync,seclabel
+165 51 7:80 / /apex/com.android.hardware.wpa_supplicant@1 ro,nodev,noatime - ext4 /dev/block/loop10 ro,dirsync,seclabel
+166 51 7:80 / /apex/com.android.hardware.wpa_supplicant ro,nodev,noatime - ext4 /dev/block/loop10 ro,dirsync,seclabel
+167 51 7:88 / /apex/com.android.os.statsd@361099999 ro,nodev,noatime - ext4 /dev/block/loop11 ro,dirsync,seclabel
+168 51 7:88 / /apex/com.android.os.statsd ro,nodev,noatime - ext4 /dev/block/loop11 ro,dirsync,seclabel
+169 51 7:152 / /apex/com.android.hardware.power@1 ro,nodev,noatime - ext4 /dev/block/loop19 ro,dirsync,seclabel
+170 51 7:120 / /apex/com.android.hardware.boot@1 ro,nodev,noatime - ext4 /dev/block/loop15 ro,dirsync,seclabel
+171 51 7:120 / /apex/com.android.hardware.boot ro,nodev,noatime - ext4 /dev/block/loop15 ro,dirsync,seclabel
+172 51 7:152 / /apex/com.android.hardware.power ro,nodev,noatime - ext4 /dev/block/loop19 ro,dirsync,seclabel
+173 51 7:144 / /apex/com.android.i18n@1 ro,nodev,noatime - ext4 /dev/block/loop18 ro,dirsync,seclabel
+174 51 7:144 / /apex/com.android.i18n ro,nodev,noatime - ext4 /dev/block/loop18 ro,dirsync,seclabel
+175 51 7:128 / /apex/org.lineageos.device.gralloc@1 ro,nodev,noatime - ext4 /dev/block/loop16 ro,dirsync,seclabel
+176 51 7:128 / /apex/org.lineageos.device.gralloc ro,nodev,noatime - ext4 /dev/block/loop16 ro,dirsync,seclabel
+177 51 7:168 / /apex/com.android.compos@3 ro,nodev,noatime - ext4 /dev/block/loop21 ro,dirsync,seclabel
+178 51 7:168 / /apex/com.android.compos ro,nodev,noatime - ext4 /dev/block/loop21 ro,dirsync,seclabel
+179 51 7:136 / /apex/com.android.sdkext@361099999 ro,nodev,noatime - ext4 /dev/block/loop17 ro,dirsync,seclabel
+180 51 253:14 / /apex/com.android.appsearch@361099999 ro,nodev,noatime - ext4 /dev/block/dm-14 ro,dirsync,seclabel
+181 51 7:136 / /apex/com.android.sdkext ro,nodev,noatime - ext4 /dev/block/loop17 ro,dirsync,seclabel
+182 51 253:14 / /apex/com.android.appsearch ro,nodev,noatime - ext4 /dev/block/dm-14 ro,dirsync,seclabel
+183 51 253:17 / /apex/com.android.nfcservices@361099999 ro,nodev,noatime - ext4 /dev/block/dm-17 ro,dirsync,seclabel
+184 51 253:17 / /apex/com.android.nfcservices ro,nodev,noatime - ext4 /dev/block/dm-17 ro,dirsync,seclabel
+185 51 253:19 / /apex/com.android.resolv@361099999 ro,nodev,noatime - ext4 /dev/block/dm-19 ro,dirsync,seclabel[  165.171446][  T253] type=1400 audit(164.836:1055): avc:  denied  { getattr } for  comm="mount" path="/mnt/vendor/persist" dev="vda9" ino=1 scontext=u:r:toolbox:s0 tcontext=u:object_r:persist_file:s0 tclass=dir permissive=1
+
+--- mountinfo apex mounts (pid 1)
+[  165.195806][  T253] logd: HexToBytes: Invalid size: 21
+[  165.206927][  T253] type=1400 audit(164.836:1056): avc:  denied  { getattr } for  comm="mount" name="/" dev="vda9" ino=1 scontext=u:r:toolbox:s0 tcontext=u:object_r:persist_file:s0 tclass=filesystem permissive=1
+[  165.222254][  T253] type=1400 audit(164.836:1057): avc:  denied  { getattr } for  comm="mount" path="/cache" dev="vda5" ino=2 scontext=u:r:toolbox:s0 tcontext=u:object_r:cache_file:s0 tclass=dir permissive=1
+[  165.235053][  T253] logd: HexToBytes: Invalid characters: ", /
+[  165.242265][  T253] type=1400 audit(164.836:1058): avc:  denied  { getattr } for  comm="mount" path="/data_mirror" dev="tmpfs" ino=1 scontext=u:r:toolbox:s0 tcontext=u:object_r:mirror_data_file:s0 tclass=dir permissive=1
+[  165.255415][  T253] logd: HexToBytes: Invalid characters: ", /
+[  165.262431][  T253] type=1400 audit(164.836:1059): avc:  denied  { search } for  comm="mount" name="/" dev="tmpfs" ino=1 scontext=u:r:toolbox:s0 tcontext=u:object_r:mirror_data_file:s0 tclass=dir permissive=1
+[  165.278467][  T253] type=1400 audit(164.836:1060): avc:  denied  { getattr } for  comm="mount" path="/data_mirror/cur_profiles" dev="vdb" ino=491567 scontext=u:r:toolbox:s0 tcontext=u:object_r:user_profile_root_file:s0 tclass=dir permissive=1
+[  165.302258][  T253] logd: HexToBytes: Invalid size: 27
+[  165.314228][  T253] type=1400 audit(164.836:1061): avc:  denied  { getattr } for  comm="mount" path="/data_mirror/ref_profiles" dev="vdb" ino=491568 scontext=u:r:toolbox:s0 tcontext=u:object_r:user_profile_data_file:s0 tclass=dir permissive=1
+[  165.338986][  T253] logd: HexToBytes: Invalid size: 27
+[  165.350766][  T253] type=1400 audit(164.844:1062): avc:  denied  { getattr } for  comm="mount" path="/dev/block/dm-2" dev="tmpfs" ino=25 scontext=u:r:toolbox:s0 tcontext=u:object_r:dm_device:s0 tclass=blk_file permissive=1
+[  165.370240][  T253] logd: HexToBytes: Invalid size: 17
+51 37 0:25 / /apex rw,nosuid,nodev,noexec,relatime - tmpfs tmpfs rw,seclabel,mode=755
+157 51 7:56 / /apex/com.android.hardware.memtrack@1 ro,nodev,noatime - ext4 /dev/block/loop7 ro,dirsync,seclabel
+158 51 7:56 / /apex/com.android.hardware.memtrack ro,nodev,noatime - ext4 /dev/block/loop7 ro,dirsync,seclabel
+159 51 7:72 / /apex/com.android.hardware.gatekeeper@1 ro,nodev,noatime - ext4 /dev/block/loop9 ro,dirsync,seclabel
+160 51 7:72 / /apex/com.android.hardware.gatekeeper ro,nodev,noatime - ext4 /dev/block/loop9 ro,dirsync,seclabel
+161 51 253:5 / /apex/com.android.ipsec@361099999 ro,nodev,noatime - ext4 /dev/block/dm-5 ro,dirsync,seclabel
+162 51 253:5 / /apex/com.android.ipsec ro,nodev,noatime - ext4 /dev/block/dm-5 ro,dirsync,seclabel
+163 51 7:96 / /apex/com.android.hardware.sensors@1 ro,nodev,noatime - ext4 /dev/block/loop12 ro,dirsync,seclabel
+164 51 7:96 / /apex/com.android.hardware.sensors ro,nodev,noatime - ext4 /dev/block/loop12 ro,dirsync,seclabel[  165.380002][  T253] type=1400 audit(164.848:1063): avc:  denied  { getattr } for  comm="mount" path="/dev/block/vda4" dev="tmpfs" ino=12 scontext=u:r:toolbox:s0 tcontext=u:object_r:metadata_block_device:s0 tclass=blk_file permissive=1
+
+165 51 7:80 / /apex/com.android.hardware.wpa_supplicant@1 ro,nodev,noatime - ext4 /dev/block/loop10 ro,dirsync,seclabel
+166 51 7:80 / /apex/com.android.hardware.wpa_supplicant ro,nodev,noatime - ext4 /dev/block/loop10 ro,dirsync,seclabel
+167 51 7:88 / /apex/com.android.os.statsd@361099999 ro,nodev,noatime - ext4 /dev/block/loop11 ro,dirsync,seclabel
+168 51 7:88 / /apex/com.android.os.statsd ro,nodev,noatime - ext4 /dev/block/loop11 ro,dirsync,seclabel
+169 51 7:152 / /apex/com.android.hardware.power@1 ro,nodev,noatime - ext4 /dev/block/loop19 ro,dirsync,seclabel
+170 51 7:120 / /apex/com.android.hardware.boot@1 ro,nodev,noatime - ext4 /dev/block/loop15 ro,dirsync,seclabel
+171 51 7:120 / /apex/com.android.hardware.boot ro,nodev,noatime - ext4 /dev/block/loop15 ro,dirsync,seclabel
+172 51 7:152 / /apex/com.android.hardware.power ro,nodev,noatime - ext4 /dev/block/loop19 ro,dirsync,seclabel
+173 51 7:144 / /apex/com.android.i18n@1 ro,nodev,noatime - ext4 /dev/block/loop18 ro,dirsync,seclabel
+174 51 7:144 / /apex/com.android.i18n ro,nodev,noatime - ext4 /dev/block/loop18 ro,dirsync,seclabel
+175 51 7:128 / /apex/org.lineageos.device.gralloc@1 ro,nodev,noatime - ext4 /dev/block/loop16 ro,dirsync,seclabel
+176 51 7:128 / /apex/org.lineageos.device.gralloc ro,nodev,noatime - ext4 /dev/block/loop16 ro,dirsync,seclabel
+177 51 7:168 / /apex/com.android.compos@3 ro,nodev,noatime - ext4 /dev/block/loop21 ro,dirsync,seclabel
+178 51 7:168 / /apex/com.android.compos ro,nodev,noatime - ext4 /dev/block/loop21 ro,dirsync,seclabel
+179 51 7:136 / /apex/com.android.sdkext@361099999 ro,nodev,noatime - ext4 /dev/block/loop17 ro,dirsync,seclabel
+180 51 253:14 / /apex/com.android.appsearch@361099999 ro,nodev,noatime - ext4 /dev/block/dm-14 ro,dirsync,seclabel
+181 51 7:136 / /apex/com.android.sdkext ro,nodev,noatime - ext4 /dev/block/loop17 ro,dirsync,seclabel
+182 51 253:14 / /apex/com.android.appsearch ro,nodev,noatime - ext4 /dev/block/dm-14 ro,dirsync,seclabel
+183 51 253:17 / /apex/com.android.nfcservices@361099999 ro,nodev,noatime - ext4 /dev/block/dm-17 ro,dirsync,seclabel
+184 51 253:17 / /apex/com.android.nfcservices ro,nodev,noatime - ext4 /dev/block/dm-17 ro,dirsync,seclabel
+185 51 253:19 / /apex/com.android.resolv@361099999 ro,nodev,noatime - ext4 /dev/block/dm-19 ro,dirsync,seclabel
+--- init root apex
+[  165.404503][  T253] logd: HexToBytes: Invalid size: 17
+[  165.418509][  T253] type=1400 audit(164.848:1064): avc:  denied  { getattr } for  comm="mount" path="/dev/block/loop4" dev="tmpfs" ino=1086 scontext=u:r:toolbox:s0 tcontext=u:object_r:loop_device:s0 tclass=blk_file permissive=1
+[  165.442222][  T253] logd: HexToBytes: Invalid characters: ", /
+[  165.454736][  T253] type=1400 audit(164.852:1065): avc:  denied  { search } for  comm="mount" name="loop32" dev="sysfs" ino=29355 scontext=u:r:toolbox:s0 tcontext=u:object_r:sysfs_loop:s0 tclass=dir permissive=1
+[  165.479729][  T253] type=1400 audit(164.852:1066): avc:  denied  { read } for  comm="mount" name="backing_file" dev="sysfs" ino=38722 scontext=u:r:toolbox:s0 tcontext=u:object_r:sysfs_loop:s0 tclass=file permissive=1
+[  165.509230][  T253] type=1400 audit(164.852:1067): avc:  denied  { open } for  comm="mount" path="/sys/devices/virtual/block/loop32/loop/backing_file" dev="sysfs" ino=38722 scontext=u:r:toolbox:s0 tcontext=u:object_r:sysfs_loop:s0 tclass=file permissive=1
+[  165.527490][  T253] logd: HexToBytes: Invalid size: 53
+[  165.535246][  T253] type=1400 audit(164.852:1068): avc:  denied  { getattr } for  comm="mount" path="/sys/devices/virtual/block/loop32/loop/backing_file" dev="sysfs" ino=38722 scontext=u:r:toolbox:s0 tcontext=u:object_r:sysfs_loop:s0 tclass=file permissive=1
+[  165.555799][  T253] logd: HexToBytes: Invalid size: 53
+apex-info-list.xml
+com.android.adbd[  165.575490][  T253] type=1400 audit(164.860:1069): avc:  denied  { getattr } for  comm="mount" path="/dev/block/vda1" dev="tmpfs" ino=859 scontext=u:r:toolbox:s0 tcontext=u:object_r:vd_device:s0 tclass=blk_file permissive=1
+
+com.android.adbd@361099999
+com.android.adservices
+com.android.adservices@361099999
+com.android.apex.cts.shim
+com.android.apex.cts.shim@1
+com.android.appsearch
+com.android.appsearch@361099999
+com.android.art
+com.android.art@361099999
+com.android.bt
+com.android.bt@361099999
+com.android.cellbroadcast
+com.android.cellbroadcast@361099999
+com.android.compos
+com.android.compos@3
+com.android.configinfrastructure
+com.android.configinfrastructure@361099999
+com.android.conscrypt
+com.android.conscrypt@361099999
+com.android.crashrecovery
+com.android.crashrecovery@361099999
+com.android.devicelock
+com.android.devicelock@1
+com.android.extservices
+com.android.extservices@361099999
+com.android.hardware.audio
+com.android.hardware.audio@1
+com.android.hardware.boot
+com.android.hardware.boot@1
+com.android.hardware.cas
+com.android.hardware.cas@1
+com.android.hardware.drm.clearkey
+com.android.hardware.drm.clearkey@1
+com.android.hardware.gatekeeper
+com.android.hardware.gatekeeper@1
+com.android.hardware.graphics.composer
+com.android.hardware.graphics.composer@1
+com.android.hardware.memtrack
+com.android.hardware.memtrack@1
+com.android.hardware.power
+com.android.hardware.power@1
+com.android.hardware.sensors
+com.android.hardware.sensors@1
+com.android.hardware.wpa_supplicant
+com.android.hardware.wpa_supplicant@1
+com.android.healthfitness
+com.android.healthfitness@361099999
+com.android.i18n
+com.android.i18n@1
+com.android.ipsec
+com.android.ipsec@361099999
+com.android.media
+com.android.media.swcodec
+com.android.media.swcodec@361099999
+com.android.media@361099999
+com.android.mediaprovider
+com.android.mediaprovider@361099999
+com.android.neuralnetworks
+--- init root statsd lib
+[  165.598133][  T253] logd: HexToBytes: Invalid size: 17
+[  165.610332][  T253] type=1400 audit(164.860:1070): avc:  denied  { getattr } for  comm="mount" path="/dev/block/vda9" dev="tmpfs" ino=906 scontext=u:r:toolbox:s0 tcontext=u:object_r:persist_block_device:s0 tclass=blk_file permissive=1
+[  165.624833][  T253] logd: HexToBytes: Invalid size: 17
+[  165.633314][  T253] type=1400 audit(164.860:1071): avc:  denied  { getattr } for  comm="mount" path="/dev/block/vda5" dev="tmpfs" ino=891 scontext=u:r:toolbox:s0 tcontext=u:object_r:cache_block_device:s0 tclass=blk_file permissive=1
+[  165.647965][  T253] logd: HexToBytes: Invalid size: 17
+[  165.655763][  T253] type=1400 audit(164.860:1072): avc:  denied  { getattr } for  comm="mount" path="/dev/block/vdb" dev="tmpfs" ino=875 scontext=u:r:toolbox:s0 tcontext=u:object_r:userdata_block_device:s0 tclass=blk_file permissive=1
+[  165.678375][  T253] logd: HexToBytes: Invalid characters: ", /
+[  165.686056][  T253] type=1400 audit(165.284:1073): avc:  denied  { read } for  comm="grep" scontext=u:r:toolbox:s0 tcontext=u:r:init:s0 tclass=file permissive=1
+[  165.700760][  T253] type=1400 audit(165.284:1074): avc:  denied  { search } for  comm="grep" name="1" dev="proc" ino=87 scontext=u:r:toolbox:s0 tcontext=u:r:init:s0 tclass=dir permissive=1
+[  165.715333][  T253] type=1400 audit(165.284:1075): avc:  denied  { open } for  comm="grep" path="/proc/1/mountinfo" dev="proc" ino=7927 scontext=u:r:toolbox:s0 tcontext=u:r:init:s0 tclass=file permissive=1
+[  165.732022][  T253] logd: HexToBytes: Invalid size: 19
+-rw-r--r-- 1 system system 155728 1970-01-01 00:00 /proc/1/root/apex/com.android.os.statsd/lib64/libstatspull.so
+--- apex-info-list count
+[  165.745408][  T253] type=1400 audit(165.284:1076): avc:  denied  { getattr } for  comm="grep" path="/proc/1/mountinfo" dev="proc" ino=7927 scontext=u:r:toolbox:s0 tcontext=u:r:init:s0 tclass=file permissive=1
+[  165.766019][  T253] logd: HexToBytes: Invalid size: 19
+[  165.773232][  T253] type=1400 audit(165.476:1077): avc:  denied  { read } for  comm="ls" name="root" dev="proc" ino=7942 scontext=u:r:toolbox:s0 tcontext=u:r:init:s0 tclass=lnk_file permissive=1
+0
+--- linkerconfig
+-rw-r--r-- 1 root root 1 1970-01-01 00:00 /linkerconfig/ld.config.txt
+--- ld.config.txt paths
+0
+statsd-mentions=0
+--- apexd.status transitions as init logged them
+[  167.170509][  T253] type=1400 audit(167.084:1078): avc:  denied  { read } for  comm="dmesg" name="kmsg" dev="tmpfs" ino=5 scontext=u:r:toolbox:s0 tcontext=u:object_r:kmsg_device:s0 tclass=chr_file permissive=1
+[  167.192488][  T253] type=1400 audit(167.084:1079): avc:  denied  { open } for  comm="dmesg" path="/dev/kmsg" dev="tmpfs" ino=5 scontext=u:r:toolbox:s0 tcontext=u:object_r:kmsg_device:s0 tclass=chr_file permissive=1
+[  167.226326][  T253] logd: HexToBytes: Invalid size: 11
+[  167.489892][  T248] logd: logdr: UID=0 GID=0 PID=1349 n tail=0 logMask=bf pid=0 start=0ns deadline=0ns
+--- zygote triggers as init logged them
+[  167.870478][  T248] logd: logdr: UID=0 GID=0 PID=1353 n tail=0 logMask=bf pid=0 start=0ns deadline=0ns
+[  168.507741][  T253] type=1400 audit(168.424:1080): avc:  denied  { write } for  comm="cut" path="pipe:[16746]" dev="pipefs" ino=16746 scontext=u:r:toolbox:s0 tcontext=u:r:init:s0 tclass=fifo_file permissive=1
+[  168.520097][    T1] init: starting service 'odsign'...
+[  168.537024][  T253] logd: HexToBytes: Invalid characters: ", p
+[  168.596700][    T1] init: ... started service 'odsign' has pid 1358
+[  168.675858][    T1] init: Service 'odsign' (pid 1358) exited with status 1
+[  168.687765][    T1] init: Sending SIGKILL to service 'odsign' (pid 1358) process group...
+[  168.704846][    T1] libprocessgroup: Removed cgroup /sys/fs/cgroup/system/uid_0/pid_1358
+[  168.705315][  T253] type=1400 audit(168.620:1081): avc:  denied  { getattr } for  comm="cut" path="pipe:[16746]" dev="pipefs" ino=16746 scontext=u:r:toolbox:s0 tcontext=u:r:init:s0 tclass=fifo_file permissive=1
+[  168.719137][    T1] init: process with updatable components 'odsign' exited 4 times before boot completed
+[  168.750585][  T253] logd: HexToBytes: Invalid characters: ", p
+[  168.766151][  T973] apexd: Native process 'odsign' is crashing. Attempting a revert
+[  168.776577][  T973] apexd: Revert failed : Revert requested, when there are no active sessions.
+APEXD-WATCH t=168 apexd.status=[activated] init.svc.apexd=[running] apex.all_ready=[]
+--- odsign by hand (verify)
+/vendor/etc/harness-dump.sh[113]: /apex/com.android.art/bin/odsign: inaccessible or not found
+rc=0
+--- odsign by hand (sign)
+/vendor/etc/harness-dump.sh[113]: /apex/com.android.art/bin/odsign: inaccessible or not found
+rc=0
+--- logcat, odsign tag only
+[  171.059453][  T248] logd: logdr: UID=0 GID=0 PID=1367 n tail=0 logMask=bf pid=0 start=0ns deadline=0ns
+--- logcat, apexd/keystore2 tags
+[  171.324773][  T248] logd: logdr: UID=0 GID=0 PID=1369 n tail=0 logMask=bf pid=0 start=0ns deadline=0ns
+--------- beginning of kernel
+01-01 00:00:12.592   109   109 I apexd   : Started. subcommand = --bootstrap
+--------- beginning of system
+01-01 00:01:27.598   933   933 I keystore2: system/security/keystore2/src/keystore2_main.rs:61 - Keystore2 is starting.
+01-01 00:01:27.601   933   933 I keystore2: system/security/keystore2/src/keystore2_main.rs:67 - Setting up sqlite logging for keystore2
+01-01 00:01:27.626   933   942 I keystore2: system/security/keystore2/src/maintenance.rs:277 - start monitoring 'apexd.status' property
+01-01 00:01:27.627   933   942 I keystore2: system/security/keystore2/src/maintenance.rs:282 - property 'apexd.status' is now 'Err(SystemPropertyAbsent)'
+01-01 00:01:27.627   933   942 I keystore2: system/security/keystore2/src/maintenance.rs:287 - await a change to 'apexd.status'...
+01-01 00:01:27.637   933   933 I keystore2: system/security/keystore2/src/keystore2_main.rs:105 - Starting thread pool now.
+01-01 00:01:27.636   933   943 I keystore2: system/security/keystore2/src/globals.rs:466 - monitoring for sys.boot_completed=1
+01-01 00:01:27.704   933   933 I keystore2: system/security/keystore2/src/globals.rs:281 - KeyMint device is current version (Some(400)) for security level: r#TRUSTED_ENVIRONMENT
+--------- beginning of main
+01-01 00:01:27.754   933   933 I keystore2: KeystoreCompatService::getKeyMintDevice(STRONGBOX)
+01-01 00:01:27.755   933   933 I keystore2: createMintDevice(STRONGBOX)
+01-01 00:01:27.759   933   933 I keystore2: failed to create compat KeyMint device for STRONGBOX
+01-01 00:01:27.795   933   933 I keystore2: system/security/keystore2/src/keystore2_main.rs:157 - Successfully registered Keystore 2.0 service.
+01-01 00:01:27.795   933   933 I keystore2: system/security/keystore2/src/keystore2_main.rs:159 - Joining thread pool now.
+01-01 00:01:27.859   933   945 I keystore2: system/security/keystore2/src/shared_secret_negotiation.rs:49 - Shared secret negotiation concluded successfully.
+01-01 00:01:27.862   933   945 I keystore2: KeystoreCompatService::getKeyMintDevice(STRONGBOX)
+01-01 00:01:27.862   933   945 I keystore2: createMintDevice(STRONGBOX)
+01-01 00:01:27.863   933   945 I keystore2: failed to create compat KeyMint device for STRONGBOX
+01-01 00:01:27.863   933   945 I keystore2: system/security/keystore2/src/shared_secret_negotiation.rs:287 - No StrongBox Keymint available, so no RoT transfer
+01-01 00:01:30.432   933   933 I keystore2: system/security/keystore2/src/audit_log.rs:39 - Not logging audit event for key with domain r#BLOB
+01-01 00:01:30.434   933   933 E keystore2: system/security/keystore2/src/error.rs:184 - system/security/keystore2/src/security_level.rs:680
+01-01 00:01:30.434   933   933 E keystore2: 
+01-01 00:01:30.434   933   933 E keystore2: Caused by:
+01-01 00:01:30.434   933   933 E keystore2:     0: system/security/keystore2/src/security_level.rs:674: While generating without a provided attestation key and params: [KeyParameter { tag: r#ALGORITHM, value: Algorithm(r#AES) }, KeyParameter { tag: r#KEY_SIZE, value: Integer(256) }, KeyParameter { tag: r#PURPOSE, value: KeyPurpose(r#ENCRYPT) }, KeyParameter { tag: r#PURPOSE, value: KeyPurpose(r#DECRYPT) }, KeyParameter { tag: r#BLOCK_MODE, value: BlockMode(r#GCM) }, KeyParameter { tag: r#PADDING, value: PaddingMode(r#NONE) }, KeyParameter { tag: r#MIN_MAC_LENGTH, value: Integer(128) }, KeyParameter { tag: r#NO_AUTH_REQUIRED, value: BoolValue(true) }, KeyParameter { tag: r#ROLLBACK_RESISTANCE, value: BoolValue(true) }, KeyParameter { tag: r#CREATION_DATETIME, value: DateTime(90419) }].
+01-01 00:01:30.434   933   933 E keystore2:     1: Error::Km(r#ROLLBACK_RESISTANCE_UNAVAILABLE)
+01-01 00:01:30.464   933   933 I keystore2: system/security/keystore2/src/audit_log.rs:39 - Not logging audit event for key with domain r#BLOB
+01-01 00:01:30.997   933   933 I keystore2: system/security/keystore2/src/maintenance.rs:621 - earlyBootEnded()
+01-01 00:01:31.001   933   933 I keystore2: system/security/keystore2/src/maintenance.rs:235 - In early_boot_ended.
+01-01 00:01:31.167   933   933 E keystore2: system/security/keystore2/src/keystore2_main.rs:69 - [SQLITE3] 17: statement aborts at 28: database schema has changed; [CREATE TABLE IF NOT EXISTS persistent.version (
+01-01 00:01:31.167   933   933 E keystore2:                 id INTEGER PRIMARY KEY,
+01-01 00:01:31.167   933   933 E keystore2:                 version INTEGER);]
+01-01 00:01:31.173   933   933 I keystore2: system/security/keystore2/src/globals.rs:82 - Touching Keystore 2.0 database for this first time since boot.
+01-01 00:01:31.173   933   933 I keystore2: system/security/keystore2/src/globals.rs:83 - Calling cleanup leftovers.
+01-01 00:01:31.179   933   970 I keystore2: system/security/keystore2/src/gc.rs:148 - skip GC as boot not completed
+01-01 00:01:31.180   933   933 I keystore2: system/security/keystore2/src/boot_level_keys.rs:62 - ro.keystore.boot_level_key.strategy not set, inferring from installed KM instances
+01-01 00:01:31.181   933   933 I keystore2: system/security/keystore2/src/boot_level_keys.rs:120 - In get_level_zero_key: security_level=r#SOFTWARE, deny_later_strategy=EarlyBootOnly
+01-01 00:01:31.230   933   933 I keystore2: system/security/keystore2/src/super_key.rs:318 - Starting boot level watcher.
+01-01 00:01:31.233   933   933 I keystore2: system/security/keystore2/src/maintenance.rs:214 - Call to earlyBootEnded succeeded for security level TRUSTED_ENVIRONMENT
+01-01 00:01:31.233   933   971 I keystore2: system/security/keystore2/src/super_key.rs:350 - Read keystore.boot_level value BootLevel(30)
+01-01 00:01:31.235   933   933 I keystore2: KeystoreCompatService::getKeyMintDevice(STRONGBOX)
+01-01 00:01:31.236   933   933 I keystore2: createMintDevice(STRONGBOX)
+01-01 00:01:31.236   933   971 I keystore2: system/security/keystore2/src/super_key.rs:350 - Read keystore.boot_level value BootLevel(30)
+01-01 00:01:31.236   933   933 I keystore2: failed to create compat KeyMint device for STRONGBOX
+01-01 00:01:31.237   933   933 I keystore2: system/security/keystore2/src/maintenance.rs:221 - Call to earlyBootEnded failed for StrongBox as it is not available
+01-01 00:01:31.418   933   942 I keystore2: system/security/keystore2/src/maintenance.rs:289 - await a change to 'apexd.status'...notified
+01-01 00:01:31.419   933   942 I keystore2: system/security/keystore2/src/maintenance.rs:282 - property 'apexd.status' is now 'Ok("")'
+01-01 00:01:31.419   933   942 I keystore2: system/security/keystore2/src/maintenance.rs:287 - await a change to 'apexd.status'...
+01-01 00:01:31.791   973   973 I apexd   : Started. subcommand = (null)
+01-01 00:01:31.835   973   973 I apexd   : Scanning /system/apex for pre-installed ApexFiles
+01-01 00:01:31.847   973   973 I apexd   : Found pre-installed APEX /system/apex/com.android.cellbroadcast.capex
+01-01 00:01:31.868   973   973 I apexd   : Found pre-installed APEX /system/apex/com.android.os.statsd.apex
+01-01 00:01:31.899   973   973 I apexd   : Found pre-installed APEX /system/apex/com.android.wifi.capex
+01-01 00:01:31.906   973   973 I apexd   : Found pre-installed APEX /system/apex/com.android.adbd.capex
+01-01 00:01:31.914   973   973 I apexd   : Found pre-installed APEX /system/apex/com.android.conscrypt.capex
+01-01 00:01:31.920   973   973 I apexd   : Found pre-installed APEX /system/apex/com.android.extservices.capex
+01-01 00:01:31.928   973   973 I apexd   : Found pre-installed APEX /system/apex/com.android.uprobestats.capex
+01-01 00:01:31.938   973   973 I apexd   : Found pre-installed APEX /system/apex/com.android.bt.capex
+01-01 00:01:31.945   973   973 I apexd   : Found pre-installed APEX /system/apex/com.android.runtime.apex
+01-01 00:01:31.954   973   973 I apexd   : Found pre-installed APEX /system/apex/com.android.crashrecovery.capex
+01-01 00:01:31.962   973   973 I apexd   : Found pre-installed APEX /system/apex/com.android.apex.cts.shim.apex
+01-01 00:01:31.968   973   973 I apexd   : Found pre-installed APEX /system/apex/com.android.healthfitness.apex
+01-01 00:01:31.975   973   973 I apexd   : Found pre-installed APEX /system/apex/com.android.ondevicepersonalization.capex
+01-01 00:01:31.981   973   973 I apexd   : Found pre-installed APEX /system/apex/com.android.devicelock.apex
+01-01 00:01:31.991   973   973 I apexd   : Found pre-installed APEX /system/apex/com.android.media.swcodec.capex
+01-01 00:01:31.997   973   973 I apexd   : Found pre-installed APEX /system/apex/com.android.art.capex
+01-01 00:01:32.003   973   973 I apexd   : Found pre-installed APEX /system/apex/com.android.scheduling.capex
+01-01 00:01:32.009   973   973 I apexd   : Found pre-installed APEX /system/apex/com.android.neuralnetworks.capex
+01-01 00:01:32.019   973   973 I apexd   : Found pre-installed APEX /system/apex/com.android.uwb.capex
+01-01 00:01:32.027   973   973 I apexd   : Found pre-installed APEX /system/apex/com.android.permission.capex
+01-01 00:01:32.033   973   973 I apexd   : Found pre-installed APEX /system/apex/com.android.mediaprovider.capex
+01-01 00:01:32.047   973   973 I apexd   : Found pre-installed APEX /system/apex/com.android.tethering.capex
+01-01 00:01:32.055   973   973 I apexd   : Found pre-installed APEX /system/apex/com.android.configinfrastructure.capex
+01-01 00:01:32.068   973   973 I apexd   : Found pre-installed APEX /system/apex/com.android.rkpd.apex
+01-01 00:01:32.084   973   973 I apexd   : Found pre-installed APEX /system/apex/com.android.resolv.capex
+01-01 00:01:32.090   973   973 I apexd   : Found pre-installed APEX /system/apex/com.android.media.capex
+01-01 00:01:32.101   973   973 I apexd   : Found pre-installed APEX /system/apex/com.android.profiling.capex
+01-01 00:01:32.108   973   973 I apexd   : Found pre-installed APEX /system/apex/com.android.telephonycore.capex
+01-01 00:01:32.124   973   973 I apexd   : Found pre-installed APEX /system/apex/com.android.ipsec.capex
+01-01 00:01:32.124   973   973 I apexd   : Found pre-installed APEX /system/apex/com.android.nfcservices.capex
+01-01 00:01:32.136   973   973 I apexd   : Found pre-installed APEX /system/apex/com.android.adservices.capex
+01-01 00:01:32.165   973   973 I apexd   : Found pre-installed APEX /system/apex/com.android.i18n.apex
+01-01 00:01:32.174   973   973 I apexd   : Found pre-installed APEX /system/apex/com.android.appsearch.capex
+01-01 00:01:32.189   973   973 I apexd   : Found pre-installed APEX /system/apex/com.android.tzdata.apex
+01-01 00:01:32.203   973   973 I apexd   : Found pre-installed APEX /system/apex/com.android.sdkext.apex
+01-01 00:01:32.217   973   973 I apexd   : Scanning /system_ext/apex for pre-installed ApexFiles
+01-01 00:01:32.232   973   973 I apexd   : Found pre-installed APEX /system_ext/apex/com.android.compos.apex
+01-01 00:01:32.248   973   973 I apexd   : Found pre-installed APEX /system_ext/apex/com.android.vndk.v30.apex
+01-01 00:01:32.265   973   973 I apexd   : Scanning /product/apex for pre-installed ApexFiles
+01-01 00:01:32.284   973   973 W apexd   : /product/apex does not exist. Skipping
+01-01 00:01:32.303   973   973 I apexd   : Scanning /vendor/apex for pre-installed ApexFiles
+01-01 00:01:32.312   973   973 I apexd   : Found pre-installed APEX /vendor/apex/com.android.hardware.gatekeeper.nonsecure.apex
+01-01 00:01:32.332   973   973 I apexd   : Found pre-installed APEX /vendor/apex/com.android.hardware.power.apex
+01-01 00:01:32.344   973   973 I apexd   : Found pre-installed APEX /vendor/apex/com.android.hardware.graphics.composer.drm_hwcomposer_upstream.apex
+01-01 00:01:32.364   973   973 I apexd   : Found pre-installed APEX /vendor/apex/com.android.hardware.boot.grub.apex
+01-01 00:01:32.384   973   973 I apexd   : Found pre-installed APEX /vendor/apex/com.google.cf.health.apex
+01-01 00:01:32.405   973   973 I apexd   : Found pre-installed APEX /vendor/apex/com.android.hardware.drm.clearkey.apex
+01-01 00:01:32.433   973   973 I apexd   : Found pre-installed APEX /vendor/apex/com.android.hardware.sensors.apex
+01-01 00:01:32.460   973   973 I apexd   : Found pre-installed APEX /vendor/apex/org.lineageos.device.gralloc.minigbm_upstream.apex
+01-01 00:01:32.481   973   973 I apexd   : Found pre-installed APEX /vendor/apex/com.android.hardware.wpa_supplicant.mainline_common.apex
+01-01 00:01:32.481   973   973 I apexd   : Found pre-installed APEX /vendor/apex/com.android.hardware.memtrack.apex
+01-01 00:01:32.481   973   973 I apexd   : Found pre-installed APEX /vendor/apex/com.android.hardware.audio.apex
+01-01 00:01:32.485   973   973 I apexd   : Found pre-installed APEX /vendor/apex/com.android.hardware.cas.apex
+01-01 00:01:32.485   973   973 I apexd   : Scanning /odm/apex for pre-installed ApexFiles
+01-01 00:01:32.485   973   973 W apexd   : /odm/apex does not exist. Skipping
+01-01 00:01:32.703   973   973 I apexd   : Populating APEX database from mounts...
+01-01 00:01:32.684   933   942 I keystore2: system/security/keystore2/src/maintenance.rs:289 - await a change to 'apexd.status'...notified
+01-01 00:01:32.685   933   942 I keystore2: system/security/keystore2/src/maintenance.rs:282 - property 'apexd.status' is now 'Ok("starting")'
+01-01 00:01:32.685   933   942 I keystore2: system/security/keystore2/src/maintenance.rs:287 - await a change to 'apexd.status'...
+01-01 00:01:32.730   973   973 I apexd   : 0 packages restored.
+01-01 00:01:32.753   973   973 I apexd   : Marking APEXd as starting
+01-01 00:01:32.767   973   973 I apexd   : No sessions to revert/activate.
+01-01 00:01:32.767   973   973 I apexd   : Scanning /data/apex/active for data ApexFiles
+01-01 00:01:32.768   973   973 I apexd   : Processing compressed APEX /system/apex/com.android.ipsec.capex
+01-01 00:01:32.772   973   973 I apexd   : Decompressing/system/apex/com.android.ipsec.capex to /data/apex/decompressed/com.android.ipsec@361099999.decompressed.apex
+01-01 00:01:33.273   973   973 I apexd   : Processing compressed APEX /system/apex/com.android.appsearch.capex
+01-01 00:01:33.279   973   973 I apexd   : Decompressing/system/apex/com.android.appsearch.capex to /data/apex/decompressed/com.android.appsearch@361099999.decompressed.apex
+01-01 00:01:33.864   973   973 I apexd   : Processing compressed APEX /system/apex/com.android.nfcservices.capex
+01-01 00:01:33.871   973   973 I apexd   : Decompressing/system/apex/com.android.nfcservices.capex to /data/apex/decompressed/com.android.nfcservices@361099999.decompressed.apex
+01-01 00:01:35.228   973   973 I apexd   : Processing compressed APEX /system/apex/com.android.resolv.capex
+01-01 00:01:35.235   973   973 I apexd   : Decompressing/system/apex/com.android.resolv.capex to /data/apex/decompressed/com.android.resolv@361099999.decompressed.apex
+01-01 00:01:35.875   973   973 I apexd   : Processing compressed APEX /system/apex/com.android.configinfrastructure.capex
+01-01 00:01:35.882   973   973 I apexd   : Decompressing/system/apex/com.android.configinfrastructure.capex to /data/apex/decompressed/com.android.configinfrastructure@361099999.decompressed.apex
+01-01 00:01:36.587   973   973 I apexd   : Processing compressed APEX /system/apex/com.android.mediaprovider.capex
+01-01 00:01:36.594   973   973 I apexd   : Decompressing/system/apex/com.android.mediaprovider.capex to /data/apex/decompressed/com.android.mediaprovider@361099999.decompressed.apex
+01-01 00:01:40.834   973   973 I apexd   : Processing compressed APEX /system/apex/com.android.telephonycore.capex
+01-01 00:01:40.841   973   973 I apexd   : Decompressing/system/apex/com.android.telephonycore.capex to /data/apex/decompressed/com.android.telephonycore@361099999.decompressed.apex
+01-01 00:01:40.945   973   973 I apexd   : Processing compressed APEX /system/apex/com.android.extservices.capex
+01-01 00:01:40.953   973   973 I apexd   : Decompressing/system/apex/com.android.extservices.capex to /data/apex/decompressed/com.android.extservices@361099999.decompressed.apex
+01-01 00:01:44.294   973   973 I apexd   : Processing compressed APEX /system/apex/com.android.neuralnetworks.capex
+01-01 00:01:44.302   973   973 I apexd   : Decompressing/system/apex/com.android.neuralnetworks.capex to /data/apex/decompressed/com.android.neuralnetworks@361099999.decompressed.apex
+01-01 00:01:45.599   973   973 I apexd   : Processing compressed APEX /system/apex/com.android.ondevicepersonalization.capex
+01-01 00:01:45.607   973   973 I apexd   : Decompressing/system/apex/com.android.ondevicepersonalization.capex to /data/apex/decompressed/com.android.ondevicepersonalization@361099999.decompressed.apex
+01-01 00:01:47.750   973   973 I apexd   : Processing compressed APEX /system/apex/com.android.uwb.capex
+01-01 00:01:47.757   973   973 I apexd   : Decompressing/system/apex/com.android.uwb.capex to /data/apex/decompressed/com.android.uwb@361099999.decompressed.apex
+01-01 00:01:48.668   973   973 I apexd   : Processing compressed APEX /system/apex/com.android.adbd.capex
+01-01 00:01:48.675   973   973 I apexd   : Decompressing/system/apex/com.android.adbd.capex to /data/apex/decompressed/com.android.adbd@361099999.decompressed.apex
+01-01 00:01:50.161   973   973 I apexd   : Processing compressed APEX /system/apex/com.android.uprobestats.capex
+01-01 00:01:50.170   973   973 I apexd   : Decompressing/system/apex/com.android.uprobestats.capex to /data/apex/decompressed/com.android.uprobestats@361099999.decompressed.apex
+01-01 00:01:50.742   973   973 I apexd   : Processing compressed APEX /system/apex/com.android.permission.capex
+01-01 00:01:50.749   973   973 I apexd   : Decompressing/system/apex/com.android.permission.capex to /data/apex/decompressed/com.android.permission@361099999.decompressed.apex
+01-01 00:01:54.972   973   973 I apexd   : Processing compressed APEX /system/apex/com.android.media.swcodec.capex
+01-01 00:01:54.980   973   973 I apexd   : Decompressing/system/apex/com.android.media.swcodec.capex to /data/apex/decompressed/com.android.media.swcodec@361099999.decompressed.apex
+01-01 00:01:59.351   973   973 I apexd   : Processing compressed APEX /system/apex/com.android.adservices.capex
+01-01 00:01:59.358   973   973 I apexd   : Decompressing/system/apex/com.android.adservices.capex to /data/apex/decompressed/com.android.adservices@361099999.decompressed.apex
+01-01 00:02:03.209   973   973 I apexd   : Processing compressed APEX /system/apex/com.android.profiling.capex
+01-01 00:02:03.217   973   973 I apexd   : Decompressing/system/apex/com.android.profiling.capex to /data/apex/decompressed/com.android.profiling@361099999.decompressed.apex
+01-01 00:02:03.504   973   973 I apexd   : Processing compressed APEX /system/apex/com.android.bt.capex
+01-01 00:02:03.512   973   973 I apexd   : Decompressing/system/apex/com.android.bt.capex to /data/apex/decompressed/com.android.bt@361099999.decompressed.apex
+01-01 00:02:06.841   973   973 I apexd   : Processing compressed APEX /system/apex/com.android.crashrecovery.capex
+01-01 00:02:06.849   973   973 I apexd   : Decompressing/system/apex/com.android.crashrecovery.capex to /data/apex/decompressed/com.android.crashrecovery@361099999.decompressed.apex
+01-01 00:02:06.938   973   973 I apexd   : Processing compressed APEX /system/apex/com.android.scheduling.capex
+01-01 00:02:06.946   973   973 I apexd   : Decompressing/system/apex/com.android.scheduling.capex to /data/apex/decompressed/com.android.scheduling@361099999.decompressed.apex
+01-01 00:02:07.012   973   973 I apexd   : Processing compressed APEX /system/apex/com.android.conscrypt.capex
+01-01 00:02:07.020   973   973 I apexd   : Decompressing/system/apex/com.android.conscrypt.capex to /data/apex/decompressed/com.android.conscrypt@361099999.decompressed.apex
+01-01 00:02:08.263   973   973 I apexd   : Processing compressed APEX /system/apex/com.android.art.capex
+01-01 00:02:08.271   973   973 I apexd   : Decompressing/system/apex/com.android.art.capex to /data/apex/decompressed/com.android.art@361099999.decompressed.apex
+01-01 00:02:13.999   973   973 I apexd   : Processing compressed APEX /system/apex/com.android.tethering.capex
+01-01 00:02:14.008   973   973 I apexd   : Decompressing/system/apex/com.android.tethering.capex to /data/apex/decompressed/com.android.tethering@361099999.decompressed.apex
+01-01 00:02:17.471   973   973 I apexd   : Processing compressed APEX /system/apex/com.android.cellbroadcast.capex
+01-01 00:02:17.479   973   973 I apexd   : Decompressing/system/apex/com.android.cellbroadcast.capex to /data/apex/decompressed/com.android.cellbroadcast@361099999.decompressed.apex
+01-01 00:02:19.931   973   973 I apexd   : Processing compressed APEX /system/apex/com.android.media.capex
+01-01 00:02:19.938   973   973 I apexd   : Decompressing/system/apex/com.android.media.capex to /data/apex/decompressed/com.android.media@361099999.decompressed.apex
+01-01 00:02:20.871   973   973 I apexd   : Processing compressed APEX /system/apex/com.android.wifi.capex
+01-01 00:02:20.879   973   973 I apexd   : Decompressing/system/apex/com.android.wifi.capex to /data/apex/decompressed/com.android.wifi@361099999.decompressed.apex
+01-01 00:02:23.224   973   973 I apexd   : Activated 49 packages.
+01-01 00:02:23.242   973   973 I apexd   : OnStart done, duration=50488
+01-01 00:02:23.190   933   942 I keystore2: system/security/keystore2/src/maintenance.rs:289 - await a change to 'apexd.status'...notified
+01-01 00:02:23.191   933   942 I keystore2: system/security/keystore2/src/maintenance.rs:282 - property 'apexd.status' is now 'Ok("activated")'
+01-01 00:02:23.264   973   973 I apexd   : Marking APEXd as activated
+01-01 00:02:23.293  1205  1205 I apexd   : getActivePackages received by ApexService
+01-01 00:02:23.299   933   942 I keystore2: system/security/keystore2/src/maintenance.rs:326 - apex modules += com.android.adbd version 361099999
+01-01 00:02:23.300   933   942 I keystore2: system/security/keystore2/src/maintenance.rs:326 - apex modules += com.android.adservices version 361099999
+01-01 00:02:23.300   933   942 I keystore2: system/security/keystore2/src/maintenance.rs:326 - apex modules += com.android.apex.cts.shim version 1
+01-01 00:02:23.300   933   942 I keystore2: system/security/keystore2/src/maintenance.rs:326 - apex modules += com.android.appsearch version 361099999
+01-01 00:02:23.300   933   942 I keystore2: system/security/keystore2/src/maintenance.rs:326 - apex modules += com.android.art version 361099999
+01-01 00:02:23.300   933   942 I keystore2: system/security/keystore2/src/maintenance.rs:326 - apex modules += com.android.bt version 361099999
+01-01 00:02:23.300   933   942 I keystore2: system/security/keystore2/src/maintenance.rs:326 - apex modules += com.android.cellbroadcast version 361099999
+01-01 00:02:23.300   933   942 I keystore2: system/security/keystore2/src/maintenance.rs:326 - apex modules += com.android.compos version 3
+01-01 00:02:23.300   933   942 I keystore2: system/security/keystore2/src/maintenance.rs:326 - apex modules += com.android.configinfrastructure version 361099999
+01-01 00:02:23.300   933   942 I keystore2: system/security/keystore2/src/maintenance.rs:326 - apex modules += com.android.conscrypt version 361099999
+01-01 00:02:23.301   933   942 I keystore2: system/security/keystore2/src/maintenance.rs:326 - apex modules += com.android.crashrecovery version 361099999
+01-01 00:02:23.301   933   942 I keystore2: system/security/keystore2/src/maintenance.rs:326 - apex modules += com.android.devicelock version 1
+01-01 00:02:23.301   933   942 I keystore2: system/security/keystore2/src/maintenance.rs:326 - apex modules += com.android.extservices version 361099999
+01-01 00:02:23.301   933   942 I keystore2: system/security/keystore2/src/maintenance.rs:326 - apex modules += com.android.hardware.audio version 1
+01-01 00:02:23.301   933   942 I keystore2: system/security/keystore2/src/maintenance.rs:326 - apex modules += com.android.hardware.boot version 1
+01-01 00:02:23.301   933   942 I keystore2: system/security/keystore2/src/maintenance.rs:326 - apex modules += com.android.hardware.cas version 1
+01-01 00:02:23.301   933   942 I keystore2: system/security/keystore2/src/maintenance.rs:326 - apex modules += com.android.hardware.drm.clearkey version 1
+01-01 00:02:23.301   933   942 I keystore2: system/security/keystore2/src/maintenance.rs:326 - apex modules += com.android.hardware.gatekeeper version 1
+01-01 00:02:23.301   933   942 I keystore2: system/security/keystore2/src/maintenance.rs:326 - apex modules += com.android.hardware.graphics.composer version 1
+01-01 00:02:23.301   933   942 I keystore2: system/security/keystore2/src/maintenance.rs:326 - apex modules += com.android.hardware.memtrack version 1
+01-01 00:02:23.301   933   942 I keystore2: system/security/keystore2/src/maintenance.rs:326 - apex modules += com.android.hardware.power version 1
+01-01 00:02:23.301   933   942 I keystore2: system/security/keystore2/src/maintenance.rs:326 - apex modules += com.android.hardware.sensors version 1
+01-01 00:02:23.301   933   942 I keystore2: system/security/keystore2/src/maintenance.rs:326 - apex modules += com.android.hardware.wpa_supplicant version 1
+01-01 00:02:23.301   933   942 I keystore2: system/security/keystore2/src/maintenance.rs:326 - apex modules += com.android.healthfitness version 361099999
+01-01 00:02:23.301   933   942 I keystore2: system/security/keystore2/src/maintenance.rs:326 - apex modules += com.android.i18n version 1
+01-01 00:02:23.301   933   942 I keystore2: system/security/keystore2/src/maintenance.rs:326 - apex modules += com.android.ipsec version 361099999
+01-01 00:02:23.302   933   942 I keystore2: system/security/keystore2/src/maintenance.rs:326 - apex modules += com.android.media version 361099999
+--- fs-verity (dmesg)
+[    2.770326] init: AVB is not enabled, skip verity setup for '/metadata'
+[    2.974023] init: AVB is not enabled, skip verity setup for '/system'
+[    3.042973] init: AVB is not enabled, skip verity setup for '/odm'
+[    3.070418] init: AVB is not enabled, skip verity setup for '/system_dlkm'
+[    3.095867] init: AVB is not enabled, skip verity setup for '/vendor'
+[    3.707058] init: AVB is not enabled, skip verity setup for '/vendor_dlkm'
+[   89.537989] init: [libfs_mgr] Enabling ext4 verity on /dev/block/vdb
+[  142.255746] device-mapper: verity: sha256 using shash "sha256-ce" (multibuffer)
+[  142.363859] device-mapper: verity: sha256 using shash "sha256-ce" (multibuffer)
+[  142.367438] device-mapper: verity: sha256 using shash "sha256-ce" (multibuffer)
+[  142.447464] device-mapper: verity: sha256 using shash "sha256-ce" (multibuffer)
+[  142.474870] device-mapper: verity: sha256 using shash "sha256-ce" (multibuffer)
+[  142.537332] device-mapper: verity: sha256 using shash "sha256-ce" (multibuffer)
+[  142.551628] device-mapper: verity: sha256 using shash "sha256-ce" (multibuffer)
+[  142.556172] device-mapper: verity: sha256 using shash "sha256-ce" (multibuffer)
+[  142.558242] device-mapper: verity: sha256 using shash "sha256-ce" (multibuffer)
+[  142.563586] device-mapper: verity: sha256 using shash "sha256-ce" (multibuffer)
+[  142.576899] device-mapper: verity: sha256 using shash "sha256-ce" (multibuffer)
+[  142.596471] device-mapper: verity: sha256 using shash "sha256-ce" (multibuffer)
+[  142.603795] device-mapper: verity: sha256 using shash "sha256-ce" (multibuffer)
+[  142.642337] device-mapper: verity: sha256 using shash "sha256-ce" (multibuffer)
+[  142.694576] device-mapper: verity: sha256 using shash "sha256-ce" (multibuffer)
+[  142.725428] device-mapper: verity: sha256 using shash "sha256-ce" (multibuffer)
+[  142.809465] device-mapper: verity: sha256 using shash "sha256-ce" (multibuffer)
+[  142.876894] device-mapper: verity: sha256 using shash "sha256-ce" (multibuffer)
+[  143.011323] device-mapper: verity: sha256 using shash "sha256-ce" (multibuffer)
+[  143.025271] device-mapper: verity: sha256 using shash "sha256-ce" (multibuffer)
+[  143.052511] device-mapper: verity: sha256 using shash "sha256-ce" (multibuffer)
+[  143.057208] device-mapper: verity: sha256 using shash "sha256-ce" (multibuffer)
+[  143.072057] device-mapper: verity: sha256 using shash "sha256-ce" (multibuffer)
+[  143.072780] device-mapper: verity: sha256 using shash "sha256-ce" (multibuffer)
+[  143.098188] device-mapper: verity: sha256 using shash "sha256-ce" (multibuffer)
+[  143.098482] device-mapper: verity: sha256 using shash "sha256-ce" (multibuffer)
+--- fs-verity (logcat)
+[  172.987471][  T248] logd: logdr: UID=0 GID=0 PID=1375 n tail=0 logMask=bf pid=0 start=0ns deadline=0ns
+01-01 00:00:02.770     1     1 I init    : AVB is not enabled, skip verity setup for '/metadata'
+01-01 00:00:02.974     1     1 I init    : AVB is not enabled, skip verity setup for '/system'
+01-01 00:00:03.042     1     1 I init    : AVB is not enabled, skip verity setup for '/odm'
+01-01 00:00:03.070     1     1 I init    : AVB is not enabled, skip verity setup for '/system_dlkm'
+01-01 00:00:03.095     1     1 I init    : AVB is not enabled, skip verity setup for '/vendor'
+01-01 00:00:03.707     1     1 I init    : AVB is not enabled, skip verity setup for '/vendor_dlkm'
+[  173.567330][    T1] init: starting service 'odsign'...
+[  173.614758][    T1] init: ... started service 'odsign' has pid 1379
+[  173.671168][    T1] init: Service 'odsign' (pid 1379) exited with status 1
+[  173.680443][    T1] init: Sending SIGKILL to service 'odsign' (pid 1379) process group...
+[  173.692604][    T1] libprocessgroup: Removed cgroup /sys/fs/cgroup/system/uid_0/pid_1379
+[  173.700576][    T1] init: process with updatable components 'odsign' exited 4 times before boot completed
+01-01 00:01:29.537     1     1 I init    : [libfs_mgr] Enabling ext4 verity on /dev/block/vdb
+01-01 00:02:22.255  1075  1075 I device-mapper: verity: sha256 using shash "sha256-ce" (multibuffer)
+01-01 00:02:22.363  1079  1079 I device-mapper: verity: sha256 using shash "sha256-ce" (multibuffer)
+01-01 00:02:22.367  1087  1087 I device-mapper: verity: sha256 using shash "sha256-ce" (multibuffer)
+01-01 00:02:22.447  1088  1088 I device-mapper: verity: sha256 using shash "sha256-ce" (multibuffer)
+01-01 00:02:22.474  1091  1091 I device-mapper: verity: sha256 using shash "sha256-ce" (multibuffer)
+01-01 00:02:22.537  1090  1090 I device-mapper: verity: sha256 using shash "sha256-ce" (multibuffer)
+01-01 00:02:22.551  1093  1093 I device-mapper: verity: sha256 using shash "sha256-ce" (multibuffer)
+01-01 00:02:22.556  1094  1094 I device-mapper: verity: sha256 using shash "sha256-ce" (multibuffer)
+01-01 00:02:22.558  1098  1098 I device-mapper: verity: sha256 using shash "sha256-ce" (multibuffer)
+01-01 00:02:22.563  1092  1092 I device-mapper: verity: sha256 using shash "sha256-ce" (multibuffer)
+01-01 00:02:22.576  1095  1095 I device-mapper: verity: sha256 using shash "sha256-ce" (multibuffer)
+01-01 00:02:22.596  1099  1099 I device-mapper: verity: sha256 using shash "sha256-ce" (multibuffer)
+01-01 00:02:22.603  1096  1096 I device-mapper: verity: sha256 using shash "sha256-ce" (multibuffer)
+01-01 00:02:22.642  1100  1100 I device-mapper: verity: sha256 using shash "sha256-ce" (multibuffer)
+01-01 00:02:22.694  1101  1101 I device-mapper: verity: sha256 using shash "sha256-ce" (multibuffer)
+01-01 00:02:22.725  1102  1102 I device-mapper: verity: sha256 using shash "sha256-ce" (multibuffer)
+01-01 00:02:22.809  1120  1120 I device-mapper: verity: sha256 using shash "sha256-ce" (multibuffer)
+01-01 00:02:22.876  1119  1119 I device-mapper: verity: sha256 using shash "sha256-ce" (multibuffer)
+01-01 00:02:23.011  1123  1123 I device-mapper: verity: sha256 using shash "sha256-ce" (multibuffer)
+01-01 00:02:23.025  1105  1105 I device-mapper: verity: sha256 using shash "sha256-ce" (multibuffer)
+01-01 00:02:23.052  1115  1115 I device-mapper: verity: sha256 using shash "sha256-ce" (multibuffer)
+01-01 00:02:23.057  1116  1116 I device-mapper: verity: sha256 using shash "sha256-ce" (multibuffer)
+01-01 00:02:23.072  1104  1104 I device-mapper: verity: sha256 using shash "sha256-ce" (multibuffer)
+01-01 00:02:23.072  1112  1112 I device-mapper: verity: sha256 using shash "sha256-ce" (multibuffer)
+01-01 00:02:23.098  1111  1111 I device-mapper: verity: sha256 using shash "sha256-ce" (multibuffer)
+01-01 00:02:23.098  1108  1108 I device-mapper: verity: sha256 using shash "sha256-ce" (multibuffer)
+APEXD-WATCH t=174 apexd.status=[activated] init.svc.apexd=[running] apex.all_ready=[]
+--- logcat filtered
+[  175.511806][  T248] logd: logdr: UID=0 GID=0 PID=1385 n tail=0 logMask=bf pid=0 start=0ns deadline=0ns
+[  178.592160][    T1] init: starting service 'odsign'...
+[  178.643301][    T1] init: ... started service 'odsign' has pid 1389
+[  178.703507][    T1] init: Service 'odsign' (pid 1389) exited with status 1
+[  178.710252][    T1] init: Sending SIGKILL to service 'odsign' (pid 1389) process group...
+[  178.718413][    T1] libprocessgroup: Removed cgroup /sys/fs/cgroup/system/uid_0/pid_1389
+[  178.728796][    T1] init: process with updatable components 'odsign' exited 4 times before boot completed
+APEXD-WATCH t=180 apexd.status=[activated] init.svc.apexd=[running] apex.all_ready=[]
+[  183.623572][    T1] init: starting service 'odsign'...
+[  183.670180][    T1] init: ... started service 'odsign' has pid 1395
+[  183.724158][    T1] init: Service 'odsign' (pid 1395) exited with status 1
+[  183.733832][    T1] init: Sending SIGKILL to service 'odsign' (pid 1395) process group...
+[  183.743876][    T1] libprocessgroup: Removed cgroup /sys/fs/cgroup/system/uid_0/pid_1395
+[  183.753771][    T1] init: process with updatable components 'odsign' exited 4 times before boot completed
