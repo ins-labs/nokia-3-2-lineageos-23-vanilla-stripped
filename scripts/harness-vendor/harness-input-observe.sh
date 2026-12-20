@@ -6,6 +6,11 @@ while IFS= read -r request; do
   case "$request" in QMP_INPUT_BEFORE|QMP_INPUT_AFTER) ;; *) continue ;; esac
   echo "===${request}_BEGIN==="
   echo "uptime=$(cut -d. -f1 /proc/uptime) system_server=$(pidof system_server)"
+  echo '--- guest load, memory and active processes ---'
+  cat /proc/loadavg
+  grep -E '^(MemTotal|MemAvailable|SwapTotal|SwapFree):' /proc/meminfo
+  timeout 5 /system/bin/top -b -n 2 -d 1 -m 5 -o PID,CPU,RES,NAME
+  echo "guest_top_rc=$?"
   echo '--- Android developer and debugging state (read-only) ---'
   for key in development_settings_enabled adb_enabled adb_wifi_enabled device_provisioned; do
     value=$(timeout 3 /system/bin/settings get global "$key" 2>&1)

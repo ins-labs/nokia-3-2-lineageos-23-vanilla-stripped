@@ -83,6 +83,8 @@ trap cleanup EXIT
 
 log "booting the guest straight into fastbootd"
 qemu_start "$OUT"
+nohup python3 ./runner-vitals.py "$OUT" > "$OUT/runner-vitals.stderr" 2>&1 &
+echo $! > "$OUT/runner-vitals.pid"
 # React to the log instead of waiting out a budget: a fatal line ends this pass at once.
 nohup ./fail-fast.sh "$OUT" "$OUT/serial.log" "$$" > "$OUT/fail-fast.log" 2>&1 &
 echo $! > "$OUT/fail-fast.pid"
@@ -350,17 +352,22 @@ log "waiting for the image under test to boot"
 # it), so start reading it before the wait instead of after a success that may never come.
 # adb_ is a shell function and `timeout` cannot run one ("failed to run command 'adb_'"):
 # call the binary with the serial the harness picked.
-nohup timeout "$((STAGE_IMAGE_BOOT + 120))" adb -s "${ADB_SERIAL:-127.0.0.1:5555}" logcat -b all -v threadtime > "$OUT/logcat-image.txt" 2>&1 &
-LOGCAT_IMAGE_PID=$!
+LOGCAT_IMAGE_PID=
+if [ "${GUEST_LOGCAT_LOKI:-off}" = on ]; then
+  milestone "$OUT" image-adb-logcat-skipped "full logcat uses the opt-in guest console path; direct ADB still measured separately"
+else
+  nohup timeout "$((STAGE_IMAGE_BOOT + 120))" adb -s "${ADB_SERIAL:-127.0.0.1:5555}" logcat -b all -v threadtime > "$OUT/logcat-image.txt" 2>&1 &
+  LOGCAT_IMAGE_PID=$!
+fi
 export BOOT_NONCE="$RUN_NONCE"
 if ! wait_for_boot "$OUT" "$STAGE_IMAGE_BOOT" image; then
-  kill "$LOGCAT_IMAGE_PID" 2>/dev/null || true
+  [ -z "$LOGCAT_IMAGE_PID" ] || kill "$LOGCAT_IMAGE_PID" 2>/dev/null || true
   timeout 60 adb -s "${ADB_SERIAL:-127.0.0.1:5555}" logcat -b all -d -v threadtime > "$OUT/logcat-image-tail.txt" 2>/dev/null || true
   extract_serial_evidence "$OUT"
   classify_image_boot "$OUT"
   die "the image under test did not reach boot_completed within ${STAGE_IMAGE_BOOT}s: $(cat "$OUT/image-boot-verdict.txt") (serial.log, serial-evidence.txt, logcat-image.txt, hvc-console.log and screens/ are uploaded)"
 fi
-kill "$LOGCAT_IMAGE_PID" 2>/dev/null || true
+[ -z "$LOGCAT_IMAGE_PID" ] || kill "$LOGCAT_IMAGE_PID" 2>/dev/null || true
 
 # One snapshot of the console as it stood at the moment the image boot was verified, and the
 # counts that say what is in it. Every run so far has argued about which boot a serial.log line
