@@ -2142,3 +2142,27 @@ EFI stub: Exiting boot services...
 [  155.120410][    T1] init: Command 'exec_background -- /system/bin/extra_free_kbytes.sh ${sys.sysctl.extra_free_kbytes}' action=sys.sysctl.extra_free_kbytes=* (/system/etc/init/hw/init.rc:1308) took 91ms and succeeded
 [  155.375632][    T1] init: processing action (persist.sys.theme=*) from (/vendor/etc/init/hw/init.virt.rc:18)
 [  155.401726][    T1] init: starting service 'vendor.grub-editenv-set-android_theme'...
+[  155.524669][    T1] init: ... started service 'vendor.grub-editenv-set-android_theme' has pid 894
+[  155.542773][    T1] init: Command 'start vendor.grub-editenv-set-android_theme' action=persist.sys.theme=* (/vendor/etc/init/hw/init.virt.rc:19) took 145ms and succeeded
+[  155.582541][    T1] init: Sending SIGKILL to service 'idmap2d' (pid 587) process group...
+[  155.784921][    T1] libprocessgroup: Removed cgroup /sys/fs/cgroup/system/uid_1000/pid_587
+[  155.829746][    T1] init: Control message: Processed ctl.stop for 'idmap2d' from pid: 735 (system_server)
+[  155.854702][  T233] servicemanager: Caller(pid=735,uid=1000,sid=u:r:system_server:s0) Since 'artd' could not be found trying to start it as a lazy AIDL service. (if it's not configured to be a lazy service, it may be stuck starting or still starting).
+[  155.857798][    T1] init: Service 'idmap2d' (pid 587) received SIGKILL
+[  155.920828][    T1] init: Sending SIGKILL to service 'idmap2d' (pid 587) process group...
+[  155.969143][    T1] libprocessgroup: Failed to write 1 to /sys/fs/cgroup/system/uid_1000/pid_587/cgroup.kill: No such file or directory
+[  156.016968][    T1] libprocessgroup: Failed to open /sys/fs/cgroup/system/uid_1000/pid_587/cgroup.procs: No such file or directory
+[  156.069723][    T1] init: starting service 'artd'...
+[  156.251618][    T1] init: ... started service 'artd' has pid 903
+[  156.281105][    T1] init: Control message: Processed ctl.interface_start for 'aidl/artd' from pid: 233 (/system/bin/servicemanager)
+[  156.341254][    T1] init: Service 'vendor.grub-editenv-set-android_theme' (pid 894) exited with status 0 oneshot service took 0.907000 seconds in background
+[  156.368698][    T1] init: Sending SIGKILL to service 'vendor.grub-editenv-set-android_theme' (pid 894) process group...
+[  156.397195][    T1] libprocessgroup: Removed cgroup /sys/fs/cgroup/system/uid_1000/pid_894
+[  156.912773][  T233] servicemanager: Caller(pid=735,uid=1000,sid=u:r:system_server:s0) Since 'artd' could not be found trying to start it as a lazy AIDL service. (if it's not configured to be a lazy service, it may be stuck starting or still starting).
+[  156.972525][    T1] init: service 'artd' requested start, but it is already running (flags: 134, pid: 903, started 851ms ago)
+[  157.002655][    T1] init: Control message: Processed ctl.interface_start for 'aidl/artd' from pid: 233 (/system/bin/servicemanager)
+[  157.465839][  T233] libbinder.BpBinder: onLastStrongRef automatically unlinking death recipients for descriptor: '(not cached)'
+[  157.485717][  T233] servicemanager: Notifying artd they do (previously: don't) have clients when service is guaranteed to be in use
+[  163.573374][    T1] init: Service 'exec 17 (/system/bin/extra_free_kbytes.sh 12000)' (pid 892) exited with status 0 oneshot service took 8.474000 seconds in background
+[  163.686330][    T1] init: Sending SIGKILL to service 'exec 17 (/system/bin/extra_free_kbytes.sh 12000)' (pid 892) process group...
+[  163.769728][    T1] libprocessgroup: Removed cgroup /sys/fs/cgroup/system/uid_0/pid_892
