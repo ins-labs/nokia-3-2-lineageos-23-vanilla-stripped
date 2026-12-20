@@ -11977,3 +11977,584 @@ rc=0
 01-01 00:02:57.456  1404  1404 E odsign  : Could not create keystore key: Failed to initialize keystore key.
 01-01 00:02:57.471  1404  1404 I odsign  : Removed 2 entries from /data/misc/apexdata/com.android.art/dalvik-cache
 --- logcat, apexd/keystore2 tags
+
+[  206.217956][  T270] type=1400 audit(206.144:1856): avc:  denied  { write } for  comm="logcat" path="pipe:[22574]" dev="pipefs" ino=22574 scontext=u:r:logpersist:s0 tcontext=u:r:init:s0 tclass=fifo_file permissive=1
+[  206.270574][  T270] logd: HexToBytes: Invalid characters: ", p
+[  206.520148][  T266] logd: logdr: UID=0 GID=0 PID=1618 n tail=0 logMask=bf pid=0 start=0ns deadline=0ns
+[  206.522911][    T1] init: Sending SIGKILL to service 'audioserver' (pid 1543) process group...
+[  206.584011][  T270] type=1400 audit(206.512:1857): avc:  denied  { getattr } for  comm="logcat" path="pipe:[22574]" dev="pipefs" ino=22574 scontext=u:r:logpersist:s0 tcontext=u:r:init:s0 tclass=fifo_file permissive=1
+[  206.586804][  T258] servicemanager: Caller(pid=1556,uid=1000,sid=u:r:surfaceflinger:s0) Since 'android.hardware.graphics.allocator.IAllocator/default' could not be found trying to start it as a lazy AIDL service. (if it's not configured to be a lazy service, it may be stuck starting or still starting).
+[  206.608104][  T270] logd: HexToBytes: Invalid characters: ", p
+[  206.627236][    T1] libprocessgroup: Removed cgroup /sys/fs/cgroup/system/uid_1041/pid_1543
+[  206.659788][    T1] init: Control message: Processed ctl.restart for 'audioserver' from pid: 1617 (setprop ctl.restart audioserver)
+[  206.676061][    T1] init: Service 'audioserver' (pid 1543) received SIGKILL
+[  206.691126][  T270] type=1400 audit(206.620:1858): avc:  denied  { write } for  comm="cut" path="pipe:[20261]" dev="pipefs" ino=20261 scontext=u:r:toolbox:s0 tcontext=u:r:init:s0 tclass=fifo_file permissive=1
+[  206.697460][    T1] init: Sending SIGKILL to service 'audioserver' (pid 1543) process group...
+[  206.725739][  T270] logd: HexToBytes: Invalid characters: ", p
+[  206.731022][    T1] libprocessgroup: Failed to write 1 to /sys/fs/cgroup/system/uid_1041/pid_1543/cgroup.kill: No such file or directory
+[  206.758195][    T1] libprocessgroup: Failed to open /sys/fs/cgroup/system/uid_1041/pid_1543/cgroup.procs: No such file or directory
+[  206.771016][    T1] init: Command 'restart vendor.audio-hal' action=onrestart (<Service 'audioserver' onrestart>:1) took 0ms and failed: service vendor.audio-hal not found
+[  206.793610][    T1] init: Sending SIGKILL to service 'vendor.audio-hal-aidl' (pid 1529) process group...
+[  206.832647][    T1] libprocessgroup: Removed cgroup /sys/fs/cgroup/system/uid_1041/pid_1529
+[  206.859903][    T1] init: Command 'restart vendor.audio-hal-aidl' action=onrestart (<Service 'audioserver' onrestart>:2) took 66ms and succeeded
+[  206.872270][    T1] init: Sending SIGKILL to service 'vendor.audio-effect-hal-aidl' (pid 1530) process group...
+--------- beginning of kernel
+01-01 00:00:11.615   109   109 I apexd   : Started. subcommand = --bootstrap
+--------- beginning of system
+01-01 00:01:29.215   978   978 I keystore2: system/security/keystore2/src/keystore2_main.rs:61 - Keystore2 is starting.
+01-01 00:01:29.233   978   978 I keystore2: system/security/keystore2/src/keystore2_main.rs:67 - Setting up sqlite logging for keystore2
+01-01 00:01:29.275   978   991 I keystore2: system/security/keystore2/src/maintenance.rs:277 - start monitoring 'apexd.status' property
+01-01 00:01:29.278   978   991 I keystore2: system/security/keystore2/src/maintenance.rs:282 - property 'apexd.status' is now 'Err(SystemPropertyAbsent)'
+01-01 00:01:29.279   978   991 I keystore2: system/security/keystore2/src/maintenance.rs:287 - await a change to 'apexd.status'...
+01-01 00:01:29.299   978   992 I keystore2: system/security/keystore2/src/globals.rs:466 - monitoring for sys.boot_completed=1
+01-01 00:01:29.299   978   978 I keystore2: system/security/keystore2/src/keystore2_main.rs:105 - Starting thread pool now.
+01-01 00:01:29.394   978   978 I keystore2: system/security/keystore2/src/globals.rs:281 - KeyMint device is current version (Some(400)) for security level: r#TRUSTED_ENVIRONMENT
+--------- beginning of main
+01-01 00:01:29.496   978   978 I keystore2: KeystoreCompatService::getKeyMintDevice(STRONGBOX)
+01-01 00:01:29.497   978   978 I keystore2: createMintDevice(STRONGBOX)
+01-01 00:01:29.504   978   978 I keystore2: failed to create compat KeyMint device for STRONGBOX
+01-01 00:01:29.579   978   978 I keystore2: system/security/keystore2/src/keystore2_main.rs:157 - Successfully registered Keystore 2.0 service.
+01-01 00:01:29.581   978   978 I keystore2: system/security/keystore2/src/keystore2_main.rs:159 - Joining thread pool now.
+01-01 00:01:29.628   978   994 I keystore2: system/security/keystore2/src/shared_secret_negotiation.rs:49 - Shared secret negotiation concluded successfully.
+01-01 00:01:29.633   978   994 I keystore2: KeystoreCompatService::getKeyMintDevice(STRONGBOX)
+01-01 00:01:29.633   978   994 I keystore2: createMintDevice(STRONGBOX)
+01-01 00:01:29.634   978   994 I keystore2: failed to create compat KeyMint device for STRONGBOX
+01-01 00:01:29.634   978   994 I keystore2: system/security/keystore2/src/shared_secret_negotiation.rs:287 - No StrongBox Keymint available, so no RoT transfer
+01-01 00:01:33.409   978   978 I keystore2: system/security/keystore2/src/audit_log.rs:39 - Not logging audit event for key with domain r#BLOB
+01-01 00:01:33.411   978   978 E keystore2: system/security/keystore2/src/error.rs:184 - system/security/keystore2/src/security_level.rs:680
+01-01 00:01:33.411   978   978 E keystore2: 
+01-01 00:01:33.411   978   978 E keystore2: Caused by:
+01-01 00:01:33.411   978   978 E keystore2:     0: system/security/keystore2/src/security_level.rs:674: While generating without a provided attestation key and params: [KeyParameter { tag: r#ALGORITHM, value: Algorithm(r#AES) }, KeyParameter { tag: r#KEY_SIZE, value: Integer(256) }, KeyParameter { tag: r#PURPOSE, value: KeyPurpose(r#ENCRYPT) }, KeyParameter { tag: r#PURPOSE, value: KeyPurpose(r#DECRYPT) }, KeyParameter { tag: r#BLOCK_MODE, value: BlockMode(r#GCM) }, KeyParameter { tag: r#PADDING, value: PaddingMode(r#NONE) }, KeyParameter { tag: r#MIN_MAC_LENGTH, value: Integer(128) }, KeyParameter { tag: r#NO_AUTH_REQUIRED, value: BoolValue(true) }, KeyParameter { tag: r#ROLLBACK_RESISTANCE, value: BoolValue(true) }, KeyParameter { tag: r#CREATION_DATETIME, value: DateTime(93398) }].[  206.952156][    T1] libprocessgroup: Removed cgroup /sys/fs/cgroup/system/uid_1041/pid_1530
+
+01-01 00:01:33.411   978   978 E keystore2:     1: Error::Km(r#ROLLBACK_RESISTANCE_UNAVAILABLE)
+01-01 00:01:33.441   978   978 I keystore2: system/security/keystore2/src/audit_log.rs:39 - Not logging audit event for key with domain r#BLOB
+01-01 00:01:34.225   978   996 I keystore2: system/security/keystore2/src/maintenance.rs:621 - earlyBootEnded()
+01-01 00:01:34.229   978   996 I keystore2: system/security/keystore2/src/maintenance.rs:235 - In early_boot_ended.
+01-01 00:01:34.398   978   996 E keystore2: system/security/keystore2/src/keystore2_main.rs:69 - [SQLITE3] 17: statement aborts at 28: database schema has changed; [CREATE TABLE IF NOT EXISTS persistent.version (
+01-01 00:01:34.398   978   996 E keystore2:                 id INTEGER PRIMARY KEY,
+01-01 00:01:34.398   978   996 E keystore2:                 version INTEGER);]
+01-01 00:01:34.404   978   996 I keystore2: system/security/keystore2/src/globals.rs:82 - Touching Keystore 2.0 database for this first time since boot.
+01-01 00:01:34.404   978   996 I keystore2: system/security/keystore2/src/globals.rs:83 - Calling cleanup leftovers.
+01-01 00:01:34.411   978  1026 I keystore2: system/security/keystore2/src/gc.rs:148 - skip GC as boot not completed
+01-01 00:01:34.412   978   996 I keystore2: system/security/keystore2/src/boot_level_keys.rs:62 - ro.keystore.boot_level_key.strategy not set, inferring from installed KM instances
+[  206.976907][  T270] type=1400 audit(206.904:1859): avc:  denied  { getattr } for  comm="cut" path="pipe:[20261]" dev="pipefs" ino=20261 scontext=u:r:toolbox:s0 tcontext=u:r:init:s0 tclass=fifo_file permissive=1
+01-01 00:01:34.413   978   996 I keystore2: system/security/keystore2/src/boot_level_keys.rs:120 - In get_level_zero_key: security_level=r#SOFTWARE, deny_later_strategy=EarlyBootOnly
+01-01 00:01:34.462   978   996 I keystore2: system/security/keystore2/src/super_key.rs:318 - Starting boot level watcher.
+01-01 00:01:34.464   978   996 I keystore2: system/security/keystore2/src/maintenance.rs:214 - Call to earlyBootEnded succeeded for security level TRUSTED_ENVIRONMENT
+01-01 00:01:34.465   978  1027 I keystore2: system/security/keystore2/src/super_key.rs:350 - Read keystore.boot_level value BootLevel(30)
+01-01 00:01:34.467   978   996 I keystore2: KeystoreCompatService::getKeyMintDevice(STRONGBOX)
+01-01 00:01:34.467   978   996 I keystore2: createMintDevice(STRONGBOX)
+01-01 00:01:34.467   978  1027 I keystore2: system/security/keystore2/src/super_key.rs:350 - Read keystore.boot_level value BootLevel(30)
+01-01 00:01:34.467   978   996 I keystore2: failed to create compat KeyMint device for STRONGBOX
+01-01 00:01:34.467   978   996 I keystore2: system/security/keystore2/src/maintenance.rs:221 - Call to earlyBootEnded failed for StrongBox as it is not available
+01-01 00:01:34.657   978   991 I keystore2: system/security/keystore2/src/maintenance.rs:289 - await a change to 'apexd.status'...notified
+01-01 00:01:34.657   978   991 I keystore2: system/security/keystore2/src/maintenance.rs:282 - property 'apexd.status' is now 'Ok("")'
+01-01 00:01:34.657   978   991 I keystore2: system/security/keystore2/src/maintenance.rs:287 - await a change to 'apexd.status'...
+01-01 00:01:35.119  1029  1029 I apexd   : Started. subcommand = (null)[  206.992028][    T1] init: Command 'restart vendor.audio-effect-hal-aidl' action=onrestart (<Service 'audioserver' onrestart>:3) took 119ms and succeeded
+
+01-01 00:01:35.205  1029  1029 I apexd   : Scanning /system/apex for pre-installed ApexFiles
+01-01 00:01:35.221  1029  1029 I apexd   : Found pre-installed APEX /system/apex/com.android.cellbroadcast.capex
+01-01 00:01:35.234  1029  1029 I apexd   : Found pre-installed APEX /system/apex/com.android.os.statsd.apex
+01-01 00:01:35.258  1029  1029 I apexd   : Found pre-installed APEX /system/apex/com.android.wifi.capex
+01-01 00:01:35.281  1029  1029 I apexd   : Found pre-installed APEX /system/apex/com.android.adbd.capex
+01-01 00:01:35.295  1029  1029 I apexd   : Found pre-installed APEX /system/apex/com.android.conscrypt.capex
+01-01 00:01:35.318  1029  1029 I apexd   : Found pre-installed APEX /system/apex/com.android.extservices.capex[  207.014280][    T1] init: Command 'restart vendor.audio-hal-4-0-msd' action=onrestart (<Service 'audioserver' onrestart>:4) took 0ms and failed: service vendor.audio-hal-4-0-msd not found
+
+01-01 00:01:35.353  1029  1029 I apexd   : Found pre-installed APEX /system/apex/com.android.uprobestats.capex
+01-01 00:01:35.387  1029  1029 I apexd   : Found pre-installed APEX /system/apex/com.android.bt.capex
+01-01 00:01:35.400  1029  1029 I apexd   : Found pre-installed APEX /system/apex/com.android.runtime.apex
+01-01 00:01:35.425  1029  1029 I apexd   : Found pre-installed APEX /system/apex/com.android.crashrecovery.capex
+01-01 00:01:35.449  1029  1029 I apexd   : Found pre-installed APEX /system/apex/com.android.apex.cts.shim.apex
+01-01 00:01:35.487  1029  1029 I apexd   : Found pre-installed APEX /system/apex/com.android.virt.apex
+01-01 00:01:35.527  1029  1029 I apexd   : Found pre-installed APEX /system/apex/com.android.healthfitness.apex
+01-01 00:01:35.542  1029  1029 I apexd   : Found pre-installed APEX /system/apex/com.android.ondevicepersonalization.capex
+01-01 00:01:35.561  1029  1029 I apexd   : Found pre-installed APEX /system/apex/com.android.devicelock.apex
+01-01 00:01:35.592  1029  1029 I apexd   : Found pre-installed APEX /system/apex/com.android.media.swcodec.capex
+01-01 00:01:35.592  1029  1029 I apexd   : Found pre-installed APEX /system/apex/com.android.art.capex
+01-01 00:01:35.611  1029  1029 I apexd   : Found pre-installed APEX /system/apex/com.android.scheduling.capex
+01-01 00:01:35.629  1029  1029 I apexd   : Found pre-installed APEX /system/apex/com.android.neuralnetworks.capex
+01-01 00:01:35.647  1029  1029 I apexd   : Found pre-installed APEX /system/apex/com.android.uwb.capex
+01-01 00:01:35.664  1029  1029 I apexd   : Found pre-installed APEX /system/apex/com.android.permission.capex
+01-01 00:01:35.690  1029  1029 I apexd   : Found pre-installed APEX /system/apex/com.android.mediaprovider.capex
+01-01 00:01:35.706  1029  1029 I apexd   : Found pre-installed APEX /system/apex/com.android.tethering.capex
+01-01 00:01:35.746  1029  1029 I apexd   : Found pre-installed APEX /system/apex/com.android.configinfrastructure.capex[  207.044767][    T1] init: Command 'restart audio_proxy_service' action=onrestart (<Service 'audioserver' onrestart>:5) took 0ms and failed: service audio_proxy_service not found
+
+01-01 00:01:35.769  1029  1029 I apexd   : Found pre-installed APEX /system/apex/com.android.rkpd.apex
+01-01 00:01:35.785  1029  1029 I apexd   : Found pre-installed APEX /system/apex/com.android.resolv.capex
+01-01 00:01:35.793  1029  1029 I apexd   : Found pre-installed APEX /system/apex/com.android.media.capex
+01-01 00:01:35.811  1029  1029 I apexd   : Found pre-installed APEX /system/apex/com.android.profiling.capex
+01-01 00:01:35.833  1029  1029 I apexd   : Found pre-installed APEX /system/apex/com.android.telephonycore.capex
+01-01 00:01:35.833  1029  1029 I apexd   : Found pre-installed APEX /system/apex/com.android.ipsec.capex
+01-01 00:01:35.833  1029  1029 I apexd   : Found pre-installed APEX /system/apex/com.android.nfcservices.capex
+01-01 00:01:35.850  1029  1029 I apexd   : Found pre-installed APEX /system/apex/com.android.adservices.capex
+01-01 00:01:35.850  1029  1029 I apexd   : Found pre-installed APEX /system/apex/com.android.i18n.apex
+01-01 00:01:35.851  1029  1029 I apexd   : Found pre-installed APEX /system/apex/com.android.appsearch.capex
+01-01 00:01:35.872  1029  1029 I apexd   : Found pre-installed APEX /system/apex/com.android.tzdata.apex
+01-01 00:01:35.893  1029  1029 I apexd   : Found pre-installed APEX /system/apex/com.android.sdkext.apex
+01-01 00:01:35.911  1029  1029 I apexd   : Scanning /system_ext/apex for pre-installed ApexFiles
+01-01 00:01:35.938  1029  1029 I apexd   : Found pre-installed APEX /system_ext/apex/com.android.vndk.v29.apex
+01-01 00:01:35.950  1029  1029 I apexd   : Found pre-installed APEX /system_ext/apex/com.android.compos.apex
+01-01 00:01:35.968  1029  1029 I apexd   : Found pre-installed APEX /system_ext/apex/com.android.vndk.v31.apex
+01-01 00:01:35.978  1029  1029 I apexd   : Found pre-installed APEX /system_ext/apex/com.android.vndk.v34.apex
+01-01 00:01:35.996  1029  1029 I apexd   : Found pre-installed APEX /system_ext/apex/com.android.vndk.v33.apex
+01-01 00:01:36.005  1029  1029 I apexd   : Found pre-installed APEX /system_ext/apex/com.android.vndk.v30.apex
+01-01 00:01:36.018  1029  1029 I apexd   : Found pre-installed APEX /system_ext/apex/com.android.vndk.v28.apex[  207.046484][  T270] logd: HexToBytes: Invalid characters: ", p
+
+01-01 00:01:36.030  1029  1029 I apexd   : Found pre-installed APEX /system_ext/apex/com.android.vndk.v32.apex
+01-01 00:01:36.041  1029  1029 I apexd   : Scanning /product/apex for pre-installed ApexFiles
+01-01 00:01:36.052  1029  1029 W apexd   : /product/apex does not exist. Skipping
+01-01 00:01:36.063  1029  1029 I apexd   : Scanning /vendor/apex for pre-installed ApexFiles
+01-01 00:01:36.103  1029  1029 I apexd   : Found pre-installed APEX /vendor/apex/com.android.hardware.gatekeeper.nonsecure.apex
+01-01 00:01:36.109  1029  1029 I apexd   : Found pre-installed APEX /vendor/apex/com.android.hardware.power.apex
+01-01 00:01:36.115  1029  1029 I apexd   : Found pre-installed APEX /vendor/apex/com.android.hardware.graphics.composer.drm_hwcomposer_upstream.apex
+01-01 00:01:36.116  1029  1029 I apexd   : Found pre-installed APEX /vendor/apex/com.android.hardware.boot.grub.apex
+01-01 00:01:36.126  1029  1029 I apexd   : Found pre-installed APEX /vendor/apex/com.google.cf.health.apex
+01-01 00:01:36.141  1029  1029 I apexd   : Found pre-installed APEX /vendor/apex/com.android.hardware.drm.clearkey.apex
+01-01 00:01:36.141  1029  1029 I apexd   : Found pre-installed APEX /vendor/apex/com.android.hardware.sensors.apex
+01-01 00:01:36.141  1029  1029 I apexd   : Found pre-installed APEX /vendor/apex/org.lineageos.device.gralloc.minigbm_upstream.apex
+01-01 00:01:36.190  1029  1029 I apexd   : Found pre-installed APEX /vendor/apex/com.android.hardware.wpa_supplicant.mainline_common.apex[  207.082689][    T1] init: Service 'vendor.audio-hal-aidl' (pid 1529) received SIGKILL
+
+01-01 00:01:36.197  1029  1029 I apexd   : Found pre-installed APEX /vendor/apex/com.android.hardware.memtrack.apex
+01-01 00:01:36.203  1029  1029 I apexd   : Found pre-installed APEX /vendor/apex/com.android.hardware.audio.apex
+01-01 00:01:36.208  1029  1029 I apexd   : Found pre-installed APEX /vendor/apex/com.android.hardware.cas.apex
+01-01 00:01:36.217  1029  1029 I apexd   : Scanning /odm/apex for pre-installed ApexFiles
+01-01 00:01:36.225  1029  1029 W apexd   : /odm/apex does not exist. Skipping
+01-01 00:01:36.412  1029  1029 I apexd   : Populating APEX database from mounts...
+01-01 00:01:36.423  1029  1029 I apexd   : 0 packages restored.
+01-01 00:01:36.430  1029  1029 I apexd   : Marking APEXd as starting
+01-01 00:01:36.371   978   991 I keystore2: system/security/keystore2/src/maintenance.rs:289 - await a change to 'apexd.status'...notified
+01-01 00:01:36.371   978   991 I keystore2: system/security/keystore2/src/maintenance.rs:282 - property 'apexd.status' is now 'Ok("starting")'
+01-01 00:01:36.372   978   991 I keystore2: system/security/keystore2/src/maintenance.rs:287 - await a change to 'apexd.status'...
+01-01 00:01:36.445  1029  1029 I apexd   : No sessions to revert/activate.
+01-01 00:01:36.454  1029  1029 I apexd   : Scanning /data/apex/active for data ApexFiles
+01-01 00:01:36.461  1029  1029 I apexd   : Processing compressed APEX /system/apex/com.android.appsearch.capex
+01-01 00:01:36.468  1029  1029 I apexd   : Decompressing/system/apex/com.android.appsearch.capex to /data/apex/decompressed/com.android.appsearch@361099999.decompressed.apex
+01-01 00:01:37.366  1029  1029 I apexd   : Processing compressed APEX /system/apex/com.android.nfcservices.capex
+01-01 00:01:37.372  1029  1029 I apexd   : Decompressing/system/apex/com.android.nfcservices.capex to /data/apex/decompressed/com.android.nfcservices@361099999.decompressed.apex
+01-01 00:01:39.098  1029  1029 I apexd   : Processing compressed APEX /system/apex/com.android.ipsec.capex[  207.119408][  T270] type=1400 audit(206.932:1860): avc:  denied  { read } for  comm="cut" name="uptime" dev="proc" ino=4026531992 scontext=u:r:toolbox:s0 tcontext=u:object_r:proc_uptime:s0 tclass=file permissive=1
+
+01-01 00:01:39.104  1029  1029 I apexd   : Decompressing/system/apex/com.android.ipsec.capex to /data/apex/decompressed/com.android.ipsec@361099999.decompressed.apex
+01-01 00:01:39.255  1029  1029 I apexd   : Processing compressed APEX /system/apex/com.android.resolv.capex
+01-01 00:01:39.262  1029  1029 I apexd   : Decompressing/system/apex/com.android.resolv.capex to /data/apex/decompressed/com.android.resolv@361099999.decompressed.apex
+01-01 00:01:39.955  1029  1029 I apexd   : Processing compressed APEX /system/apex/com.android.configinfrastructure.capex
+01-01 00:01:39.961  1029  1029 I apexd   : Decompressing/system/apex/com.android.configinfrastructure.capex to /data/apex/decompressed/com.android.configinfrastructure@361099999.decompressed.apex
+01-01 00:01:41.014  1029  1029 I apexd   : Processing compressed APEX /system/apex/com.android.mediaprovider.capex
+01-01 00:01:41.022  1029  1029 I apexd   : Decompressing/system/apex/com.android.mediaprovider.capex to /data/apex/decompressed/com.android.mediaprovider@361099999.decompressed.apex
+01-01 00:01:48.619  1029  1029 I apexd   : Processing compressed APEX /system/apex/com.android.telephonycore.capex
+01-01 00:01:48.625  1029  1029 I apexd   : Decompressing/system/apex/com.android.telephonycore.capex to /data/apex/decompressed/com.android.telephonycore@361099999.decompressed.apex
+01-01 00:01:48.768  1029  1029 I apexd   : Processing compressed APEX /system/apex/com.android.extservices.capex
+01-01 00:01:48.775  1029  1029 I apexd   : Decompressing/system/apex/com.android.extservices.capex to /data/apex/decompressed/com.android.extservices@361099999.decompressed.apex
+01-01 00:01:53.482  1029  1029 I apexd   : Processing compressed APEX /system/apex/com.android.neuralnetworks.capex[  207.123482][    T1] init: Sending SIGKILL to service 'vendor.audio-hal-aidl' (pid 1529) process group...
+
+01-01 00:01:53.489  1029  1029 I apexd   : Decompressing/system/apex/com.android.neuralnetworks.capex to /data/apex/decompressed/com.android.neuralnetworks@361099999.decompressed.apex
+01-01 00:01:54.974  1029  1029 I apexd   : Processing compressed APEX /system/apex/com.android.ondevicepersonalization.capex
+01-01 00:01:54.981  1029  1029 I apexd   : Decompressing/system/apex/com.android.ondevicepersonalization.capex to /data/apex/decompressed/com.android.ondevicepersonalization@361099999.decompressed.apex
+01-01 00:01:57.232  1029  1029 I apexd   : Processing compressed APEX /system/apex/com.android.uwb.capex
+01-01 00:01:57.239  1029  1029 I apexd   : Decompressing/system/apex/com.android.uwb.capex to /data/apex/decompressed/com.android.uwb@361099999.decompressed.apex
+01-01 00:01:58.245  1029  1029 I apexd   : Processing compressed APEX /system/apex/com.android.adbd.capex
+01-01 00:01:58.254  1029  1029 I apexd   : Decompressing/system/apex/com.android.adbd.capex to /data/apex/decompressed/com.android.adbd@361099999.decompressed.apex
+01-01 00:02:00.762  1029  1029 I apexd   : Processing compressed APEX /system/apex/com.android.uprobestats.capex
+01-01 00:02:00.775  1029  1029 I apexd   : Decompressing/system/apex/com.android.uprobestats.capex to /data/apex/decompressed/com.android.uprobestats@361099999.decompressed.apex
+01-01 00:02:01.886  1029  1029 I apexd   : Processing compressed APEX /system/apex/com.android.permission.capex[  207.160057][  T270] type=1400 audit(206.940:1861): avc:  denied  { open } for  comm="cut" path="/proc/uptime" dev="proc" ino=4026531992 scontext=u:r:toolbox:s0 tcontext=u:object_r:proc_uptime:s0 tclass=file permissive=1
+
+01-01 00:02:01.894  1029  1029 I apexd   : Decompressing/system/apex/com.android.permission.capex to /data/apex/decompressed/com.android.permission@361099999.decompressed.apex
+01-01 00:02:07.679  1029  1029 I apexd   : Processing compressed APEX /system/apex/com.android.media.swcodec.capex
+01-01 00:02:07.687  1029  1029 I apexd   : Decompressing/system/apex/com.android.media.swcodec.capex to /data/apex/decompressed/com.android.media.swcodec@361099999.decompressed.apex
+01-01 00:02:13.616  1029  1029 I apexd   : Processing compressed APEX /system/apex/com.android.adservices.capex
+01-01 00:02:13.623  1029  1029 I apexd   : Decompressing/system/apex/com.android.adservices.capex to /data/apex/decompressed/com.android.adservices@361099999.decompressed.apex
+01-01 00:02:17.171  1029  1029 I apexd   : Processing compressed APEX /system/apex/com.android.profiling.capex
+01-01 00:02:17.180  1029  1029 I apexd   : Decompressing/system/apex/com.android.profiling.capex to /data/apex/decompressed/com.android.profiling@361099999.decompressed.apex
+01-01 00:02:17.437  1029  1029 I apexd   : Processing compressed APEX /system/apex/com.android.bt.capex
+01-01 00:02:17.445  1029  1029 I apexd   : Decompressing/system/apex/com.android.bt.capex to /data/apex/decompressed/com.android.bt@361099999.decompressed.apex
+01-01 00:02:20.135  1029  1029 I apexd   : Processing compressed APEX /system/apex/com.android.crashrecovery.capex
+01-01 00:02:20.142  1029  1029 I apexd   : Decompressing/system/apex/com.android.crashrecovery.capex to /data/apex/decompressed/com.android.crashrecovery@361099999.decompressed.apex[  207.192572][    T1] libprocessgroup: Failed to write 1 to /sys/fs/cgroup/system/uid_1041/pid_1529/cgroup.kill: No such file or directory
+
+01-01 00:02:20.232  1029  1029 I apexd   : Processing compressed APEX /system/apex/com.android.scheduling.capex
+01-01 00:02:20.242  1029  1029 I apexd   : Decompressing/system/apex/com.android.scheduling.capex to /data/apex/decompressed/com.android.scheduling@361099999.decompressed.apex
+01-01 00:02:20.307  1029  1029 I apexd   : Processing compressed APEX /system/apex/com.android.conscrypt.capex
+01-01 00:02:20.315  1029  1029 I apexd   : Decompressing/system/apex/com.android.conscrypt.capex to /data/apex/decompressed/com.android.conscrypt@361099999.decompressed.apex
+01-01 00:02:21.227  1029  1029 I apexd   : Processing compressed APEX /system/apex/com.android.art.capex
+01-01 00:02:21.235  1029  1029 I apexd   : Decompressing/system/apex/com.android.art.capex to /data/apex/decompressed/com.android.art@361099999.decompressed.apex
+01-01 00:02:26.650  1029  1029 I apexd   : Processing compressed APEX /system/apex/com.android.tethering.capex
+01-01 00:02:26.657  1029  1029 I apexd   : Decompressing/system/apex/com.android.tethering.capex to /data/apex/decompressed/com.android.tethering@361099999.decompressed.apex
+01-01 00:02:30.193  1029  1029 I apexd   : Processing compressed APEX /system/apex/com.android.cellbroadcast.capex
+01-01 00:02:30.201  1029  1029 I apexd   : Decompressing/system/apex/com.android.cellbroadcast.capex to /data/apex/decompressed/com.android.cellbroadcast@361099999.decompressed.apex
+01-01 00:02:33.649  1029  1029 I apexd   : Processing compressed APEX /system/apex/com.android.media.capex
+01-01 00:02:33.649  1029  1029 I apexd   : Decompressing/system/apex/com.android.media.capex to /data/apex/decompressed/com.android.media@361099999.decompressed.apex[  207.211393][  T270] logd: HexToBytes: Invalid characters: ", /
+
+01-01 00:02:37.036  1029  1029 I apexd   : Processing compressed APEX /system/apex/com.android.wifi.capex
+01-01 00:02:37.073  1029  1029 I apexd   : Decompressing/system/apex/com.android.wifi.capex to /data/apex/decompressed/com.android.wifi@361099999.decompressed.apex
+01-01 00:02:43.098  1029  1029 I apexd   : Activated 56 packages.
+01-01 00:02:43.137  1029  1029 I apexd   : OnStart done, duration=66700
+01-01 00:02:43.270  1029  1029 I apexd   : Marking APEXd as activated
+01-01 00:02:43.246   978   991 I keystore2: system/security/keystore2/src/maintenance.rs:289 - await a change to 'apexd.status'...notified
+01-01 00:02:43.248   978   991 I keystore2: system/security/keystore2/src/maintenance.rs:282 - property 'apexd.status' is now 'Ok("activated")'[  207.225913][    T1] libprocessgroup: Failed to open /sys/fs/cgroup/system/uid_1041/pid_1529/cgroup.procs: No such file or directory
+
+01-01 00:02:43.351  1347  1347 I apexd   : getActivePackages received by ApexService
+01-01 00:02:43.457   978   991 I keystore2: system/security/keystore2/src/maintenance.rs:326 - apex modules += com.android.adbd version 361099999
+01-01 00:02:43.457   978   991 I keystore2: system/security/keystore2/src/maintenance.rs:326 - apex modules += com.android.adservices version 361099999
+01-01 00:02:43.457   978   991 I keystore2: system/security/keystore2/src/maintenance.rs:326 - apex modules += com.android.apex.cts.shim version 1
+01-01 00:02:43.457   978   991 I keystore2: system/security/keystore2/src/maintenance.rs:326 - apex modules += com.android.appsearch version 361099999
+01-01 00:02:43.457   978   991 I keystore2: system/security/keystore2/src/maintenance.rs:326 - apex modules += com.android.art version 361099999[  207.242351][  T270] type=1400 audit(206.940:1862): avc:  denied  { getattr } for  comm="cut" path="/proc/uptime" dev="proc" ino=4026531992 scontext=u:r:toolbox:s0 tcontext=u:object_r:proc_uptime:s0 tclass=file permissive=1
+
+01-01 00:02:43.457   978   991 I keystore2: system/security/keystore2/src/maintenance.rs:326 - apex modules += com.android.bt version 361099999
+01-01 00:02:43.458   978   991 I keystore2: system/security/keystore2/src/maintenance.rs:326 - apex modules += com.android.cellbroadcast version 361099999
+01-01 00:02:43.458   978   991 I keystore2: system/security/keystore2/src/maintenance.rs:326 - apex modules += com.android.compos version 3
+01-01 00:02:43.458   978   991 I keystore2: system/security/keystore2/src/maintenance.rs:326 - apex modules += com.android.configinfrastructure version 361099999
+01-01 00:02:43.458   978   991 I keystore2: system/security/keystore2/src/maintenance.rs:326 - apex modules += com.android.conscrypt version 361099999
+01-01 00:02:43.458   978   991 I keystore2: system/security/keystore2/src/maintenance.rs:326 - apex modules += com.android.crashrecovery version 361099999
+01-01 00:02:43.458   978   991 I keystore2: system/security/keystore2/src/maintenance.rs:326 - apex modules += com.android.devicelock version 1
+01-01 00:02:43.458   978   991 I keystore2: system/security/keystore2/src/maintenance.rs:326 - apex modules += com.android.extservices version 361099999
+01-01 00:02:43.458   978   991 I keystore2: system/security/keystore2/src/maintenance.rs:326 - apex modules += com.android.hardware.audio version 1
+01-01 00:02:43.458   978   991 I keystore2: system/security/keystore2/src/maintenance.rs:326 - apex modules += com.android.hardware.boot version 1
+01-01 00:02:43.458   978   991 I keystore2: system/security/keystore2/src/maintenance.rs:326 - apex modules += com.android.hardware.cas version 1
+01-01 00:02:43.458   978   991 I keystore2: system/security/keystore2/src/maintenance.rs:326 - apex modules += com.android.hardware.drm.clearkey version 1
+01-01 00:02:43.458   978   991 I keystore2: system/security/keystore2/src/maintenance.rs:326 - apex modules += com.android.hardware.gatekeeper version 1
+01-01 00:02:43.458   978   991 I keystore2: system/security/keystore2/src/maintenance.rs:326 - apex modules += com.android.hardware.graphics.composer version 1
+01-01 00:02:43.458   978   991 I keystore2: system/security/keystore2/src/maintenance.rs:326 - apex modules += com.android.hardware.memtrack version 1
+[  207.255152][    T1] init: Service 'vendor.audio-effect-hal-aidl' (pid 1530) received SIGKILL
+[  207.291566][  T270] logd: HexToBytes: Invalid characters: ", /
+[  207.483330][    T1] init: Sending SIGKILL to service 'vendor.audio-effect-hal-aidl' (pid 1530) process group...
+[  207.506558][    T1] libprocessgroup: Failed to write 1 to /sys/fs/cgroup/system/uid_1041/pid_1530/cgroup.kill: No such file or directory
+[  207.518098][    T1] libprocessgroup: Failed to open /sys/fs/cgroup/system/uid_1041/pid_1530/cgroup.procs: No such file or directory
+[  207.620106][    T1] init: Command 'restart audioserver' action=onrestart (<Service 'vendor.audio-effect-hal-aidl' onrestart>:1) took 90ms and succeeded
+--- fs-verity (dmesg)
+[  207.700524][    T1] init: Control message: Could not find 'aidl/android.hardware.graphics.allocator.IAllocator/default' for ctl.interface_start from pid: 258 (/system/bin/servicemanager)
+[  207.711094][  T270] type=1400 audit(207.608:1863): avc:  denied  { write } for  comm="logcat" path="pipe:[22574]" dev="pipefs" ino=22574 scontext=u:r:logpersist:s0 tcontext=u:r:init:s0 tclass=fifo_file permissive=1
+[  207.760442][    T1] init: starting service 'audioserver'...
+[  207.764585][  T258] servicemanager: Caller(pid=1556,uid=1000,sid=u:r:surfaceflinger:s0) Since 'android.hardware.graphics.allocator.IAllocator/default' could not be found trying to start it as a lazy AIDL service. (if it's not configured to be a lazy service, it may be stuck starting or still starting).
+[  207.773730][ T1621] servicemanager: Caller(pid=1556,uid=1000,sid=u:r:surfaceflinger:s0) Tried to start aidl service android.hardware.graphics.allocator.IAllocator/default as a lazy service, but was unable to. Usually this happens when a service is not installed, but if the service is intended to be used as a lazy service, then it may be configured incorrectly.
+[  207.826515][  T270] logd: HexToBytes: Invalid characters: ", p
+[  207.875332][  T270] type=1400 audit(207.680:1864): avc:  denied  { read } for  comm="getprop" name="u:object_r:apexd_prop:s0" dev="tmpfs" ino=59 scontext=u:r:toolbox:s0 tcontext=u:object_r:apexd_prop:s0 tclass=file permissive=1
+[  207.912594][  T270] type=1400 audit(207.680:1865): avc:  denied  { open } for  comm="getprop" path="/dev/__properties__/u:object_r:apexd_prop:s0" dev="tmpfs" ino=59 scontext=u:r:toolbox:s0 tcontext=u:object_r:apexd_prop:s0 tclass=file permissive=1
+[  207.970096][  T270] logd: HexToBytes: Invalid characters: ", /
+[  207.990138][  T270] type=1400 audit(207.680:1866): avc:  denied  { getattr } for  comm="getprop" path="/dev/__properties__/u:object_r:apexd_prop:s0" dev="tmpfs" ino=59 scontext=u:r:toolbox:s0 tcontext=u:object_r:apexd_prop:s0 tclass=file permissive=1
+[  208.005666][    T1] init: ... started service 'audioserver' has pid 1632
+[  208.028679][    T1] init: starting service 'vendor.audio-hal-aidl'...
+[  208.042670][  T270] logd: HexToBytes: Invalid characters: ", /
+[  208.075410][  T270] type=1400 audit(207.680:1867): avc:  denied  { map } for  comm="getprop" path="/dev/__properties__/u:object_r:apexd_prop:s0" dev="tmpfs" ino=59 scontext=u:r:toolbox:s0 tcontext=u:object_r:apexd_prop:s0 tclass=file permissive=1
+[  208.122179][  T270] logd: HexToBytes: Invalid characters: ", /
+[  208.125470][    T1] init: ... started service 'vendor.audio-hal-aidl' has pid 1633
+[  208.155353][  T270] type=1400 audit(207.724:1868): avc:  denied  { write } for  comm="grep" path="/dev/ttyAMA0" dev="tmpfs" ino=845 scontext=u:r:toolbox:s0 tcontext=u:object_r:console_device:s0 tclass=chr_file permissive=1
+[  208.179566][    T1] init: starting service 'vendor.audio-effect-hal-aidl'...
+[  208.202409][  T270] logd: HexToBytes: Invalid characters: ", /
+[  208.346441][  T270] type=1400 audit(208.272:1869): avc:  denied  { getattr } for  comm="getprop" path="pipe:[21740]" dev="pipefs" ino=21740 scontext=u:r:toolbox:s0 tcontext=u:r:init:s0 tclass=fifo_file permissive=1
+[  208.351887][    T1] init: ... started service 'vendor.audio-effect-hal-aidl' has pid 1634
+[  208.384079][    T1] init: Control message: Could not find 'aidl/android.hardware.graphics.allocator.IAllocator/default' for ctl.interface_start from pid: 258 (/system/bin/servicemanager)
+[  208.409830][  T270] logd: HexToBytes: Invalid characters: ", p
+[  208.447151][    T1] init: Control message: Could not find 'system.bt-audio-hal
+[  208.449947][ T1631] servicemanager: Caller(pid=1556,uid=1000,sid=u:r:surfaceflinger:s0) Tried to start aidl service android.hardware.graphics.allocator.IAllocator/default as a lazy service, but was unable to. Usually this happens when a service is not installed, but if the service is intended to be used as a lazy service, then it may be configured incorrectly.
+[  208.454876][  T270] type=1400 audit(208.276:1870): avc:  denied  { write } for  comm="getprop" path="pipe:[21740]" dev="pipefs" ino=21740 scontext=u:r:toolbox:s0 tcontext=u:r:init:s0 tclass=fifo_file permissive=1
+[  208.455173][  T270] logd: HexToBytes: Invalid characters: ", p
+[  208.473221][    T1] init: vendor.audio-hal-aidl' for ctl.restart from pid: 1627 (setprop ctl.restart system.bt-audio-hal
+[  208.507001][  T270] type=1400 audit(208.432:1871): avc:  denied  { getattr } for  comm="head" path="/dev/ttyAMA0" dev="tmpfs" ino=845 scontext=u:r:toolbox:s0 tcontext=u:object_r:console_device:s0 tclass=chr_file permissive=1
+[  208.558216][    T1] init: vendor.audio-hal-aidl)
+[  208.593585][  T270] logd: HexToBytes: Invalid characters: ", /
+[  208.617878][  T270] type=1400 audit(208.444:1872): avc:  denied  { ioctl } for  comm="dmesg" path="pipe:[21220]" dev="pipefs" ino=21220 ioctlcmd=0x5401 scontext=u:r:toolbox:s0 tcontext=u:r:init:s0 tclass=fifo_file permissive=1
+[  208.661701][  T270] logd: HexToBytes: Invalid characters: ", p
+[  208.689731][  T270] type=1400 audit(208.444:1873): avc:  denied  { read } for  comm="dmesg" name="kmsg" dev="tmpfs" ino=5 scontext=u:r:toolbox:s0 tcontext=u:object_r:kmsg_device:s0 tclass=chr_file permissive=1
+APEXD-WATCH t=206 apexd.status=[ready] init.svc.apexd=[running] apex.all_ready=[]
+[  208.734238][  T270] type=1400 audit(208.444:1874): avc:  denied  { open } for  comm="dmesg" path="/dev/kmsg" dev="tmpfs" ino=5 scontext=u:r:toolbox:s0 tcontext=u:object_r:kmsg_device:s0 tclass=chr_file permissive=1
+[  208.770495][  T270] logd: HexToBytes: Invalid size: 11
+[  208.791077][  T270] type=1400 audit(208.444:1875): avc:  denied  { syslog_read } for  comm="dmesg" scontext=u:r:toolbox:s0 tcontext=u:r:kernel:s0 tclass=system permissive=1
+[  208.826046][  T270] type=1400 audit(208.448:1876): avc:  denied  { read } for  comm="head" path="pipe:[21221]" dev="pipefs" ino=21221 scontext=u:r:toolbox:s0 tcontext=u:r:init:s0 tclass=fifo_file permissive=1
+[  208.850043][  T270] logd: HexToBytes: Invalid characters: ", p
+[  208.872165][  T258] servicemanager: Caller(pid=1556,uid=1000,sid=u:r:surfaceflinger:s0) Since 'android.hardware.graphics.allocator.IAllocator/default' could not be found trying to start it as a lazy AIDL service. (if it's not configured to be a lazy service, it may be stuck starting or still starting).
+[  208.920173][    T1] init: Control message: Could not find 'aidl/android.hardware.graphics.allocator.IAllocator/default' for ctl.interface_start from pid: 258 (/system/bin/servicemanager)
+[    2.394422] init: AVB is not enabled, skip verity setup for '/metadata'
+[    2.615701] init: AVB is not enabled, skip verity setup for '/system'
+[    2.690023] init: AVB is not enabled, skip verity setup for '/odm'
+[    2.720515] init: AVB is not enabled, skip verity setup for '/system_dlkm'
+[  208.971068][ T1638] servicemanager: Caller(pid=1556,uid=1000,sid=u:r:surfaceflinger:s0) Tried to start aidl service android.hardware.graphics.allocator.IAllocator/default as a lazy service, but was unable to. Usually this happens when a service is not installed, but if the service is intended to be used as a lazy service, then it may be configured incorrectly.
+[    2.749961] init: AVB is not enabled, skip verity setup for '/vendor'
+[    3.275485] init: AVB is not enabled, skip verity setup for '/vendor_dlkm'
+[  209.002159][    T1] init: Control message: Could not find 'vendor.audio-hal-2-0' for ctl.restart from pid: 1636 (setprop ctl.restart vendor.audio-hal-2-0)
+[  209.288507][    T1] init: Control message: Could not find 'audio-hal-2-0' for ctl.restart from pid: 1639 (setprop ctl.restart audio-hal-2-0)
+[  209.331858][    T1] init: Service 'exec 22 (/system/bin/phh-prop-handler.sh persist.bluetooth.system_audio_hal.enabled)' (pid 1586) exited with status 1 waiting took 5.450000 seconds
+[  209.355400][    T1] init: Sending SIGKILL to service 'exec 22 (/system/bin/phh-prop-handler.sh persist.bluetooth.system_audio_hal.enabled)' (pid 1586) process group...
+[  209.387154][    T1] libprocessgroup: Removed cgroup /sys/fs/cgroup/system/uid_0/pid_1586
+[  209.413897][    T1] init: processing action (hidl_memory.disabled=true) from (/system_ext/etc/init/android.hidl.allocator@1.0-service.rc:6)
+[  209.450651][    T1] init: processing action (hwservicemanager.disabled=true) from (/system_ext/etc/init/hwservicemanager.rc:14)
+[  209.469260][    T1] init: Sending SIGKILL to service 'hwservicemanager' (pid 259) process group...
+[  209.498500][    T1] libprocessgroup: Removed cgroup /sys/fs/cgroup/system/uid_1000/pid_259
+[  209.514621][    T1] init: Service 'hwservicemanager' (pid 259) received SIGKILL
+[  209.533895][    T1] init: Sending SIGKILL to service 'hwservicemanager' (pid 259) process group...
+[  209.550110][    T1] libprocessgroup: Failed to write 1 to /sys/fs/cgroup/system/uid_1000/pid_259/cgroup.kill: No such file or directory
+[  209.562905][    T1] libprocessgroup: Failed to open /sys/fs/cgroup/system/uid_1000/pid_259/cgroup.procs: No such file or directory
+[  209.581939][    T1] init: processing action (apex.all.ready=true) from (/apex/com.android.hardware.wpa_supplicant/etc/com.android.hardware.hostapd.rc:9)
+[  209.641927][    T1] init: processing action (nonencrypted) from (/system/etc/init/hw/init.rc:1288)
+[  209.655965][    T1] init: service 'zygote' requested start, but it is already running (flags: 4, pid: 1488, started 18741ms ago)
+[  209.674124][    T1] init: starting service 'cameraserver'...
+[  209.751301][    T1] init: ... started service 'cameraserver' has pid 1642
+[  209.770373][    T1] init: service 'drm' requested start, but it is already running (flags: 132, pid: 1574, started 7334ms ago)
+[  209.788607][    T1] init: starting service 'idmap2d'...
+[  209.852558][    T1] init: ... started service 'idmap2d' has pid 1643
+[  209.879367][    T1] init: starting service 'incidentd'...
+[  209.920604][  T258] servicemanager: Caller(pid=1556,uid=1000,sid=u:r:surfaceflinger:s0) Since 'android.hardware.graphics.allocator.IAllocator/default' could not be found trying to start it as a lazy AIDL service. (if it's not configured to be a lazy service, it may be stuck starting or still starting).
+[  209.989761][    T1] init: ... started service 'incidentd' has pid 1644
+[  210.004821][    T1] init: starting service 'installd'...
+[  210.063146][  T258] servicemanager: Caller(pid=1633,uid=1041,sid=u:r:hal_audio_default:s0) Found android.hardware.audio.core.IConfig/default in device VINTF manifest.
+[  210.096353][    T1] init: ... started service 'installd' has pid 1646
+[  210.123390][    T1] init: starting service 'mediaextractor'...
+[  210.158715][  T258] servicemanager: Caller(pid=1633,uid=1041,sid=u:r:hal_audio_default:s0) Found android.hardware.audio.core.IModule/default in device VINTF manifest.
+[  210.228160][  T258] servicemanager: Caller(pid=1634,uid=1041,sid=u:r:hal_audio_default:s0) Found android.hardware.audio.effect.IFactory/default in device VINTF manifest.
+[  210.266696][    T1] init: ... started service 'mediaextractor' has pid 1647
+[  210.288694][  T258] servicemanager: Caller(pid=1633,uid=1041,sid=u:r:hal_audio_default:s0) Found android.hardware.audio.core.IModule/r_submix in device VINTF manifest.
+[  210.299062][    T1] init: starting service 'mediametrics'...
+[  210.381451][    T1] init: ... started service 'mediametrics' has pid 1648
+[  210.400606][  T258] servicemanager: Caller(pid=1633,uid=1041,sid=u:r:hal_audio_default:s0) Found android.hardware.bluetooth.audio.IBluetoothAudioProviderFactory/default in device VINTF manifest.
+[  210.407354][    T1] init: starting service 'media'...
+[  210.487909][  T258] servicemanager: Caller(pid=1633,uid=1041,sid=u:r:hal_audio_default:s0) Found android.hardware.audio.core.IModule/bluetooth in device VINTF manifest.
+[  210.519841][    T1] init: ... started service 'media' has pid 1649
+[  210.533816][    T1] init: service 'netd' requested start, but it is already running (flags: 4, pid: 1485, started 20234ms ago)
+[  210.554165][    T1] init: starting service 'storaged'...
+[  210.615499][    T1] init: ... started service 'storaged' has pid 1650
+[  210.631950][    T1] init: starting service 'wificond'...
+[  210.711954][    T1] init: ... started service 'wificond' has pid 1651
+[  210.743597][    T1] init: starting service 'adb_root'...
+[  210.866449][    T1] init: ... started service 'adb_root' has pid 1653
+[  210.877996][    T1] init: service 'seriallogging' requested start, but it is already running (flags: 134, pid: 1522, started 16451ms ago)
+[  210.896076][    T1] init: starting service 'vendor.tablet2multitouch'...
+[  210.986778][    T1] init: ... started service 'vendor.tablet2multitouch' has pid 1656
+[  210.987062][  T258] servicemanager: Caller(pid=1556,uid=1000,sid=u:r:surfaceflinger:s0) Since 'android.hardware.graphics.allocator.IAllocator/default' could not be found trying to start it as a lazy AIDL service. (if it's not configured to be a lazy service, it may be stuck starting or still starting).
+[  210.994991][    T1] init: starting service 'media.swcodec'...
+[  211.105064][    T1] init: ... started service 'media.swcodec' has pid 1657
+[  211.121852][    T1] init: service 'statsd' requested start, but it is already running (flags: 4, pid: 1487, started 20452ms ago)
+[  211.147862][    T1] init: Command 'class_start main' action=nonencrypted (/system/etc/init/hw/init.rc:1289) took 1492ms and succeeded
+[  211.174281][    T1] init: Control message: Could not find 'aidl/android.hardware.graphics.allocator.IAllocator/default' for ctl.interface_start from pid: 258 (/system/bin/servicemanager)
+[  211.236053][    T1] init: starting service 'fps_hal.oplus.compat'...
+[  211.238993][ T1645] servicemanager: Caller(pid=1556,uid=1000,sid=u:r:surfaceflinger:s0) Tried to start aidl service android.hardware.graphics.allocator.IAllocator/default as a lazy service, but was unable to. Usually this happens when a service is not installed, but if the service is intended to be used as a lazy service, then it may be configured incorrectly.
+[  211.339344][    T1] init: ... started service 'fps_hal.oplus.compat' has pid 1660
+[  211.367380][    T1] init: starting service 'fps_hal.oppo.compat'...
+[  211.582070][  T270] type=1400 audit(211.492:1877): avc:  denied  { read } for  comm="grep" path="pipe:[21220]" dev="pipefs" ino=21220 scontext=u:r:toolbox:s0 tcontext=u:r:init:s0 tclass=fifo_file permissive=1
+[  211.630578][    T1] init: ... started service 'fps_hal.oppo.compat' has pid 1661
+[  211.653721][  T270] logd: HexToBytes: Invalid characters: ", p
+[  211.675317][    T1] init: starting service 'gatekeeperd'...
+[  211.690582][  T270] type=1400 audit(211.532:1878): avc:  denied  { write } for  comm="dmesg" path="pipe:[21220]" dev="pipefs" ino=21220 scontext=u:r:toolbox:s0 tcontext=u:r:init:s0 tclass=fifo_file permissive=1
+[   92.245617] init: [libfs_mgr] Enabling ext4 verity on /dev/block/vdb
+[  211.775102][  T270] logd: HexToBytes: Invalid characters: ", p
+[  211.790319][  T270] type=1400 audit(211.652:1879): avc:  denied  { write } for  comm="head" path="/dev/ttyAMA0" dev="tmpfs" ino=845 scontext=u:r:toolbox:s0 tcontext=u:object_r:console_device:s0 tclass=chr_file permissive=1
+[  211.825974][  T270] logd: HexToBytes: Invalid characters: ", /
+[  211.964507][    T1] init: ... started service 'gatekeeperd' has pid 1662
+[  211.990457][    T1] init: service 'traced' requested start, but it is already running (flags: 132, pid: 1585, started 8324ms ago)
+[  212.013612][    T1] init: service 'traced_probes' requested start, but it is already running (flags: 132, pid: 1578, started 8572ms ago)
+[  212.013837][ T1656] input: tablet2multitouch as /devices/virtual/input/input3
+[  212.016211][    T1] init: starting service 'usbd'...
+[  212.056662][  T258] servicemanager: Caller(pid=1556,uid=1000,sid=u:r:surfaceflinger:s0) Since 'android.hardware.graphics.allocator.IAllocator/default' could not be found trying to start it as a lazy AIDL service. (if it's not configured to be a lazy service, it may be stuck starting or still starting).
+[  212.195410][    T1] init: ... started service 'usbd' has pid 1664
+[  212.233753][    T1] init: service 'harness-apexd-watch' requested start, but it is already running (flags: 134, pid: 277, started 194828ms ago)
+[  212.246944][    T1] init: Command 'class_start late_start' action=nonencrypted (/system/etc/init/hw/init.rc:1290) took 1012ms and succeeded
+[  212.261666][  T258] servicemanager: Caller(pid=1651,uid=1010,sid=u:r:wificond:s0) Could not find android.hardware.net.nlinterceptor.IInterceptor/default in the VINTF manifest. No alternative instances declared in VINTF.
+[  212.265357][    T1] init: Control message: Could not find 'aidl/android.hardware.graphics.allocator.IAllocator/default' for ctl.interface_start from pid: 258 (/system/bin/servicemanager)
+[  212.315540][ T1658] servicemanager: Caller(pid=1556,uid=1000,sid=u:r:surfaceflinger:s0) Tried to start aidl service android.hardware.graphics.allocator.IAllocator/default as a lazy service, but was unable to. Usually this happens when a service is not installed, but if the service is intended to be used as a lazy service, then it may be configured incorrectly.
+[  212.351438][    T1] init: processing action (load_persist_props_action) from (/system/etc/init/flags_health_check.rc:1)
+[  212.386006][    T1] init: Encryption policy of /data/server_configurable_flags set to 2c71b6bf29118bd8f27890e1b588bd25 v2 modes 1/4 flags 0x2
+[  212.399956][    T1] init: Control message: Could not find 'aidl/android.hardware.graphics.allocator.IAllocator/default' for ctl.interface_start from pid: 258 (/system/bin/servicemanager)
+[  212.451048][ T1665] servicemanager: Caller(pid=1556,uid=1000,sid=u:r:surfaceflinger:s0) Tried to start aidl service android.hardware.graphics.allocator.IAllocator/default as a lazy service, but was unable to. Usually this happens when a service is not installed, but if the service is intended to be used as a lazy service, then it may be configured incorrectly.
+[  212.458126][    T1] init: starting service 'exec 23 (/system/bin/flags_health_check BOOT_FAILURE)'...
+[  212.742694][    T1] init: ... started service 'exec 23 (/system/bin/flags_health_check BOOT_FAILURE)' has pid 1666
+[  212.775737][  T258] servicemanager: Caller(pid=1662,uid=1000,sid=u:r:gatekeeperd:s0) Found android.hardware.gatekeeper.IGatekeeper/default in device VINTF manifest.
+[  212.820365][    T1] init: SVC_EXEC service 'exec 23 (/system/bin/flags_health_check BOOT_FAILURE)' pid 1666 (uid 1000 gid 1000+0 context default) started; waiting...
+[  212.892608][    T1] init: Command 'exec - system system -- /system/bin/flags_health_check BOOT_FAILURE' action=load_persist_props_action (/system/etc/init/flags_health_check.rc:5) took 442ms and succeeded
+[  213.155044][  T258] servicemanager: Caller(pid=1556,uid=1000,sid=u:r:surfaceflinger:s0) Since 'android.hardware.graphics.allocator.IAllocator/default' could not be found trying to start it as a lazy AIDL service. (if it's not configured to be a lazy service, it may be stuck starting or still starting).
+[  213.234511][    T1] init: Control message: Could not find 'aidl/android.hardware.graphics.allocator.IAllocator/default' for ctl.interface_start from pid: 258 (/system/bin/servicemanager)
+[  213.279303][  T258] servicemanager: Caller(pid=1650,uid=0,sid=u:r:storaged:s0) Found android.hardware.health.IHealth/default in device VINTF manifest.
+[  160.742441] device-mapper: verity: sha256 using shash "sha256-ce" (multibuffer)
+[  213.308664][ T1669] servicemanager: Caller(pid=1556,uid=1000,sid=u:r:surfaceflinger:s0) Tried to start aidl service android.hardware.graphics.allocator.IAllocator/default as a lazy service, but was unable to. Usually this happens when a service is not installed, but if the service is intended to be used as a lazy service, then it may be configured incorrectly.
+[  161.074026] device-mapper: verity: sha256 using shash "sha256-ce" (multibuffer)
+[  161.244361] device-mapper: verity: sha256 using shash "sha256-ce" (multibuffer)
+[  161.266600] device-mapper: verity: sha256 using shash "sha256-ce" (multibuffer)
+[  161.274647] device-mapper: verity: sha256 using shash "sha256-ce" (multibuffer)
+[  161.335272] device-mapper: verity: sha256 using shash "sha256-ce" (multibuffer)
+[  213.319774][  T258] servicemanager: Caller(pid=1664,uid=0,sid=u:r:usbd:s0) Could not find android.hardware.usb.gadget.IUsbGadget/default in the VINTF manifest. No alternative instances declared in VINTF.
+[  161.438858] device-mapper: verity: sha256 using shash "sha256-ce" (multibuffer)
+[  161.443492] device-mapper: verity: sha256 using shash "sha256-ce" (multibuffer)
+[  161.543711] device-mapper: verity: sha256 using shash "sha256-ce" (multibuffer)
+[  161.547451] device-mapper: verity: sha256 using shash "sha256-ce" (multibuffer)
+[  161.583703] device-mapper: verity: sha256 using shash "sha256-ce" (multibuffer)
+[  161.696062] device-mapper: verity: sha256 using shash "sha256-ce" (multibuffer)
+[  161.702929] device-mapper: verity: sha256 using shash "sha256-ce" (multibuffer)
+[  161.734651] device-mapper: verity: sha256 using shash "sha256-ce" (multibuffer)
+[  161.739631] device-mapper: verity: sha256 using shash "sha256-ce" (multibuffer)
+[  161.814024] device-mapper: verity: sha256 using shash "sha256-ce" (multibuffer)
+[  161.828317] device-mapper: verity: sha256 using shash "sha256-ce" (multibuffer)
+[  161.867078] device-mapper: verity: sha256 using shash "sha256-ce" (multibuffer)
+[  161.882544] device-mapper: verity: sha256 using shash "sha256-ce" (multibuffer)
+[  161.901347] device-mapper: verity: sha256 using shash "sha256-ce" (multibuffer)
+[  161.908228] device-mapper: verity: sha256 using shash "sha256-ce" (multibuffer)
+[  161.950276] device-mapper: verity: sha256 using shash "sha256-ce" (multibuffer)
+[  162.186266] device-mapper: verity: sha256 using shash "sha256-ce" (multibuffer)
+[  162.313609] device-mapper: verity: sha256 using shash "sha256-ce" (multibuffer)
+[  213.470326][    T1] init: Service 'usbd' (pid 1664) exited with status 0 oneshot service took 1.356000 seconds in background
+[  162.798610] device-mapper: verity: sha256 using shash "sha256-ce" (multibuffer)
+[  213.509589][    T1] init: Sending SIGKILL to service 'usbd' (pid 1664) process group...
+[  162.947337] device-mapper: verity: sha256 using shash "sha256-ce" (multibuffer)
+[  213.551212][    T1] libprocessgroup: Removed cgroup /sys/fs/cgroup/system/uid_0/pid_1664
+[  213.573650][    T1] init: Service 'exec 23 (/system/bin/flags_health_check BOOT_FAILURE)' (pid 1666) exited with status 0 waiting took 0.990000 seconds
+[  213.587828][    T1] init: Sending SIGKILL to service 'exec 23 (/system/bin/flags_health_check BOOT_FAILURE)' (pid 1666) process group...
+[  213.604643][    T1] libprocessgroup: Removed cgroup /sys/fs/cgroup/system/uid_1000/pid_1666
+[  213.619987][    T1] init: processing action (load_persist_props_action) from (/system/etc/init/logcatd.rc:29)
+[  213.641802][    T1] init: processing action (init.svc.adbd=stopped) from (/system/etc/init/hw/init.usb.configfs.rc:14)
+[  213.666936][    T1] init: processing action (ro.hardware.vulkan=*) from (/vendor/etc/init/hw/init.virtio.rc:53)
+[  213.694886][    T1] init: starting service 'vendor.graphics.allocator.minigbm_upstream'...
+[  213.854049][    T1] init: ... started service 'vendor.graphics.allocator.minigbm_upstream' has pid 1672
+[  213.869336][    T1] init: Command 'enable vendor.graphics.allocator.minigbm_upstream' action=ro.hardware.vulkan=* (/vendor/etc/init/hw/init.virtio.rc:54) took 184ms and succeeded
+[  213.896556][    T1] init: processing action (hidl_memory.disabled=true) from (/system_ext/etc/init/android.hidl.allocator@1.0-service.rc:6)
+[  213.924104][    T1] init: processing action (hidl_memory.disabled=true) from (/system_ext/etc/init/android.hidl.allocator@1.0-service.rc:6)
+[  213.946107][    T1] init: processing action (init.svc.audioserver=running) from (/system/etc/init/audioserver.rc:43)
+[  213.962975][    T1] init: Command 'start vendor.audio-hal' action=init.svc.audioserver=running (/system/etc/init/audioserver.rc:44) took 2ms and failed: service vendor.audio-hal not found
+[  213.990874][    T1] init: service 'vendor.audio-hal-aidl' requested start, but it is already running (flags: 4, pid: 1633, started 5932ms ago)
+[  214.006766][    T1] init: service 'vendor.audio-effect-hal-aidl' requested start, but it is already running (flags: 4, pid: 1634, started 5745ms ago)
+[  214.022590][    T1] init: Command 'start vendor.audio-hal-4-0-msd' action=init.svc.audioserver=running (/system/etc/init/audioserver.rc:47) took 0ms and failed: service vendor.audio-hal-4-0-msd not found
+[  214.038440][  T258] servicemanager: Caller(pid=1632,uid=1041,sid=u:r:audioserver:s0) Found android.hardware.audio.core.IModule/default in device VINTF manifest.
+[  214.052384][    T1] init: Command 'start audio_proxy_service' action=init.svc.audioserver=running (/system/etc/init/audioserver.rc:48) took 0ms and failed: service audio_proxy_service not found
+[  214.110051][    T1] init: processing action (init.svc.media=*) from (/system/etc/init/mediaserver_dynamic.rc:1)
+[  214.116137][  T258] servicemanager: Caller(pid=1632,uid=1041,sid=u:r:audioserver:s0) Found android.hardware.audio.effect.IFactory/default in device VINTF manifest.
+[  214.223164][  T258] servicemanager: Caller(pid=1556,uid=1000,sid=u:r:surfaceflinger:s0) Since 'android.hardware.graphics.allocator.IAllocator/default' could not be found trying to start it as a lazy AIDL service. (if it's not configured to be a lazy service, it may be stuck starting or still starting).
+[  214.305867][    T1] init: Control message: Could not find 'aidl/android.hardware.graphics.allocator.IAllocator/default' for ctl.interface_start from pid: 258 (/system/bin/servicemanager)
+[  214.343370][ T1677] servicemanager: Caller(pid=1556,uid=1000,sid=u:r:surfaceflinger:s0) Tried to start aidl service android.hardware.graphics.allocator.IAllocator/default as a lazy service, but was unable to. Usually this happens when a service is not installed, but if the service is intended to be used as a lazy service, then it may be configured incorrectly.
+[  175.169559] fs-verity: sha256 using implementation "sha256-ce" (multibuffer)
+[  214.579306][  T270] type=1400 audit(214.508:1880): avc:  denied  { write } for  comm="head" path="/dev/ttyAMA0" dev="tmpfs" ino=845 scontext=u:r:toolbox:s0 tcontext=u:object_r:console_device:s0 tclass=chr_file permissive=1
+[  175.732472] init: Command 'verity_update_state' action=post-fs-data (/system/etc/init/hw/init.rc:1122) took 5ms and failed: fs_mgr_load_verity_state() failed
+[  214.686151][  T270] logd: HexToBytes: Invalid characters: ", /
+[  214.754400][  T270] type=1400 audit(214.584:1881): avc:  denied  { getattr } for  comm="cut" path="pipe:[24879]" dev="pipefs" ino=24879 scontext=u:r:toolbox:s0 tcontext=u:r:init:s0 tclass=fifo_file permissive=1
+[  214.826086][  T258] servicemanager: Caller(pid=1632,uid=1041,sid=u:r:audioserver:s0) Found android.hardware.audio.effect.IFactory/default in device VINTF manifest.
+[  214.829967][  T270] logd: HexToBytes: Invalid characters: ", p
+[  214.855157][  T258] servicemanager: Caller(pid=1632,uid=1041,sid=u:r:audioserver:s0) Found android.hardware.audio.core.IModule/default in device VINTF manifest.
+[  214.902529][  T270] type=1400 audit(214.588:1882): avc:  denied  { read } for  comm="cut" name="uptime" dev="proc" ino=4026531992 scontext=u:r:toolbox:s0 tcontext=u:object_r:proc_uptime:s0 tclass=file permissive=1
+[  214.950296][  T270] type=1400 audit(214.588:1883): avc:  denied  { open } for  comm="cut" path="/proc/uptime" dev="proc" ino=4026531992 scontext=u:r:toolbox:s0 tcontext=u:object_r:proc_uptime:s0 tclass=file permissive=1
+[  214.989909][  T270] logd: HexToBytes: Invalid characters: ", /
+[  215.017962][  T270] type=1400 audit(214.588:1884): avc:  denied  { getattr } for  comm="cut" path="/proc/uptime" dev="proc" ino=4026531992 scontext=u:r:toolbox:s0 tcontext=u:object_r:proc_uptime:s0 tclass=file permissive=1
+[  215.081654][  T270] logd: HexToBytes: Invalid characters: ", /
+[  215.103379][  T270] type=1400 audit(214.808:1885): avc:  denied  { read } for  comm="getprop" name="u:object_r:apexd_prop:s0" dev="tmpfs" ino=59 scontext=u:r:toolbox:s0 tcontext=u:object_r:apexd_prop:s0 tclass=file permissive=1
+[  215.142314][  T270] type=1400 audit(214.808:1886): avc:  denied  { open } for  comm="getprop" path="/dev/__properties__/u:object_r:apexd_prop:s0" dev="tmpfs" ino=59 scontext=u:r:toolbox:s0 tcontext=u:object_r:apexd_prop:s0 tclass=file permissive=1
+[  215.192095][  T270] logd: HexToBytes: Invalid characters: ", /
+[  215.208526][  T270] type=1400 audit(214.808:1887): avc:  denied  { getattr } for  comm="getprop" path="/dev/__properties__/u:object_r:apexd_prop:s0" dev="tmpfs" ino=59 scontext=u:r:toolbox:s0 tcontext=u:object_r:apexd_prop:s0 tclass=file permissive=1
+[  215.241698][  T270] logd: HexToBytes: Invalid characters: ", /
+[  215.261971][  T270] type=1400 audit(214.808:1888): avc:  denied  { map } for  comm="getprop" path="/dev/__properties__/u:object_r:apexd_prop:s0" dev="tmpfs" ino=59 scontext=u:r:toolbox:s0 tcontext=u:object_r:apexd_prop:s0 tclass=file permissive=1
+[  215.301718][  T270] logd: HexToBytes: Invalid characters: ", /
+[  215.307785][  T258] servicemanager: Caller(pid=1556,uid=1000,sid=u:r:surfaceflinger:s0) Since 'android.hardware.graphics.allocator.IAllocator/default' could not be found trying to start it as a lazy AIDL service. (if it's not configured to be a lazy service, it may be stuck starting or still starting).
+[  215.426999][    T1] init: Control message: Could not find 'aidl/android.hardware.graphics.allocator.IAllocator/default' for ctl.interface_start from pid: 258 (/system/bin/servicemanager)
+[  215.466865][ T1687] servicemanager: Caller(pid=1556,uid=1000,sid=u:r:surfaceflinger:s0) Tried to start aidl service android.hardware.graphics.allocator.IAllocator/default as a lazy service, but was unable to. Usually this happens when a service is not installed, but if the service is intended to be used as a lazy service, then it may be configured incorrectly.
+[  215.528651][  T258] servicemanager: Caller(pid=1657,uid=1046,sid=u:r:mediaswcodec:s0) Found android.hardware.media.c2.IComponentStore/software in framework VINTF manifest.
+[  215.592683][  T258] servicemanager: Caller(pid=1672,uid=1000,sid=u:r:hal_graphics_allocator_default:s0) Found android.hardware.graphics.allocator.IAllocator/default in device VINTF manifest.
+APEXD-WATCH t=214 apexd.status=[ready] init.svc.apexd=[running] apex.all_ready=[]
+[  215.647032][  T258] servicemanager: Caller(pid=1657,uid=1046,sid=u:r:mediaswcodec:s0) Found android.hardware.media.c2.IComponentStore/software in framework VINTF manifest.
+[  215.695610][  T258] libbinder.BpBinder: onLastStrongRef automatically unlinking death recipients for descriptor: '(not cached)'
+[  215.731916][  T258] servicemanager: Caller(pid=1657,uid=1046,sid=u:r:mediaswcodec:s0) Could not find android.hardware.media.c2.IComponentStore/default in the VINTF manifest. No alternative instances declared in VINTF.
+[  215.772860][  T258] servicemanager: Caller(pid=1556,uid=1000,sid=u:r:surfaceflinger:s0) Found android.hardware.graphics.allocator.IAllocator/default in device VINTF manifest.
+[  215.823564][  T258] servicemanager: Caller(pid=1556,uid=1000,sid=u:r:surfaceflinger:s0) Found mapper/minigbm_upstream in device VINTF manifest.
+--- fs-verity (logcat)
+[  216.325161][  T270] type=1400 audit(216.240:1889): avc:  denied  { write } for  comm="logcat" path="pipe:[23780]" dev="pipefs" ino=23780 scontext=u:r:logpersist:s0 tcontext=u:r:init:s0 tclass=fifo_file permissive=1
+[  216.385742][  T270] logd: HexToBytes: Invalid characters: ", p
+[  216.560580][  T258] servicemanager: Caller(pid=1556,uid=1000,sid=u:r:surfaceflinger:s0) Found android.hardware.graphics.composer3.IComposer/default in device VINTF manifest.
+[  216.627015][  T266] logd: logdr: UID=0 GID=0 PID=1692 n tail=0 logMask=bf pid=0 start=0ns deadline=0ns
+[  216.725702][  T270] type=1400 audit(216.652:1890): avc:  denied  { getattr } for  comm="logcat" path="pipe:[23780]" dev="pipefs" ino=23780 scontext=u:r:logpersist:s0 tcontext=u:r:init:s0 tclass=fifo_file permissive=1
+[  216.770471][  T258] servicemanager: Caller(pid=1528,uid=1000,sid=u:r:hal_graphics_composer_default:s0) Found android.hardware.graphics.allocator.IAllocator/default in device VINTF manifest.
+[  216.797537][  T270] logd: HexToBytes: Invalid characters: ", p
+[  216.811051][  T258] servicemanager: Caller(pid=1528,uid=1000,sid=u:r:hal_graphics_composer_default:s0) Found android.hardware.graphics.allocator.IAllocator/default in device VINTF manifest.
+[  216.842440][  T258] servicemanager: Caller(pid=1528,uid=1000,sid=u:r:hal_graphics_composer_default:s0) Found mapper/minigbm_upstream in device VINTF manifest.
+[  216.947011][  T270] type=1400 audit(216.876:1891): avc:  denied  { getattr } for  comm="head" path="/dev/ttyAMA0" dev="tmpfs" ino=845 scontext=u:r:toolbox:s0 tcontext=u:object_r:console_device:s0 tclass=chr_file permissive=1
+[  216.975816][  T270] logd: HexToBytes: Invalid characters: ", /
+01-01 00:00:02.394     1     1 I init    : AVB is not enabled, skip verity setup for '/metadata'
+01-01 00:00:02.615     1     1 I init    : AVB is not enabled, skip verity setup for '/system'
+01-01 00:00:02.690     1     1 I init    : AVB is not enabled, skip verity setup for '/odm'
+01-01 00:00:02.720     1     1 I init    : AVB is not enabled, skip verity setup for '/system_dlkm'
+01-01 00:00:02.749     1     1 I init    : AVB is not enabled, skip verity setup for '/vendor'
+01-01 00:00:03.275     1     1 I init    : AVB is not enabled, skip verity setup for '/vendor_dlkm'
+[  217.337973][  T270] type=1400 audit(217.264:1892): avc:  denied  { open } for  comm="surfaceflinger" path="/dev/__properties__/u:object_r:vendor_default_prop:s0" dev="tmpfs" ino=396 scontext=u:r:surfaceflinger:s0 tcontext=u:object_r:vendor_default_prop:s0 tclass=file permissive=1
+[  217.368360][  T270] logd: HexToBytes: Invalid size: 55
+[  217.386175][  T270] type=1400 audit(217.292:1893): avc:  denied  { getattr } for  comm="surfaceflinger" path="/dev/__properties__/u:object_r:vendor_default_prop:s0" dev="tmpfs" ino=396 scontext=u:r:surfaceflinger:s0 tcontext=u:object_r:vendor_default_prop:s0 tclass=file permissive=1
+[  217.417572][  T270] logd: HexToBytes: Invalid size: 55
+[  217.430235][  T270] type=1400 audit(217.292:1894): avc:  denied  { map } for  comm="surfaceflinger" path="/dev/__properties__/u:object_r:vendor_default_prop:s0" dev="tmpfs" ino=396 scontext=u:r:surfaceflinger:s0 tcontext=u:object_r:vendor_default_prop:s0 tclass=file permissive=1
+[  217.454331][  T270] logd: HexToBytes: Invalid size: 55
+[  217.570066][  T258] servicemanager: Caller(pid=1632,uid=1041,sid=u:r:audioserver:s0) Found android.hardware.audio.effect.IFactory/default in device VINTF manifest.
+[  217.603959][  T258] servicemanager: Caller(pid=1632,uid=1041,sid=u:r:audioserver:s0) Found android.hardware.audio.core.IModule/default in device VINTF manifest.
+[  217.729864][    T1] init: starting service 'bootanim'...
+[  217.892687][    T1] init: ... started service 'bootanim' has pid 1711
+[  217.914904][    T1] init: Control message: Processed ctl.start for 'bootanim' from pid: 1556 (/system/bin/surfaceflinger)
+[  217.963161][  T258] servicemanager: Caller(pid=1632,uid=1041,sid=u:r:audioserver:s0) Found android.system.suspend.ISystemSuspend/default in framework VINTF manifest.
+[  218.228450][  T270] type=1400 audit(218.156:1895): avc:  denied  { write } for  comm="logcat" path="pipe:[23780]" dev="pipefs" ino=23780 scontext=u:r:logpersist:s0 tcontext=u:r:init:s0 tclass=fifo_file permissive=1
+[  218.254566][  T270] logd: HexToBytes: Invalid characters: ", p
+[  219.204764][  T270] type=1400 audit(219.132:1896): avc:  denied  { read } for  comm="main" name="u:object_r:vendor_default_prop:s0" dev="tmpfs" ino=396 scontext=u:r:zygote:s0 tcontext=u:object_r:vendor_default_prop:s0 tclass=file permissive=1
+[  219.234736][  T270] type=1400 audit(219.160:1897): avc:  denied  { open } for  comm="main" path="/dev/__properties__/u:object_r:vendor_default_prop:s0" dev="tmpfs" ino=396 scontext=u:r:zygote:s0 tcontext=u:object_r:vendor_default_prop:s0 tclass=file permissive=1
+[  219.277209][  T270] logd: HexToBytes: Invalid size: 55
+[  219.294075][  T270] type=1400 audit(219.160:1898): avc:  denied  { getattr } for  comm="main" path="/dev/__properties__/u:object_r:vendor_default_prop:s0" dev="tmpfs" ino=396 scontext=u:r:zygote:s0 tcontext=u:object_r:vendor_default_prop:s0 tclass=file permissive=1
+[  219.348529][  T258] servicemanager: Caller(pid=1632,uid=1041,sid=u:r:audioserver:s0) Found android.hardware.audio.effect.IFactory/default in device VINTF manifest.
+[  219.349920][  T270] logd: HexToBytes: Invalid size: 55
+[  219.375997][  T258] servicemanager: Caller(pid=1632,uid=1041,sid=u:r:audioserver:s0) Found android.hardware.audio.core.IModule/default in device VINTF manifest.
+[  219.383635][  T270] type=1400 audit(219.160:1899): avc:  denied  { map } for  comm="main" path="/dev/__properties__/u:object_r:vendor_default_prop:s0" dev="tmpfs" ino=396 scontext=u:r:zygote:s0 tcontext=u:object_r:vendor_default_prop:s0 tclass=file permissive=1
+[  219.433299][  T270] logd: HexToBytes: Invalid size: 55
+[  219.679493][  T258] servicemanager: Caller(pid=1632,uid=1041,sid=u:r:audioserver:s0) Since 'activity' could not be found trying to start it as a lazy AIDL service. (if it's not configured to be a lazy service, it may be stuck starting or still starting).
+[  219.726418][    T1] init: Control message: Could not find 'aidl/activity' for ctl.interface_start from pid: 258 (/system/bin/servicemanager)
+[  219.749941][ T1748] servicemanager: Caller(pid=1632,uid=1041,sid=u:r:audioserver:s0) Tried to start aidl service activity as a lazy service, but was unable to. Usually this happens when a service is not installed, but if the service is intended to be used as a lazy service, then it may be configured incorrectly.
+01-01 00:01:32.245     1     1 I init    : [libfs_mgr] Enabling ext4 verity on /dev/block/vdb
+[  220.746156][  T258] servicemanager: Caller(pid=1632,uid=1041,sid=u:r:audioserver:s0) Since 'activity' could not be found trying to start it as a lazy AIDL service. (if it's not configured to be a lazy service, it may be stuck starting or still starting).
+[  220.807758][    T1] init: Control message: Could not find 'aidl/activity' for ctl.interface_start from pid: 258 (/system/bin/servicemanager)
+[  220.828202][ T1752] servicemanager: Caller(pid=1632,uid=1041,sid=u:r:audioserver:s0) Tried to start aidl service activity as a lazy service, but was unable to. Usually this happens when a service is not installed, but if the service is intended to be used as a lazy service, then it may be configured incorrectly.
+[  221.202905][  T270] type=1400 audit(221.128:1900): avc:  denied  { read } for  comm="cut" name="uptime" dev="proc" ino=4026531992 scontext=u:r:toolbox:s0 tcontext=u:object_r:proc_uptime:s0 tclass=file permissive=1
+[  221.262772][  T270] type=1400 audit(221.128:1901): avc:  denied  { open } for  comm="cut" path="/proc/uptime" dev="proc" ino=4026531992 scontext=u:r:toolbox:s0 tcontext=u:object_r:proc_uptime:s0 tclass=file permissive=1
+[  221.313702][  T270] logd: HexToBytes: Invalid characters: ", /
+[  221.353824][  T270] type=1400 audit(221.136:1902): avc:  denied  { getattr } for  comm="cut" path="/proc/uptime" dev="proc" ino=4026531992 scontext=u:r:toolbox:s0 tcontext=u:object_r:proc_uptime:s0 tclass=file permissive=1
+[  221.381585][  T270] logd: HexToBytes: Invalid characters: ", /
+01-01 00:02:40.742  1242  1242 I device-mapper: verity: sha256 using shash "sha256-ce" (multibuffer)
+01-01 00:02:41.074  1218  1218 I device-mapper: verity: sha256 using shash "sha256-ce" (multibuffer)
+01-01 00:02:41.244  1219  1219 I device-mapper: verity: sha256 using shash "sha256-ce" (multibuffer)
+01-01 00:02:41.266  1221  1221 I device-mapper: verity: sha256 using shash "sha256-ce" (multibuffer)
+01-01 00:02:41.274  1220  1220 I device-mapper: verity: sha256 using shash "sha256-ce" (multibuffer)
+01-01 00:02:41.335  1212  1212 I device-mapper: verity: sha256 using shash "sha256-ce" (multibuffer)
+01-01 00:02:41.438  1214  1214 I device-mapper: verity: sha256 using shash "sha256-ce" (multibuffer)
+01-01 00:02:41.443  1215  1215 I device-mapper: verity: sha256 using shash "sha256-ce" (multibuffer)
+01-01 00:02:41.543  1224  1224 I device-mapper: verity: sha256 using shash "sha256-ce" (multibuffer)
+01-01 00:02:41.547  1213  1213 I device-mapper: verity: sha256 using shash "sha256-ce" (multibuffer)
+01-01 00:02:41.583  1222  1222 I device-mapper: verity: sha256 using shash "sha256-ce" (multibuffer)
+01-01 00:02:41.696  1226  1226 I device-mapper: verity: sha256 using shash "sha256-ce" (multibuffer)
+01-01 00:02:41.702  1227  1227 I device-mapper: verity: sha256 using shash "sha256-ce" (multibuffer)
+01-01 00:02:41.734  1238  1238 I device-mapper: verity: sha256 using shash "sha256-ce" (multibuffer)
+01-01 00:02:41.739  1229  1229 I device-mapper: verity: sha256 using shash "sha256-ce" (multibuffer)
+01-01 00:02:41.814  1232  1232 I device-mapper: verity: sha256 using shash "sha256-ce" (multibuffer)
+01-01 00:02:41.828  1231  1231 I device-mapper: verity: sha256 using shash "sha256-ce" (multibuffer)
+01-01 00:02:41.867  1228  1228 I device-mapper: verity: sha256 using shash "sha256-ce" (multibuffer)
+01-01 00:02:41.882  1223  1223 I device-mapper: verity: sha256 using shash "sha256-ce" (multibuffer)
+01-01 00:02:41.901  1235  1235 I device-mapper: verity: sha256 using shash "sha256-ce" (multibuffer)
+01-01 00:02:41.908  1237  1237 I device-mapper: verity: sha256 using shash "sha256-ce" (multibuffer)
+01-01 00:02:41.950  1244  1244 I device-mapper: verity: sha256 using shash "sha256-ce" (multibuffer)
+01-01 00:02:42.186  1246  1246 I device-mapper: verity: sha256 using shash "sha256-ce" (multibuffer)
+01-01 00:02:42.313  1247  1247 I device-mapper: verity: sha256 using shash "sha256-ce" (multibuffer)
+01-01 00:02:42.798  1249  1249 I device-mapper: verity: sha256 using shash "sha256-ce" (multibuffer)
+01-01 00:02:42.947  1251  1251 I device-mapper: verity: sha256 using shash "sha256-ce" (multibuffer)
+[  221.777269][  T258] servicemanager: Caller(pid=1632,uid=1041,sid=u:r:audioserver:s0) Since 'activity' could not be found trying to start it as a lazy AIDL service. (if it's not configured to be a lazy service, it may be stuck starting or still starting).
+[  221.842038][    T1] init: Control message: Could not find 'aidl/activity' for ctl.interface_start from pid: 258 (/system/bin/servicemanager)
+[  221.860351][ T1758] servicemanager: Caller(pid=1632,uid=1041,sid=u:r:audioserver:s0) Tried to start aidl service activity as a lazy service, but was unable to. Usually this happens when a service is not installed, but if the service is intended to be used as a lazy service, then it may be configured incorrectly.
+APEXD-WATCH t=221 apexd.status=[ready] init.svc.apexd=[running] apex.all_ready=[]
+[  222.410752][  T258] servicemanager: Caller(pid=1642,uid=1047,sid=u:r:cameraserver:s0) Found android.frameworks.cameraservice.service.ICameraService/default in framework VINTF manifest.
+[  222.445978][  T258] servicemanager: Caller(pid=1642,uid=1047,sid=u:r:cameraserver:s0) Found android.frameworks.cameraservice.service.ICameraService/default in framework VINTF manifest.
+01-01 00:02:55.099  1394  1394 I odsign  : Adding "/data/misc/apexdata/com.android.art/dalvik-cache/cache-info.xml" to fs-verity...
+01-01 00:02:55.169  1394  1394 I fs-verity: sha256 using implementation "sha256-ce" (multibuffer)
+01-01 00:02:55.732     1     1 I init    : Command 'verity_update_state' action=post-fs-data (/system/etc/init/hw/init.rc:1122) took 5ms and failed: fs_mgr_load_verity_state() failed
+[  222.833745][  T258] servicemanager: Caller(pid=1632,uid=1041,sid=u:r:audioserver:s0) Since 'activity' could not be found trying to start it as a lazy AIDL service. (if it's not configured to be a lazy service, it may be stuck starting or still starting).
+[  222.943917][    T1] init: Control message: Could not find 'aidl/activity' for ctl.interface_start from pid: 258 (/system/bin/servicemanager)
+[  222.963536][ T1762] servicemanager: Caller(pid=1632,uid=1041,sid=u:r:audioserver:s0) Tried to start aidl service activity as a lazy service, but was unable to. Usually this happens when a service is not installed, but if the service is intended to be used as a lazy service, then it may be configured incorrectly.
+[  223.869183][  T258] servicemanager: Caller(pid=1632,uid=1041,sid=u:r:audioserver:s0) Since 'activity' could not be found trying to start it as a lazy AIDL service. (if it's not configured to be a lazy service, it may be stuck starting or still starting).
+[  223.913143][    T1] init: Control message: Could not find 'aidl/activity' for ctl.interface_start from pid: 258 (/system/bin/servicemanager)
+[  223.935519][ T1767] servicemanager: Caller(pid=1632,uid=1041,sid=u:r:audioserver:s0) Tried to start aidl service activity as a lazy service, but was unable to. Usually this happens when a service is not installed, but if the service is intended to be used as a lazy service, then it may be configured incorrectly.
+[  224.901714][  T258] servicemanager: Caller(pid=1632,uid=1041,sid=u:r:audioserver:s0) Since 'activity' could not be found trying to start it as a lazy AIDL service. (if it's not configured to be a lazy service, it may be stuck starting or still starting).
+[  224.937960][    T1] init: Control message: Could not find 'aidl/activity' for ctl.interface_start from pid: 258 (/system/bin/servicemanager)
+[  224.954164][ T1770] servicemanager: Caller(pid=1632,uid=1041,sid=u:r:audioserver:s0) Tried to start aidl service activity as a lazy service, but was unable to. Usually this happens when a service is not installed, but if the service is intended to be used as a lazy service, then it may be configured incorrectly.
+[  225.320038][  T258] servicemanager: Caller(pid=1711,uid=1003,sid=u:r:bootanim:s0) Found android.hardware.graphics.allocator.IAllocator/default in device VINTF manifest.
+[  225.364092][  T258] servicemanager: Caller(pid=1711,uid=1003,sid=u:r:bootanim:s0) Found android.hardware.graphics.allocator.IAllocator/default in device VINTF manifest.
+[  225.399052][  T258] servicemanager: Caller(pid=1711,uid=1003,sid=u:r:bootanim:s0) Found mapper/minigbm_upstream in device VINTF manifest.
+[  225.934702][  T258] servicemanager: Caller(pid=1632,uid=1041,sid=u:r:audioserver:s0) Since 'activity' could not be found trying to start it as a lazy AIDL service. (if it's not configured to be a lazy service, it may be stuck starting or still starting).
+[  226.002016][    T1] init: Control message: Could not find 'aidl/activity' for ctl.interface_start from pid: 258 (/system/bin/servicemanager)
+[  226.048004][ T1777] servicemanager: Caller(pid=1632,uid=1041,sid=u:r:audioserver:s0) Tried to start aidl service activity as a lazy service, but was unable to. Usually this happens when a service is not installed, but if the service is intended to be used as a lazy service, then it may be configured incorrectly.
+--- logcat filtered
+[  226.571085][  T270] type=1400 audit(226.492:1903): avc:  denied  { write } for  comm="grep" path="/dev/ttyAMA0" dev="tmpfs" ino=845 scontext=u:r:toolbox:s0 tcontext=u:object_r:console_device:s0 tclass=chr_file permissive=1
+[  226.638222][  T270] logd: HexToBytes: Invalid characters: ", /
+[  226.800597][  T266] logd: logdr: UID=0 GID=0 PID=1783 n tail=0 logMask=bf pid=0 start=0ns deadline=0ns
+[  226.945906][  T270] type=1400 audit(226.864:1904): avc:  denied  { getattr } for  comm="tail" path="/dev/ttyAMA0" dev="tmpfs" ino=845 scontext=u:r:toolbox:s0 tcontext=u:object_r:console_device:s0 tclass=chr_file permissive=1
+[  226.974349][  T270] logd: HexToBytes: Invalid characters: ", /
+[  226.990453][  T270] type=1400 audit(226.876:1905): avc:  denied  { getattr } for  comm="logcat" path="pipe:[25033]" dev="pipefs" ino=25033 scontext=u:r:logpersist:s0 tcontext=u:r:init:s0 tclass=fifo_file permissive=1
+[  227.001716][  T258] servicemanager: Caller(pid=1632,uid=1041,sid=u:r:audioserver:s0) Since 'activity' could not be found trying to start it as a lazy AIDL service. (if it's not configured to be a lazy service, it may be stuck starting or still starting).
+[  227.036080][  T270] logd: HexToBytes: Invalid characters: ", p
+[  227.103292][    T1] init: Control message: Could not find 'aidl/activity' for ctl.interface_start from pid: 258 (/system/bin/servicemanager)
+[  227.132019][ T1787] servicemanager: Caller(pid=1632,uid=1041,sid=u:r:audioserver:s0) Tried to start aidl service activity as a lazy service, but was unable to. Usually this happens when a service is not installed, but if the service is intended to be used as a lazy service, then it may be configured incorrectly.
