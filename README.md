@@ -155,3 +155,11 @@ or `tap X Y WIDTH HEIGHT` in place of `shot before.ppm`, taking coordinates and
 dimensions from the latest frame. Then take another `shot` with a new name to
 verify the change. `key QCODE` sends a single key press and release. A successful
 QMP command only confirms delivery to QEMU, not a visible guest change.
+
+For the smallest in-job proof, set `qmp_input: on` and `qmp_proof_tap: 52,32`.
+This tests the known Back button of Settings > About device at 1280x800, not
+first-run setup. It checks the framebuffer for that header before sending any
+input; on a different screen it keeps the initial frame and skips the tap. The
+job stores each captured step as a timestamped PNG in `qmp-frames-*`, and lists
+observed pixel changes in the job summary. Re-run with an adjusted coordinate
+only after inspecting the frame; coordinates are constrained to the same button.

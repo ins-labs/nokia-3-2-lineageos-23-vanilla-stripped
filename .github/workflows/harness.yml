@@ -33,6 +33,9 @@ on:
         type: choice
         options: ["off", "on"]
         default: "off"
+      qmp_proof_tap:
+        description: "off or X,Y for one guarded Settings About device Back tap; requires qmp_input on"
+        default: "off"
       screen:
         description: "on = start the human-drivable console stack for this run (browser screen over adb, a public cloudflared quick tunnel, a frame watcher); off = unattended, nothing published"
         type: choice
@@ -301,6 +304,7 @@ jobs:
           WINCAP: ${{ inputs.wincap }}
           LIVE_CONTROL: ${{ inputs.live_control }}
           QMP_INPUT: ${{ inputs.qmp_input }}
+          QMP_PROOF_TAP: ${{ inputs.qmp_proof_tap }}
           VNDK_VERSION: ${{ inputs.vndk }}
           INJECT_MODE: ${{ inputs.inject_mode }}
         run: |
@@ -352,6 +356,24 @@ jobs:
           if grep -q 'HARNESS-LIVELOG-FAILED' /mnt/romtest/live-log.out 2>/dev/null; then
             grep -h 'HARNESS-LIVELOG-FAILED' /mnt/romtest/live-log.out | tail -3 >> "$GITHUB_STEP_SUMMARY"
           fi
+
+      - name: Summarize QMP frame sequence
+        if: always() && inputs.qmp_proof_tap != 'off'
+        env:
+          VARIANT: ${{ matrix.variant }}
+        run: |
+          index="/mnt/romtest/out-$VARIANT/qmp-evidence/index.txt"
+          if [ -f "$index" ]; then
+            { printf '### QMP frames\n\n'; sed 's/^/- /' "$index"; } >> "$GITHUB_STEP_SUMMARY"
+          fi
+
+      - uses: actions/upload-artifact@v4
+        if: always() && inputs.qmp_proof_tap != 'off'
+        with:
+          name: qmp-frames-${{ matrix.variant }}-${{ github.run_id }}
+          path: /mnt/romtest/out-${{ matrix.variant }}/qmp-evidence/
+          if-no-files-found: warn
+          retention-days: 7
 
       - uses: actions/upload-artifact@v4
         if: always()

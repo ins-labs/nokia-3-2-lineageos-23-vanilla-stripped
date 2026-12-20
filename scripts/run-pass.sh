@@ -407,6 +407,16 @@ if [ "${LIVE_CONTROL:-off}" = on ]; then
     fi
   fi
 fi
+if [ "${QMP_PROOF_TAP:-off}" != off ]; then
+  if [ "${QMP_INPUT:-off}" != on ]; then
+    die "qmp_proof_tap requires qmp_input=on"
+  fi
+  if /usr/bin/python3 ./qmp-proof.py "$OUT" "$QMP_PROOF_TAP"; then
+    milestone "$OUT" qmp-proof-observed "navigation candidate; verify the timestamped frames"
+  else
+    milestone "$OUT" qmp-proof-unverified "see the frame index; no verified tap result"
+  fi
+fi
 if read_image_adb_props "$OUT"; then
   milestone "$OUT" image-adb-props "read via adb serial=$ADB_SERIAL"
 else
