@@ -3301,3 +3301,34 @@ console:/ $ [   13.094624][    T1] init: Service 'boringssl_self_test64' (pid 24
 [  594.798020][  T239] servicemanager: Caller(pid=2126,uid=1000,sid=u:r:system_app:s0) Found android.hardware.graphics.allocator.IAllocator/default in device VINTF manifest.
 [  594.893872][  T239] servicemanager: Caller(pid=2126,uid=1000,sid=u:r:system_app:s0) Found android.hardware.graphics.allocator.IAllocator/default in device VINTF manifest.
 [  594.951414][  T239] servicemanager: Caller(pid=2126,uid=1000,sid=u:r:system_app:s0) Found mapper/minigbm_upstream in device VINTF manifest.
+[  597.983338][  T239] servicemanager: Notifying apexservice they don't (previously: do) have clients when we now have no record of a client
+[  598.024367][  T502] libbinder.AidlLazyServiceRegistrar: Process has 0 (of 1 available) client(s) in use after notification apexservice has clients: 0
+[  598.052766][  T502] libbinder.AidlLazyServiceRegistrar: Shutdown prevented by forcePersist override flag.
+[  598.100903][  T250] type=1400 audit(1789626747.080:114): avc:  denied  { read } for  comm="AnrMainProcessD" name="transactions" dev="binder" ino=1048589 scontext=u:r:system_server:s0 tcontext=u:object_r:binderfs_logs_transactions:s0 tclass=file permissive=1
+[  598.171263][  T250] type=1400 audit(1789626747.092:115): avc:  denied  { open } for  comm="AnrMainProcessD" path="/dev/binderfs/binder_logs/transactions" dev="binder" ino=1048589 scontext=u:r:system_server:s0 tcontext=u:object_r:binderfs_logs_transactions:s0 tclass=file permissive=1
+[  598.246806][  T250] logd: HexToBytes: Invalid characters: ", /
+[  598.319189][  T250] type=1400 audit(1789626747.096:116): avc:  denied  { getattr } for  comm="AnrMainProcessD" path="/dev/binderfs/binder_logs/transactions" dev="binder" ino=1048589 scontext=u:r:system_server:s0 tcontext=u:object_r:binderfs_logs_transactions:s0 tclass=file permissive=1
+[  598.365741][  T250] logd: HexToBytes: Invalid characters: ", /
+[  609.071764][  T250] type=1400 audit(1789626758.068:117): avc:  denied  { getopt } for  comm="server_socket" laddr=::ffff:10.0.2.15 lport=5555 faddr=::ffff:10.0.2.2 fport=54373 scontext=u:r:su:s0 tcontext=u:r:su:s0 tclass=tcp_socket permissive=1
+[  609.111400][  T250] type=1400 audit(1789626758.112:118): avc:  denied  { write } for  comm="server_socket" name="fwmarkd" dev="tmpfs" ino=959 scontext=u:r:su:s0 tcontext=u:object_r:fwmarkd_socket:s0 tclass=sock_file permissive=1
+[  609.147794][  T250] type=1400 audit(1789626758.120:119): avc:  denied  { connectto } for  comm="server_socket" path="/dev/socket/fwmarkd" scontext=u:r:su:s0 tcontext=u:r:netd:s0 tclass=unix_stream_socket permissive=1
+[  609.182684][  T250] logd: HexToBytes: Invalid size: 21
+[  609.199737][  T250] type=1400 audit(1789626758.124:120): avc:  denied  { use } for  comm="binder:1588_2" path="socket:[8255]" dev="sockfs" ino=8255 scontext=u:r:netd:s0 tcontext=u:r:su:s0 tclass=fd permissive=1
+[  609.230817][  T250] logd: HexToBytes: Invalid size: 15
+[  609.242946][  T250] type=1400 audit(1789626758.124:121): avc:  denied  { read write } for  comm="binder:1588_2" path="socket:[8255]" dev="sockfs" ino=8255 scontext=u:r:netd:s0 tcontext=u:r:su:s0 tclass=tcp_socket permissive=1
+[  609.267982][  T250] logd: HexToBytes: Invalid size: 15
+[  609.287438][  T250] type=1400 audit(1789626758.124:122): avc:  denied  { getopt } for  comm="binder:1588_2" laddr=::ffff:10.0.2.15 lport=5555 faddr=::ffff:10.0.2.2 fport=54373 scontext=u:r:netd:s0 tcontext=u:r:su:s0 tclass=tcp_socket permissive=1
+[  609.323085][  T250] type=1400 audit(1789626758.124:123): avc:  denied  { setopt } for  comm="binder:1588_2" laddr=::ffff:10.0.2.15 lport=5555 faddr=::ffff:10.0.2.2 fport=54373 scontext=u:r:netd:s0 tcontext=u:r:su:s0 tclass=tcp_socket permissive=1
+[  609.356013][  T250] type=1400 audit(1789626758.128:124): avc:  denied  { setopt } for  comm="server_socket" laddr=::ffff:10.0.2.15 lport=5555 faddr=::ffff:10.0.2.2 fport=54373 scontext=u:r:su:s0 tcontext=u:r:su:s0 tclass=tcp_socket permissive=1
+[  609.392153][  T250] type=1400 audit(1789626758.140:125): avc:  denied  { accept } for  comm="server_socket" lport=5555 scontext=u:r:su:s0 tcontext=u:r:su:s0 tclass=tcp_socket permissive=1
+[  609.424901][  T250] type=1400 audit(1789626758.152:126): avc:  denied  { read } for  comm="adbd" path="socket:[8255]" dev="sockfs" ino=8255 scontext=u:r:su:s0 tcontext=u:r:su:s0 tclass=tcp_socket permissive=1
+[  609.466220][  T250] logd: HexToBytes: Invalid size: 15
+[  609.483708][  T250] type=1400 audit(1789626758.180:127): avc:  denied  { read } for  comm="adbd" name="u:object_r:persist_debug_prop:s0" dev="tmpfs" ino=291 scontext=u:r:su:s0 tcontext=u:object_r:persist_debug_prop:s0 tclass=file permissive=1
+[  609.516414][  T250] type=1400 audit(1789626758.184:128): avc:  denied  { open } for  comm="adbd" path="/dev/__properties__/u:object_r:persist_debug_prop:s0" dev="tmpfs" ino=291 scontext=u:r:su:s0 tcontext=u:object_r:persist_debug_prop:s0 tclass=file permissive=1
+[  609.548756][  T250] logd: HexToBytes: Invalid characters: ", /
+[  609.571550][  T250] type=1400 audit(1789626758.188:129): avc:  denied  { getattr } for  comm="adbd" path="/dev/__properties__/u:object_r:persist_debug_prop:s0" dev="tmpfs" ino=291 scontext=u:r:su:s0 tcontext=u:object_r:persist_debug_prop:s0 tclass=file permissive=1
+[  609.598600][  T250] logd: HexToBytes: Invalid characters: ", /
+[  609.611451][  T250] type=1400 audit(1789626758.188:130): avc:  denied  { map } for  comm="adbd" path="/dev/__properties__/u:object_r:persist_debug_prop:s0" dev="tmpfs" ino=291 scontext=u:r:su:s0 tcontext=u:object_r:persist_debug_prop:s0 tclass=file permissive=1
+[  609.650072][  T250] logd: HexToBytes: Invalid characters: ", /
+[  609.669912][  T250] type=1400 audit(1789626758.216:131): avc:  denied  { write } for  comm="adbd" path="socket:[8255]" dev="sockfs" ino=8255 scontext=u:r:su:s0 tcontext=u:r:su:s0 tclass=tcp_socket permissive=1
+[  609.701606][  T250] logd: HexToBytes: Invalid size: 15
