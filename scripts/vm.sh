@@ -18,54 +18,63 @@ adb_pick_serial() {
   fi
   echo "$ADB_SERIAL"
 }
-# Called after serial boot and capture. Probe only transports owned by this VM, taking a
-# fresh snapshot after any reconnect. Keep the diagnostic output in the pass artifact.
+# Read only after a fresh post-flash guest sample reports its ADB service and USB ready.
+# Both local aliases may enumerate while only one can run a shell, so test both each round.
 read_image_adb_props() { # outdir
-  local out=$1 attempt devices usb_state tcp_state state rc
+  local out=$1 devices serial state rc guest offset deadline started winner
   local diag="$out/adb-image-transport.log" props="$out/device-props.txt"
   : > "$diag"
   : > "$props"
-  for attempt in 1 2 3 4 5 6; do
-    printf '%s attempt=%s\n' "$(date -u +%FT%TZ)" "$attempt" >> "$diag"
+  offset=$(stat -c %s "$out/serial.log" 2>/dev/null || echo 0)
+  deadline=$((SECONDS + 120))
+  while [ "$SECONDS" -lt "$deadline" ]; do
+    guest=$(tail -c +$((offset + 1)) "$out/serial.log" 2>/dev/null | tr -d '\r' | grep -a '^HARNESS-ADB phase=monitor ' | tail -1 || true)
+    case "$guest" in
+      *' adb_enabled=1 '*' usb_state=adb adbd=running '*) ;;
+      *) printf '%s waiting for guest ADB readiness: %s\n' "$(date -u +%FT%TZ)" "${guest:-no fresh guest sample}" >> "$diag"
+         sleep 4; continue ;;
+    esac
+    printf '%s guest ready: %s\n' "$(date -u +%FT%TZ)" "$guest" >> "$diag"
     devices=$(timeout 5 adb devices -l 2>> "$diag") || devices=
     printf '%s\n' "$devices" >> "$diag"
-    usb_state=$(awk '$1=="emulator-5554" {print $2; exit}' <<< "$devices")
-    tcp_state=$(awk '$1=="127.0.0.1:5555" {print $2; exit}' <<< "$devices")
-    if [ -n "$usb_state" ]; then
-      ADB_SERIAL=emulator-5554
-      state=$usb_state
-    else
-      ADB_SERIAL=127.0.0.1:5555
-      state=$tcp_state
-      if [ -z "$state" ]; then
-        printf 'connect %s\n' "$ADB_SERIAL" >> "$diag"
-        timeout 5 adb connect "$ADB_SERIAL" >> "$diag" 2>&1 || true
+    winner=
+    for serial in emulator-5554 127.0.0.1:5555; do
+      started=$(date -u +%FT%TZ)
+      state=$(awk -v serial="$serial" '$1==serial {print $2; exit}' <<< "$devices")
+      printf '%s serial=%s enumerated=%s\n' "$started" "$serial" "${state:-absent}" >> "$diag"
+      if [ "$serial" = 127.0.0.1:5555 ] && [ -z "$state" ]; then
+        printf 'adb connect %s\n' "$serial" >> "$diag"
+        timeout 5 adb connect "$serial" >> "$diag" 2>&1 || true
+      elif [ "$state" = offline ]; then
+        printf 'adb -s %s reconnect (offline)\n' "$serial" >> "$diag"
+        timeout 5 adb -s "$serial" reconnect >> "$diag" 2>&1 || true
       fi
-    fi
-    if [ "$state" = offline ]; then
-      printf 'reconnect %s (offline)\n' "$ADB_SERIAL" >> "$diag"
-      timeout 5 adb -s "$ADB_SERIAL" reconnect >> "$diag" 2>&1 || true
-    fi
-    if state=$(timeout 5 adb -s "$ADB_SERIAL" get-state 2>> "$diag") && [ "$state" = device ]; then
-      printf 'serial=%s state=device; running adb shell getprop\n' "$ADB_SERIAL" >> "$diag"
-      if timeout 12 adb -s "$ADB_SERIAL" shell getprop > "$props.tmp" 2>> "$diag"; then
-        tr -d '\r' < "$props.tmp" > "$props"
-        if grep -Eq '^\[ro\.system\.build\.fingerprint\]: \[.+\]$' "$props" &&
-           grep -Eq '^\[ro\.build\.version\.release\]: \[.+\]$' "$props"; then
-          printf 'getprop: fingerprint and release present\n' >> "$diag"
-          rm -f "$props.tmp"
-          return 0
+      printf 'adb -s %s shell getprop\n' "$serial" >> "$diag"
+      if timeout 12 adb -s "$serial" shell getprop > "$props.tmp" 2>> "$diag"; then
+        if grep -Eq '^\[ro\.system\.build\.fingerprint\]: \[.+\]' "$props.tmp" &&
+           grep -Eq '^\[ro\.build\.version\.release\]: \[.+\]' "$props.tmp"; then
+          printf 'serial=%s getprop: fingerprint and release present\n' "$serial" >> "$diag"
+          if [ -z "$winner" ]; then
+            winner=$serial
+            tr -d '\r' < "$props.tmp" > "$props"
+          fi
+        else
+          printf 'serial=%s getprop: fingerprint or release missing\n' "$serial" >> "$diag"
         fi
-        printf 'getprop: fingerprint or release missing\n' >> "$diag"
       else
         rc=$?
-        printf 'getprop: rc=%s\n' "$rc" >> "$diag"
+        printf 'serial=%s getprop: rc=%s\n' "$serial" "$rc" >> "$diag"
       fi
-    else
-      printf 'serial=%s state=%s\n' "$ADB_SERIAL" "${state:-unavailable}" >> "$diag"
+    done
+    if [ -n "$winner" ]; then
+      ADB_SERIAL=$winner
+      printf 'selected serial=%s\n' "$winner" >> "$diag"
+      rm -f "$props.tmp"
+      return 0
     fi
-    [ "$attempt" = 6 ] || sleep 4
+    sleep 4
   done
+  printf 'No usable fingerprint before the guest readiness/read deadline\n' >> "$diag"
   rm -f "$props.tmp"
   return 1
 }

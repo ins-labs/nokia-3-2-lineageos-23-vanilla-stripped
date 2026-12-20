@@ -89,3 +89,11 @@ fi
 say "===WINPNG-STUB $(dd if=/data/local/tmp/harness-win.png bs=1 count=64 2>/dev/null | base64 -w 0 2>/dev/null)==="
 say "HARNESS-WIN-END"
 adb_diag post-capture
+# Supply fresh read-only readiness samples while the host is waiting and trying both aliases.
+# Keep this bounded and do not change the guest's USB or debugging settings.
+monitor=0
+while [ "$monitor" -lt 18 ]; do
+  adb_diag monitor
+  monitor=$((monitor + 1))
+  sleep 8
+done
