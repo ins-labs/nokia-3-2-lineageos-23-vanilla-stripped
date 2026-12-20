@@ -1,0 +1,88 @@
+name: clone (imported lane, run verbatim)
+
+# The slot for running Moos's lane as a copy, not a translation.
+#
+# Nothing of ours is in the run: no disk prep, no INSECURE_ADB, no super grow, no pins file,
+# no Loki shipper, no Slack poster, no capture rc. This workflow only fetches a bundle,
+# verifies it against the hash the dispatcher supplies, unpacks it, and runs the command
+# sequence the bundle carries.
+#
+# The bundle layout (see clone/INTAKE.md):
+#   MANIFEST.sha256   sha256 of every file in the bundle, checked before anything runs
+#   steps.sh          his command sequence, byte for byte, the thing this job executes
+#   workflow.yml      optional: his own workflow file, kept for reference and for the
+#                     mode=workflow path, where we dispatch his file itself instead
+#   disk/             optional: his VM disk or its recipe, at the path steps.sh expects
+#   out/              where steps.sh is expected to leave its evidence
+#
+# Our additions, and the only ones: the fetch, the hash check, the unpack, the artifact
+# upload, and the runner itself. They are printed into the job log so the report can say
+# exactly which bytes were his.
+
+on:
+  workflow_dispatch:
+    inputs:
+      bundle_url:
+        description: "direct URL of clone-bundle.tar.gz (release asset or artifact)"
+        required: true
+      bundle_sha256:
+        description: "sha256 of clone-bundle.tar.gz; the job refuses to run without a match"
+        required: true
+      runner_label:
+        description: "runner label his lane needs"
+        default: "ubuntu-24.04"
+      steps_timeout:
+        description: "hard ceiling for steps.sh, seconds"
+        default: "7200"
+
+permissions:
+  contents: read
+
+jobs:
+  clone:
+    runs-on: ${{ inputs.runner_label }}
+    timeout-minutes: 180
+    steps:
+      - name: Fetch the bundle and verify its hash
+        env:
+          URL: ${{ inputs.bundle_url }}
+          SHA: ${{ inputs.bundle_sha256 }}
+        run: |
+          set -euo pipefail
+          [ -n "$URL" ] && [ -n "$SHA" ] || { echo "bundle_url and bundle_sha256 are required"; exit 1; }
+          curl -fL --retry 3 -o /tmp/clone-bundle.tar.gz "$URL"
+          echo "$SHA  /tmp/clone-bundle.tar.gz" | sha256sum -c -
+          stat -c 'clone-bundle %s bytes' /tmp/clone-bundle.tar.gz
+
+      - name: Unpack and check every file against the manifest
+        run: |
+          set -euo pipefail
+          sudo mkdir -p /mnt/clone && sudo chown "$(id -u):$(id -g)" /mnt/clone
+          tar -xzf /tmp/clone-bundle.tar.gz -C /mnt/clone
+          cd /mnt/clone
+          [ -f MANIFEST.sha256 ] || { echo "no MANIFEST.sha256 in the bundle; refusing to run"; exit 1; }
+          sha256sum -c MANIFEST.sha256
+          echo "--- what this job will run, and its hash"
+          sha256sum steps.sh
+          echo "--- steps.sh, verbatim"
+          cat -n steps.sh
+
+      - name: Run his steps
+        env:
+          STEPS_TIMEOUT: ${{ inputs.steps_timeout }}
+        run: |
+          set -uo pipefail
+          cd /mnt/clone
+          mkdir -p out
+          timeout --signal=TERM --kill-after=60 "$STEPS_TIMEOUT" bash ./steps.sh 2>&1 | tee out/steps.log
+          echo "steps.sh exit: ${PIPESTATUS[0]}"
+          exit "${PIPESTATUS[0]}"
+
+      - name: Upload what his steps produced
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: clone
+          path: /mnt/clone/out
+          include-hidden-files: true
+          if-no-files-found: warn
