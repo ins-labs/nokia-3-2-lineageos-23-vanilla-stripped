@@ -8589,3 +8589,161 @@ HARNESS-BOOT-IDENT nonce=50687055246-95000ed8 uptime=210
 [  538.454939][ T2405] servicemanager: Caller(pid=1306,uid=1047,sid=u:r:cameraserver:s0) Tried to start aidl service activity as a lazy service, but was unable to. Usually this happens when a service is not installed, but if the service is intended to be used as a lazy service, then it may be configured incorrectly.
 [  538.473769][ T2224] binder: 2224:2123 cannot find target node
 [  538.486433][ T2224] binder: 2123:2224 transaction async to 0:0 failed 37642/29189/-22, code 265 size 92-0 line 3436
+[  539.247361][    T1] init: Service 'zygote' (pid 1157) received SIGKILL
+[  539.269560][    T1] init: Sending SIGKILL to service 'zygote' (pid 1157) process group...
+[  539.338459][    T1] libprocessgroup: Removed cgroup /sys/fs/cgroup/system/uid_0/pid_1157
+[  539.464420][    T1] init: starting service 'exec 25 (/system/bin/vdc volume abort_fuse)'...
+[  539.561966][  T261] servicemanager: Caller(pid=1306,uid=1047,sid=u:r:cameraserver:s0) Since 'activity' could not be found trying to start it as a lazy AIDL service. (if it's not configured to be a lazy service, it may be stuck starting or still starting).
+[  539.735527][    T1] init: ... started service 'exec 25 (/system/bin/vdc volume abort_fuse)' has pid 2407
+[  539.760563][    T1] init: Command 'exec_background - system system -- /system/bin/vdc volume abort_fuse' action=onrestart (<Service 'zygote' onrestart>:1) took 310ms and succeeded
+[  539.816108][    T1] init: Command 'write /sys/power/state on' action=onrestart (<Service 'zygote' onrestart>:2) took 11ms and failed: Unable to write to file '/sys/power/state': Unable to write file contents: Invalid argument
+[  539.869689][    T1] init: Sending SIGKILL to service 'audioserver' (pid 1294) process group...
+[  540.060043][    T1] libprocessgroup: Removed cgroup /sys/fs/cgroup/system/uid_1041/pid_1294
+[  540.355996][    T1] init: Command 'restart audioserver' action=onrestart (<Service 'zygote' onrestart>:4) took 486ms and succeeded
+[  540.369523][    T1] init: Sending SIGKILL to service 'cameraserver' (pid 1306) process group...
+[  540.440458][  T275] type=1400 audit(1779626291.640:112): avc:  denied  { write } for  comm="getprop" path="pipe:[29383]" dev="pipefs" ino=29383 scontext=u:r:toolbox:s0 tcontext=u:r:init:s0 tclass=fifo_file permissive=1
+[  540.488296][  T275] logd: HexToBytes: Invalid characters: ", p
+[  540.787775][  T275] type=1400 audit(1779626291.996:113): avc:  denied  { getattr } for  comm="getprop" path="pipe:[29383]" dev="pipefs" ino=29383 scontext=u:r:toolbox:s0 tcontext=u:r:init:s0 tclass=fifo_file permissive=1
+[  540.834393][  T275] logd: HexToBytes: Invalid characters: ", p
+[  540.948512][    T1] libprocessgroup: Removed cgroup /sys/fs/cgroup/system/uid_1047/pid_1306
+[  540.980556][    T1] init: Command 'restart cameraserver' action=onrestart (<Service 'zygote' onrestart>:5) took 610ms and succeeded
+[  540.999277][    T1] init: Sending SIGKILL to service 'media' (pid 1317) process group...
+[  541.485328][    T1] libprocessgroup: Removed cgroup /sys/fs/cgroup/system/uid_1013/pid_1317
+[  541.515209][    T1] init: Command 'restart media' action=onrestart (<Service 'zygote' onrestart>:6) took 516ms and succeeded
+[  541.534787][    T1] init: Command 'restart --only-if-running media.tuner' action=onrestart (<Service 'zygote' onrestart>:7) took 0ms and failed: service media.tuner not found
+[  541.563937][    T1] init: Sending SIGKILL to service 'netd' (pid 1155) process group...
+[  541.655582][    T1] libprocessgroup: Removed cgroup /sys/fs/cgroup/system/uid_0/pid_1155
+[  541.676879][    T1] init: Command 'restart netd' action=onrestart (<Service 'zygote' onrestart>:8) took 113ms and succeeded
+[  541.695169][    T1] init: Sending SIGKILL to service 'wificond' (pid 1320) process group...
+[  541.742959][    T1] libprocessgroup: Removed cgroup /sys/fs/cgroup/system/uid_1010/pid_1320
+[  541.763611][    T1] init: Command 'restart wificond' action=onrestart (<Service 'zygote' onrestart>:9) took 68ms and succeeded
+[  541.799876][    T1] init: Service 'netd' (pid 1155) received SIGKILL
+[  541.815973][    T1] init: Sending SIGKILL to service 'netd' (pid 1155) process group...
+[  541.837533][    T1] libprocessgroup: Failed to write 1 to /sys/fs/cgroup/system/uid_0/pid_1155/cgroup.kill: No such file or directory
+[  541.856949][    T1] libprocessgroup: Failed to open /sys/fs/cgroup/system/uid_0/pid_1155/cgroup.procs: No such file or directory
+[  541.879165][    T1] init: Command 'restart zygote_secondary' action=onrestart (<Service 'netd' onrestart>:2) took 0ms and failed: service zygote_secondary not found
+[  541.916216][    T1] init: Service 'audioserver' (pid 1294) received SIGKILL
+[  541.935987][    T1] init: Sending SIGKILL to service 'audioserver' (pid 1294) process group...
+[  541.952681][    T1] libprocessgroup: Failed to write 1 to /sys/fs/cgroup/system/uid_1041/pid_1294/cgroup.kill: No such file or directory
+[  541.971080][    T1] libprocessgroup: Failed to open /sys/fs/cgroup/system/uid_1041/pid_1294/cgroup.procs: No such file or directory
+[  541.992377][    T1] init: Command 'restart vendor.audio-hal' action=onrestart (<Service 'audioserver' onrestart>:1) took 0ms and failed: service vendor.audio-hal not found
+[  542.024632][    T1] init: Sending SIGKILL to service 'vendor.audio-hal-aidl' (pid 1295) process group...
+[  542.095038][    T1] libprocessgroup: Removed cgroup /sys/fs/cgroup/system/uid_1041/pid_1295
+[  542.117179][    T1] init: Command 'restart vendor.audio-hal-aidl' action=onrestart (<Service 'audioserver' onrestart>:2) took 92ms and succeeded
+[  542.134546][    T1] init: Sending SIGKILL to service 'vendor.audio-effect-hal-aidl' (pid 1296) process group...
+[  542.245600][    T1] libprocessgroup: Removed cgroup /sys/fs/cgroup/system/uid_1041/pid_1296
+[  542.266312][    T1] init: Command 'restart vendor.audio-effect-hal-aidl' action=onrestart (<Service 'audioserver' onrestart>:3) took 131ms and succeeded
+[  542.283982][    T1] init: Command 'restart vendor.audio-hal-4-0-msd' action=onrestart (<Service 'audioserver' onrestart>:4) took 0ms and failed: service vendor.audio-hal-4-0-msd not found
+[  542.303142][    T1] init: Command 'restart audio_proxy_service' action=onrestart (<Service 'audioserver' onrestart>:5) took 0ms and failed: service audio_proxy_service not found
+[  542.342950][    T1] init: Service 'vendor.audio-hal-aidl' (pid 1295) received SIGKILL
+[  542.361418][    T1] init: Sending SIGKILL to service 'vendor.audio-hal-aidl' (pid 1295) process group...
+[  542.379603][    T1] libprocessgroup: Failed to write 1 to /sys/fs/cgroup/system/uid_1041/pid_1295/cgroup.kill: No such file or directory
+[  542.396940][    T1] libprocessgroup: Failed to open /sys/fs/cgroup/system/uid_1041/pid_1295/cgroup.procs: No such file or directory
+[  542.432444][    T1] init: Service 'vendor.audio-effect-hal-aidl' (pid 1296) received SIGKILL
+[  542.447811][    T1] init: Sending SIGKILL to service 'vendor.audio-effect-hal-aidl' (pid 1296) process group...
+[  542.463091][    T1] libprocessgroup: Failed to write 1 to /sys/fs/cgroup/system/uid_1041/pid_1296/cgroup.kill: No such file or directory
+[  542.480777][    T1] libprocessgroup: Failed to open /sys/fs/cgroup/system/uid_1041/pid_1296/cgroup.procs: No such file or directory
+[  542.503220][    T1] init: Service 'cameraserver' (pid 1306) received SIGKILL
+[  542.519213][    T1] init: Sending SIGKILL to service 'cameraserver' (pid 1306) process group...
+[  542.535989][    T1] libprocessgroup: Failed to write 1 to /sys/fs/cgroup/system/uid_1047/pid_1306/cgroup.kill: No such file or directory
+[  542.552892][    T1] libprocessgroup: Failed to open /sys/fs/cgroup/system/uid_1047/pid_1306/cgroup.procs: No such file or directory
+[  542.582354][    T1] init: Service 'media' (pid 1317) received SIGKILL
+[  542.599344][    T1] init: Sending SIGKILL to service 'media' (pid 1317) process group...
+[  542.616909][    T1] libprocessgroup: Failed to write 1 to /sys/fs/cgroup/system/uid_1013/pid_1317/cgroup.kill: No such file or directory
+[  542.635570][    T1] libprocessgroup: Failed to open /sys/fs/cgroup/system/uid_1013/pid_1317/cgroup.procs: No such file or directory
+[  542.661631][    T1] init: Service 'wificond' (pid 1320) received SIGKILL
+[  542.677847][    T1] init: Sending SIGKILL to service 'wificond' (pid 1320) process group...
+[  542.694464][    T1] libprocessgroup: Failed to write 1 to /sys/fs/cgroup/system/uid_1010/pid_1320/cgroup.kill: No such file or directory
+[  542.710405][    T1] libprocessgroup: Failed to open /sys/fs/cgroup/system/uid_1010/pid_1320/cgroup.procs: No such file or directory
+[  542.745156][    T1] init: Untracked process (pid: 2347 name: (crash_dump64) ppid: 1 pgrp: 2308 state: Z) exited with status 0
+[  542.761204][    T1] init: Untracked process (pid: 2347 name: (crash_dump64) ppid: 1 pgrp: 2308 state: Z) did not have an associated service entry and will not be reaped
+[  542.796347][    T1] init: Untracked process (pid: 2384 name: (system_server) ppid: 1 pgrp: 1157 state: Z) received SIGKILL
+[  542.812962][    T1] init: Untracked process (pid: 2384 name: (system_server) ppid: 1 pgrp: 1157 state: Z) did not have an associated service entry and will not be reaped
+[  542.846210][    T1] init: Untracked process (pid: 2109 name: (ndroid.systemui) ppid: 1 pgrp: 1157 state: Z) received SIGKILL
+[  542.856162][    T1] init: Untracked process (pid: 2109 name: (ndroid.systemui) ppid: 1 pgrp: 1157 state: Z) did not have an associated service entry and will not be reaped
+[  542.877808][    T1] init: Untracked process (pid: 2123 name: (ssioncontroller) ppid: 1 pgrp: 1157 state: Z) received SIGKILL
+[  542.894668][    T1] init: Untracked process (pid: 2123 name: (ssioncontroller) ppid: 1 pgrp: 1157 state: Z) did not have an associated service entry and will not be reaped
+[  542.932383][    T1] init: Untracked process (pid: 2162 name: (webview_zygote) ppid: 1 pgrp: 1157 state: Z) received SIGKILL
+[  542.949710][    T1] init: Untracked process (pid: 2162 name: (webview_zygote) ppid: 1 pgrp: 1157 state: Z) did not have an associated service entry and will not be reaped
+[  542.983722][    T1] init: Untracked process (pid: 2194 name: (rkstack.process) ppid: 1 pgrp: 1157 state: Z) received SIGKILL
+[  543.001092][    T1] init: Untracked process (pid: 2194 name: (rkstack.process) ppid: 1 pgrp: 1157 state: Z) did not have an associated service entry and will not be reaped
+[  543.037384][    T1] init: Untracked process (pid: 2240 name: (com.android.se) ppid: 1 pgrp: 1157 state: Z) received SIGKILL
+[  543.055087][    T1] init: Untracked process (pid: 2240 name: (com.android.se) ppid: 1 pgrp: 1157 state: Z) did not have an associated service entry and will not be reaped
+[  543.091768][    T1] init: Untracked process (pid: 2275 name: (me.phh.qcrilam) ppid: 1 pgrp: 1157 state: Z) received SIGKILL
+[  543.119775][    T1] init: Untracked process (pid: 2275 name: (me.phh.qcrilam) ppid: 1 pgrp: 1157 state: Z) did not have an associated service entry and will not be reaped
+[  543.169146][    T1] init: Untracked process (pid: 2277 name: (m.android.phone) ppid: 1 pgrp: 1157 state: Z) received SIGKILL
+[  543.186352][    T1] init: Untracked process (pid: 2277 name: (m.android.phone) ppid: 1 pgrp: 1157 state: Z) did not have an associated service entry and will not be reaped
+[  543.220902][    T1] init: Untracked process (pid: 2287 name: (ndroid.settings) ppid: 1 pgrp: 1157 state: Z) received SIGKILL
+[  543.238733][    T1] init: Untracked process (pid: 2287 name: (ndroid.settings) ppid: 1 pgrp: 1157 state: Z) did not have an associated service entry and will not be reaped
+[  543.278693][    T1] init: Service 'exec 25 (/system/bin/vdc volume abort_fuse)' (pid 2407) exited with status 0 oneshot service took 3.778000 seconds in background
+[  543.310470][    T1] init: Sending SIGKILL to service 'exec 25 (/system/bin/vdc volume abort_fuse)' (pid 2407) process group...
+[  543.331970][    T1] libprocessgroup: Removed cgroup /sys/fs/cgroup/system/uid_1000/pid_2407
+[  543.356955][    T1] init: Untracked process (pid: 1167 name: (iptables-restor) ppid: 1 pgrp: 1155 state: Z) received SIGKILL
+[  543.375790][    T1] init: Untracked process (pid: 1167 name: (iptables-restor) ppid: 1 pgrp: 1155 state: Z) did not have an associated service entry and will not be reaped
+[  543.405242][    T1] init: Untracked process (pid: 1168 name: (ip6tables-resto) ppid: 1 pgrp: 1155 state: Z) received SIGKILL
+[  543.438797][    T1] init: Untracked process (pid: 1168 name: (ip6tables-resto) ppid: 1 pgrp: 1155 state: Z) did not have an associated service entry and will not be reaped
+[  543.473009][    T1] init: Control message: Could not find 'aidl/activity' for ctl.interface_start from pid: 261 (/system/bin/servicemanager)
+[  543.496958][    T1] init: processing action (init.svc.media=*) from (/system/etc/init/mediaserver_dynamic.rc:1)
+[  543.509856][ T2408] servicemanager: Caller(pid=1306,uid=1047,sid=u:r:cameraserver:s0) Tried to start aidl service activity as a lazy service, but was unable to. Usually this happens when a service is not installed, but if the service is intended to be used as a lazy service, then it may be configured incorrectly.
+[  543.526466][    T1] init: starting service 'zygote'...
+[  543.581833][    T1] init: Created socket '/dev/socket/zygote', mode 660, user 0, group 1000
+[  543.605765][    T1] init: Created socket '/dev/socket/usap_pool_primary', mode 660, user 0, group 1000
+[  543.697165][    T1] init: ... started service 'zygote' has pid 2415
+[  543.722877][    T1] init: starting service 'audioserver'...
+[  543.814686][    T1] init: ... started service 'audioserver' has pid 2416
+[  543.837871][    T1] init: starting service 'cameraserver'...
+[  543.938791][    T1] init: ... started service 'cameraserver' has pid 2417
+[  543.968152][    T1] init: starting service 'media'...
+[  544.060576][    T1] init: ... started service 'media' has pid 2418
+[  544.087603][    T1] init: starting service 'netd'...
+[  544.111171][    T1] init: Created socket '/dev/socket/dnsproxyd', mode 660, user 0, group 3003
+[  544.139077][    T1] init: Created socket '/dev/socket/mdns', mode 660, user 0, group 1000
+[  544.167439][    T1] init: Created socket '/dev/socket/fwmarkd', mode 660, user 0, group 3003
+[  544.241695][    T1] init: ... started service 'netd' has pid 2420
+[  544.268363][    T1] init: starting service 'wificond'...
+[  544.350358][    T1] init: ... started service 'wificond' has pid 2421
+[  544.391444][    T1] init: starting service 'vendor.audio-hal-aidl'...
+[  545.059200][    T1] init: ... started service 'vendor.audio-hal-aidl' has pid 2422
+[  545.118718][    T1] init: starting service 'vendor.audio-effect-hal-aidl'...
+[  545.459900][    T1] init: ... started service 'vendor.audio-effect-hal-aidl' has pid 2423
+[  545.483645][    T1] init: processing action (init.svc.media=*) from (/system/etc/init/mediaserver_dynamic.rc:1)
+[  545.510338][    T1] init: processing action (init.svc.audioserver=running) from (/system/etc/init/audioserver.rc:43)
+[  545.528113][    T1] init: Command 'start vendor.audio-hal' action=init.svc.audioserver=running (/system/etc/init/audioserver.rc:44) took 0ms and failed: service vendor.audio-hal not found
+[  545.571288][    T1] init: service 'vendor.audio-hal-aidl' requested start, but it is already running (flags: 4, pid: 2422, started 851ms ago)
+[  545.611194][    T1] init: service 'vendor.audio-effect-hal-aidl' requested start, but it is already running (flags: 4, pid: 2423, started 210ms ago)
+[  545.643725][    T1] init: Command 'start vendor.audio-hal-4-0-msd' action=init.svc.audioserver=running (/system/etc/init/audioserver.rc:47) took 0ms and failed: service vendor.audio-hal-4-0-msd not found
+[  545.714879][    T1] init: Command 'start audio_proxy_service' action=init.svc.audioserver=running (/system/etc/init/audioserver.rc:48) took 0ms and failed: service audio_proxy_service not found
+[  545.767797][    T1] init: processing action (init.svc.media=*) from (/system/etc/init/mediaserver_dynamic.rc:1)
+[  546.182769][  T261] servicemanager: Caller(pid=2421,uid=1010,sid=u:r:wificond:s0) Could not find android.hardware.net.nlinterceptor.IInterceptor/default in the VINTF manifest. No alternative instances declared in VINTF.
+[  548.455730][  T261] servicemanager: Caller(pid=2420,uid=0,sid=u:r:netd:s0) Found android.system.net.netd.INetd/default in framework VINTF manifest.
+[  549.814164][  T261] servicemanager: Caller(pid=2422,uid=1041,sid=u:r:hal_audio_default:s0) Found android.hardware.audio.core.IConfig/default in device VINTF manifest.
+[  549.876126][  T261] servicemanager: Caller(pid=2422,uid=1041,sid=u:r:hal_audio_default:s0) Found android.hardware.audio.core.IModule/default in device VINTF manifest.
+[  549.944724][  T261] servicemanager: Caller(pid=2422,uid=1041,sid=u:r:hal_audio_default:s0) Found android.hardware.audio.core.IModule/r_submix in device VINTF manifest.
+[  550.006508][  T261] servicemanager: Caller(pid=2422,uid=1041,sid=u:r:hal_audio_default:s0) Found android.hardware.bluetooth.audio.IBluetoothAudioProviderFactory/default in device VINTF manifest.
+[  550.056778][  T261] servicemanager: Caller(pid=2422,uid=1041,sid=u:r:hal_audio_default:s0) Found android.hardware.audio.core.IModule/bluetooth in device VINTF manifest.
+[  550.270738][  T261] servicemanager: Caller(pid=2423,uid=1041,sid=u:r:hal_audio_default:s0) Found android.hardware.audio.effect.IFactory/default in device VINTF manifest.
+[  551.265070][  T261] servicemanager: Caller(pid=2416,uid=1041,sid=u:r:audioserver:s0) Found android.hardware.audio.core.IModule/default in device VINTF manifest.
+[  551.321980][  T261] servicemanager: Caller(pid=2416,uid=1041,sid=u:r:audioserver:s0) Found android.hardware.audio.effect.IFactory/default in device VINTF manifest.
+[  551.629123][  T261] servicemanager: Caller(pid=2416,uid=1041,sid=u:r:audioserver:s0) Found android.hardware.audio.effect.IFactory/default in device VINTF manifest.
+[  551.697235][  T261] servicemanager: Caller(pid=2416,uid=1041,sid=u:r:audioserver:s0) Found android.hardware.audio.core.IModule/default in device VINTF manifest.
+[  553.098121][  T261] servicemanager: Caller(pid=2416,uid=1041,sid=u:r:audioserver:s0) Found android.hardware.audio.effect.IFactory/default in device VINTF manifest.
+[  553.139704][  T261] servicemanager: Caller(pid=2416,uid=1041,sid=u:r:audioserver:s0) Found android.hardware.audio.core.IModule/default in device VINTF manifest.
+[  553.403656][  T261] servicemanager: Caller(pid=2416,uid=1041,sid=u:r:audioserver:s0) Found android.system.suspend.ISystemSuspend/default in framework VINTF manifest.
+[  555.800499][  T261] servicemanager: Caller(pid=2416,uid=1041,sid=u:r:audioserver:s0) Found android.hardware.audio.effect.IFactory/default in device VINTF manifest.
+[  555.849805][  T261] servicemanager: Caller(pid=2416,uid=1041,sid=u:r:audioserver:s0) Found android.hardware.audio.core.IModule/default in device VINTF manifest.
+[  555.911238][  T261] servicemanager: Caller(pid=2416,uid=1041,sid=u:r:audioserver:s0) Since 'activity' could not be found trying to start it as a lazy AIDL service. (if it's not configured to be a lazy service, it may be stuck starting or still starting).
+[  555.971988][    T1] init: Control message: Could not find 'aidl/activity' for ctl.interface_start from pid: 261 (/system/bin/servicemanager)
+[  555.997726][ T2492] servicemanager: Caller(pid=2416,uid=1041,sid=u:r:audioserver:s0) Tried to start aidl service activity as a lazy service, but was unable to. Usually this happens when a service is not installed, but if the service is intended to be used as a lazy service, then it may be configured incorrectly.
+[  556.911645][  T275] type=1400 audit(1779626308.120:114): avc:  denied  { write } for  comm="getprop" path="pipe:[28446]" dev="pipefs" ino=28446 scontext=u:r:toolbox:s0 tcontext=u:r:init:s0 tclass=fifo_file permissive=1
+[  556.955487][  T275] logd: HexToBytes: Invalid characters: ", p
+[  556.984221][  T261] servicemanager: Caller(pid=2416,uid=1041,sid=u:r:audioserver:s0) Since 'activity' could not be found trying to start it as a lazy AIDL service. (if it's not configured to be a lazy service, it may be stuck starting or still starting).
+[  557.082143][    T1] init: Control message: Could not find 'aidl/activity' for ctl.interface_start from pid: 261 (/system/bin/servicemanager)
+[  557.119598][ T2494] servicemanager: Caller(pid=2416,uid=1041,sid=u:r:audioserver:s0) Tried to start aidl service activity as a lazy service, but was unable to. Usually this happens when a service is not installed, but if the service is intended to be used as a lazy service, then it may be configured incorrectly.
+[  557.211387][  T275] type=1400 audit(1779626308.428:115): avc:  denied  { getattr } for  comm="getprop" path="pipe:[28446]" dev="pipefs" ino=28446 scontext=u:r:toolbox:s0 tcontext=u:r:init:s0 tclass=fifo_file permissive=1
+[  557.257425][  T275] logd: HexToBytes: Invalid characters: ", p
+[  558.038730][  T261] servicemanager: Caller(pid=2416,uid=1041,sid=u:r:audioserver:s0) Since 'activity' could not be found trying to start it as a lazy AIDL service. (if it's not configured to be a lazy service, it may be stuck starting or still starting).
+[  558.161072][    T1] init: Control message: Could not find 'aidl/activity' for ctl.interface_start from pid: 261 (/system/bin/servicemanager)
+[  558.200094][ T2497] servicemanager: Caller(pid=2416,uid=1041,sid=u:r:audioserver:s0) Tried to start aidl service activity as a lazy service, but was unable to. Usually this happens when a service is not installed, but if the service is intended to be used as a lazy service, then it may be configured incorrectly.
+[  559.099652][  T261] servicemanager: Caller(pid=2416,uid=1041,sid=u:r:audioserver:s0) Since 'activity' could not be found trying to start it as a lazy AIDL service. (if it's not configured to be a lazy service, it may be stuck starting or still starting).
+[  559.610885][    T1] init: Control message: Could not find 'aidl/activity' for ctl.interface_start from pid: 261 (/system/bin/servicemanager)
+[  559.642944][ T2499] servicemanager: Caller(pid=2416,uid=1041,sid=u:r:audioserver:s0) Tried to start aidl service activity as a lazy service, but was unable to. Usually this happens when a service is not installed, but if the service is intended to be used as a lazy service, then it may be configured incorrectly.
