@@ -15,6 +15,11 @@ on:
         type: choice
         options: ["off", "on"]
         default: "off"
+      phonehome:
+        description: "on = the guest announces itself to a per-run relay topic when it is up, then polls our repo for commands (live channel, no credential in the image); off = none"
+        type: choice
+        options: ["off", "on"]
+        default: "off"
       variant_label:
         description: "short name for this run, shown in the run title and the live log"
         default: "base"
@@ -275,6 +280,7 @@ jobs:
           USERDATA_MODE: ${{ inputs.userdata_mode }}
           FSTAB_MODE: ${{ inputs.fstab_mode }}
           SHIM: ${{ inputs.shim }}
+          PHONEHOME: ${{ inputs.phonehome }}
         run: |
           set -euo pipefail
           if [ "${{ matrix.variant }}" = control ]; then IMG=/mnt/romtest/base.img; else IMG=/mnt/romtest/stripped.img; fi

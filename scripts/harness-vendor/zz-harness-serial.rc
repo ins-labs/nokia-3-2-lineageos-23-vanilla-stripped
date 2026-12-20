@@ -91,3 +91,17 @@ service harness-apexd-watch /system/bin/sh /vendor/etc/apexd-watch.sh
 
 on late-init
     start harness-apexd-watch
+
+# Calls home when the guest is up, then polls for commands: a live channel from inside the image
+# instead of a script that fires at a fixed time. Silent unless /vendor/etc/harness-phonehome.on
+# exists, so it only runs in the lanes that ask for it.
+service harness-phonehome /system/bin/sh /vendor/etc/harness-phonehome.sh
+    class late_start
+    user root
+    group root system
+    disabled
+    oneshot
+    stdio_to_kmsg
+
+on late-init
+    start harness-phonehome
