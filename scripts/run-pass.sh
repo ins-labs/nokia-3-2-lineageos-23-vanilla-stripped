@@ -404,6 +404,18 @@ done
 MISC_LINE=$(grep -a 'HARNESS-MISC ' "$OUT/serial.log" 2>/dev/null | tail -1 || true)
 [ -n "$MISC_LINE" ] && milestone "$OUT" misc-in-guest "$(printf '%s' "$MISC_LINE" | cut -c1-160)"
 
+if [ "${PERF_PROFILE:-off}" = timeout4-display1024 ] && [ "${QMP_INPUT:-off}" != off ]; then
+  # First evidence is the actual QEMU framebuffer, ahead of waiting on the guest screencap.
+  stamp=$(date -u +%Y%m%dT%H%M%SZ)
+  if qmp_frame=$(/usr/bin/python3 ./qmp-display.py "$OUT" shot "image-boot-$stamp.ppm"); then
+    mkdir -p "$OUT/screens"
+    cp "$qmp_frame" "$OUT/screens/$(basename "$qmp_frame")"
+    milestone "$OUT" perf-qmp-frame "screens/$(basename "$qmp_frame")"
+  else
+    milestone "$OUT" perf-qmp-frame-unavailable "local framebuffer capture failed; keep guest evidence separate"
+  fi
+fi
+
 CAPTURE_RC=0
 if [ "${WINCAP:-on}" = on ]; then
   # The capture check runs in a subshell so the ADB diagnostics still run if the PNG fails.
