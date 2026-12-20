@@ -139,53 +139,6 @@ if [ "$INJECT_MODE" = all ]; then
   [ "$ADDED" -gt 0 ] || die "injectall added no libraries"
 fi
 
-# --- the harness, inside the image ---------------------------------------------------------
-# Every lane has depended on pushing this instrumentation into /vendor over adb while the base VM
-# was up, and that push is the least reliable part of the whole thing: adb root kills adbd, a TCP
-# serial does not reconnect, and under load the base VM answers "device offline" for minutes. The
-# instrumentation is just files. Put them in /system/etc, which init already parses and which this
-# build already writes to, and the guest runs them on every boot with no adb in the path at all.
-if [ "${INSTRUMENT:-off}" = image ]; then
-  INST="$WORK/instrument"; rm -rf "$INST"; mkdir -p "$INST"
-  sed 's|/vendor/etc/|/system/etc/harness/|g' "$REPO_DIR/scripts/harness-vendor/zz-harness-serial.rc" > "$INST/zz-harness-serial.rc"
-  debugfs -w -R "mkdir /system/etc/harness" "$WORK/stripped.img" >> "$WORK/debugfs.log" 2>&1 || true
-  for f in harness-win.sh; do
-    [ -f "$REPO_DIR/scripts/harness-vendor/$f" ] || continue
-    cp "$REPO_DIR/scripts/harness-vendor/$f" "$INST/$f"
-    debugfs -w -R "write $INST/$f /system/etc/harness/$f" "$WORK/stripped.img" >> "$WORK/debugfs.log" 2>&1 || log "instrument: could not write $f"
-    debugfs -w -R "sif /system/etc/harness/$f mode 0100755" "$WORK/stripped.img" >> "$WORK/debugfs.log" 2>&1 || true
-    INJECTED_PATHS="$INJECTED_PATHS /system/etc/harness/$f"
-    INJECTED_RELS="$INJECTED_RELS ./system/etc/harness/$f"
-  done
-  # A brand-new rc in /system/etc/init is not picked up: init logs vold.rc, wifi.rc,
-  # wificond.rc and never reaches a file added next to them, under either name we tried.
-  # Append the same content to an rc init demonstrably parses instead.
-  debugfs -R "dump /system/etc/init/atrace.rc $INST/atrace.rc" "$WORK/stripped.img" >/dev/null 2>&1 || true
-  if [ -s "$INST/atrace.rc" ]; then
-    { cat "$INST/atrace.rc"; echo; echo "# --- harness instrumentation, appended by the build ---"; cat "$INST/zz-harness-serial.rc"; } > "$INST/atrace.rc.new"
-    debugfs -w -R "rm /system/etc/init/atrace.rc" "$WORK/stripped.img" >> "$WORK/debugfs.log" 2>&1 || true
-    debugfs -w -R "write $INST/atrace.rc.new /system/etc/init/atrace.rc" "$WORK/stripped.img" >> "$WORK/debugfs.log" 2>&1 || log "instrument: could not rewrite atrace.rc"
-    debugfs -w -R "sif /system/etc/init/atrace.rc mode 0100644" "$WORK/stripped.img" >> "$WORK/debugfs.log" 2>&1 || true
-    debugfs -R "dump /system/etc/init/atrace.rc $INST/atrace.rc.check" "$WORK/stripped.img" >/dev/null 2>&1 || true
-    debugfs -R "stat /system/etc/init/atrace.rc" "$WORK/stripped.img" 2>/dev/null | grep -iE 'Inode:|Size:' | tr '\n' ' ' | sed 's/^/instrument: stat /' || true
-    log "instrument: readback=$(wc -c < "$INST/atrace.rc.check" 2>/dev/null || echo 0) B, readback harness lines=$(grep -c harness "$INST/atrace.rc.check" 2>/dev/null || echo 0), readback tail: $(tail -2 "$INST/atrace.rc.check" 2>/dev/null | tr '\n' '|')"
-    log "instrument: atrace.rc orig=$(wc -c < "$INST/atrace.rc") B, harness rc=$(wc -c < "$INST/zz-harness-serial.rc") B, new=$(wc -c < "$INST/atrace.rc.new") B, services=$(grep -c '^service ' "$INST/atrace.rc.new")"
-    debugfs -w -R "write $INST/zz-harness-serial.rc /system/etc/init/zz-harness-serial.rc" "$WORK/stripped.img" >> "$WORK/debugfs.log" 2>&1 || true
-    INJECTED_PATHS="$INJECTED_PATHS /system/etc/init/zz-harness-serial.rc"
-    INJECTED_RELS="$INJECTED_RELS ./system/etc/init/zz-harness-serial.rc"
-  else
-    log "instrument: could not read atrace.rc; nothing appended"
-  fi
-  printf 'on\n' > "$INST/harness-win.on"
-  debugfs -w -R "write $INST/harness-win.on /system/etc/harness/harness-win.on" "$WORK/stripped.img" >> "$WORK/debugfs.log" 2>&1 || true
-  INJECTED_PATHS="$INJECTED_PATHS /system/etc/harness/harness-win.on"
-  INJECTED_RELS="$INJECTED_RELS ./system/etc/harness/harness-win.on"
-  # The directory itself is an added path too, and the diff counts it.
-  INJECTED_PATHS="$INJECTED_PATHS /system/etc/harness"
-  INJECTED_RELS="$INJECTED_RELS ./system/etc/harness"
-  log "instrument: harness files written into /system/etc/harness"
-fi
-
 log "e2fsck -fy"
 e2fsck -fy "$WORK/stripped.img" > "$WORK/fsck-1.log" 2>&1 || die "e2fsck -fy reported an uncorrected error"
 log "e2fsck -fD -y"
@@ -205,14 +158,14 @@ log "stripped: $NEW_SIZE bytes, $NEW_BLOCKS blocks, $NEW_FREE_BLOCKS free blocks
 
 [ "$NEW_SIZE" = "$GSI_RAW_SIZE" ] || die "image size changed: $NEW_SIZE != $GSI_RAW_SIZE"
 [ "$NEW_BLOCKS" = "$BASE_BLOCKS" ] || die "block count changed: $NEW_BLOCKS != $BASE_BLOCKS"
-if [ "${INJECT_MODE:-copy}" != copy ] || [ -n "${CMDS_FILE:-}" ] || [ "${INSTRUMENT:-off}" = image ]; then
+if [ "${INJECT_MODE:-copy}" != copy ] || [ -n "${CMDS_FILE:-}" ]; then
   log "diagnostic variant: pins skipped (free blocks $NEW_FREE_BLOCKS, free inodes $NEW_FREE_INODES)"
 elif [ -n "${STRIPPED_FREE_BLOCKS:-}" ]; then
   [ "$NEW_FREE_BLOCKS" = "$STRIPPED_FREE_BLOCKS" ] || die "free blocks $NEW_FREE_BLOCKS != expected $STRIPPED_FREE_BLOCKS"
 else
   log "no pinned free-block count; recording $NEW_FREE_BLOCKS"
 fi
-if [ "${INJECT_MODE:-copy}" != copy ] || [ -n "${CMDS_FILE:-}" ] || [ "${INSTRUMENT:-off}" = image ]; then
+if [ "${INJECT_MODE:-copy}" != copy ] || [ -n "${CMDS_FILE:-}" ]; then
   :
 elif [ -n "${STRIPPED_FREE_INODES:-}" ]; then
   [ "$NEW_FREE_INODES" = "$STRIPPED_FREE_INODES" ] || die "free inodes $NEW_FREE_INODES != expected $STRIPPED_FREE_INODES"
@@ -230,7 +183,7 @@ REMOVED=$(LC_ALL=C comm -23 "$WORK/base.paths" "$WORK/stripped.paths" | wc -l)
 ADDED=$(LC_ALL=C comm -13 "$WORK/base.paths" "$WORK/stripped.paths" | wc -l)
 log "path diff: $REMOVED removed, $ADDED added"
 LC_ALL=C comm -23 "$WORK/base.paths" "$WORK/stripped.paths" > "$WORK/removed.paths"
-if [ "${INJECT_MODE:-copy}" != copy ] || [ -n "${CMDS_FILE:-}" ] || [ "${INSTRUMENT:-off}" = image ]; then
+if [ "${INJECT_MODE:-copy}" != copy ] || [ -n "${CMDS_FILE:-}" ]; then
   log "diagnostic variant: removed $REMOVED paths, added $ADDED (pins skipped)"
 elif [ -n "${STRIPPED_PATHS_REMOVED:-}" ]; then
   [ "$REMOVED" = "$STRIPPED_PATHS_REMOVED" ] || die "removed $REMOVED paths, expected $STRIPPED_PATHS_REMOVED"
@@ -261,21 +214,12 @@ BASE_FILES=$(wc -l < "$WORK/base.sums")
 STRIPPED_FILES=$(wc -l < "$WORK/stripped.sums")
 log "files: source $BASE_FILES, stripped $STRIPPED_FILES, compared $JOINED, differing $DIFFERING"
 [ "$JOINED" = "$STRIPPED_FILES" ] || die "only $JOINED of $STRIPPED_FILES surviving files were compared"
-if [ "${INJECT_MODE:-copy}" != copy ] || [ -n "${CMDS_FILE:-}" ] || [ "${INSTRUMENT:-off}" = image ]; then
+if [ "${INJECT_MODE:-copy}" != copy ] || [ -n "${CMDS_FILE:-}" ]; then
   :
 elif [ -n "${STRIPPED_FILES_PIN:-}" ]; then
   [ "$STRIPPED_FILES" = "$STRIPPED_FILES_PIN" ] || die "surviving files $STRIPPED_FILES != pinned $STRIPPED_FILES_PIN"
 fi
-# Appending the harness rc to atrace.rc is the one surviving file this build is allowed to
-# change, and only when it is instrumenting. Name it in the log so the exception is visible.
-if [ "${INSTRUMENT:-off}" = image ] && [ "$DIFFERING" != 0 ]; then
-  DIFF_PATHS=$(join -j2 <(LC_ALL=C sort -k2 "$WORK/base.sums") <(LC_ALL=C sort -k2 "$WORK/stripped.sums") | awk '{ if ($2 != $3) print $1 }')
-  OTHERS=$(printf '%s\n' "$DIFF_PATHS" | grep -v '^\./system/etc/init/atrace\.rc$' | grep -c . || true)
-  log "instrument: differing files: $(printf '%s' "$DIFF_PATHS" | tr '\n' ' ')"
-  [ "$OTHERS" = 0 ] || die "$OTHERS surviving files differ from the source beyond the instrumented atrace.rc"
-else
-  [ "$DIFFERING" = 0 ] || die "$DIFFERING surviving files differ from the source"
-fi
+[ "$DIFFERING" = 0 ] || die "$DIFFERING surviving files differ from the source"
 
 rm -rf "$WORK/tree-base" "$WORK/tree-stripped"
 
