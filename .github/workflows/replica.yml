@@ -79,6 +79,7 @@ jobs:
           # what ended replica1 at `adb-base-ready no`.
           INSECURE_ADB: "on"
           STAGE_ADB_TRIES: "40"
+          SLACK_WEBHOOK_URL: ${{ secrets.SLACK_WEBHOOK_URL }}
         run: |
           set +e
           timeout --signal=TERM --kill-after=60 5400 ./scripts/replica-pass.sh > /mnt/romtest/replica.out 2>&1

@@ -59,6 +59,7 @@ qemu-img create -f qcow2 "$OUT/vdb.qcow2" 8G >/dev/null
 patch_vm_cmdline "$OUT/vda.qcow2" "$OUT"
 
 cleanup() {
+  touch "$OUT/live-state/stop-console-stream" 2>/dev/null || true
   # Background helpers (fail-fast, log-reader, console-tap, screen-server, win-capture, adb
   # logcat, cloudflared) inherit this step's stdout. A step does not end until that pipe closes,
   # so one alive helper hangs the job after the pass has already finished its work.
@@ -73,6 +74,11 @@ qemu_start "$OUT"
 # React to the log instead of waiting out a budget: a fatal line ends this pass at once.
 nohup ./fail-fast.sh "$OUT" "$OUT/serial.log" "$$" > "$OUT/fail-fast.log" 2>&1 &
 echo $! > "$OUT/fail-fast.pid"
+# The guest console goes to #logs as events plus a 60s heartbeat, so a lane can be read live
+# instead of after the job ends. Needs SLACK_WEBHOOK_URL in the environment.
+mkdir -p "$OUT/live-state"
+nohup ./console-stream.sh "$OUT" "${GITHUB_RUN_ID:-norun}" "${VARIANT:-lane}" > "$OUT/console-stream.out" 2>&1 &
+echo $! > "$OUT/console-stream.pid"
 # And a reader over the whole stream, not just the error patterns: every line is classified
 # and a digest goes out every minute.
 nohup python3 ./log-reader.py "$OUT" "$VARIANT" "$OUT/serial.log" > "$OUT/log-reader.log" 2>&1 &

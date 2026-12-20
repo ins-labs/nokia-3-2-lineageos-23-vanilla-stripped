@@ -38,6 +38,7 @@ qemu-img create -f qcow2 "$OUT/vdb.qcow2" 8G >/dev/null
 SUPER_GROW_FOR="$GSI_RAW_SIZE" patch_vm_cmdline "$OUT/vda.qcow2" "$OUT"
 
 cleanup() {
+  touch "$OUT/live-state/stop-console-stream" 2>/dev/null || true
   pkill -P $$ 2>/dev/null || true
   for f in "$OUT"/*.pid; do [ -f "$f" ] && kill "$(cat "$f" 2>/dev/null)" 2>/dev/null || true; done
   qemu_stop "$OUT" || true
@@ -48,6 +49,10 @@ log "base boot"
 qemu_start "$OUT"
 nohup ./fail-fast.sh "$OUT" "$OUT/serial.log" "$$" > "$OUT/fail-fast.log" 2>&1 &
 echo $! > "$OUT/fail-fast.pid"
+# The guest console goes to #logs as events plus a 60s heartbeat, so the lane can be read live.
+mkdir -p "$OUT/live-state"
+nohup ./console-stream.sh "$OUT" "${GITHUB_RUN_ID:-norun}" "${VARIANT:-replica}" > "$OUT/console-stream.out" 2>&1 &
+echo $! > "$OUT/console-stream.pid"
 wait_for_boot "$OUT" "${STAGE_BASE_BOOT:-900}" base-vm || die "the base VM never reached boot_completed within ${STAGE_BASE_BOOT:-900}s"
 
 # 5. one bounded adb command is all this route needs from adb, plus the pin and the push
