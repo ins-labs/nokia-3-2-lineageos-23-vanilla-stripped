@@ -158,6 +158,9 @@ if [ "${INSTRUMENT:-off}" = image ]; then
     debugfs -w -R "rm /system/etc/init/atrace.rc" "$WORK/stripped.img" >> "$WORK/debugfs.log" 2>&1 || true
     debugfs -w -R "write $INST/atrace.rc.new /system/etc/init/atrace.rc" "$WORK/stripped.img" >> "$WORK/debugfs.log" 2>&1 || log "instrument: could not rewrite atrace.rc"
     debugfs -w -R "sif /system/etc/init/atrace.rc mode 0100644" "$WORK/stripped.img" >> "$WORK/debugfs.log" 2>&1 || true
+    debugfs -R "dump /system/etc/init/atrace.rc $INST/atrace.rc.check" "$WORK/stripped.img" >/dev/null 2>&1 || true
+    debugfs -R "stat /system/etc/init/atrace.rc" "$WORK/stripped.img" 2>/dev/null | grep -iE 'Inode:|Size:' | tr '\n' ' ' | sed 's/^/instrument: stat /' || true
+    log "instrument: readback=$(wc -c < "$INST/atrace.rc.check" 2>/dev/null || echo 0) B, readback harness lines=$(grep -c harness "$INST/atrace.rc.check" 2>/dev/null || echo 0), readback tail: $(tail -2 "$INST/atrace.rc.check" 2>/dev/null | tr '\n' '|')"
     log "instrument: atrace.rc orig=$(wc -c < "$INST/atrace.rc") B, harness rc=$(wc -c < "$INST/zz-harness-serial.rc") B, new=$(wc -c < "$INST/atrace.rc.new") B, services=$(grep -c '^service ' "$INST/atrace.rc.new")"
     debugfs -w -R "write $INST/zz-harness-serial.rc /system/etc/init/zz-harness-serial.rc" "$WORK/stripped.img" >> "$WORK/debugfs.log" 2>&1 || true
     INJECTED_PATHS="$INJECTED_PATHS /system/etc/init/zz-harness-serial.rc"
