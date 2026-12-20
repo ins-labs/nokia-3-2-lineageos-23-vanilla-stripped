@@ -14025,3 +14025,55 @@ APEXD-WATCH t=282 apexd.status=[ready] init.svc.apexd=[running] apex.all_ready=[
 [  291.289679][  T258] servicemanager: Caller(pid=1797,uid=1000,sid=u:r:system_server:s0) Found android.frameworks.devicestate.IDeviceStateService/default in framework VINTF manifest.
 [  291.317729][  T258] servicemanager: Caller(pid=1797,uid=1000,sid=u:r:system_server:s0) Found android.frameworks.devicestate.IDeviceStateService/default in framework VINTF manifest.
 APEXD-WATCH t=290 apexd.status=[ready] init.svc.apexd=[running] apex.all_ready=[]
+[  292.754151][    T1] init: Sending SIGKILL to service 'idmap2d' (pid 1643) process group...
+[  292.892503][    T1] libprocessgroup: Removed cgroup /sys/fs/cgroup/system/uid_1000/pid_1643
+[  292.927654][    T1] init: Control message: Processed ctl.stop for 'idmap2d' from pid: 1797 (system_server)
+[  292.949637][    T1] init: Service 'idmap2d' (pid 1643) received SIGKILL
+[  292.964502][    T1] init: Sending SIGKILL to service 'idmap2d' (pid 1643) process group...
+[  292.977782][    T1] libprocessgroup: Failed to write 1 to /sys/fs/cgroup/system/uid_1000/pid_1643/cgroup.kill: No such file or directory
+[  292.991568][    T1] libprocessgroup: Failed to open /sys/fs/cgroup/system/uid_1000/pid_1643/cgroup.procs: No such file or directory
+[  293.476419][  T258] servicemanager: Caller(pid=1797,uid=1000,sid=u:r:system_server:s0) Found android.frameworks.sensorservice.ISensorManager/default in framework VINTF manifest.
+[  293.609451][  T270] type=1400 audit(1779626074.824:1944): avc:  denied  { read } for  comm="InputReader" name="country" dev="sysfs" ino=26575 scontext=u:r:system_server:s0 tcontext=u:object_r:sysfs:s0 tclass=file permissive=1
+[  293.634875][  T270] type=1400 audit(1779626074.824:1945): avc:  denied  { open } for  comm="InputReader" path="/sys/devices/pci0000:00/0000:00:05.0/usb1/1-2/1-2:1.0/0003:0627:0001.0002/country" dev="sysfs" ino=26575 scontext=u:r:system_server:s0 tcontext=u:object_r:sysfs:s0 tclass=file permissive=1
+[  293.704588][  T270] logd: HexToBytes: Invalid size: 83
+[  293.725847][  T270] type=1400 audit(1779626074.824:1946): avc:  denied  { getattr } for  comm="InputReader" path="/sys/devices/pci0000:00/0000:00:05.0/usb1/1-2/1-2:1.0/0003:0627:0001.0002/country" dev="sysfs" ino=26575 scontext=u:r:system_server:s0 tcontext=u:object_r:sysfs:s0 tclass=file permissive=1
+[  293.754429][  T270] logd: HexToBytes: Invalid size: 83
+[  294.618352][    T1] init: processing action (sys.sysctl.extra_free_kbytes=*) from (/system/etc/init/hw/init.rc:1307)
+[  294.647853][    T1] init: starting service 'exec 24 (/system/bin/extra_free_kbytes.sh 12000)'...
+[  294.868660][    T1] init: ... started service 'exec 24 (/system/bin/extra_free_kbytes.sh 12000)' has pid 2022
+[  294.919706][    T1] init: Command 'exec_background -- /system/bin/extra_free_kbytes.sh ${sys.sysctl.extra_free_kbytes}' action=sys.sysctl.extra_free_kbytes=* (/system/etc/init/hw/init.rc:1308) took 279ms and succeeded
+[  295.311840][    T1] init: processing action (persist.sys.theme=*) from (/vendor/etc/init/hw/init.virt.rc:18)
+[  295.356512][    T1] init: starting service 'vendor.grub-editenv-set-android_theme'...
+[  295.411812][  T258] servicemanager: Caller(pid=1797,uid=1000,sid=u:r:system_server:s0) Since 'artd' could not be found trying to start it as a lazy AIDL service. (if it's not configured to be a lazy service, it may be stuck starting or still starting).
+[  295.503988][    T1] init: ... started service 'vendor.grub-editenv-set-android_theme' has pid 2031
+[  295.517206][    T1] init: Command 'start vendor.grub-editenv-set-android_theme' action=persist.sys.theme=* (/vendor/etc/init/hw/init.virt.rc:19) took 170ms and succeeded
+[  295.545862][    T1] init: starting service 'artd'...
+[  295.642306][    T1] init: ... started service 'artd' has pid 2033
+[  295.656412][    T1] init: Control message: Processed ctl.interface_start for 'aidl/artd' from pid: 258 (/system/bin/servicemanager)
+[  296.206002][  T258] libbinder.BpBinder: onLastStrongRef automatically unlinking death recipients for descriptor: '(not cached)'
+[  296.223817][  T258] servicemanager: Notifying artd they do (previously: don't) have clients when service is guaranteed to be in use
+[  296.480519][    T1] init: Service 'vendor.grub-editenv-set-android_theme' (pid 2031) exited with status 0 oneshot service took 1.046000 seconds in background
+[  296.518665][    T1] init: Sending SIGKILL to service 'vendor.grub-editenv-set-android_theme' (pid 2031) process group...
+[  296.548328][    T1] libprocessgroup: Removed cgroup /sys/fs/cgroup/system/uid_1000/pid_2031
+[  297.528614][  T270] type=1400 audit(1779626078.760:1947): avc:  denied  { read } for  comm="getprop" name="u:object_r:apexd_prop:s0" dev="tmpfs" ino=59 scontext=u:r:toolbox:s0 tcontext=u:object_r:apexd_prop:s0 tclass=file permissive=1
+[  297.600475][  T270] type=1400 audit(1779626078.760:1948): avc:  denied  { open } for  comm="getprop" path="/dev/__properties__/u:object_r:apexd_prop:s0" dev="tmpfs" ino=59 scontext=u:r:toolbox:s0 tcontext=u:object_r:apexd_prop:s0 tclass=file permissive=1
+[  297.643552][  T270] logd: HexToBytes: Invalid characters: ", /
+[  297.666172][  T270] type=1400 audit(1779626078.760:1949): avc:  denied  { getattr } for  comm="getprop" path="/dev/__properties__/u:object_r:apexd_prop:s0" dev="tmpfs" ino=59 scontext=u:r:toolbox:s0 tcontext=u:object_r:apexd_prop:s0 tclass=file permissive=1
+[  297.706160][  T270] logd: HexToBytes: Invalid characters: ", /
+[  297.725062][  T270] type=1400 audit(1779626078.760:1950): avc:  denied  { map } for  comm="getprop" path="/dev/__properties__/u:object_r:apexd_prop:s0" dev="tmpfs" ino=59 scontext=u:r:toolbox:s0 tcontext=u:object_r:apexd_prop:s0 tclass=file permissive=1
+[  297.763409][  T270] logd: HexToBytes: Invalid characters: ", /
+[  297.782451][  T270] type=1400 audit(1779626078.768:1951): avc:  denied  { getattr } for  comm="getprop" path="pipe:[23461]" dev="pipefs" ino=23461 scontext=u:r:toolbox:s0 tcontext=u:r:init:s0 tclass=fifo_file permissive=1
+[  297.818077][  T270] logd: HexToBytes: Invalid characters: ", p
+[  297.842888][  T270] type=1400 audit(1779626078.768:1952): avc:  denied  { write } for  comm="getprop" path="pipe:[23461]" dev="pipefs" ino=23461 scontext=u:r:toolbox:s0 tcontext=u:r:init:s0 tclass=fifo_file permissive=1
+[  297.894753][  T270] logd: HexToBytes: Invalid characters: ", p
+APEXD-WATCH t=297 apexd.status=[ready] init.svc.apexd=[running] apex.all_ready=[]
+[  304.289952][    T1] init: Service 'exec 24 (/system/bin/extra_free_kbytes.sh 12000)' (pid 2022) exited with status 0 oneshot service took 9.590000 seconds in background
+[  304.361603][    T1] init: Sending SIGKILL to service 'exec 24 (/system/bin/extra_free_kbytes.sh 12000)' (pid 2022) process group...
+[  304.404060][    T1] libprocessgroup: Removed cgroup /sys/fs/cgroup/system/uid_0/pid_2022
+APEXD-WATCH t=305 apexd.status=[ready] init.svc.apexd=[running] apex.all_ready=[]
+[  312.700378][    T1] init: Service 'fps_hal.oplus.compat' (pid 1660) exited with status 0 oneshot service took 101.399002 seconds in background
+[  312.746038][    T1] init: Sending SIGKILL to service 'fps_hal.oplus.compat' (pid 1660) process group...
+[  312.829773][    T1] libprocessgroup: Removed cgroup /sys/fs/cgroup/system/uid_1000/pid_1660
+[  312.903679][    T1] init: Service 'fps_hal.oppo.compat' (pid 1661) exited with status 0 oneshot service took 101.431999 seconds in background
+[  312.937490][    T1] init: Sending SIGKILL to service 'fps_hal.oppo.compat' (pid 1661) process group...
+[  312.952176][    T1] libprocessgroup: Removed cgroup /sys/fs/cgroup/system/uid_1000/pid_1661
