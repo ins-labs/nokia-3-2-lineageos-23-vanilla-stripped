@@ -57,7 +57,14 @@ cp --sparse=always -f "$VMDATA/vda.qcow2" "$OUT/vda.qcow2"
 qemu-img create -f qcow2 "$OUT/vdb.qcow2" 8G >/dev/null
 patch_vm_cmdline "$OUT/vda.qcow2" "$OUT"
 
-cleanup() { qemu_stop "$OUT" || true; }
+cleanup() {
+  # Background helpers (fail-fast, log-reader, console-tap, screen-server, win-capture, adb
+  # logcat, cloudflared) inherit this step's stdout. A step does not end until that pipe closes,
+  # so one alive helper hangs the job after the pass has already finished its work.
+  pkill -P $$ 2>/dev/null || true
+  for f in "$OUT"/*.pid; do [ -f "$f" ] && kill "$(cat "$f" 2>/dev/null)" 2>/dev/null || true; done
+  qemu_stop "$OUT" || true
+}
 trap cleanup EXIT
 
 log "booting the base VM"
