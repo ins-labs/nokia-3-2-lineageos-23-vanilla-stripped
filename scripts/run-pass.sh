@@ -121,6 +121,20 @@ done
 milestone "$OUT" adb-base-ready "$ADB_READY after at most $(( ${STAGE_ADB_TRIES:-18} * 10 ))s of bounded reconnects"
 [ "$ADB_READY" = yes ] || die "adb never answered in the base VM after $(( ${STAGE_ADB_TRIES:-18} * 10 ))s, so fastbootd cannot be asked for; nothing was flashed"
 
+# `fastboot fetch vendor` needs a fetch command this fastbootd does not have, and without the
+# patched vendor fstab the image under test dies at t=64 with `Encryption failed`, which fail-fast
+# correctly treats as fatal. So take vendor from the base VM we already control, before the reboot:
+# dd it out of the mapper and pull it over adb. Same file the fetch would have produced.
+if [ "${FSTAB_MODE:-patch}" = patch ] && [ ! -s "$OUT/vendor.img" ]; then
+  milestone "$OUT" vendor-pull
+  timeout 300 adb -s "$ADB_SERIAL" shell 'dd if=/dev/block/mapper/vendor of=/data/local/tmp/vendor.img bs=1M 2>&1 | tail -1' > "$OUT/vendor-pull.log" 2>&1 || true
+  timeout 300 adb -s "$ADB_SERIAL" pull /data/local/tmp/vendor.img "$OUT/vendor.img" >> "$OUT/vendor-pull.log" 2>&1 || true
+  if [ -s "$OUT/vendor.img" ]; then
+    milestone "$OUT" vendor-pulled "$(stat -c %s "$OUT/vendor.img") bytes over adb from /dev/block/mapper/vendor"
+  else
+    milestone "$OUT" vendor-pull-failed "$(tail -2 "$OUT/vendor-pull.log" 2>/dev/null | tr '\n' ' ' | cut -c1-220)"
+  fi
+fi
 milestone "$OUT" reboot-to-fastbootd "budget ${STAGE_FASTBOOT}s"
 timeout 60 adb -s "$ADB_SERIAL" reboot fastboot || die "adb reboot fastboot failed"
 wait_for_fastboot "$STAGE_FASTBOOT" || die "fastbootd never answered within ${STAGE_FASTBOOT}s after adb reboot fastboot"
@@ -155,8 +169,13 @@ if [ "${FSTAB_MODE:-patch}" = patch ]; then
   # outcome is a milestone, including the exact error, because a silent fetch failure costs
   # a whole cycle.
   if [ ! -s "$OUT/vendor-patched.img" ]; then
-    milestone "$OUT" vendor-fetch
-    if timeout 900 fastboot -s "tcp:$FB_PORT" fetch vendor "$OUT/vendor.img" >"$OUT/vendor-fetch.log" 2>&1 && [ -s "$OUT/vendor.img" ]; then
+    if [ -s "$OUT/vendor.img" ]; then
+      milestone "$OUT" vendor-source "already have vendor from the base boot, $(stat -c %s "$OUT/vendor.img") bytes"
+    else
+      milestone "$OUT" vendor-fetch
+      timeout 900 fastboot -s "tcp:$FB_PORT" fetch vendor "$OUT/vendor.img" >"$OUT/vendor-fetch.log" 2>&1 || true
+    fi
+    if [ -s "$OUT/vendor.img" ]; then
       milestone "$OUT" vendor-fetched "$(stat -c %s "$OUT/vendor.img") bytes"
       vfs=$(dd if="$OUT/vendor.img" bs=1 skip=1080 count=2 2>/dev/null | od -An -tx1 | tr -d ' \n')
       milestone "$OUT" vendor-fs "magic at 0x438: $vfs (53ef = ext4)"
