@@ -2803,3 +2803,88 @@ EFI stub: Exiting boot services...
 [  396.134996][  T233] servicemanager: Caller(pid=564,uid=1000,sid=u:r:surfaceflinger:s0) Found android.hardware.power.IPower/default in device VINTF manifest.
 [  396.496680][  T233] servicemanager: Caller(pid=1786,uid=1000,sid=u:r:system_server:s0) Found android.frameworks.sensorservice.ISensorManager/default in framework VINTF manifest.
 [  396.611760][  T243] type=1400 audit(1797769019.989:84): avc:  denied  { read } for  comm="InputReader" name="country" dev="sysfs" ino=26661 scontext=u:r:system_server:s0 tcontext=u:object_r:sysfs:s0 tclass=file permissive=0
+[  396.986661][    T1] init: processing action (sys.sysctl.extra_free_kbytes=*) from (/system/etc/init/hw/init.rc:1307)
+[  397.013619][    T1] init: starting service 'exec 19 (/system/bin/extra_free_kbytes.sh 12000)'...
+[  397.105179][    T1] init: ... started service 'exec 19 (/system/bin/extra_free_kbytes.sh 12000)' has pid 1913
+[  397.119008][    T1] init: Command 'exec_background -- /system/bin/extra_free_kbytes.sh ${sys.sysctl.extra_free_kbytes}' action=sys.sysctl.extra_free_kbytes=* (/system/etc/init/hw/init.rc:1308) took 117ms and succeeded
+[  397.186295][    T1] init: processing action (persist.sys.theme=*) from (/vendor/etc/init/hw/init.virt.rc:18)
+[  397.209146][    T1] init: starting service 'vendor.grub-editenv-set-android_theme'...
+[  397.275410][    T1] init: ... started service 'vendor.grub-editenv-set-android_theme' has pid 1916
+[  397.288844][    T1] init: Command 'start vendor.grub-editenv-set-android_theme' action=persist.sys.theme=* (/vendor/etc/init/hw/init.virt.rc:19) took 89ms and succeeded
+[  397.372226][  T243] type=1400 audit(1797769020.753:85): avc:  denied  { read } for  comm="binder:245_1" name="/" dev="vda1" ino=1 scontext=u:r:vold:s0 tcontext=u:object_r:efi_file:s0 tclass=dir permissive=0
+[  397.401792][  T243] type=1400 audit(1797769020.785:86): avc:  denied  { read } for  comm="binder:245_1" name="/" dev="vda9" ino=1 scontext=u:r:vold:s0 tcontext=u:object_r:persist_file:s0 tclass=dir permissive=0
+[  397.477516][  T233] servicemanager: Caller(pid=1786,uid=1000,sid=u:r:system_server:s0) Could not find android.hardware.oemlock.IOemLock/default in the VINTF manifest. No alternative instances declared in VINTF.
+[  397.610125][    T1] init: Service 'vendor.grub-editenv-set-android_theme' (pid 1916) exited with status 0 oneshot service took 0.377000 seconds in background
+[  397.623908][    T1] init: Sending SIGKILL to service 'vendor.grub-editenv-set-android_theme' (pid 1916) process group...
+[  397.644502][    T1] libprocessgroup: Removed cgroup /sys/fs/cgroup/system/uid_1000/pid_1916
+[  398.870677][  T233] servicemanager: Caller(pid=1786,uid=1000,sid=u:r:system_server:s0) Could not find android.hardware.wifi.IWifi/default in the VINTF manifest. No alternative instances declared in VINTF.
+[  398.912486][  T233] servicemanager: Caller(pid=1786,uid=1000,sid=u:r:system_server:s0) Found android.hardware.wifi.supplicant.ISupplicant/default in device VINTF manifest.
+[  398.959397][  T233] servicemanager: Caller(pid=1786,uid=1000,sid=u:r:system_server:s0) Found android.hardware.wifi.supplicant.ISupplicant/default in device VINTF manifest.
+[  399.145510][  T233] servicemanager: Notifying apexservice they don't (previously: do) have clients when we now have no record of a client
+[  399.180970][  T493] libbinder.AidlLazyServiceRegistrar: Process has 0 (of 1 available) client(s) in use after notification apexservice has clients: 0
+[  399.200000][  T493] libbinder.AidlLazyServiceRegistrar: Shutdown prevented by forcePersist override flag.
+[  400.053307][    T1] init: Service 'exec 19 (/system/bin/extra_free_kbytes.sh 12000)' (pid 1913) exited with status 0 oneshot service took 3.007000 seconds in background
+[  400.073473][    T1] init: Sending SIGKILL to service 'exec 19 (/system/bin/extra_free_kbytes.sh 12000)' (pid 1913) process group...
+[  400.088203][    T1] libprocessgroup: Removed cgroup /sys/fs/cgroup/system/uid_0/pid_1913
+[  400.152038][  T233] servicemanager: Caller(pid=1786,uid=1000,sid=u:r:system_server:s0) Found android.frameworks.location.altitude.IAltitudeService/default in framework VINTF manifest.
+[  400.579329][  T233] servicemanager: Caller(pid=1786,uid=1000,sid=u:r:system_server:s0) Could not find android.hardware.soundtrigger3.ISoundTriggerHw/default in the VINTF manifest. No alternative instances declared in VINTF.
+[  400.701231][  T233] servicemanager: Caller(pid=1786,uid=1000,sid=u:r:system_server:s0) Could not find android.hardware.thermal.IThermal/default in the VINTF manifest. No alternative instances declared in VINTF.
+[  400.726273][  T233] servicemanager: Caller(pid=1786,uid=1000,sid=u:r:system_server:s0) Could not find android.hardware.usb.gadget.IUsbGadget/default in the VINTF manifest. No alternative instances declared in VINTF.
+[  400.795906][  T233] servicemanager: Caller(pid=1786,uid=1000,sid=u:r:system_server:s0) Could not find android.hardware.usb.IUsb/default in the VINTF manifest. No alternative instances declared in VINTF.
+[  402.034135][  T233] servicemanager: Caller(pid=1786,uid=1000,sid=u:r:system_server:s0) Could not find vendor.lineage.health.IChargingControl/default in the VINTF manifest. No alternative instances declared in VINTF.
+[  402.063807][  T233] servicemanager: Caller(pid=1786,uid=1000,sid=u:r:system_server:s0) Could not find vendor.lineage.health.IFastCharge/default in the VINTF manifest. No alternative instances declared in VINTF.
+[  402.100842][  T233] servicemanager: Caller(pid=1786,uid=1000,sid=u:r:system_server:s0) Could not find android.hardware.authsecret.IAuthSecret/default in the VINTF manifest. No alternative instances declared in VINTF.
+[  402.288268][  T243] type=1400 audit(1797769025.669:87): avc:  denied  { read } for  comm="binder:268_3" name="name" dev="sysfs" ino=26489 scontext=u:r:system_suspend:s0 tcontext=u:object_r:sysfs:s0 tclass=file permissive=0
+[  402.320879][  T243] type=1400 audit(1797769025.681:88): avc:  denied  { read } for  comm="binder:268_3" name="active_count" dev="sysfs" ino=26490 scontext=u:r:system_suspend:s0 tcontext=u:object_r:sysfs:s0 tclass=file permissive=0
+[  402.346711][  T243] type=1400 audit(1797769025.681:89): avc:  denied  { read } for  comm="binder:268_3" name="last_change_ms" dev="sysfs" ino=26497 scontext=u:r:system_suspend:s0 tcontext=u:object_r:sysfs:s0 tclass=file permissive=0
+[  402.372754][  T243] type=1400 audit(1797769025.681:90): avc:  denied  { read } for  comm="binder:268_3" name="max_time_ms" dev="sysfs" ino=26496 scontext=u:r:system_suspend:s0 tcontext=u:object_r:sysfs:s0 tclass=file permissive=0
+[  402.398031][  T243] type=1400 audit(1797769025.681:91): avc:  denied  { read } for  comm="binder:268_3" name="total_time_ms" dev="sysfs" ino=26495 scontext=u:r:system_suspend:s0 tcontext=u:object_r:sysfs:s0 tclass=file permissive=0
+[  402.423302][  T243] type=1400 audit(1797769025.681:92): avc:  denied  { read } for  comm="binder:268_3" name="active_time_ms" dev="sysfs" ino=26494 scontext=u:r:system_suspend:s0 tcontext=u:object_r:sysfs:s0 tclass=file permissive=0
+[  402.449275][  T243] type=1400 audit(1797769025.681:93): avc:  denied  { read } for  comm="binder:268_3" name="event_count" dev="sysfs" ino=26491 scontext=u:r:system_suspend:s0 tcontext=u:object_r:sysfs:s0 tclass=file permissive=0
+[  402.503332][  T243] type=1400 audit(1797769025.681:94): avc:  denied  { read } for  comm="binder:268_3" name="expire_count" dev="sysfs" ino=26493 scontext=u:r:system_suspend:s0 tcontext=u:object_r:sysfs:s0 tclass=file permissive=0
+[  402.530970][  T243] type=1400 audit(1797769025.685:95): avc:  denied  { read } for  comm="binder:268_3" name="prevent_suspend_time_ms" dev="sysfs" ino=26498 scontext=u:r:system_suspend:s0 tcontext=u:object_r:sysfs:s0 tclass=file permissive=0
+[  402.562396][  T243] type=1400 audit(1797769025.685:96): avc:  denied  { read } for  comm="binder:268_3" name="wakeup_count" dev="sysfs" ino=26492 scontext=u:r:system_suspend:s0 tcontext=u:object_r:sysfs:s0 tclass=file permissive=0
+[  402.982367][  T233] servicemanager: Caller(pid=1786,uid=1000,sid=u:r:system_server:s0) Found android.hardware.health.IHealth/default in device VINTF manifest.
+[  403.062825][  T233] servicemanager: Notifying apexservice they do (previously: don't) have clients when service is guaranteed to be in use
+[  403.072676][  T493] libbinder.AidlLazyServiceRegistrar: Process has 1 (of 1 available) client(s) in use after notification apexservice has clients: 1
+[  403.075966][  T491] apexd: getSessions() received by ApexService
+[  403.085442][  T493] libbinder.AidlLazyServiceRegistrar: Shutdown prevented by forcePersist override flag.
+[  403.616066][    T1] init: Sending SIGKILL to service 'idmap2d' (pid 1870) process group...
+[  403.648982][    T1] libprocessgroup: Removed cgroup /sys/fs/cgroup/system/uid_1000/pid_1870
+[  403.668183][    T1] init: Control message: Processed ctl.stop for 'idmap2d' from pid: 1786 (system_server)
+[  403.684849][    T1] init: Service 'idmap2d' (pid 1870) received SIGKILL
+[  403.698750][    T1] init: Sending SIGKILL to service 'idmap2d' (pid 1870) process group...
+[  403.712851][    T1] libprocessgroup: Failed to write 1 to /sys/fs/cgroup/system/uid_1000/pid_1870/cgroup.kill: No such file or directory
+[  403.727592][    T1] libprocessgroup: Failed to open /sys/fs/cgroup/system/uid_1000/pid_1870/cgroup.procs: No such file or directory
+[  404.144355][  T233] servicemanager: Notifying apexservice they don't (previously: do) have clients when we now have no record of a client
+[  404.160836][  T493] libbinder.AidlLazyServiceRegistrar: Process has 0 (of 1 available) client(s) in use after notification apexservice has clients: 0
+[  404.173556][  T493] libbinder.AidlLazyServiceRegistrar: Shutdown prevented by forcePersist override flag.
+[  404.178887][  T233] servicemanager: Caller(pid=1786,uid=1000,sid=u:r:system_server:s0) Could not find android.hardware.thermal.IThermal/default in the VINTF manifest. No alternative instances declared in VINTF.
+[  404.282847][  T233] servicemanager: Caller(pid=1786,uid=1000,sid=u:r:system_server:s0) Could not find vendor.lineage.touch.IHighTouchPollingRate/default in the VINTF manifest. No alternative instances declared in VINTF.
+[  404.304246][  T233] servicemanager: Caller(pid=1786,uid=1000,sid=u:r:system_server:s0) Could not find android.hardware.input.processor.IInputProcessor/default in the VINTF manifest. No alternative instances declared in VINTF.
+[  404.325459][  T233] servicemanager: Caller(pid=1786,uid=1000,sid=u:r:system_server:s0) Could not find vendor.lineage.touch.IGloveMode/default in the VINTF manifest. No alternative instances declared in VINTF.
+[  404.348087][  T233] servicemanager: Caller(pid=1786,uid=1000,sid=u:r:system_server:s0) Could not find vendor.lineage.touch.IStylusMode/default in the VINTF manifest. No alternative instances declared in VINTF.
+[  404.577702][  T233] servicemanager: Caller(pid=1702,uid=1013,sid=u:r:mediaserver:s0) Found android.hardware.media.c2.IComponentStore/software in framework VINTF manifest.
+[  406.160502][  T233] servicemanager: Caller(pid=1786,uid=1000,sid=u:r:system_server:s0) Could not find android.hardware.gnss.IGnss/default in the VINTF manifest. No alternative instances declared in VINTF.
+[  407.971240][  T243] type=1400 audit(1797769031.353:97): avc:  denied  { read } for  comm="android.system." name="name" dev="sysfs" ino=26489 scontext=u:r:system_suspend:s0 tcontext=u:object_r:sysfs:s0 tclass=file permissive=0
+[  408.008812][  T243] type=1400 audit(1797769031.353:98): avc:  denied  { read } for  comm="android.system." name="active_count" dev="sysfs" ino=26490 scontext=u:r:system_suspend:s0 tcontext=u:object_r:sysfs:s0 tclass=file permissive=0
+[  408.034726][  T243] type=1400 audit(1797769031.357:99): avc:  denied  { read } for  comm="android.system." name="last_change_ms" dev="sysfs" ino=26497 scontext=u:r:system_suspend:s0 tcontext=u:object_r:sysfs:s0 tclass=file permissive=0
+[  408.059878][  T243] type=1400 audit(1797769031.357:100): avc:  denied  { read } for  comm="android.system." name="max_time_ms" dev="sysfs" ino=26496 scontext=u:r:system_suspend:s0 tcontext=u:object_r:sysfs:s0 tclass=file permissive=0
+[  408.087237][  T243] type=1400 audit(1797769031.361:101): avc:  denied  { read } for  comm="android.system." name="total_time_ms" dev="sysfs" ino=26495 scontext=u:r:system_suspend:s0 tcontext=u:object_r:sysfs:s0 tclass=file permissive=0
+[  408.117675][  T243] type=1400 audit(1797769031.361:102): avc:  denied  { read } for  comm="android.system." name="active_time_ms" dev="sysfs" ino=26494 scontext=u:r:system_suspend:s0 tcontext=u:object_r:sysfs:s0 tclass=file permissive=0
+[  408.143295][  T243] type=1400 audit(1797769031.361:103): avc:  denied  { read } for  comm="android.system." name="event_count" dev="sysfs" ino=26491 scontext=u:r:system_suspend:s0 tcontext=u:object_r:sysfs:s0 tclass=file permissive=0
+[  408.172256][  T243] type=1400 audit(1797769031.361:104): avc:  denied  { read } for  comm="android.system." name="expire_count" dev="sysfs" ino=26493 scontext=u:r:system_suspend:s0 tcontext=u:object_r:sysfs:s0 tclass=file permissive=0
+[  408.198112][  T243] type=1400 audit(1797769031.365:105): avc:  denied  { read } for  comm="android.system." name="prevent_suspend_time_ms" dev="sysfs" ino=26498 scontext=u:r:system_suspend:s0 tcontext=u:object_r:sysfs:s0 tclass=file permissive=0
+[  408.227073][  T243] type=1400 audit(1797769031.365:106): avc:  denied  { read } for  comm="android.system." name="wakeup_count" dev="sysfs" ino=26492 scontext=u:r:system_suspend:s0 tcontext=u:object_r:sysfs:s0 tclass=file permissive=0
+[  409.202226][  T233] servicemanager: Caller(pid=2109,uid=1068,sid=u:r:secure_element:s0:c44,c260,c512,c768) Could not find android.hardware.secure_element.ISecureElement/eSE1 in the VINTF manifest. No alternative instances declared in VINTF.
+[  409.254191][  T233] servicemanager: Caller(pid=2109,uid=1068,sid=u:r:secure_element:s0:c44,c260,c512,c768) Could not find android.hardware.secure_element.ISecureElement/SIM1 in the VINTF manifest. No alternative instances declared in VINTF.
+[  410.109018][  T233] servicemanager: Caller(pid=2125,uid=1000,sid=u:r:system_app:s0) Found android.hardware.graphics.allocator.IAllocator/default in device VINTF manifest.
+[  410.165825][  T233] servicemanager: Caller(pid=2125,uid=1000,sid=u:r:system_app:s0) Found android.hardware.graphics.allocator.IAllocator/default in device VINTF manifest.
+[  410.205346][  T233] servicemanager: Caller(pid=2125,uid=1000,sid=u:r:system_app:s0) Found mapper/minigbm_upstream in device VINTF manifest.
+[  410.340913][  T233] servicemanager: Caller(pid=1786,uid=1000,sid=u:r:system_server:s0) Found android.hardware.media.c2.IComponentStore/software in framework VINTF manifest.
+[  412.123350][  T233] servicemanager: Caller(pid=1786,uid=1000,sid=u:r:system_server:s0) Could not find android.hardware.input.processor.IInputProcessor/default in the VINTF manifest. No alternative instances declared in VINTF.
+[  413.424834][  T233] servicemanager: Caller(pid=2024,uid=10102,sid=u:r:platform_app:s0:c512,c768) Found android.hardware.graphics.allocator.IAllocator/default in device VINTF manifest.
+[  413.462951][  T233] servicemanager: Caller(pid=2024,uid=10102,sid=u:r:platform_app:s0:c512,c768) Found android.hardware.graphics.allocator.IAllocator/default in device VINTF manifest.
+[  413.504053][  T233] servicemanager: Caller(pid=2024,uid=10102,sid=u:r:platform_app:s0:c512,c768) Found mapper/minigbm_upstream in device VINTF manifest.
+[  414.114446][  T233] servicemanager: Caller(pid=2096,uid=1002,sid=u:r:bluetooth:s0) Found android.hardware.bluetooth.IBluetoothHci/default in device VINTF manifest.
+[  417.162695][ T2185] binder: undelivered transaction 64693, process died.
