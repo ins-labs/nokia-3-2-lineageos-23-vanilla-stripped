@@ -153,7 +153,7 @@ if [ "${FSTAB_MODE:-patch}" = patch ] && [ "$MODE" != probe ]; then
   # or through fastbootd ("Device does not support fetch command"). The one route that works
   # is the base VM itself: it is up and rooted right now, and /vendor is writable after
   # remount, which is the same route the fstab patch above uses.
-  for f in zz-harness-serial.rc harness-evidence.sh harness-dump.sh harness-console.sh apexd-watch.sh harness-phonehome.sh harness-regen.sh; do
+  for f in zz-harness-serial.rc harness-evidence.sh harness-dump.sh harness-console.sh apexd-watch.sh harness-phonehome.sh harness-regen.sh harness-win.sh; do
     # init parses /vendor/etc/init/*.rc, not /vendor/etc itself: the rc goes in the init
     # directory, the two scripts it calls stay one level up.
     case "$f" in *.rc) dest=/vendor/etc/init/ ;; *) dest=/vendor/etc/ ;; esac
@@ -179,6 +179,10 @@ if [ "${FSTAB_MODE:-patch}" = patch ] && [ "$MODE" != probe ]; then
     adb_ shell 'ls /apex | grep -i vndk | tr "\n" " "; echo; getprop ro.vndk.version' 2>&1 | tr -d '\r' > "$OUT/vendor-vndk-apexes.txt" || true
     log "vndk apexes after pin: $(tr '\n' ' ' < "$OUT/vendor-vndk-apexes.txt" | cut -c1-200)"
   fi
+  if [ "${WINCAP:-off}" = on ]; then
+    adb_ shell 'chmod 0755 /vendor/etc/harness-win.sh; echo on > /vendor/etc/harness-win.on' >>"$OUT/harness-push.log" 2>&1 || true
+    milestone "$OUT" harness-win-enabled "guest screencap of Settings over the console"
+  fi
   if [ "${REGEN:-off}" = on ]; then
     adb_ shell 'chmod 0755 /vendor/etc/harness-regen.sh; echo on > /vendor/etc/harness-regen.on' >>"$OUT/harness-push.log" 2>&1 || true
     milestone "$OUT" harness-regen-enabled "run the real linkerconfig once apexd is ready"
@@ -191,7 +195,7 @@ if [ "${FSTAB_MODE:-patch}" = patch ] && [ "$MODE" != probe ]; then
     adb_ shell "echo 'PHONEHOME_TOPIC=$TOPIC' > /vendor/etc/harness-phonehome.env; echo 'PHONEHOME_CMDSRC=$CMDSRC' >> /vendor/etc/harness-phonehome.env; echo 'PHONEHOME_RUN=${GITHUB_RUN_ID:-local}' >> /vendor/etc/harness-phonehome.env; echo on > /vendor/etc/harness-phonehome.on" >>"$OUT/harness-push.log" 2>&1 || true
     milestone "$OUT" phonehome-enabled "topic $TOPIC, cmdsrc $CMDSRC"
   fi
-  adb_ shell 'chmod 0644 /vendor/etc/init/zz-harness-serial.rc 2>/dev/null; chmod 0755 /vendor/etc/harness-evidence.sh /vendor/etc/harness-dump.sh /vendor/etc/harness-console.sh /vendor/etc/apexd-watch.sh /vendor/etc/harness-phonehome.sh /vendor/etc/harness-regen.sh 2>/dev/null; ls -l /vendor/etc/init/zz-harness-serial.rc /vendor/etc/harness-*.sh /vendor/etc/harness-shim.on 2>/dev/null' \
+  adb_ shell 'chmod 0644 /vendor/etc/init/zz-harness-serial.rc 2>/dev/null; chmod 0755 /vendor/etc/harness-evidence.sh /vendor/etc/harness-dump.sh /vendor/etc/harness-console.sh /vendor/etc/apexd-watch.sh /vendor/etc/harness-phonehome.sh /vendor/etc/harness-regen.sh /vendor/etc/harness-win.sh 2>/dev/null; ls -l /vendor/etc/init/zz-harness-serial.rc /vendor/etc/harness-*.sh /vendor/etc/harness-shim.on 2>/dev/null' \
     | tr -d '\r' > "$OUT/harness-injected.txt" 2>/dev/null || true
   milestone "$OUT" harness-injected "$(tr '\n' '|' < "$OUT/harness-injected.txt" | tr -s ' ' | cut -c1-400)"
   sync || true

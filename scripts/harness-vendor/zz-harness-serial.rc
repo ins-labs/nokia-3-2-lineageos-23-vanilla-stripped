@@ -130,3 +130,17 @@ on late-init
 # putting vendor dirs first, breaks the vendor namespace.
 on init
     export LD_LIBRARY_PATH /apex/com.android.os.statsd/lib64
+
+# The win evidence has to be taken by the guest itself, and this image has no adbd, so the only
+# route is inside: screencap writes a PNG of the guest framebuffer and base64 carries it out
+# over this console. Silent unless /vendor/etc/harness-win.on exists.
+service harness-win /system/bin/sh /vendor/etc/harness-win.sh
+    class late_start
+    user root
+    group root system
+    disabled
+    oneshot
+    stdio_to_kmsg
+
+on late-init
+    start harness-win
