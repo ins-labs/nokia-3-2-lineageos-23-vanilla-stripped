@@ -186,3 +186,16 @@ The guest-logcat writer uses the existing `rom-harness-logs` write policy via
 repository secret `ROM_GUEST_LOKI_TOKEN`. Use the Loki stack's numeric tenant
 ID, not the Grafana login or the policy name. Other publishing jobs' secrets
 are unchanged.
+
+### One-off TCG performance profile
+
+Dispatch the exact label `perf-timeout4-display1024` on a control lane with
+fresh/erased userdata and `qmp_proof_tap: off`. The harness verifies the normal
+source first, then flashes a disposable copy with `ro.hw_timeout_multiplier=4`
+in the system build property file. The vendor probe waits for WindowManager,
+then requests 1024x600 logical size and 160 density and logs the effective
+values and whether the guest had already reported boot_completed. The unchanged
+label leaves both experiments off. No input target from the normal 1280x800
+proof should be reused at this logical size. A decrease in watchdog kills is
+not by itself evidence of better stability, since the timeout setting changes
+when Android decides to kill a blocked process.

@@ -29,6 +29,8 @@ observe_stability() {
   done
 }
 observe_stability &
+say "HARNESS-PERF-CONFIG uptime=$(cut -d. -f1 /proc/uptime) hw_timeout=$(getprop ro.hw_timeout_multiplier) boot_hw_timeout=$(getprop ro.boot.hw_timeout_multiplier)"
+
 
 # The crash-buffer record names the process being dumped, while kernel init lines only
 # name the crash_dump64/32 helper. Export only helper PID and target process, not log bodies.

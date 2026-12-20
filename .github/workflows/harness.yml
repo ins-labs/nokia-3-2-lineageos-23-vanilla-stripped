@@ -316,6 +316,8 @@ jobs:
           LOKI_USER: '1833339'
           LOKI_TOKEN: ${{ secrets.ROM_GUEST_LOKI_TOKEN }}
           QMP_PROOF_TAP: ${{ inputs.qmp_proof_tap }}
+          # Exact opt-in label avoids changing default runs and stays within workflow input limits.
+          PERF_PROFILE: ${{ inputs.variant_label == 'perf-timeout4-display1024' && 'timeout4-display1024' || 'off' }}
           VNDK_VERSION: ${{ inputs.vndk }}
           INJECT_MODE: ${{ inputs.inject_mode }}
         run: |

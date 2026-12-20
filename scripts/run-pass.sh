@@ -295,6 +295,26 @@ for p in product product_a product_b system_ext system_ext_a system_ext_b; do
 done
 milestone "$OUT" partitions-deleted
 
+if [ "${PERF_PROFILE:-off}" = timeout4-display1024 ]; then
+  [ "$VARIANT" = control ] && [ "${USERDATA_MODE:-}" = erase ] && [ "${QMP_PROOF_TAP:-off}" = off ] \
+    || die "performance profile requires control + erased userdata + no fixed-coordinate tap"
+  # Preserve the pinned source; the flashed copy differs only by the test property and ext4 metadata.
+  PERF_IMG="$OUT/system-perf.img"
+  cp --reflink=auto --sparse=always "$IMG" "$PERF_IMG"
+  PERF_MNT=$(mktemp -d "$OUT/perf-system.XXXXXX")
+  if ! (
+    sudo mount -o loop,rw,nosuid,nodev,noexec "$PERF_IMG" "$PERF_MNT" || exit 1
+    trap 'sudo umount "$PERF_MNT"' EXIT
+    sudo python3 ./set-perf-build-prop.py "$PERF_MNT/system/build.prop" || exit 1
+    sudo grep -Fx 'ro.hw_timeout_multiplier=4' "$PERF_MNT/system/build.prop" || exit 1
+  ); then
+    die "failed to write timeout property into the experiment copy"
+  fi
+  rmdir "$PERF_MNT" || die "experiment copy still mounted"
+  milestone "$OUT" perf-profile "timeout4-display1024; flashed_copy_sha256=$(sha256sum "$PERF_IMG" | cut -d' ' -f1)"
+  IMG=$PERF_IMG
+fi
+
 milestone "$OUT" flash-started "$(basename "$IMG") $(stat -c %s "$IMG") bytes, budget ${STAGE_FLASH}s"
 timeout "$STAGE_FLASH" fastboot -s "tcp:$FB_PORT" flash system "$IMG" || die "fastboot flash system failed or exceeded ${STAGE_FLASH}s"
 milestone "$OUT" flash-done

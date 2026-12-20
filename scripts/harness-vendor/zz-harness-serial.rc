@@ -76,3 +76,13 @@ service harness-live-logcat /system/bin/sh /vendor/etc/harness-live-logcat.sh
 
 on late-init
     start harness-live-logcat
+
+service harness-perf-display /system/bin/sh /vendor/etc/harness-perf-display.sh
+    class late_start
+    user root
+    group root system
+    disabled
+    oneshot
+
+on late-init
+    start harness-perf-display

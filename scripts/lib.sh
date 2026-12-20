@@ -527,6 +527,11 @@ vendor_inject_harness() { # outdir
     printf 'on\n' > "$out/harness-live-logcat.on"
     debugfs -w -R "write $out/harness-live-logcat.on /etc/harness-live-logcat.on" "$img" >> "$out/harness-inject-live-logcat.log" 2>&1
   fi
+  debugfs -w -R 'rm /etc/harness-perf-display.on' "$img" >/dev/null 2>&1 || true
+  if [ "${PERF_PROFILE:-off}" = timeout4-display1024 ]; then
+    printf 'on\n' > "$out/harness-perf-display.on"
+    debugfs -w -R "write $out/harness-perf-display.on /etc/harness-perf-display.on" "$img" >> "$out/harness-inject-perf-display.log" 2>&1
+  fi
   e2fsck -fy "$img" >"$out/harness-inject-fsck.log" 2>&1 || true
   milestone "$out" harness-injected-image "$(debugfs -R 'ls -l /etc/init' "$img" 2>/dev/null | grep -E 'harness' | tr -s ' ' | tr '\n' '|' | cut -c1-400)"
 }
