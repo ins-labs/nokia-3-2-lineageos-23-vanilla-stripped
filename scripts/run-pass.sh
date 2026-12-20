@@ -104,13 +104,16 @@ wait_for_fastboot "$STAGE_FASTBOOT" || die "fastbootd never answered within ${ST
 milestone "$OUT" fastbootd-up
 # Prove we are in userspace fastbootd and not the bootloader before flashing anything: a silent
 # miss of the control block can otherwise look like a flash failure three steps later.
-FB_DEVICES=$(fastboot -s "tcp:$FB_PORT" devices 2>&1 | head -3 | tr '\n' ' ')
-FB_USERSPACE=$(fastboot -s "tcp:$FB_PORT" getvar is-userspace 2>&1 | grep -i 'is-userspace' | head -1 || true)
-FB_PRODUCT=$(fastboot -s "tcp:$FB_PORT" getvar product 2>&1 | grep -i 'product' | head -1 || true)
+FB_DEVICES=$(timeout 20 fastboot -s "tcp:$FB_PORT" devices 2>&1 | head -3 | tr '\n' ' ')
+FB_USERSPACE=$(timeout 20 fastboot -s "tcp:$FB_PORT" getvar is-userspace 2>&1 | grep -i 'is-userspace' | head -1 || true)
+FB_PRODUCT=$(timeout 20 fastboot -s "tcp:$FB_PORT" getvar product 2>&1 | grep -i 'product' | head -1 || true)
 milestone "$OUT" fastbootd-proof "devices=[$FB_DEVICES] ${FB_USERSPACE:-is-userspace: (no answer)} ${FB_PRODUCT:-product: (no answer)}"
 case "$FB_USERSPACE" in
   *yes*) ;;
-  *) die "fastboot answered but is-userspace is not yes, so this is the bootloader and not fastbootd: ${FB_USERSPACE:-no answer}. Nothing was flashed." ;;
+  *)
+    milestone "$OUT" fastbootd-missing "is-userspace did not answer yes: ${FB_USERSPACE:-no answer}. Nothing was flashed."
+    die "fastbootd-missing: is-userspace did not answer yes (${FB_USERSPACE:-no answer}), so this is not userspace fastbootd. Nothing was flashed and the lane ends here instead of grinding through commands that cannot answer."
+    ;;
 esac
 
 # /data is where every second boot has died, and the cause is the vendor fstab: the VM's ROM

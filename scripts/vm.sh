@@ -281,7 +281,7 @@ FB_SERIAL=""
 fb_detect() {
   local s
   for s in "tcp:$FB_PORT" "$FB_PORT"; do
-    if fastboot -s "$s" getvar product 2>&1 | grep -q 'product:'; then
+    if timeout 20 fastboot -s "$s" getvar product 2>&1 | grep -q 'product:'; then
       FB_SERIAL=$s
       return 0
     fi
@@ -290,7 +290,10 @@ fb_detect() {
 }
 
 fb() {
-  fastboot -s "${FB_SERIAL:-tcp:$FB_PORT}" "$@" 2>&1
+  # Every fastboot call is bounded. A fastboot command against an endpoint that answers the
+  # protocol but never replies to a getvar hung four lanes for half an hour each, and a hung
+  # command is indistinguishable from a slow test until the ceiling fires.
+  timeout "${FB_TIMEOUT:-60}" fastboot -s "${FB_SERIAL:-tcp:$FB_PORT}" "$@" 2>&1
 }
 
 wait_for_fastboot() { # timeout_seconds
