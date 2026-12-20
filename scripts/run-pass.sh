@@ -456,6 +456,12 @@ if ! wait_for_boot "$OUT" "$STAGE_IMAGE_BOOT" image; then
 fi
 kill "$LOGCAT_IMAGE_PID" 2>/dev/null || true
 
+# One snapshot of the console as it stood at the moment the image boot was verified, and the
+# counts that say what is in it. Every run so far has argued about which boot a serial.log line
+# belonged to; this makes the image stage's own console impossible to mistake.
+cp -f "$OUT/serial.log" "$OUT/serial-image-stage.log" 2>/dev/null || true
+milestone "$OUT" serial-image "bytes=$(stat -c %s "$OUT/serial.log" 2>/dev/null || echo 0) boots=$(grep -ac 'Booting Linux' "$OUT/serial.log" 2>/dev/null || echo 0) atrace-parse=$(grep -ac 'Parsing file /system/etc/init/atrace.rc' "$OUT/serial.log" 2>/dev/null || echo 0) harness-lines=$(grep -aic harness "$OUT/serial.log" 2>/dev/null || echo 0) win-lines=$(grep -ac 'HARNESS-WIN' "$OUT/serial.log" 2>/dev/null || echo 0) guest-t=$(grep -aoE '^\[ *[0-9]+\.[0-9]+\]' "$OUT/serial.log" 2>/dev/null | tail -1 | tr -d '[] ' || echo 0)"
+
 # The guest writes its Settings screenshot out over the console as base64; turn that back into
 # a PNG in the run's screens directory so it is uploaded as an artifact, not left inside a log.
 if grep -q '===WINPNG-BEGIN===' "$OUT/serial.log" 2>/dev/null; then
