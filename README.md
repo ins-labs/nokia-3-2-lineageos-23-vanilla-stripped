@@ -181,3 +181,8 @@ local and is not in the Actions artifact. The artifact reports captured/sent
 counts plus Android event-based ANRs and crashes, process starts after prior
 starts, and E/F lines. Unmapped PIDs remain unknown; these are observation counts,
 not unique faults. No developer-options or USB-debugging settings are changed.
+
+The guest-logcat writer uses the existing `rom-harness-logs` write policy via
+repository secret `ROM_GUEST_LOKI_TOKEN`. Use the Loki stack's numeric tenant
+ID, not the Grafana login or the policy name. Other publishing jobs' secrets
+are unchanged.

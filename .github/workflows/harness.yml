@@ -311,9 +311,10 @@ jobs:
           LIVE_CONTROL: ${{ inputs.live_control }}
           QMP_INPUT: ${{ inputs.qmp_input }}
           GUEST_LOGCAT_LOKI: ${{ inputs.guest_logcat_loki }}
-          LOKI_URL: ${{ secrets.LOKI_URL }}
-          LOKI_USER: ${{ secrets.LOKI_USER }}
-          LOKI_TOKEN: ${{ secrets.LOKI_TOKEN }}
+          # This tenant ID comes from the Loki stack details, not the Grafana login name.
+          LOKI_URL: https://logs-prod-012.grafana.net/loki/api/v1/push
+          LOKI_USER: '1833339'
+          LOKI_TOKEN: ${{ secrets.ROM_GUEST_LOKI_TOKEN }}
           QMP_PROOF_TAP: ${{ inputs.qmp_proof_tap }}
           VNDK_VERSION: ${{ inputs.vndk }}
           INJECT_MODE: ${{ inputs.inject_mode }}
