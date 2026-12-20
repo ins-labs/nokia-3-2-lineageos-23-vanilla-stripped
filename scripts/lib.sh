@@ -525,9 +525,21 @@ vendor_inject_harness() { # outdir
 # the only record. Pull it out of serial.log by its markers, and put the lines the question
 # is actually about into the milestones so they survive in the job summary too.
 verify_win_capture() { # outdir
-  local out=$1 line bytes w h hash host hosthash hw hh
+  local out=$1 line bytes w h hash host hosthash hw hh waited=0
   host="$out/hostshare/guest-settings.png"
   line=$(grep -a 'HARNESS-WIN-PNG ' "$out/serial.log" 2>/dev/null | tail -1 || true)
+  # The guest's capture sleeps 30s after `am start`, then screencaps, and retries up to six times,
+  # so at the instant the image reports boot_completed there is nothing to read yet. Wait for it
+  # instead of calling it missing: the console tap is still running, so the line will arrive.
+  if [ -z "$line" ]; then
+    milestone "$out" win-png-wait "no HARNESS-WIN-PNG yet at boot_completed; waiting up to ${WIN_PNG_WAIT:-300}s"
+    while [ "$waited" -lt "${WIN_PNG_WAIT:-300}" ]; do
+      sleep 10; waited=$((waited + 10))
+      line=$(grep -a 'HARNESS-WIN-PNG ' "$out/serial.log" 2>/dev/null | tail -1 || true)
+      [ -n "$line" ] && break
+      case $((waited % 60)) in 0) milestone "$out" win-png-waiting "${waited}s, win-lines=$(grep -ac 'HARNESS-WIN-' "$out/serial.log" 2>/dev/null || echo 0), guest-t=$(tail -c 2000 "$out/serial.log" 2>/dev/null | grep -ao '\[ *[0-9]*\.[0-9]*\]' | tail -1 | tr -d '[] ')" ;; esac
+    done
+  fi
   if [ -z "$line" ]; then
     milestone "$out" win-png-missing "the guest never printed HARNESS-WIN-PNG: the capture service did not run, or screencap wrote nothing"
     return 0
