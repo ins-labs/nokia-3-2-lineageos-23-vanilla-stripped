@@ -27,6 +27,9 @@ ctl getprop ro.build.version.release
 ctl getprop ro.lineage.build.version
 ctl ls /system/system_ext/priv-app/Settings
 ctl /system/bin/am start -a android.settings.DEVICE_INFO_SETTINGS
+# odsign writes to logcat, not to the kernel console, so the host cannot see its done-markers in
+# serial.log. Ask the guest for them and print them here, which puts them where the host reads.
+say "HARNESS-ODSIGN $(/system/bin/logcat -b all -d 2>/dev/null | grep -aE 'odsign\.(key|verification)\.done' | head -4 | tr '\n' '|' | cut -c1-400)"
 say "HARNESS-WIN-BOOTED boot_completed=$(getprop sys.boot_completed) waited=${i}s uptime=$(cut -d. -f1 /proc/uptime)"
 # Do not stake the picture on one moment: this image's system_server can still be settling, and a
 # frame taken too early is the boot animation. Try the page a few times, keep the first frame that
