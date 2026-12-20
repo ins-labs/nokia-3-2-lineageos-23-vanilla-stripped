@@ -250,6 +250,11 @@ patch_vm_cmdline() { # path/to/vda.qcow2 outdir
       # shipped kernel_cmdline_dynamic line, and a later line that appends to it), so leaving
       # that flag out of our replacement is not enough: the guest still got insecure_adb=1 and
       # adbd still died of the dyntransition denial. INSECURE_ADB=off has to remove it.
+      # androidboot.force_normal_boot=1 tells first-stage init to ignore the bootloader
+      # control block and boot the system, which is exactly what made the offline
+      # boot-fastboot block a no-op: every lane came up in Android instead of fastbootd.
+      sudo sed -i 's/ androidboot\.force_normal_boot=1//g; s/ androidboot\.force_normal_boot=0//g' /mnt/esp/boot/grub/grub.cfg || true
+      log "ESP grub.cfg force_normal_boot occurrences left: $(sudo grep -c 'force_normal_boot' /mnt/esp/boot/grub/grub.cfg || true)"
       case "$(printf %s "${INSECURE_ADB:-off}" | tr 'A-Z' 'a-z')" in
       ""|off|false|0|no)
         sudo sed -i 's/ androidboot\.insecure_adb=1//g' /mnt/esp/boot/grub/grub.cfg
