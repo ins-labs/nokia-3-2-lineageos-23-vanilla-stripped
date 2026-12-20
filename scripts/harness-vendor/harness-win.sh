@@ -10,6 +10,7 @@ say() { echo "$*" > $OUT; }
 # come back to fastbootd instead of the system, and this line is the proof either way.
 MISC=/dev/block/by-name/misc
 say "HARNESS-MISC cmd=[$(dd if=$MISC bs=1 count=13 2>/dev/null | tr -c '[:print:]' '.')]"
+say "HARNESS-SCRIPT name=harness-win pid=$$ uid=$(id -u) uptime=$(cut -d. -f1 /proc/uptime)"
 say "HARNESS-WIN-ENTER uptime=$(cut -d. -f1 /proc/uptime) flag=$([ -f /vendor/etc/harness-win.on ] && echo yes || echo no)"
 [ -f /vendor/etc/harness-win.on ] || { say "HARNESS-WIN-OFF"; exit 0; }
 
@@ -36,7 +37,11 @@ while [ "$n" -lt 6 ]; do
   say "HARNESS-WIN-AM attempt=$n $(/system/bin/am start -a android.settings.DEVICE_INFO_SETTINGS 2>&1 | head -2 | tr '\n' ' ')"
   sleep 30
   say "HARNESS-WIN-SCREENCAP attempt=$n uptime=$(cut -d. -f1 /proc/uptime)"
-  /system/bin/screencap -p /data/local/tmp/harness-win.png 2>&1
+  # Write to a temp name, sync, then rename: a reader never sees a half-written PNG, and the
+  # size the guest reports is the size of a complete file.
+  /system/bin/screencap -p /data/local/tmp/harness-win.tmp 2>&1
+  sync
+  mv -f /data/local/tmp/harness-win.tmp /data/local/tmp/harness-win.png 2>/dev/null || cp -f /data/local/tmp/harness-win.tmp /data/local/tmp/harness-win.png
   bytes=$(wc -c < /data/local/tmp/harness-win.png 2>/dev/null || echo 0)
   say "HARNESS-WIN-SIZE attempt=$n bytes=$bytes"
   [ "$bytes" -gt 20000 ] && break
@@ -62,7 +67,8 @@ if mountpoint -q /mnt/host 2>/dev/null; then
 else
   say "HARNESS-WIN-HOSTSHARE absent"
 fi
-say "===WINPNG-BEGIN==="
-base64 -w 76 /data/local/tmp/harness-win.png 2>/dev/null > $OUT
-say "===WINPNG-END==="
+# The console carries a 64-byte stub, not the picture: base64 of a PNG this size drops lines on
+# this console and once produced a truncated file that looked like a result. The 9p share is the
+# only route the pass accepts; the stub is just proof the file existed at this moment.
+say "===WINPNG-STUB $(dd if=/data/local/tmp/harness-win.png bs=1 count=64 2>/dev/null | base64 -w 0 2>/dev/null)==="
 say "HARNESS-WIN-END"

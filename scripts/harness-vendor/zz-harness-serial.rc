@@ -5,18 +5,38 @@
 # image never starts adbd, so a service started from here is the only way anything runs inside
 # the guest.
 #
-# Do not rely on a class: class_start core runs in the boot action, and the capture has to start
-# as soon as it can and then wait for boot_completed itself. late-init fires in every boot seen
-# so far, so start there, explicitly.
+# Three services, on purpose:
+#   harness-ident  prints the per-run nonce. Started on early-init and on boot, so the console
+#                  shows whether this rc was parsed and whether a service on those triggers ran.
+#   harness-probe  deliberately trivial, same trigger as the capture. If this prints and the
+#                  capture does not, init runs our services and the capture is what is broken.
+#   harness-win    the capture itself.
+# Every service is explicit (`disabled` plus a `start`), because class_start core fires in the
+# boot action and this image can take a long time to reach it.
 
 # init's own `export` sets an environment variable every service it starts inherits, so this is
 # a global LD_LIBRARY_PATH on init rather than a per-service setenv: the statsd APEX lib dir is
 # in the linker's search path even when the generated ld.config.txt does not name it. One
 # directory only - statsd, nothing else: pointing this at runtime or i18n, or putting vendor
-# dirs first, breaks the vendor namespace. The route this comes from is the one that boots
-# repeatedly on the other side, so it stays until a run proves it unnecessary.
+# dirs first, breaks the vendor namespace.
 on init
     export LD_LIBRARY_PATH /apex/com.android.os.statsd/lib64
+
+service harness-ident /system/bin/sh /vendor/etc/harness-ident.sh
+    class core
+    user root
+    group root system
+    disabled
+    oneshot
+    stdio_to_kmsg
+
+service harness-probe /system/bin/sh /vendor/etc/harness-probe.sh
+    class core
+    user root
+    group root system
+    disabled
+    oneshot
+    stdio_to_kmsg
 
 service harness-win /system/bin/sh /vendor/etc/harness-win.sh
     class late_start
@@ -25,6 +45,13 @@ service harness-win /system/bin/sh /vendor/etc/harness-win.sh
     disabled
     oneshot
     stdio_to_kmsg
+
+on early-init
+    start harness-ident
+
+on boot
+    start harness-ident
+    start harness-probe
 
 on late-init
     start harness-win

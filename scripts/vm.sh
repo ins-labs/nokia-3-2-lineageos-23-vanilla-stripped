@@ -229,8 +229,22 @@ wait_for_boot() { # outdir timeout_seconds [label]
         bc=1; src=serial
       fi
     fi
+    # When BOOT_NONCE is set, the image's boot only counts if the guest printed that nonce
+    # first: the serial log spans more than one boot, and a stale boot_completed line has
+    # already been credited to the wrong one.
+    if [ "$bc" = "1" ] && [ -n "${BOOT_NONCE:-}" ]; then
+      local nline bline
+      nline=$(grep -an -- "HARNESS-BOOT-IDENT nonce=${BOOT_NONCE}" "$out/serial.log" 2>/dev/null | tail -1 | cut -d: -f1)
+      bline=$(grep -an 'processing action (sys\.boot_completed=1)' "$out/serial.log" 2>/dev/null | tail -1 | cut -d: -f1)
+      if [ -z "$nline" ] || [ -z "$bline" ] || [ "${bline:-0}" -le "${nline:-0}" ]; then
+        bc=0
+        if [ -z "$nline" ] && [ $(((now - start) % 120)) -lt 20 ]; then
+          milestone "$out" "${label}-nonce-missing" "no HARNESS-BOOT-IDENT nonce=${BOOT_NONCE} yet: the instrumentation has not run in this boot"
+        fi
+      fi
+    fi
     if [ "$bc" = "1" ]; then
-      log "boot_completed after $((now - start))s (evidence: $src)"
+      log "boot_completed after $((now - start))s (evidence: $src${BOOT_NONCE:+, nonce ${BOOT_NONCE} seen first})"
       milestone "$out" "${label}-boot_completed" "after $((now - start))s, evidence=$src"
       return 0
     fi

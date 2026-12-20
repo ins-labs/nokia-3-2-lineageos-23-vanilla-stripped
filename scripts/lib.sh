@@ -239,7 +239,7 @@ patch_vm_cmdline() { # path/to/vda.qcow2 outdir
         if [ "$(printf %s "${SELINUX_MODE:-enforcing}" | tr 'A-Z' 'a-z')" = permissive ]; then
           extra="$extra androidboot.selinux=permissive"
         fi
-        sudo sed -i "s|^\([[:space:]]*\)set kernel_cmdline_dynamic=[[:space:]]*$|\1set kernel_cmdline_dynamic=\" androidboot.hw_timeout_multiplier=${HW_TIMEOUT_MULTIPLIER} console=ttyAMA0 androidboot.console=ttyAMA0${extra}\"|" /mnt/esp/boot/grub/grub.cfg
+        sudo sed -i "s|^\([[:space:]]*\)set kernel_cmdline_dynamic=[[:space:]]*$|\1set kernel_cmdline_dynamic=\" androidboot.hw_timeout_multiplier=${HW_TIMEOUT_MULTIPLIER} console=ttyAMA0 androidboot.console=ttyAMA0 loglevel=8${extra}\"|" /mnt/esp/boot/grub/grub.cfg
         if grep -q hw_timeout_multiplier /mnt/esp/boot/grub/grub.cfg; then
           log "patched ESP grub.cfg: androidboot.hw_timeout_multiplier=${HW_TIMEOUT_MULTIPLIER}"
         else
@@ -450,6 +450,15 @@ vendor_inject_harness() { # outdir
   done
   # The rc gates each probe on a switch file next to the scripts, so the switches have to be
   # there too. win is on: the guest screencap of Settings is the evidence of record.
+  # The per-run nonce: the host only accepts sys.boot_completed=1 after the guest has printed
+  # this value, so a boot_completed left over from another boot cannot be credited to this image.
+  if [ -n "${RUN_NONCE:-}" ]; then
+    printf '%s\n' "$RUN_NONCE" > "$out/harness-nonce"
+    debugfs -w -R "rm /etc/harness-nonce" "$img" >/dev/null 2>&1 || true
+    debugfs -w -R "write $out/harness-nonce /etc/harness-nonce" "$img" >/dev/null 2>&1 || true
+    debugfs -w -R "set_inode_field /etc/harness-nonce mode 0100644" "$img" >/dev/null 2>&1 || true
+    milestone "$out" harness-nonce "RUN_NONCE=$RUN_NONCE written to /vendor/etc/harness-nonce"
+  fi
   printf 'on\n' > "$out/harness-win.on"
   debugfs -w -R "rm /etc/harness-win.on" "$img" >/dev/null 2>&1 || true
   debugfs -w -R "write $out/harness-win.on /etc/harness-win.on" "$img" >/dev/null 2>&1 || true

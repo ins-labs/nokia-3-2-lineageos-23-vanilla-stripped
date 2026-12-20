@@ -93,6 +93,11 @@ fi
 # No adb anywhere before the flash. The disk was given a boot-fastboot control block offline
 # (misc-bcb-boot-fastboot), so first-stage init brings the guest up in fastbootd directly:
 # no base Android boot, no adb root, no vendor push over a socket that closes under load.
+# The per-run nonce. It goes into the vendor image we flash, the guest prints it from its own
+# rc, and the boot gate below refuses to accept boot_completed until it has seen this value.
+RUN_NONCE="${GITHUB_RUN_ID:-local}-$(head -c 4 /dev/urandom | od -An -tx1 | tr -d ' \n')"
+export RUN_NONCE
+milestone "$OUT" run-nonce "RUN_NONCE=$RUN_NONCE"
 log "waiting for fastbootd: the disk carries a boot-fastboot control block"
 milestone "$OUT" fastboot-wait "budget ${STAGE_FASTBOOT}s"
 wait_for_fastboot "$STAGE_FASTBOOT" || die "fastbootd never answered within ${STAGE_FASTBOOT}s; the control block in misc did not take (see serial.log)"
@@ -284,6 +289,7 @@ log "waiting for the image under test to boot"
 # call the binary with the serial the harness picked.
 nohup timeout "$((STAGE_IMAGE_BOOT + 120))" adb -s "${ADB_SERIAL:-127.0.0.1:5555}" logcat -b all -v threadtime > "$OUT/logcat-image.txt" 2>&1 &
 LOGCAT_IMAGE_PID=$!
+export BOOT_NONCE="$RUN_NONCE"
 if ! wait_for_boot "$OUT" "$STAGE_IMAGE_BOOT" image; then
   kill "$LOGCAT_IMAGE_PID" 2>/dev/null || true
   timeout 60 adb -s "${ADB_SERIAL:-127.0.0.1:5555}" logcat -b all -d -v threadtime > "$OUT/logcat-image-tail.txt" 2>/dev/null || true
@@ -310,18 +316,18 @@ MISC_LINE=$(grep -a 'HARNESS-MISC ' "$OUT/serial.log" 2>/dev/null | tail -1 || t
 
 verify_win_capture "$OUT"
 
-# The guest writes its Settings screenshot out over the console as base64; turn that back into
-# a PNG in the run's screens directory so it is uploaded as an artifact, not left inside a log.
-if grep -q '===WINPNG-BEGIN===' "$OUT/serial.log" 2>/dev/null; then
-  mkdir -p "$OUT/screens"
-  awk '/===WINPNG-BEGIN===/{f=1;next} /===WINPNG-END===/{f=0} f' "$OUT/serial.log" \
-    | tr -d '\r' | grep -E '^[A-Za-z0-9+/=]+$' > "$OUT/screens/guest-settings.b64" || true
-  if base64 -d "$OUT/screens/guest-settings.b64" > "$OUT/screens/guest-settings.png" 2>/dev/null; then
-    log "guest screenshot: $(wc -c < "$OUT/screens/guest-settings.png") bytes in screens/guest-settings.png"
-    echo "===GUEST-SCREENSHOT $(wc -c < "$OUT/screens/guest-settings.png") bytes screens/guest-settings.png===" >> "$OUT/serial.log"
-  else
-    log "warning: the console WINPNG block did not decode; kept screens/guest-settings.b64"
-  fi
+# What init said about our own services, and why an exec failed when it did. init prints
+# `failed (2)` for ENOENT on the binary and `failed (13)` for EACCES, so the next run names the
+# cause instead of us guessing at it.
+SVC_SIG=$(grep -aE "harness-(win|probe|ident).*(failed \([0-9]+\)|not found|Permission denied)|init: (cannot execve|Skipping)" "$OUT/serial.log" 2>/dev/null | head -5 | tr '\n' '|' | cut -c1-400)
+milestone "$OUT" harness-exec "$( [ -n "$SVC_SIG" ] && printf '%s' "$SVC_SIG" || echo 'no exec failure naming a harness service' )"
+grep -aE 'HARNESS-(SCRIPT|PROBE|BOOT-IDENT|MISC)' "$OUT/serial.log" 2>/dev/null | head -8 > "$OUT/harness-console-markers.txt" || true
+[ -s "$OUT/harness-console-markers.txt" ] && milestone "$OUT" harness-markers "$(tr '\n' '|' < "$OUT/harness-console-markers.txt" | cut -c1-400)"
+
+# The console only carries a 64-byte stub now, so there is nothing to decode: the picture has to
+# arrive over the 9p share, and verify_win_capture is what decides whether it did.
+if grep -qa '===WINPNG-STUB' "$OUT/serial.log" 2>/dev/null; then
+  milestone "$OUT" win-stub "the guest reported a PNG over the console; the file itself must be in hostshare"
 fi
 
 # Live control, started the moment the image answers: a tokenised page that shows the guest's
