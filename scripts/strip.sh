@@ -118,6 +118,8 @@ if [ "$INJECT_MODE" = all ]; then
         debugfs -w -R "sif /system/lib64/$so uid 1000" "$WORK/stripped.img" >/dev/null 2>&1 || true
         debugfs -w -R "sif /system/lib64/$so gid 1000" "$WORK/stripped.img" >/dev/null 2>&1 || true
         ADDED=$((ADDED+1))
+        INJECTED_PATHS="$INJECTED_PATHS /system/lib64/$so"
+        INJECTED_RELS="$INJECTED_RELS ./system/lib64/$so"
         log "injectall: +/system/lib64/$so ($(stat -c %s "$AX/$so") B) from $apx"
       else
         FAILED=$((FAILED+1)); log "injectall: WRITE FAILED /system/lib64/$so from $apx"
