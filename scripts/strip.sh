@@ -131,6 +131,35 @@ if [ "$INJECT_MODE" = all ]; then
   [ "$ADDED" -gt 0 ] || die "injectall added no libraries"
 fi
 
+# --- the harness, inside the image ---------------------------------------------------------
+# Every lane has depended on pushing this instrumentation into /vendor over adb while the base VM
+# was up, and that push is the least reliable part of the whole thing: adb root kills adbd, a TCP
+# serial does not reconnect, and under load the base VM answers "device offline" for minutes. The
+# instrumentation is just files. Put them in /system/etc, which init already parses and which this
+# build already writes to, and the guest runs them on every boot with no adb in the path at all.
+if [ "${INSTRUMENT:-off}" = image ]; then
+  INST="$WORK/instrument"; rm -rf "$INST"; mkdir -p "$INST"
+  sed 's|/vendor/etc/|/system/etc/harness/|g' scripts/harness-vendor/zz-harness-serial.rc > "$INST/zz-harness-serial.rc"
+  debugfs -w -R "mkdir /system/etc/harness" "$WORK/stripped.img" >> "$WORK/debugfs.log" 2>&1 || true
+  for f in harness-evidence.sh harness-dump.sh harness-console.sh apexd-watch.sh harness-phonehome.sh harness-regen.sh harness-shim.sh harness-win.sh; do
+    [ -f "scripts/harness-vendor/$f" ] || continue
+    cp "scripts/harness-vendor/$f" "$INST/$f"
+    debugfs -w -R "write $INST/$f /system/etc/harness/$f" "$WORK/stripped.img" >> "$WORK/debugfs.log" 2>&1 || log "instrument: could not write $f"
+    debugfs -w -R "sif /system/etc/harness/$f mode 0100755" "$WORK/stripped.img" >> "$WORK/debugfs.log" 2>&1 || true
+    INJECTED_PATHS="$INJECTED_PATHS /system/etc/harness/$f"
+    INJECTED_RELS="$INJECTED_RELS ./system/etc/harness/$f"
+  done
+  debugfs -w -R "write $INST/zz-harness-serial.rc /system/etc/init/zz-harness-serial.rc" "$WORK/stripped.img" >> "$WORK/debugfs.log" 2>&1 || log "instrument: could not write the rc"
+  debugfs -w -R "sif /system/etc/init/zz-harness-serial.rc mode 0100644" "$WORK/stripped.img" >> "$WORK/debugfs.log" 2>&1 || true
+  INJECTED_PATHS="$INJECTED_PATHS /system/etc/init/zz-harness-serial.rc"
+  INJECTED_RELS="$INJECTED_RELS ./system/etc/init/zz-harness-serial.rc"
+  printf 'on\n' > "$INST/harness-win.on"
+  debugfs -w -R "write $INST/harness-win.on /system/etc/harness/harness-win.on" "$WORK/stripped.img" >> "$WORK/debugfs.log" 2>&1 || true
+  INJECTED_PATHS="$INJECTED_PATHS /system/etc/harness/harness-win.on"
+  INJECTED_RELS="$INJECTED_RELS ./system/etc/harness/harness-win.on"
+  log "instrument: harness files written into /system/etc/harness"
+fi
+
 log "e2fsck -fy"
 e2fsck -fy "$WORK/stripped.img" > "$WORK/fsck-1.log" 2>&1 || die "e2fsck -fy reported an uncorrected error"
 log "e2fsck -fD -y"
