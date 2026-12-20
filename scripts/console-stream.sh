@@ -16,8 +16,7 @@ CHANNEL=${SLACK_CHANNEL:-C0CUALK9KGA}
 WAKE_KEY=${WAKE_KEY:-}
 WAKE_URL=${WAKE_URL:-https://ins-wake-sender.ins-sherbeeny.workers.dev/wake}
 # POST /log takes the line's text, posts it to #logs, returns the ts and permalink, and fires the
-# wake in the same call. Only qualifying events go there: every accepted call wakes main, so a
-# heartbeat must never use it.
+# wake in the same call. Every emitted line goes there when the endpoint is configured.
 LOG_URL=${WAKE_LOG_URL:-https://ins-wake-sender.ins-sherbeeny.workers.dev/log}
 WAKE_DISABLE=${WAKE_DISABLE:-0}
 if [ -z "$HOOK" ] && [ -z "$TOKEN" ]; then
@@ -54,7 +53,7 @@ try:
     d = json.load(open(sys.argv[1]))
 except Exception:
     d = {}
-if d.get("ok") and d.get("ts"):
+if d.get("ok") is True and isinstance(d.get("ts"), str) and d["ts"]:
     print("ok " + d["ts"] + " " + d.get("permalink", ""))
 else:
     print("fail " + str(d.get("error", "no_body")))
@@ -62,11 +61,11 @@ V
 )
   printf '%s log HTTP %s %s\n' "$(date -u +%H:%M:%S)" "$code" "$verdict" >> "$LOG"
   echo "console-stream: log HTTP $code $verdict"
-  case "$verdict" in ok*) return 0 ;; esac
+  case "$code:$verdict" in 2*:ok\ *) return 0 ;; esac
   case "$verdict" in
     *bad_text*)
       text=$(printf '%s' "$text" | cut -c1-1200)
-      printf '%s' "$text" | python3 -c 'import json,sys; print(json.dumps({"text": sys.stdin.read()}))' > "$STATE/l2.json" || return 1
+      printf '%s' "$text" | python3 -c 'import json,sys; print(json.dumps({"text": sys.stdin.read()}))' > "$STATE/l2.json" || return 2
       code=$(curl -sS -m 15 -o "$STATE/l.resp" -w '%{http_code}' -X POST "$LOG_URL" \
         -H 'content-type: application/json' -H "x-wake-key: $WAKE_KEY" \
         --data-binary "@$STATE/l2.json" 2>/dev/null || echo 000)
@@ -76,34 +75,27 @@ try:
     d = json.load(open(sys.argv[1]))
 except Exception:
     d = {}
-print("ok" if d.get("ok") and d.get("ts") else "fail " + str(d.get("error", "no_body")))
+print("ok" if d.get("ok") is True and isinstance(d.get("ts"), str) and d["ts"] else "fail " + str(d.get("error", "no_body")))
 V
 )
       printf '%s log-shortened HTTP %s %s\n' "$(date -u +%H:%M:%S)" "$code" "$verdict" >> "$LOG"
-      case "$verdict" in ok*) return 0 ;; *) return 1 ;; esac
+      case "$code:$verdict" in 2*:ok) return 0 ;; *) return 2 ;; esac
       ;;
   esac
   return 1
 }
 
-# Classify the emitted event, not incidental words in heartbeat samples or retry diagnostics.
+# Every emitted line goes to /log, including heartbeat and capture retries.
+# The webhook is the fallback for rejection or transport failure, except for bad_text.
 error_re='(^|[^[:alnum:]_])(FAIL(ED|URE)?|ERROR)([^[:alnum:]_]|$)'
-should_wake() {
-  case "$1" in
-    'heartbeat | '*|'guest | HARNESS-WIN-ENTER'*|'guest | HARNESS-WIN-AM '*|\
-    'guest | HARNESS-WIN-SCREENCAP '*|'guest | HARNESS-WIN-SIZE '*) return 1 ;;
-    'boot_completed | '*|'flash-done | '*|'first image console line | '*|'stream closed | '*|\
-    'guest | HARNESS-WIN-BOOTED '*|'guest | HARNESS-WIN-PNG '*|'guest | HARNESS-WIN-HOSTSHARE '*|\
-    'guest | HARNESS-WIN-END'|'FAIL | '*|'ERROR | '*) return 0 ;;
-  esac
-  [[ $1 =~ $error_re ]]
-}
-
 post() { # text
-  local text="run $RUN | $1" want_wake=no
-  if should_wake "$1"; then want_wake=wake; fi
-  if [ "$want_wake" = wake ] && [ -n "$WAKE_KEY" ] && [ -n "$LOG_URL" ] && [ "$WAKE_DISABLE" != 1 ]; then
-    if log_post "$text"; then sleep 1; return 0; fi
+  local text="run $RUN | $1" rc
+  if [ -n "$WAKE_KEY" ] && [ -n "$LOG_URL" ] && [ "$WAKE_DISABLE" != 1 ]; then
+    log_post "$text"
+    rc=$?
+    case "$rc" in
+      0|2) sleep 1; return "$rc" ;;
+    esac
     echo "console-stream: /log refused, falling back to the webhook once"
   fi
   webhook_post "$text"
