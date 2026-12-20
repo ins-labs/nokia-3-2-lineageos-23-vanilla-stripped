@@ -284,6 +284,7 @@ jobs:
           df -h "$ROM_WORK"
 
       - name: Run the pass
+        id: harness-pass
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           ROM_WORK: /mnt/romtest
@@ -310,19 +311,68 @@ jobs:
         run: |
           set -euo pipefail
           if [ "${{ matrix.variant }}" = control ]; then IMG=/mnt/romtest/base.img; else IMG=/mnt/romtest/stripped.img; fi
-          # A hard ceiling on the pass: a booted image with no adbd has nothing left to do, and a
-          # pass that hangs there must not swallow the job or the artifacts.
-          # The pass's stdout goes to a file, not the step's pipe. Every helper it starts in the
-          # background (live log, console probe, win capture, log reader, fail-fast) inherits that
-          # file, so none of them can hold the step open after the ceiling fires. That is what
-          # stalled final14, final15, final16 and final17: the script had long exited, and the job
-          # sat in_progress with its artifacts never uploaded.
-          set +e
-          # The ceiling covers the stage budgets, not an arbitrary 25 minutes: base 900 + fastboot
-          # 600 + wipe 300 + flash 1200 + image boot 900, plus 300 of slack. At 1500s the pass was
-          # killed while it was still waiting for fastbootd, before the flash, in final14 to final19.
-          timeout --signal=TERM --kill-after=60 4200 ./scripts/run-pass.sh "${{ matrix.variant }}" "$IMG" "${{ inputs.stage == 'probe' && 'probe' || 'full' }}" > "/mnt/romtest/pass-${{ matrix.variant }}.out" 2>&1
-          rc=$?
+          OUT="/mnt/romtest/out-${{ matrix.variant }}"
+          PASS_LOG="/mnt/romtest/pass-${{ matrix.variant }}.out"
+          PASS_RC="/mnt/romtest/pass-${{ matrix.variant }}.rc"
+          rm -f "$PASS_RC"
+          args=("${{ matrix.variant }}" "$IMG" "${{ inputs.stage == 'probe' && 'probe' || 'full' }}")
+          # The existing pass ceiling covers boot, flash, capture and cleanup.
+          if [ "$QMP_PROOF_TAP" = off ]; then
+            rc=0
+            timeout --signal=TERM --kill-after=60 4200 ./scripts/run-pass.sh "${args[@]}" > "$PASS_LOG" 2>&1 || rc=$?
+            printf '%s\n' "$rc" > "$PASS_RC"
+          else
+            # Only the isolated QMP proof needs another host step while the same VM is alive.
+            # The supervisor writes the real verdict even if the VM fails before any frame.
+            export QMP_WAIT_FOR_PREUPLOAD=1
+            nohup bash -c '
+              result=$1; shift
+              rc=0
+              timeout --signal=TERM --kill-after=60 4200 ./scripts/run-pass.sh "$@" || rc=$?
+              printf "%s\n" "$rc" > "$result.tmp"
+              mv "$result.tmp" "$result"
+            ' _ "$PASS_RC" "${args[@]}" </dev/null > "$PASS_LOG" 2>&1 &
+            printf '%s\n' "$!" > "$PASS_RC.pid"
+            while [ ! -s "$PASS_RC" ] && [ ! -e "$OUT/qmp-evidence/before-ready" ]; do
+              if ! kill -0 "$(cat "$PASS_RC.pid")" 2>/dev/null; then
+                [ -s "$PASS_RC" ] || printf '1\n' > "$PASS_RC"
+                break
+              fi
+              sleep 2
+            done
+            if [ -e "$OUT/qmp-evidence/before-ready" ]; then
+              echo 'preframe=true' >> "$GITHUB_OUTPUT"
+            fi
+          fi
+
+      - name: Upload QMP pre-tap frame
+        id: qmp-before
+        if: steps.harness-pass.outputs.preframe == 'true'
+        uses: actions/upload-artifact@v4
+        with:
+          name: qmp-before-${{ matrix.variant }}-${{ github.run_id }}
+          path: /mnt/romtest/out-${{ matrix.variant }}/qmp-evidence/01-before-*.png
+          if-no-files-found: error
+          retention-days: 7
+
+      - name: Finish pass and report verdict
+        if: always() && steps.harness-pass.outcome != 'skipped'
+        env:
+          PREFRAME: ${{ steps.harness-pass.outputs.preframe }}
+          PREUPLOAD: ${{ steps.qmp-before.outcome }}
+          PREUPLOAD_ID: ${{ steps.qmp-before.outputs.artifact-id }}
+        run: |
+          OUT="/mnt/romtest/out-${{ matrix.variant }}"
+          PASS_RC="/mnt/romtest/pass-${{ matrix.variant }}.rc"
+          if [ "$PREFRAME" = true ]; then
+            if [ "$PREUPLOAD" = success ] && [ -n "$PREUPLOAD_ID" ]; then
+              touch "$OUT/qmp-evidence/before-uploaded"
+            else
+              touch "$OUT/qmp-evidence/before-upload-failed"
+            fi
+          fi
+          while [ ! -s "$PASS_RC" ] && [ -s "$PASS_RC.pid" ] && kill -0 "$(cat "$PASS_RC.pid")" 2>/dev/null; do sleep 2; done
+          rc=$(cat "$PASS_RC" 2>/dev/null || echo 1)
           echo "pass finished with rc=$rc"
           tail -300 "/mnt/romtest/pass-${{ matrix.variant }}.out" || true
           pkill -9 -f 'live-log.sh' || true
@@ -357,6 +407,15 @@ jobs:
             grep -h 'HARNESS-LIVELOG-FAILED' /mnt/romtest/live-log.out | tail -3 >> "$GITHUB_STEP_SUMMARY"
           fi
 
+      - name: Summarize flashed-image stability
+        if: always()
+        env:
+          VARIANT: ${{ matrix.variant }}
+        run: |
+          out="/mnt/romtest/out-$VARIANT"
+          mkdir -p "$out"
+          python3 scripts/stability-summary.py "$out" | tee "$out/stability-summary.txt" | tee -a "$GITHUB_STEP_SUMMARY"
+
       - name: Summarize QMP frame sequence
         if: always() && inputs.qmp_proof_tap != 'off'
         env:
@@ -371,7 +430,9 @@ jobs:
         if: always() && inputs.qmp_proof_tap != 'off'
         with:
           name: qmp-frames-${{ matrix.variant }}-${{ github.run_id }}
-          path: /mnt/romtest/out-${{ matrix.variant }}/qmp-evidence/
+          path: |
+            /mnt/romtest/out-${{ matrix.variant }}/qmp-evidence/*.png
+            /mnt/romtest/out-${{ matrix.variant }}/qmp-evidence/index.txt
           if-no-files-found: warn
           retention-days: 7
 
@@ -404,6 +465,8 @@ jobs:
             /mnt/romtest/out-${{ matrix.variant }}/live-fail.log
             /mnt/romtest/out-${{ matrix.variant }}/live-push.log
             /mnt/romtest/out-${{ matrix.variant }}/milestones.txt
+            /mnt/romtest/out-${{ matrix.variant }}/stability-summary.txt
+            /mnt/romtest/out-${{ matrix.variant }}/image-serial-offset.txt
             /mnt/romtest/out-${{ matrix.variant }}/image-boot-verdict.txt
             /mnt/romtest/out-${{ matrix.variant }}/vendor_boot.orig.img
             /mnt/romtest/out-${{ matrix.variant }}/vendor_boot.patched.img

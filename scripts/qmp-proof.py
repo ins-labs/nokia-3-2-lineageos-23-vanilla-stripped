@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Collect frames around one fixed-coordinate QMP input probe on the disposable guest."""
 import datetime as dt
+import os
 import re
 import subprocess
 import sys
@@ -61,6 +62,15 @@ def main(out, coords):
         before, name = shot("01-before")
         match = header_similarity(before)
         say(f"01 {name}: Settings About device header match={match:.3f}; no input yet")
+        if os.environ.get("QMP_WAIT_FOR_PREUPLOAD") == "1":
+            (evidence / "before-ready").touch()
+            deadline = time.monotonic() + 180
+            while not (evidence / "before-uploaded").exists():
+                if (evidence / "before-upload-failed").exists() or time.monotonic() >= deadline:
+                    say("02 no input: pre-tap frame upload did not complete")
+                    return 1
+                time.sleep(1)
+            say("01 pre-tap frame upload confirmed before input")
         w, h = before.size
         # Always preserve the visual sequence around the requested coordinate. A header
         # mismatch changes the interpretation, not whether a coordinate probe is sent.

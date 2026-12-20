@@ -13,6 +13,31 @@ say "HARNESS-SCRIPT name=harness-win pid=$$ uid=$(id -u) uptime=$(cut -d. -f1 /p
 say "HARNESS-WIN-ENTER uptime=$(cut -d. -f1 /proc/uptime) flag=$([ -f /vendor/etc/harness-win.on ] && echo yes || echo no)"
 [ -f /vendor/etc/harness-win.on ] || { say "HARNESS-WIN-OFF"; exit 0; }
 
+# Read-only samples spanning the flashed boot; only emit when the observed PID changes.
+observe_stability() {
+  prev=unset
+  ticks=0
+  while [ "$ticks" -lt 180 ]; do
+    pid=$(pidof -s system_server 2>/dev/null)
+    case "$pid" in ''|*[!0-9]*) pid=none ;; esac
+    if [ "$pid" != "$prev" ]; then
+      say "HARNESS-STABILITY system_server=$pid uptime=$(cut -d. -f1 /proc/uptime)"
+      prev=$pid
+    fi
+    ticks=$((ticks + 1))
+    sleep 8
+  done
+}
+observe_stability &
+
+# The crash-buffer record names the process being dumped, while kernel init lines only
+# name the crash_dump64/32 helper. Export only helper PID and target process, not log bodies.
+report_crash_targets() {
+  timeout 6 /system/bin/logcat -b crash -d -v brief -s DEBUG:F 2>/dev/null |
+    sed -nE 's/^F\/DEBUG[[:space:]]*\([[:space:]]*([0-9]+)[[:space:]]*\):.*>>>[[:space:]]*([[:alnum:]_.:+@/-]+)[[:space:]]*<<<.*/HARNESS-CRASH helper=\1 process=\2/p' |
+    sort -u | tail -80 > "$OUT"
+}
+
 i=0
 while [ "$i" -lt 1200 ]; do
   [ "$(getprop sys.boot_completed)" = "1" ] && break
@@ -100,6 +125,7 @@ done
 if [ "$captured" != yes ]; then
   say "HARNESS-WIN-FAIL settings-not-resumed-or-capture-failed attempts=$n"
   say "HARNESS-WIN-END"
+  report_crash_targets
   monitor_adb
   exit 1
 fi
@@ -128,4 +154,5 @@ fi
 say "===WINPNG-STUB $(dd if=/data/local/tmp/harness-win.png bs=1 count=64 2>/dev/null | base64 -w 0 2>/dev/null)==="
 say "HARNESS-WIN-END"
 adb_diag post-capture
+report_crash_targets
 monitor_adb

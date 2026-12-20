@@ -307,6 +307,7 @@ else
     || die "could not clear the boot-fastboot control block in misc: $(tail -2 "$OUT/misc-erase.log" | tr '\n' ' ')"
 fi
 milestone "$OUT" misc-cleared
+stat -c %s "$OUT/serial.log" > "$OUT/image-serial-offset.txt"
 fb reboot || die "fastboot reboot failed"
 milestone "$OUT" rebooted-into-image
 
