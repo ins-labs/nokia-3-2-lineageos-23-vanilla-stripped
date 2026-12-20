@@ -439,7 +439,7 @@ extract_serial_evidence() { # outdir
   n=$(wc -l < "$ev" 2>/dev/null || echo 0)
   milestone "$out" serial-evidence "${n} line(s) in serial-evidence.txt"
   if [ "${n:-0}" -eq 0 ]; then
-    milestone "$out" serial-evidence-empty "the guest wrote no evidence block: harness-evidence.sh did not run (see harness-injected and the vendor flash)"
+    milestone "$out" serial-evidence-empty "the guest wrote no capture markers: harness-win.sh did not run (see harness-injected-image and the vendor flash)"
     return 0
   fi
   grep -aiE 'odsign' "$ev" 2>/dev/null \

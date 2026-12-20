@@ -149,7 +149,7 @@ if [ "${INSTRUMENT:-off}" = image ]; then
   INST="$WORK/instrument"; rm -rf "$INST"; mkdir -p "$INST"
   sed 's|/vendor/etc/|/system/etc/harness/|g' "$REPO_DIR/scripts/harness-vendor/zz-harness-serial.rc" > "$INST/zz-harness-serial.rc"
   debugfs -w -R "mkdir /system/etc/harness" "$WORK/stripped.img" >> "$WORK/debugfs.log" 2>&1 || true
-  for f in harness-evidence.sh harness-dump.sh harness-console.sh apexd-watch.sh harness-phonehome.sh harness-regen.sh harness-shim.sh harness-win.sh; do
+  for f in harness-win.sh; do
     [ -f "$REPO_DIR/scripts/harness-vendor/$f" ] || continue
     cp "$REPO_DIR/scripts/harness-vendor/$f" "$INST/$f"
     debugfs -w -R "write $INST/$f /system/etc/harness/$f" "$WORK/stripped.img" >> "$WORK/debugfs.log" 2>&1 || log "instrument: could not write $f"

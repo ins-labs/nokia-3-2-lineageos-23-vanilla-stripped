@@ -93,7 +93,7 @@ qemu_start() { # outdir
     -daemonize
   log "qemu started, pid $(cat "$out/qemu.pid" 2>/dev/null || echo '?')"
   # The second virtio console is where the guest's root shell listens (harness-vendor/
-  # harness-console.sh). QEMU only writes a socket chardev's logfile while a client is
+  # optional root shell, off by default). QEMU only writes a socket chardev's logfile while a client is
   # attached, so keep one attached for the whole pass and pump typed lines into it.
   nohup python3 "$(dirname "${BASH_SOURCE[0]}")/console-tap.py" "$out" >> "$out/console-tap.log" 2>&1 &
   echo $! > "$out/console-tap.pid"
@@ -107,7 +107,7 @@ console_send() { # outdir line
 }
 
 # Type into the guest's root shell on hvc1. This is the interactive channel; the evidence
-# dump that matters is written by the guest itself to ttyAMA0 (harness-evidence.sh), so a
+# dump that matters is written by the guest itself to ttyAMA0 (harness-win.sh), so a
 # silent or dead shell here does not cost the pass its evidence.
 console_probe() { # outdir
   local out=$1 delay=${CONSOLE_PROBE_DELAY:-120}

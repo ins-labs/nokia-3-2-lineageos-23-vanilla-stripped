@@ -200,7 +200,7 @@ if [ "${FSTAB_MODE:-patch}" = patch ] && [ "$MODE" != probe ]; then
     fi
     sleep 6
   done
-  for f in zz-harness-serial.rc harness-evidence.sh harness-dump.sh harness-console.sh apexd-watch.sh harness-phonehome.sh harness-regen.sh harness-win.sh; do
+  for f in zz-harness-serial.rc harness-win.sh; do
     # init parses /vendor/etc/init/*.rc, not /vendor/etc itself: the rc goes in the init
     # directory, the two scripts it calls stay one level up.
     case "$f" in *.rc) dest=/vendor/etc/init/ ;; *) dest=/vendor/etc/ ;; esac
@@ -216,11 +216,6 @@ if [ "${FSTAB_MODE:-patch}" = patch ] && [ "$MODE" != probe ]; then
       milestone "$OUT" harness-push-failed "$f: $(tail -2 "$OUT/harness-push.log" 2>/dev/null | tr '\n' ' ' | cut -c1-200)"
     fi
   done
-  if [ "${SHIM:-off}" = on ]; then
-    adb_ push ./harness-vendor/harness-shim.sh /vendor/etc/ >>"$OUT/harness-push.log" 2>&1 || log "warning: could not push harness-shim.sh"
-    adb_ shell 'chmod 0755 /vendor/etc/harness-shim.sh; echo on > /vendor/etc/harness-shim.on' >>"$OUT/harness-push.log" 2>&1 || true
-    milestone "$OUT" harness-shim-enabled "bind-mount test of the statsd APEX lib"
-  fi
   # The image ships VNDK v28-v34 but asks linkerconfig for v36, and the generator dies on the
   # missing APEX before it writes any namespace, which is why the image's config is 91KB with
   # no APEX namespaces while the base VM's is 252KB with all of them. Pin the vendor VNDK to a
@@ -236,19 +231,7 @@ if [ "${FSTAB_MODE:-patch}" = patch ] && [ "$MODE" != probe ]; then
     adb_ shell 'chmod 0755 /vendor/etc/harness-win.sh; echo on > /vendor/etc/harness-win.on' >>"$OUT/harness-push.log" 2>&1 || true
     milestone "$OUT" harness-win-enabled "guest screencap of Settings over the console"
   fi
-  if [ "${REGEN:-off}" = on ]; then
-    adb_ shell 'chmod 0755 /vendor/etc/harness-regen.sh; echo on > /vendor/etc/harness-regen.on' >>"$OUT/harness-push.log" 2>&1 || true
-    milestone "$OUT" harness-regen-enabled "run the real linkerconfig once apexd is ready"
-  fi
-  if [ "${PHONEHOME:-off}" = on ]; then
-    # The topic is per run, so two lanes never read each other's channel, and it carries no
-    # credential: a public relay topic name is the only thing a leaked image would reveal.
-    TOPIC="ins-harness-${GITHUB_RUN_ID:-local}"
-    CMDSRC="${PHONEHOME_CMDSRC:-https://raw.githubusercontent.com/ins-sherbeeny/rom-harness-control/main/cmd.txt}"
-    adb_ shell "echo 'PHONEHOME_TOPIC=$TOPIC' > /vendor/etc/harness-phonehome.env; echo 'PHONEHOME_CMDSRC=$CMDSRC' >> /vendor/etc/harness-phonehome.env; echo 'PHONEHOME_RUN=${GITHUB_RUN_ID:-local}' >> /vendor/etc/harness-phonehome.env; echo on > /vendor/etc/harness-phonehome.on" >>"$OUT/harness-push.log" 2>&1 || true
-    milestone "$OUT" phonehome-enabled "topic $TOPIC, cmdsrc $CMDSRC"
-  fi
-  adb_ shell 'chmod 0644 /vendor/etc/init/zz-harness-serial.rc 2>/dev/null; chmod 0755 /vendor/etc/harness-evidence.sh /vendor/etc/harness-dump.sh /vendor/etc/harness-console.sh /vendor/etc/apexd-watch.sh /vendor/etc/harness-phonehome.sh /vendor/etc/harness-regen.sh /vendor/etc/harness-win.sh 2>/dev/null; ls -l /vendor/etc/init/zz-harness-serial.rc /vendor/etc/harness-*.sh /vendor/etc/harness-shim.on 2>/dev/null' \
+  adb_ shell 'chmod 0644 /vendor/etc/init/zz-harness-serial.rc 2>/dev/null; chmod 0755 /vendor/etc/harness-win.sh 2>/dev/null; ls -l /vendor/etc/init/zz-harness-serial.rc /vendor/etc/harness-win.sh 2>/dev/null' \
     | tr -d '\r' > "$OUT/harness-injected.txt" 2>/dev/null || true
   milestone "$OUT" harness-injected "$(tr '\n' '|' < "$OUT/harness-injected.txt" | tr -s ' ' | cut -c1-400)"
   # Bounded: this runs on a runner that has just written a 2.7 GB image and is holding two
@@ -455,7 +438,7 @@ milestone "$OUT" rebooted-into-image
 
 # The guest's root shell on hvc1 comes from the vendor side, so it exists whether or not
 # zygote ever starts. Type into it in the background; it is a bonus channel, and the
-# evidence that matters is dumped by the guest itself to ttyAMA0 (harness-evidence.sh).
+# evidence that matters is written by the guest itself to ttyAMA0 (harness-win.sh).
 nohup bash -c 'source ./pins.env; source ./lib.sh; source ./vm.sh; console_probe "$1"' _ "$OUT" \
   > "$OUT/console-probe.log" 2>&1 &
 echo $! > "$OUT/console-probe.pid"

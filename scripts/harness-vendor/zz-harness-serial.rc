@@ -1,139 +1,14 @@
 # Harness instrumentation, added to the VM's vendor image at flash time.
-# The image under test is untouched; this only gives the harness a way to read the guest
-# when adb is not there and the boot never leaves post-fs-data.
+# The image under test is untouched. init parses /vendor/etc/init/*.rc in this VM - the console
+# has printed "Parsing file /vendor/etc/init/zz-harness-serial.rc" followed by
+# "processing action (late-init) from (/vendor/etc/init/zz-harness-serial.rc:28)" - and this
+# image never starts adbd, so a service started from here is the only way anything runs inside
+# the guest.
 #
-# Do not rely on a class. In this boot `class_start core` runs in the boot action -
-#   init: Command 'class_start core' action=boot (/system/etc/init/hw/init.rc:1286) ... took 842ms
-# at guest t=72.9s - and boot never fires, because post-fs-data is stuck on odsign. The first
-# two runs proved the file is parsed (init: Parsing file /vendor/etc/init/zz-harness-serial.rc)
-# and still started nothing. Start both explicitly, from actions that do fire: late-init and
-# post-fs, both before post-fs-data. `start` on an already-running service is a no-op, so the
-# second trigger costs nothing.
+# Do not rely on a class: class_start core runs in the boot action, and the capture has to start
+# as soon as it can and then wait for boot_completed itself. late-init fires in every boot seen
+# so far, so start there, explicitly.
 
-service harness-evidence /system/bin/sh /vendor/etc/harness-evidence.sh
-    class core
-    user root
-    group root log system
-    oneshot
-
-service harness-console /system/bin/sh /vendor/etc/harness-console.sh
-    class core
-    user root
-    group root log system
-
-# harness-evidence is NOT started from late-init/post-fs on purpose. A service inherits the
-# mount namespace of the moment init forks it, so a dump started at t~12 sees /apex as it was
-# before apexd mounted anything - which is what the first rounds of dumps were reading.
-# apexd sets apexd.status=activated when mainline activation is done; start there.
-on late-init
-    start harness-evidence
-
-on late-init
-    start harness-evidence
-    start harness-console
-
-on post-fs
-    start harness-console
-
-# odsign's own stderr, with init running it in its own domain and stdio on the kernel log -
-# no shell wrapper, no /data write, no logd socket. The real binary in this image is
-# /system/bin/odsign (the ART APEX path does not exist here), and a shell-run copy only ever
-# says "inaccessible or not found" because of the mount namespace.
-service odsign-probe /system/bin/odsign
-    user root
-    group root system
-    oneshot
-    disabled
-    stdio_to_kmsg
-
-on post-fs-data
-    start odsign-probe
-
-# The same binary again with the linker's own search log on stderr, which stdio_to_kmsg puts
-# on the kernel console. LD_DEBUG is what names the paths the linker tried.
-service odsign-probe-debug /system/bin/odsign
-    user root
-    group root system
-    oneshot
-    disabled
-    stdio_to_kmsg
-    setenv LD_DEBUG libs
-
-on post-fs-data
-    start odsign-probe-debug
-
-# Reachability test, not an image patch: if libstatspull.so is present in the statsd APEX but
-# unreachable from a /system/bin binary, bind-mounting it where the system namespace looks
-# makes odsign link - and tells us whether the linker failure is the only fault in front of
-# zygote. It does nothing unless /vendor/etc/harness-shim.on exists, so only the lane that
-# asks for it is affected, and the image under test is never modified.
-# nsenter into init's mount namespace: a service forked by init sees only the bootstrap APEX
-# mounts (35), while init itself sees all 130, which is why four shim lanes found no APEX library
-# and changed nothing. The evidence dump has always done this; the shim now does too.
-service harness-shim /system/bin/nsenter -t 1 -m -- /system/bin/sh /vendor/etc/harness-shim.sh
-    class core
-    user root
-    group root system
-    oneshot
-    # Its output has to reach the console: a shim that fails silently is indistinguishable
-    # from a shim that worked, which cost us a whole lane earlier tonight.
-    stdio_to_kmsg
-
-on post-fs
-    start harness-shim
-
-# Samples apexd.status every 5s: three 60s-spaced reads cannot distinguish "never set" from
-# "set and replaced", and the zygote triggers hang off apexd.status=ready.
-service harness-apexd-watch /system/bin/sh /vendor/etc/apexd-watch.sh
-    class late_start
-    user root
-    group root system
-    disabled
-    oneshot
-    stdio_to_kmsg
-
-on late-init
-    start harness-apexd-watch
-
-# Calls home when the guest is up, then polls for commands: a live channel from inside the image
-# instead of a script that fires at a fixed time. Silent unless /vendor/etc/harness-phonehome.on
-# exists, so it only runs in the lanes that ask for it.
-service harness-phonehome /system/bin/sh /vendor/etc/harness-phonehome.sh
-    class late_start
-    user root
-    group root system
-    disabled
-    oneshot
-    stdio_to_kmsg
-
-on late-init
-    start harness-phonehome
-
-# Runs the real linkerconfig once apexd is ready, in init's mount namespace: the image's
-# generated config names only the bootstrap APEXes because the last generation happened before
-# apexd finished mounting. Silent unless /vendor/etc/harness-regen.on exists.
-service harness-regen /system/bin/nsenter -t 1 -m -- /system/bin/sh /vendor/etc/harness-regen.sh
-    class late_start
-    user root
-    group root system
-    disabled
-    oneshot
-    stdio_to_kmsg
-
-on late-init
-    start harness-regen
-
-# init's own `export` sets an environment variable every service it starts inherits, so this is
-# a global LD_LIBRARY_PATH on init rather than a per-service setenv: the statsd APEX lib dir is
-# in the linker's search path for odsign and for zygote's children even when the generated
-# ld.config.txt does not name it. One directory only - pointing this at runtime or i18n, or
-# putting vendor dirs first, breaks the vendor namespace.
-on init
-    export LD_LIBRARY_PATH /apex/com.android.os.statsd/lib64
-
-# The win evidence has to be taken by the guest itself, and this image has no adbd, so the only
-# route is inside: screencap writes a PNG of the guest framebuffer and base64 carries it out
-# over this console. Silent unless /vendor/etc/harness-win.on exists.
 service harness-win /system/bin/sh /vendor/etc/harness-win.sh
     class late_start
     user root
