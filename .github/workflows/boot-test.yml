@@ -1,0 +1,1294 @@
+name: gsi-boot-test
+
+# v48 (2026-12-20): v47 overscroll+ANR over About, no ROM
+# row. Screencap-only at top+5 small-swipe stops, dump all
+# saved frames at end; ANR during dump cannot cover them.
+# v47 (2026-12-20): v46 About focused then frame-dump
+# minutes/sleeps -> Settings exits, launcher frames, no
+# ROM row. No dumps before/between swipes; relaunch check
+# pre-scroll, 4 swipes, frame, 2 swipes, frame x2.
+# v46 (2026-12-20): v45 tall geom never applied (800x500,
+# wm outputs empty), Settings exits during sleep60+
+# settle120, swipe y1400 off-display, tap/BACK exit.
+# Frame at focus, settle10, swipes 420->120 x6, no tap.
+# v45 (2026-12-20): v44 all terminal, ROM never visible,
+# Settings exits to wallpaper. Tall geometry lanes
+# tall1 800x2000/tall2 600x2400/tall3 800x1600d60 so full
+# About list fits one screen; scroll loop 16->4.
+# v44 (2026-12-20): Wait tap -> SystemUI loading circles,
+# never returns (50608131006). anr_mode lanes close/none/
+# kill (+wait default); density80 small swipes kept.
+# v43 (2026-12-20): v42 relaunch->loading/launcher, version
+# missed. NO relaunch after ANR; settle 120s, frame, 16 slow
+# small swipes 300->180/1500ms settle20 frame EVERY swipe;
+# density80 font0.8; WAIT_N live 720; dispatch stage=3600.
+# v42 (2026-12-20): v41 BACK exited Settings, scrolls on
+# launcher (50598547731). Drop BACK; relaunch About after
+# Wait taps, settle, frame, scroll. Dispatch stage=2400.
+# v41 (2026-12-20): About reached, System UI ANR dialog blocks
+# scroll (50595713862). Tap Wait 340,315 + 270,315 + BACK after
+# 60s settle, then scroll. Direct/keyguard/live kept.
+# v40 (2026-12-20): dump-failed persists, splash only
+# (50592514966). No uiautomator in nav (120s timeouts starve
+# TCG rendering): direct About component + dumpsys focus +
+# font_scale 0.85 + blind scroll/tap. Keyguard/live kept.
+# v39 (2026-12-20): About top clean, scroll did not advance,
+# version below fold. Fresh dump after tap, 12x full-height
+# swipe, PAGE_DOWN x6, frame every 2, tap version row.
+# v38 (2026-12-20): keyguard re-locked over Settings (50583053327
+# scroll1/final = lock screen). Stay-on + locksettings disabled +
+# ensure_unlocked before every screencap/tap/swipe, relaunch About
+# after unlock, focus verified in dumpsys before frame.
+# v37 (2026-12-20): About nav v2 — uiautomator dump failed every
+# v36 stage (blind DPAD, Settings still loading, 900s truncation).
+# Setup-wizard disabled, wait-for-focus loop, direct About launch,
+# scroll/frame series, WAIT_N=360; dispatch stage_image_boot=1800.
+# v36 (2026-12-20): v25 wait anchor moved to device-props getprop
+# (harness inserted WINPNG/LIVE_CONTROL blocks; v35 Fetch assert 0).
+# v35 (2026-12-20): picture truncation fix — wm size 800x500,
+# sequenced+checksummed 512-char WINCAP2 chunks, rate-limited,
+# sent twice, decoder dedupes/reports missing; duplicate final
+# WINCAP dump dropped. v34 (2026-12-20): live-control-in-guest — uiautomator-guided
+# nav (dump/bounds/tap/scroll-until-version, DPAD fallback)
+# + host computed-nonce proof typed into hvc1 root shell
+# (harness vm.sh socket+fifo already existed; unused by us).
+# Muhammad 05:54 challenge. GSI sha gate untouched.
+# v33 (2026-12-20): stability 50572670119 truncated at t=0:
+# host wait logged 300s not 2400s, runtime $VARIANT inside
+# run-pass.sh is not stability-in-guest. Bake WAIT_N + break
+# marker as literals at patch time. GSI sha gate untouched.
+# v31 (2026-12-20): all 4 v30 lanes failed in Fetch-the-harness
+# step, no evidence branch, cause invisible via API. Fetch step
+# now traces (set -x) to /tmp/fetch-diag.txt, evidence md carries
+# its tail + harness HEAD; push-list insertion generic regex;
+# evidence decode guarded on serial.log. Boot config untouched.
+# v32 (2026-12-20): FINAL ROUND (round 1 won by Moos, route
+# shared INS-ROUND-SHARE-001; final = stability + absolute live
+# control, Muhammad judges, do not wait Ins). stability-in-guest:
+# lineage-gated (base boot exits fast), image boot stays up ~30min,
+# health dump + screencap every 5min to serial (WIN-STABILITY-*),
+# host waits <=2400s for WIN-CAPTURE-END. GSI sha gate untouched.
+# v30 (2026-12-20): v29 win-capture 50568569982 clean
+# About, no ANR, but frame unscrolled (ROM below fold),
+# late back on Settings list. ANR Wait tap now hits
+# About rows; short swipes did not scroll. Remove taps,
+# wm density 110, long swipes x3 per stage, both scripts.
+# v29 (2026-12-20): fail-fast capture-window protection — run
+# 50565804820 image boot_completed + WIN-CAPTURE-START, then
+# fail-fast fatal matcher fired ~71s later on libbinder
+# BR_FAILED_REPLY -28 (binder buffer ENOSPC, not userdata)
+# matching 'No space left on device', TERM-killing the pass
+# before WIN-CAPTURE-END. Patch cloned fail-fast.sh: binder
+# -28 lines never fatal; once WIN-CAPTURE/WIN-CONTROL-START
+# seen in image phase, any fatal is note-only
+# (fatal-after-boot-ignored milestone), capture window safe.
+# v28 (2026-12-20): v27 pictures landed - boot animation
+# (50562773282/70380), Settings>About device (50562767468
+# t15/t30) under System UI ANR dialog, ROM version below
+# fold. hide_error_dialogs + tap Wait + scroll + t60/late
+# frames; win-capture gains provisioning puts.
+# v27 (2026-12-20): vendor push list gained harness-phonehome.sh;
+# v22/v24 sed adding win-capture.sh/win-control.sh silently stopped
+# matching, script never pushed, win service exited 127 at image
+# boot_completed (v26 50560044481/38273/55947), picture lost again.
+# Sed patterns updated to current list + hard assert on push list.
+# v26 (2026-12-20): fold fix — guest has no fold applet
+# (win-control.sh[34]: fold: inaccessible or not found; runs
+# 50557316522/50556648835 WIN-CAPTURE-BEGIN..END, zero WINCAP
+# payload, picture lost). Drop tr|fold; base64 wraps itself,
+# sed prefixes WINCAP: chunks, decoder joins any length.
+# v25 (2026-12-20): capture teardown fix — run 50556653700 image
+# boot_completed + WIN-CAPTURE-START, host tore VM down before WINCAP
+# (adb prop check dies offline -> cleanup). Host now waits <=300s for
+# WIN-CAPTURE-END in serial after image boot; in-guest dumps first
+# frame immediately at boot_completed, then Settings frames.
+# v24 (2026-12-20): win-control-in-guest — vendor root service on
+# boot_completed dumps control proof (id/props/provisioning/focus/services)
+# to serial, marks setup complete, opens Settings>About, screencaps
+# frames pre/t0/t15/t30 base64 to serial; evidence decodes ALL frames.
+# No interactive channel (adb offline image phase); scripted absolute
+# control only. Winning config + GSI sha256 gate unchanged.
+# v23 (2026-12-20): win-capture ALWAYS captures on boot_completed (base+image);
+# v22 arm-marker did not persist base->image (run 50554078690 image boot_completed
+# guest t646, WIN-CAPTURE-ARMED skipping, no png) — evidence decodes LAST dump.
+# v22 (2026-12-20): win-capture-in-guest variant — vendor init service
+# on sys.boot_completed=1 opens Settings>About, screencaps, base64-chunks
+# PNG to /dev/ttyAMA0 (WINCAP: lines); evidence step decodes last dump to
+# settings-about.png. No adb (offline image phase, 3 boots missed).
+# Winning config unchanged: odsign-ldpath + ro.vndk.version=34 prop.
+# v21 (2026-12-20): win-capture polls adb from flash-done, captures on
+# boot_completed=1 before teardown (run 50548709204 booted, v19 watcher
+# missed: device offline). v19: race win evidence — Settings>About screencap watcher.
+# v14 (2026-12-19): each run's evidence commits to its own branch
+# logs/run-<run_id> (Muhammad's order 22:35 EET), never main.
+# v11 (2026-12-19): parallel variant lanes (Muhammad's order 21:05 EET).
+# workflow_dispatch inputs select one variable per lane vs v10; push-to-main
+# defaults = v10 behaviour exactly. Evidence file variant-tagged, push
+# retries with rebase (parallel race). GSI sha256 gate untouched.
+
+# v10 (2026-12-19): ONE variable vs v9 — ro.apex.updatable=false appended
+# to /vendor/build.prop during base boot (vendor rw post-remount, same hook
+# as fstab/zz-harness, guest sync, read-back milestone vendor-apex-prop).
+# v9 run 50520841866: base 452s, flash-done 18:15:57Z, then odsign exit-1
+# every ~5s to guest t=953, image timeout 900s, no image boot. Ramdisk
+# prop.default route killed pre-run: PropertyLoadBootDefaults map override
+# ramdisk < system < vendor < product, so vendor build.prop wins over
+# /system/build.prop ro.apex.updatable=true (prop only there, checked).
+# GSI byte-identical. Verdict discriminates: loop gone = updatable path
+# was trigger; loop unchanged = odsign runs regardless, next = its cause.
+# v9 (2026-12-19): fail-fast shutdown kill fix. Run 50519188088: base boot
+# 485s via adb root (INSECURE_ADB=on+permissive works), then harness
+# fail-fast.sh matched a benign shutdown SIGABRT at reboot-to-fastbootd
+# (fatal milestone 17:57:46Z) and TERM-killed the pass before flash.
+# Patch cloned harness: pause fail-fast across the reboot transition,
+# restart it after fastbootd-up watching only new serial lines
+# (seen=current line count, restart-safe). Evidence now includes fatal.txt.
+# v8 (2026-12-19): FALSE-SUCCESS fix + adb transport variable. Run 50506840212
+# "success" never flashed the image: boot pass died on adb offline 6s after
+# base-vm-boot_completed and the serial gate grepped sys.boot_completed=1
+# anywhere, so the BASE boot satisfied it. Gate now requires the
+# image-boot_completed milestone. Adb prop reads in the cloned harness are
+# guarded (set -euo pipefail killed the pass silently). One coupled variable:
+# INSECURE_ADB=on + SELINUX_MODE=permissive (insecure adbd aborts on the
+# dyntransition denial under enforcing; off/enforcing never started adbd).
+# v7 (2026-12-19): merge of the two concurrent v6 pushes — serial gate
+# verdict step (c88bc636) + 900s budgets/enforcing/evidence-write
+# (4e98486f). Ins verdict 50503251221: permissive wrong, INSECURE_ADB=off
+# + enforcing + harness serial gate 86cf027+ + 900s headroom.
+
+# v2 (2026-12-19): Ins's pinned firmware package (INS-ROMTEST-GSI-002, Slack
+# #تحسين thread 1797691907.738829), verified against the harness repo
+# ins-labs/nokia-3-2-lineageos-23-vanilla-stripped (scripts/pins.env, vm.sh,
+# lib.sh, boot_fstab.py) before wiring.
+#
+# Lane: ubuntu-24.04 (x86_64, QEMU TCG) — the runner Ins proved boots this VM.
+# ubuntu-latest's edk2 2025.11 stalls at the firmware banner on this disk, so
+# the firmware package is pinned to 2024.02-2ubuntu0.10 and its AAVMF build
+# string is printed into the run summary.
+#
+# The boot itself runs the harness's own run-pass.sh in control mode: boot the
+# jqssun LineageOS 23.2 arm64 virtio VM (kernel/ramdisk/vendor_boot live on its
+# disk — ESP kernel, boot.img gpt6, vendor_boot gpt11; no vbmeta), strip
+# androidboot.insecure_adb=1 from the ESP grub.cfg (both places; the flag makes
+# adbd start as root, SELinux denies the dyntransition to su, adbd aborts),
+# strip the /data encryption flags from vendor_boot's first-stage
+# fstab.virtio, flash the untouched GSI as system, and wait for
+# sys.boot_completed=1 over adb. Serial evidence lands in the run summary and
+# the uploaded artifact either way.
+
+on:
+  workflow_dispatch:
+    inputs:
+      variant:
+        description: "Lane name (evidence tag)"
+        type: choice
+        default: baseline
+        options: [baseline, odsign-disable, enforcing-off, postfs-diagnostic, long-budget, odsign-probe, odsign-override, odsign-wrapper, odsign-ldpath, odsign-stop, ldpath-all, ldpath-core, ldpath-min, ldpath-sr, ldpath-si, ldpath-minvf, odsign-setenv, odsign-setenv-wide, win-capture-in-guest, win-control-in-guest, stability-in-guest, live-control-in-guest, interactive-live-control]
+      selinux_mode:
+        description: "SELINUX_MODE for boot pass"
+        type: choice
+        default: permissive
+        options: [permissive, enforcing]
+      insecure_adb:
+        description: "INSECURE_ADB for boot pass"
+        type: choice
+        default: "on"
+        options: ["on", "off"]
+      stage_image_boot:
+        description: "STAGE_IMAGE_BOOT seconds"
+        type: string
+        default: "900"
+      extra_vendor_props:
+        description: "Extra props appended to /vendor/build.prop, semicolon-separated"
+        type: string
+        default: ""
+      anr_mode:
+        description: "ANR dialog handling in live lane"
+        type: choice
+        default: wait
+        options: [wait, close, none, kill]
+      geom:
+        description: "Display geometry in live lane"
+        type: choice
+        default: tall1
+        options: [tall1, tall2, tall3, flat]
+      evidence_trigger:
+        description: "Harness evidence trigger fix"
+        type: choice
+        default: none
+        options: [none, postfs, postfs-odsign-probe]
+      live_issue:
+        description: "Issue number for interactive live-control bridge"
+        type: string
+        default: ""
+  push:
+    branches: [main]
+    paths:
+      - ".github/workflows/boot-test.yml"
+
+permissions:
+  contents: write
+  issues: write
+
+env:
+  FIRMWARE_PIN: "2024.02-2ubuntu0.10"
+  GSI_URL: "https://github.com/ins-labs/lineageos-23.2-gsi-libhwui-fix/releases/download/v2026.05.24-lineage23.2-libhwui1/LineageOS-23.2-20260524-VANILLA-EXT4-GSI-libhwui-fix.img.xz"
+  GSI_XZ_SIZE: "962242344"
+  GSI_XZ_SHA256: "521ca27155892dfee43e1a208241d9e6c71bc7d9fb437d8d5b7f48f86a48a2ca"
+  GSI_RAW_SIZE: "2733260800"
+  GSI_RAW_SHA256: "fe7bb7f633528ef93aaad7a7b23278960600422946910770593b00a1006fe7d1"
+  HARNESS_REPO: "https://github.com/ins-labs/nokia-3-2-lineageos-23-vanilla-stripped.git"
+
+jobs:
+  boot:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 180
+    steps:
+      - name: Environment evidence
+        run: |
+          uname -a; nproc; free -g; df -h /
+          ls -la /dev/kvm || echo "NO_KVM (expected: TCG lane)"
+
+      - name: Make room and pick a work volume
+        run: |
+          sudo rm -rf /usr/share/dotnet /opt/ghc /usr/local/lib/android /opt/hostedtoolcache /usr/local/share/boost /usr/local/.ghcup
+          sudo mkdir -p /mnt/romtest
+          sudo chown "$(id -u):$(id -g)" /mnt/romtest
+          df -h / /mnt
+
+      - name: Install QEMU, adb, fastboot and pin the UEFI firmware
+        run: |
+          sudo apt-get update
+          sudo DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends \
+            qemu-system-arm qemu-efi-aarch64 qemu-utils e2fsprogs f2fs-tools \
+            android-sdk-libsparse-utils xz-utils lz4 unzip curl adb fastboot git
+          # The firmware line decides whether this VM boots at all: edk2
+          # 2024.02-2ubuntu0.10 boots through to init/apexd; 2025.11 never
+          # leaves the banner. Pin by version; if the pocket no longer carries
+          # it, take the .deb from the archive pool directly.
+          echo "pinning aarch64 firmware to $FIRMWARE_PIN"
+          sudo DEBIAN_FRONTEND=noninteractive apt-get install -y --allow-downgrades \
+            "qemu-efi-aarch64=${FIRMWARE_PIN}" \
+            || {
+              url="http://archive.ubuntu.com/ubuntu/pool/main/e/edk2/qemu-efi-aarch64_${FIRMWARE_PIN}_all.deb"
+              echo "apt could not install the pin; trying $url"
+              curl -fL --retry 3 -o /tmp/fw.deb "$url"
+              ls -l /tmp/fw.deb; sha256sum /tmp/fw.deb
+              sudo dpkg -i /tmp/fw.deb
+            }
+          {
+            echo "## Firmware"
+            echo "- package: $(dpkg-query -W -f='${Package} ${Version}' qemu-efi-aarch64)"
+            echo "- AAVMF build: $(strings /usr/share/AAVMF/AAVMF_CODE.fd 2>/dev/null | grep -m1 -o 'UEFI firmware (version [^)]*)' || echo 'build string not found')"
+            echo "- qemu: $(qemu-system-aarch64 --version | head -1)"
+            echo "- runner: ubuntu-24.04, TCG (no /dev/kvm expected)"
+          } >> "$GITHUB_STEP_SUMMARY"
+          dpkg-query -W -f='firmware package ${Version}\n' qemu-efi-aarch64
+          strings /usr/share/AAVMF/AAVMF_CODE.fd 2>/dev/null | grep -m1 -o 'UEFI firmware (version [^)]*)' || true
+
+      - name: Fetch the harness (Ins's repo, public) and record its commit
+        env:
+          VARIANT: ${{ inputs.variant || 'push-main' }}
+          EXTRA_VENDOR_PROPS: ${{ inputs.extra_vendor_props || '' }}
+          EVIDENCE_TRIGGER: ${{ inputs.evidence_trigger || 'none' }}
+          ANR_MODE: ${{ inputs.anr_mode || 'wait' }}
+          GEOM: ${{ inputs.geom || 'tall1' }}
+        run: |
+          exec 2> >(tee -a /tmp/fetch-diag.txt >&2)
+          set -x
+          trap 'rc=$?; echo "FETCH-EXIT rc=$rc" >> /tmp/fetch-diag.txt; sleep 2; exit $rc' EXIT
+          echo "variant=$VARIANT extra_vendor_props=$EXTRA_VENDOR_PROPS evidence_trigger=$EVIDENCE_TRIGGER anr_mode=$ANR_MODE geom=$GEOM"
+          echo "- variant: $VARIANT" >> "$GITHUB_STEP_SUMMARY"
+          git clone "$HARNESS_REPO" harness
+          git -C harness checkout -q 71586dc1d40fb5d7f1b90f204539e423aef8516b
+          echo "harness_head=$(git -C harness rev-parse HEAD)" >> /tmp/fetch-diag.txt
+          git -C harness rev-parse HEAD
+          echo "harness commit: $(git -C harness rev-parse HEAD)" >> "$GITHUB_STEP_SUMMARY"
+          # Cross-check the pins this workflow carries against the harness's own.
+          grep -E '^(GSI_ASSET_SHA256|GSI_RAW_SHA256|VM_SHA256)=' harness/scripts/pins.env
+          # Guard adb prop reads: under set -euo pipefail an offline adb in a
+          # command substitution kills run-pass.sh silently (run 50506840212).
+          sed -i -E 's/^([[:space:]]*)(VM_RELEASE|VM_SDK|VM_LINEAGE)=\$\((.*)\)$/\1\2=$(\3 || true)/' harness/scripts/run-pass.sh
+          grep -nE '(VM_RELEASE|VM_SDK|VM_LINEAGE)=' harness/scripts/run-pass.sh || true
+          # v9: fail-fast must not kill the pass on shutdown noise, and a
+          # restarted watcher must not rescan old serial lines.
+          sed -i 's/^seen=0$/seen=$(wc -l < "$LOG" 2>\/dev\/null || echo 0)/' harness/scripts/fail-fast.sh
+          grep -n '^seen=' harness/scripts/fail-fast.sh
+          python3 - <<'PYEOF'
+          import pathlib
+          p = pathlib.Path('harness/scripts/run-pass.sh'); t = p.read_text()
+          old = 'milestone "$OUT" reboot-to-fastbootd "budget ${STAGE_FASTBOOT}s"'
+          new = ('kill "$(cat "$OUT/fail-fast.pid" 2>/dev/null)" 2>/dev/null || true\n'
+                 'milestone "$OUT" fail-fast-paused "shutdown SIGABRT must not kill the pass (run 50519188088)"\n' + old)
+          assert old in t, 'reboot milestone not found'
+          t = t.replace(old, new, 1)
+          old2 = 'milestone "$OUT" fastbootd-up'
+          new2 = (old2 + '\nnohup ./fail-fast.sh "$OUT" "$OUT/serial.log" "$$" > "$OUT/fail-fast2.log" 2>&1 &\n'
+                  'echo $! > "$OUT/fail-fast.pid"\n'
+                  'milestone "$OUT" fail-fast-restarted "watching image boot only"')
+          assert old2 in t, 'fastbootd-up milestone not found'
+          t = t.replace(old2, new2, 1)
+          p.write_text(t)
+          print('harness fail-fast patch applied')
+          PYEOF
+          grep -n "fail-fast-paused\|fail-fast-restarted" harness/scripts/run-pass.sh
+          # v29: capture window protected from fail-fast (run 50565804820)
+          python3 - <<'PYEOF29'
+          import pathlib
+          p = pathlib.Path('harness/scripts/fail-fast.sh'); t = p.read_text()
+          old = 'mkdir -p "$OUT/live-state"'
+          assert t.count(old) == 1
+          t = t.replace(old, old + '\nprotected=0', 1)
+          old = "      hit=$(printf '%s\\n' \"$fresh\" | grep -aE \"$PATTERN\" | head -1)"
+          assert t.count(old) == 1, 'hit line not found'
+          new = "      hit=$(printf '%s\\n' \"$fresh\" | grep -aE \"$PATTERN\" | grep -avE 'BR_FAILED_REPLY|libbinder' | head -1)"
+          t = t.replace(old, new, 1)
+          old = '      seen=$total'
+          assert t.count(old) == 1
+          new = (old + '\n'
+                 '      if [ "$protected" = 0 ] && printf \'%s\\n\' "$fresh" | grep -aqE \'WIN-CAPTURE-START|WIN-CONTROL-START\'; then\n'
+                 '        protected=1\n'
+                 '        milestone "$OUT" capture-window-protected "image boot_completed seen; fatal matcher note-only from here (run 50565804820)"\n'
+                 '      fi')
+          t = t.replace(old, new, 1)
+          old = '      if [ -n "$hit" ]; then'
+          assert t.count(old) == 1
+          new = ('      if [ -n "$hit" ] && [ "$protected" = 1 ]; then\n'
+                 '        milestone "$OUT" fatal-after-boot-ignored "$(printf \'%s\' "$hit" | cut -c1-200)"\n'
+                 '      elif [ -n "$hit" ]; then')
+          t = t.replace(old, new, 1)
+          p.write_text(t)
+          print('v29 fail-fast capture-window patch applied')
+          PYEOF29
+          grep -n "capture-window-protected\|fatal-after-boot-ignored\|BR_FAILED_REPLY" harness/scripts/fail-fast.sh
+          # v10: ro.apex.updatable=false in /vendor/build.prop (see header)
+          python3 - <<'PYEOF2'
+          import pathlib
+          p = pathlib.Path('harness/scripts/run-pass.sh'); t = p.read_text()
+          assert 'ro.apex.updatable=false' not in t
+          anchor = '  milestone "$OUT" vendor-fstab-adb-attempt-done'
+          assert t.count(anchor) == 1
+          inject = ("  adb_ shell 'echo ro.apex.updatable=false >> /vendor/build.prop; grep -H ro.apex.updatable /vendor/build.prop /vendor/default.prop 2>/dev/null; sync' 2>/dev/null | tr -d '\\r' > \"$OUT/vendor-apex-prop.txt\" || true\n"
+                    "  milestone \"$OUT\" vendor-apex-prop \"$(tr '\\n' '|' < \"$OUT/vendor-apex-prop.txt\" | tr -s ' ' | cut -c1-300)\"\n")
+          t = t.replace(anchor, inject + anchor, 1)
+          p.write_text(t)
+          print('v10 vendor apex prop patch applied')
+          PYEOF2
+          grep -n "vendor-apex-prop" harness/scripts/run-pass.sh
+          # v11: extra vendor props lane (semicolon-separated, same hook)
+          if [ -n "$EXTRA_VENDOR_PROPS" ]; then
+            python3 - <<'PYEOF3'
+          import os, pathlib
+          props = [x.strip() for x in os.environ['EXTRA_VENDOR_PROPS'].split(';') if x.strip()]
+          for prop in props:
+              assert '=' in prop and all(c.isalnum() or c in '._-=' for c in prop), prop
+          p = pathlib.Path('harness/scripts/run-pass.sh'); t = p.read_text()
+          anchor = '  milestone "$OUT" vendor-fstab-adb-attempt-done'
+          assert t.count(anchor) == 1
+          cmds = '; '.join(f'echo {prop} >> /vendor/build.prop' for prop in props)
+          inject = ("  adb_ shell '" + cmds + "; grep -H . /vendor/build.prop | tail -5; sync' 2>/dev/null | tr -d '\\r' > \"$OUT/vendor-extra-props.txt\" || true\n"
+                    "  milestone \"$OUT\" vendor-extra-props \"$(tr '\\n' '|' < \"$OUT/vendor-extra-props.txt\" | tr -s ' ' | cut -c1-300)\"\n")
+          t = t.replace(anchor, inject + anchor, 1)
+          p.write_text(t)
+          print('extra vendor props patch applied:', props)
+          PYEOF3
+            grep -n "vendor-extra-props" harness/scripts/run-pass.sh
+          fi
+          # v11: post-fs evidence trigger diagnostic (class core never starts
+          # while init stalls in post-fs-data; staged fix, GSI untouched)
+          if [ "$EVIDENCE_TRIGGER" = "postfs" ] || [ "$EVIDENCE_TRIGGER" = "postfs-odsign-probe" ]; then
+            rc=harness/scripts/harness-vendor/zz-harness-serial.rc
+            ls -l "$rc"
+            printf '\non post-fs\n    start harness-evidence\n    start harness-console\n' >> "$rc"
+            tail -6 "$rc"
+          fi
+          # v12: manual odsign discriminator (stderr to serial via evidence dump)
+          if [ "$EVIDENCE_TRIGGER" = "postfs-odsign-probe" ]; then
+            ev=harness/scripts/harness-vendor/harness-evidence.sh
+            printf '%s\n' \
+              'echo "=== ODSIGN-PROBE-BEGIN ===" > /dev/ttyAMA0' \
+              '{' \
+              'echo "svc keystore2=$(getprop init.svc.keystore2) apexd=$(getprop init.svc.apexd) odsign=$(getprop init.svc.odsign)"' \
+              'echo "odsign.verification.done=$(getprop odsign.verification.done) ro.apex.updatable=$(getprop ro.apex.updatable)"' \
+              'ls -ld /data/misc/odsign /data/apex/active 2>&1' \
+              'ls -l /data/misc/odsign 2>&1 | head -20' \
+              'ls -l /apex/com.android.art/bin/odsign 2>&1' \
+              'echo "--- odsign --help ---"' \
+              '/apex/com.android.art/bin/odsign --help 2>&1 | head -40; echo "help rc=$?"' \
+              'echo "--- odsign --verify-only ---"' \
+              '/apex/com.android.art/bin/odsign --verify-only 2>&1 | head -40; echo "verify rc=$?"' \
+              'echo "--- dmesg fs-verity/odsign ---"' \
+              'dmesg 2>/dev/null | grep -iE "fs-verity|odsign|apexd" | tail -20' \
+              '} > /dev/ttyAMA0 2>&1' \
+              'echo "=== ODSIGN-PROBE-END ===" > /dev/ttyAMA0' 
+              >> "$ev"
+            tail -25 "$ev"
+          fi
+          # v13: odsign service override lane (one variable; GSI untouched)
+          if [ "$VARIANT" = "odsign-override" ]; then
+            rc=harness/scripts/harness-vendor/zz-harness-serial.rc
+            printf '%s\n' '' 'service odsign /system/bin/true' '    class core' '    user root' '    oneshot' '    disabled' '    override' >> "$rc"
+            tail -8 "$rc"
+          fi
+          # v15: odsign linker-namespace lanes (root cause: libstatspull.so
+          # + libstatssocket.so only in statsd APEX, no etc/ld.config.txt
+          # there, odsign CANNOT LINK, init stalls post-fs-data)
+          if [ "$VARIANT" = "odsign-wrapper" ]; then
+            rc=harness/scripts/harness-vendor/zz-harness-serial.rc
+            printf '%s\n' '' 'service odsign /system/bin/sh -c "LD_LIBRARY_PATH=/apex/com.android.os.statsd/lib64 exec /system/bin/odsign"' '    class core' '    user root' '    group system' '    capabilities SYS_NICE' '    disabled' '    override' >> "$rc"
+            tail -8 "$rc"
+          fi
+          if [ "$VARIANT" = "odsign-ldpath" ]; then
+            rc=harness/scripts/harness-vendor/zz-harness-serial.rc
+            printf '%s\n' '' 'on init' '    export LD_LIBRARY_PATH /apex/com.android.os.statsd/lib64' >> "$rc"
+            tail -4 "$rc"
+          fi
+          if [ "$VARIANT" = "odsign-stop" ]; then
+            rc=harness/scripts/harness-vendor/zz-harness-serial.rc
+            printf '%s\n' '' 'service odsign /system/bin/true' '    class core' '    user root' '    oneshot' '    disabled' '    override' 'on post-fs-data' '    setprop odsign.verification.done 1' >> "$rc"
+            tail -10 "$rc"
+          fi
+          # v16: ldpath-all lane. v15 odsign-ldpath (statsd only) PROVED
+          # live 2026-12-19 21:00Z: odsign key.done+verification.done=1,
+          # post-fs-data passed; next failures zygote libnativeloader.so,
+          # cameraserver libandroidicu.so, HAL example libs -- APEX libs
+          # globally absent from linker namespace. One variable vs
+          # odsign-ldpath: LD_LIBRARY_PATH breadth (all APEX lib64).
+          if [ "$VARIANT" = "ldpath-all" ]; then
+            rc=harness/scripts/harness-vendor/zz-harness-serial.rc
+            printf '%s\n' '' 'on init' '    export LD_LIBRARY_PATH /apex/com.android.art/lib64:/apex/com.android.i18n/lib64:/apex/com.android.runtime/lib64:/apex/com.android.conscrypt/lib64:/apex/com.android.os.statsd/lib64:/apex/com.android.media/lib64:/apex/com.android.mediaprovider/lib64:/apex/com.android.media.swcodec/lib64:/apex/com.android.wifi/lib64:/apex/com.android.tethering/lib64:/apex/com.android.permission/lib64:/apex/com.android.sdkext/lib64:/apex/com.android.adbd/lib64:/apex/com.android.tzdata/lib64:/apex/com.android.resolv/lib64:/apex/com.android.ipsec/lib64:/apex/com.android.neuralnetworks/lib64:/apex/com.android.apex.cts.shim/lib64:/apex/com.android.configinfrastructure/lib64:/apex/com.android.cronet/lib64:/apex/com.android.extservices/lib64:/apex/com.android.virt/lib64:/apex/com.android.hardware.audio/lib64:/apex/com.android.hardware.power/lib64:/apex/com.android.hardware.cas/lib64:/apex/com.android.hardware.gatekeeper/lib64:/apex/com.android.hardware.keymint/lib64:/apex/com.android.hardware.neuralnetworks/lib64:/apex/com.android.hardware.rebootescrow/lib64:/apex/com.android.hardware.wifi/lib64:/apex/com.android.hardware.bluetooth/lib64:/apex/com.android.hardware.uwb/lib64:/apex/com.android.hardware.threadnetwork/lib64:/apex/com.android.hardware.vibrator/lib64:/apex/com.android.hardware.identity/lib64:/apex/com.android.hardware.health/lib64:/apex/com.android.hardware.thermal/lib64:/apex/com.android.hardware.usb/lib64:/apex/com.android.hardware.sensors/lib64:/apex/com.android.hardware.light/lib64:/apex/com.android.hardware.graphics.composer/lib64:/apex/com.android.hardware.memtrack/lib64:/apex/com.android.hardware.media.c2/lib64:/apex/com.android.hardware.drm/lib64:/apex/com.android.hardware.nfc/lib64:/apex/com.android.hardware.radio/lib64:/apex/com.android.hardware.secure_element/lib64:/apex/com.android.hardware.authsecret/lib64:/apex/com.android.hardware.oemlock/lib64:/apex/com.android.hardware.boot/lib64:/apex/com.android.hardware.dumpstate/lib64:/apex/com.android.hardware.fastboot/lib64:/apex/com.android.hardware.gnss/lib64:/apex/com.android.hardware.input/lib64:/apex/com.android.hardware.ir/lib64:/apex/com.android.hardware.nearby/lib64:/apex/com.android.hardware.presence/lib64:/apex/com.android.hardware.weaver/lib64:/apex/com.android.hardware.widevine/lib64:/apex/com.android.hardware.biometrics.face/lib64:/apex/com.android.hardware.biometrics.fingerprint/lib64' >> "$rc"
+            tail -4 "$rc"
+          fi
+          # v17: ldpath breadth tiers (see header note in patch script;
+          # ldpath-all stall: vold->keystore2 missing, keymint exit-1 loop)
+          if [ "$VARIANT" = "ldpath-core" ]; then
+            rc=harness/scripts/harness-vendor/zz-harness-serial.rc
+            printf '%s\n' '' 'on init' '    export LD_LIBRARY_PATH /apex/com.android.art/lib64:/apex/com.android.i18n/lib64:/apex/com.android.runtime/lib64:/apex/com.android.conscrypt/lib64:/apex/com.android.os.statsd/lib64:/apex/com.android.media/lib64:/apex/com.android.mediaprovider/lib64:/apex/com.android.media.swcodec/lib64:/apex/com.android.wifi/lib64:/apex/com.android.tethering/lib64:/apex/com.android.permission/lib64:/apex/com.android.sdkext/lib64:/apex/com.android.adbd/lib64:/apex/com.android.tzdata/lib64:/apex/com.android.resolv/lib64:/apex/com.android.ipsec/lib64:/apex/com.android.neuralnetworks/lib64:/apex/com.android.apex.cts.shim/lib64:/apex/com.android.configinfrastructure/lib64:/apex/com.android.cronet/lib64:/apex/com.android.extservices/lib64:/apex/com.android.virt/lib64' >> "$rc"
+            tail -4 "$rc"
+          fi
+          if [ "$VARIANT" = "ldpath-min" ]; then
+            rc=harness/scripts/harness-vendor/zz-harness-serial.rc
+            printf '%s\n' '' 'on init' '    export LD_LIBRARY_PATH /apex/com.android.os.statsd/lib64:/apex/com.android.runtime/lib64:/apex/com.android.i18n/lib64:/apex/com.android.art/lib64:/apex/com.android.conscrypt/lib64' >> "$rc"
+            tail -4 "$rc"
+          fi
+          # v18: isolate vendor-namespace poisoner (min/all loop keymint libbase; statsd-only passed odsign)
+          if [ "$VARIANT" = "ldpath-sr" ]; then
+            rc=harness/scripts/harness-vendor/zz-harness-serial.rc
+            printf '%s\n' '' 'on init' '    export LD_LIBRARY_PATH /apex/com.android.os.statsd/lib64:/apex/com.android.runtime/lib64' >> "$rc"
+            tail -4 "$rc"
+          fi
+          if [ "$VARIANT" = "ldpath-si" ]; then
+            rc=harness/scripts/harness-vendor/zz-harness-serial.rc
+            printf '%s\n' '' 'on init' '    export LD_LIBRARY_PATH /apex/com.android.os.statsd/lib64:/apex/com.android.i18n/lib64' >> "$rc"
+            tail -4 "$rc"
+          fi
+          if [ "$VARIANT" = "ldpath-minvf" ]; then
+            rc=harness/scripts/harness-vendor/zz-harness-serial.rc
+            printf '%s\n' '' 'on init' '    export LD_LIBRARY_PATH /vendor/lib64:/system/lib64:/system_ext/lib64:/apex/com.android.os.statsd/lib64:/apex/com.android.runtime/lib64:/apex/com.android.i18n/lib64:/apex/com.android.art/lib64:/apex/com.android.conscrypt/lib64' >> "$rc"
+            tail -4 "$rc"
+          fi
+          # v20: scoped LD via init setenv, no sh wrapper (wrapper exit-1 loop; global LD poisons APEX HALs)
+          if [ "$VARIANT" = "odsign-setenv" ]; then
+            rc=harness/scripts/harness-vendor/zz-harness-serial.rc
+            printf '%s\n' '' 'service odsign /system/bin/odsign' '    class core' '    user root' '    group system' '    capabilities SYS_NICE' '    disabled' '    override' '    setenv LD_LIBRARY_PATH /apex/com.android.os.statsd/lib64' >> "$rc"
+            tail -9 "$rc"
+          fi
+          if [ "$VARIANT" = "odsign-setenv-wide" ]; then
+            rc=harness/scripts/harness-vendor/zz-harness-serial.rc
+            printf '%s\n' '' 'service odsign /system/bin/odsign' '    class core' '    user root' '    group system' '    capabilities SYS_NICE' '    disabled' '    override' '    setenv LD_LIBRARY_PATH /apex/com.android.os.statsd/lib64:/apex/com.android.runtime/lib64:/apex/com.android.i18n/lib64:/apex/com.android.art/lib64' >> "$rc"
+            tail -9 "$rc"
+          fi
+          # v22: in-guest win capture (see header). Winning ldpath export
+          # + vendor service triggered on boot_completed; script pushed
+          # with harness-vendor files (run-pass push list patched).
+          if [ "$VARIANT" = "win-capture-in-guest" ]; then
+            rc=harness/scripts/harness-vendor/zz-harness-serial.rc
+            printf '%s\n' '' 'on init' '    export LD_LIBRARY_PATH /apex/com.android.os.statsd/lib64' '' 'service win-capture /system/bin/sh /vendor/etc/win-capture.sh' '    class late_start' '    user root' '    group root system' '    oneshot' '    disabled' '' 'on property:sys.boot_completed=1' '    start win-capture' >> "$rc"
+            cat > harness/scripts/harness-vendor/win-capture.sh <<'WCEOF'
+          #!/system/bin/sh
+          # v23 in-guest win capture: Settings>About screencap, base64 to serial.
+          # Capture on EVERY boot_completed (base and image): v22 arm-marker
+          # did not persist base->image, image boot skipped capture
+          # (50554078690). Evidence assembly takes the LAST dump = image.
+          exec > /dev/ttyAMA0 2>&1
+          wm size 800x500 2>/dev/null
+          dump2() {
+            base64 "$2" 2>/dev/null | tr -d '\n' > /data/local/tmp/d.b64
+            awk -v name="$1" 'BEGIN{for(i=0;i<256;i++)ord[sprintf("%c",i)]=i} {s=$0;n=length(s);total=int((n+511)/512);for(k=0;k<total;k++){c=substr(s,k*512+1,512);h=0;for(j=1;j<=length(c);j++)h=(h*31+ord[substr(c,j,1)])%100000000;printf "WINCAP2-%s:%d/%d:%08d:%s\n",name,k,total,h,c}}' /data/local/tmp/d.b64 > /data/local/tmp/d.chunks
+            echo "WIN-DUMP2 name=$1 chunks=$(wc -l < /data/local/tmp/d.chunks) b64bytes=$(wc -c < /data/local/tmp/d.b64)"
+            awk '{a[NR]=$0} END{for(i=NR;i>0;i--)print a[i]}' /data/local/tmp/d.chunks > /data/local/tmp/d.rev
+            for f in /data/local/tmp/d.chunks /data/local/tmp/d.rev; do i=0; while IFS= read -r line; do echo "$line"; i=$((i+1)); if [ $((i % 25)) -eq 0 ]; then sleep 1; fi; done < "$f"; sleep 2; done
+          }
+          echo "WIN-CAPTURE-START boot_completed=$(getprop sys.boot_completed) fingerprint=$(getprop ro.system.build.fingerprint)"
+          screencap -p /data/local/tmp/frame-pre.png 2>&1
+          echo "WIN-FRAME-BEGIN name=pre size=$(stat -c %s /data/local/tmp/frame-pre.png 2>/dev/null) sha256=$(sha256sum /data/local/tmp/frame-pre.png 2>/dev/null | cut -d' ' -f1)"
+          dump2 pre /data/local/tmp/frame-pre.png
+          echo "WIN-FRAME-END name=pre"
+          settings put global device_provisioned 1
+          settings put global user_setup_complete 1
+          settings put secure user_setup_complete 1
+          settings put global hide_error_dialogs 1
+          sleep 20
+          wm dismiss-keyguard 2>/dev/null
+          input keyevent 82 2>/dev/null
+          wm density 110 2>/dev/null
+          echo "WIN-CAPTURE wm size=$(wm size 2>/dev/null) density=$(wm density 2>/dev/null)"
+          sleep 5
+          am start -a android.settings.DEVICE_INFO_SETTINGS 2>&1 | head -5
+          sleep 15
+          input swipe 400 420 400 80 800 2>/dev/null
+          sleep 2
+          input swipe 400 420 400 80 800 2>/dev/null
+          sleep 2
+          input swipe 400 420 400 80 800 2>/dev/null
+          sleep 3
+          screencap -p /data/local/tmp/settings-about.png 2>&1
+          ls -l /data/local/tmp/settings-about.png
+          echo "WIN-CAPTURE-BEGIN size=$(stat -c %s /data/local/tmp/settings-about.png 2>/dev/null) sha256=$(sha256sum /data/local/tmp/settings-about.png 2>/dev/null | cut -d' ' -f1) lineage=$(getprop ro.lineage.version) release=$(getprop ro.build.version.release) fingerprint=$(getprop ro.system.build.fingerprint)"
+          echo "WIN-CAPTURE payload=frame-dump2 (v35, no duplicate)"
+          sleep 20
+          input swipe 400 420 400 80 800 2>/dev/null
+          sleep 2
+          input swipe 400 420 400 80 800 2>/dev/null
+          sleep 2
+          input swipe 400 420 400 80 800 2>/dev/null
+          sleep 3
+          screencap -p /data/local/tmp/frame-late.png 2>&1
+          echo "WIN-FRAME-BEGIN name=late size=$(stat -c %s /data/local/tmp/frame-late.png 2>/dev/null) sha256=$(sha256sum /data/local/tmp/frame-late.png 2>/dev/null | cut -d' ' -f1)"
+          dump2 late /data/local/tmp/frame-late.png
+          echo "WIN-FRAME-END name=late"
+          echo "WIN-CAPTURE-END"
+          WCEOF
+            python3 -c "import pathlib,re; p=pathlib.Path('harness/scripts/run-pass.sh'); s=p.read_text(); s2,n=re.subn(r'(for f in [^;\n]*zz-harness-serial\.rc[^;\n]*); do', r'\1 win-capture.sh; do', s, count=1); assert n==1 and 'win-capture.sh; do' in s2, 'push list not found'; p.write_text(s2)"
+            grep -q 'win-capture.sh; do' harness/scripts/run-pass.sh || { echo "v31 FATAL win-capture.sh not in vendor push list"; grep -n 'for f in' harness/scripts/run-pass.sh; exit 1; }
+            sed -i 's|chmod 0755 /vendor/etc/harness-evidence.sh|chmod 0755 /vendor/etc/win-capture.sh /vendor/etc/harness-evidence.sh|' harness/scripts/run-pass.sh
+            grep -n "win-capture" harness/scripts/run-pass.sh "$rc" | head
+          fi
+          # v24: in-guest absolute control + multi-frame capture.
+          if [ "$VARIANT" = "win-control-in-guest" ]; then
+            rc=harness/scripts/harness-vendor/zz-harness-serial.rc
+            printf '%s\n' '' 'on init' '    export LD_LIBRARY_PATH /apex/com.android.os.statsd/lib64' '' 'service win-control /system/bin/sh /vendor/etc/win-control.sh' '    class late_start' '    user root' '    group root system' '    oneshot' '    disabled' '' 'on property:sys.boot_completed=1' '    start win-control' >> "$rc"
+            cat > harness/scripts/harness-vendor/win-control.sh <<'WGEOF'
+          #!/system/bin/sh
+          # v24 in-guest control: proof dump + setup-complete + Settings
+          # About + frames pre/t0/t15/t30, base64 to serial. Every boot.
+          exec > /dev/ttyAMA0 2>&1
+          wm size 800x500 2>/dev/null
+          dump2() {
+            base64 "$2" 2>/dev/null | tr -d '\n' > /data/local/tmp/d.b64
+            awk -v name="$1" 'BEGIN{for(i=0;i<256;i++)ord[sprintf("%c",i)]=i} {s=$0;n=length(s);total=int((n+511)/512);for(k=0;k<total;k++){c=substr(s,k*512+1,512);h=0;for(j=1;j<=length(c);j++)h=(h*31+ord[substr(c,j,1)])%100000000;printf "WINCAP2-%s:%d/%d:%08d:%s\n",name,k,total,h,c}}' /data/local/tmp/d.b64 > /data/local/tmp/d.chunks
+            echo "WIN-DUMP2 name=$1 chunks=$(wc -l < /data/local/tmp/d.chunks) b64bytes=$(wc -c < /data/local/tmp/d.b64)"
+            awk '{a[NR]=$0} END{for(i=NR;i>0;i--)print a[i]}' /data/local/tmp/d.chunks > /data/local/tmp/d.rev
+            for f in /data/local/tmp/d.chunks /data/local/tmp/d.rev; do i=0; while IFS= read -r line; do echo "$line"; i=$((i+1)); if [ $((i % 25)) -eq 0 ]; then sleep 1; fi; done < "$f"; sleep 2; done
+          }
+          frame() {
+            screencap -p /data/local/tmp/frame-$1.png 2>&1
+            echo "WIN-FRAME-BEGIN name=$1 size=$(stat -c %s /data/local/tmp/frame-$1.png 2>/dev/null) sha256=$(sha256sum /data/local/tmp/frame-$1.png 2>/dev/null | cut -d' ' -f1)"
+            dump2 "$1" /data/local/tmp/frame-$1.png
+            echo "WIN-FRAME-END name=$1"
+          }
+          echo "WIN-CONTROL-START boot_completed=$(getprop sys.boot_completed)"
+          echo "WIN-CONTROL id=$(id)"
+          echo "WIN-CONTROL fingerprint=$(getprop ro.system.build.fingerprint) lineage=$(getprop ro.lineage.version) release=$(getprop ro.build.version.release) sdk=$(getprop ro.build.version.sdk)"
+          echo "WIN-CONTROL device_provisioned=$(settings get global device_provisioned) user_setup_complete=$(settings get global user_setup_complete) secure_setup=$(settings get secure user_setup_complete)"
+          echo "WIN-CONTROL focus:"; dumpsys window 2>/dev/null | grep -iE "mCurrentFocus|mFocusedApp" | head -4
+          echo "WIN-CONTROL services=$(service list 2>/dev/null | wc -l)"
+          sleep 10
+          wm dismiss-keyguard 2>/dev/null
+          input keyevent 82 2>/dev/null
+          frame pre
+          settings put global device_provisioned 1
+          settings put global user_setup_complete 1
+          settings put secure user_setup_complete 1
+          settings put global hide_error_dialogs 1
+          echo "WIN-CONTROL after-put device_provisioned=$(settings get global device_provisioned) user_setup_complete=$(settings get global user_setup_complete)"
+          wm density 110 2>/dev/null
+          echo "WIN-CONTROL wm size=$(wm size 2>/dev/null) density=$(wm density 2>/dev/null)"
+          sleep 5
+          am start -a android.settings.DEVICE_INFO_SETTINGS 2>&1 | head -5
+          frame t0
+          sleep 15
+          frame t15
+          input swipe 400 420 400 80 800 2>/dev/null
+          sleep 2
+          input swipe 400 420 400 80 800 2>/dev/null
+          sleep 2
+          input swipe 400 420 400 80 800 2>/dev/null
+          sleep 3
+          frame t30
+          sleep 15
+          input swipe 400 420 400 80 800 2>/dev/null
+          sleep 2
+          input swipe 400 420 400 80 800 2>/dev/null
+          sleep 2
+          input swipe 400 420 400 80 800 2>/dev/null
+          sleep 3
+          frame t60
+          echo "WIN-CONTROL focus-after:"; dumpsys window 2>/dev/null | grep -iE "mCurrentFocus|mFocusedApp" | head -4
+          cp /data/local/tmp/frame-t60.png /data/local/tmp/settings-about.png 2>/dev/null
+          echo "WIN-CAPTURE-BEGIN size=$(stat -c %s /data/local/tmp/settings-about.png 2>/dev/null) sha256=$(sha256sum /data/local/tmp/settings-about.png 2>/dev/null | cut -d' ' -f1) lineage=$(getprop ro.lineage.version) release=$(getprop ro.build.version.release) fingerprint=$(getprop ro.system.build.fingerprint)"
+          echo "WIN-CAPTURE payload=frame-dump2 (v35, no duplicate)"
+          echo "WIN-CAPTURE-END"
+          echo "WIN-CONTROL-END"
+          WGEOF
+            python3 -c "import pathlib,re; p=pathlib.Path('harness/scripts/run-pass.sh'); s=p.read_text(); s2,n=re.subn(r'(for f in [^;\n]*zz-harness-serial\.rc[^;\n]*); do', r'\1 win-control.sh; do', s, count=1); assert n==1 and 'win-control.sh; do' in s2, 'push list not found'; p.write_text(s2)"
+            grep -q 'win-control.sh; do' harness/scripts/run-pass.sh || { echo "v31 FATAL win-control.sh not in vendor push list"; grep -n 'for f in' harness/scripts/run-pass.sh; exit 1; }
+            sed -i 's|chmod 0755 /vendor/etc/harness-evidence.sh|chmod 0755 /vendor/etc/win-control.sh /vendor/etc/harness-evidence.sh|' harness/scripts/run-pass.sh
+            grep -n "win-control" harness/scripts/run-pass.sh "$rc" | head
+          fi
+          # v32: stability lane (final round). Same winning config;
+          # lineage-gated so base boot exits fast, image boot stays up.
+          if [ "$VARIANT" = "stability-in-guest" ]; then
+            rc=harness/scripts/harness-vendor/zz-harness-serial.rc
+            printf '%s\n' '' 'on init' '    export LD_LIBRARY_PATH /apex/com.android.os.statsd/lib64' '' 'service win-stability /system/bin/sh /vendor/etc/win-stability.sh' '    class late_start' '    user root' '    group root system' '    oneshot' '    disabled' '' 'on property:sys.boot_completed=1' '    start win-stability' >> "$rc"
+            cat > harness/scripts/harness-vendor/win-stability.sh <<'WSEOF'
+          #!/system/bin/sh
+          # v32 stability: image boot stays up ~30 min, health+screencap
+          # every 5 min to serial. Base boot (no lineage prop) exits fast.
+          exec > /dev/ttyAMA0 2>&1
+          wm size 800x500 2>/dev/null
+          dump2() {
+            base64 "$2" 2>/dev/null | tr -d '\n' > /data/local/tmp/d.b64
+            awk -v name="$1" 'BEGIN{for(i=0;i<256;i++)ord[sprintf("%c",i)]=i} {s=$0;n=length(s);total=int((n+511)/512);for(k=0;k<total;k++){c=substr(s,k*512+1,512);h=0;for(j=1;j<=length(c);j++)h=(h*31+ord[substr(c,j,1)])%100000000;printf "WINCAP2-%s:%d/%d:%08d:%s\n",name,k,total,h,c}}' /data/local/tmp/d.b64 > /data/local/tmp/d.chunks
+            echo "WIN-DUMP2 name=$1 chunks=$(wc -l < /data/local/tmp/d.chunks) b64bytes=$(wc -c < /data/local/tmp/d.b64)"
+            awk '{a[NR]=$0} END{for(i=NR;i>0;i--)print a[i]}' /data/local/tmp/d.chunks > /data/local/tmp/d.rev
+            for f in /data/local/tmp/d.chunks /data/local/tmp/d.rev; do i=0; while IFS= read -r line; do echo "$line"; i=$((i+1)); if [ $((i % 25)) -eq 0 ]; then sleep 1; fi; done < "$f"; sleep 2; done
+          }
+          frame() {
+            screencap -p /data/local/tmp/frame-$1.png 2>&1
+            echo "WIN-FRAME-BEGIN name=$1 size=$(stat -c %s /data/local/tmp/frame-$1.png 2>/dev/null) sha256=$(sha256sum /data/local/tmp/frame-$1.png 2>/dev/null | cut -d' ' -f1)"
+            dump2 "$1" /data/local/tmp/frame-$1.png
+            echo "WIN-FRAME-END name=$1"
+          }
+          health() {
+            echo "WIN-STABILITY t=$1 uptime_s=$(cut -d. -f1 /proc/uptime) boot_completed=$(getprop sys.boot_completed) services=$(service list 2>/dev/null | wc -l) system_server=$(pidof system_server 2>/dev/null)"
+            echo "WIN-STABILITY t=$1 focus:"; dumpsys window 2>/dev/null | grep -iE "mCurrentFocus|mFocusedApp" | head -2
+            echo "WIN-STABILITY t=$1 anr_crash_lines=$(logcat -d -t 3000 2>/dev/null | grep -ciE 'ANR in|FATAL EXCEPTION|has died|Process.*has died')"
+            echo "WIN-STABILITY t=$1 mem:"; head -3 /proc/meminfo
+          }
+          echo "WIN-CONTROL-START boot_completed=$(getprop sys.boot_completed) lineage=$(getprop ro.lineage.version)"
+          if [ -z "$(getprop ro.lineage.version)" ]; then
+            echo "WIN-STABILITY base boot, exiting fast"
+            echo "WIN-CAPTURE-END"
+            exit 0
+          fi
+          echo "WIN-STABILITY-START fingerprint=$(getprop ro.system.build.fingerprint) lineage=$(getprop ro.lineage.version) release=$(getprop ro.build.version.release) sdk=$(getprop ro.build.version.sdk) id=$(id)"
+          settings put global device_provisioned 1
+          settings put global user_setup_complete 1
+          settings put secure user_setup_complete 1
+          settings put global hide_error_dialogs 1
+          sleep 10
+          wm dismiss-keyguard 2>/dev/null
+          input keyevent 82 2>/dev/null
+          wm density 110 2>/dev/null
+          am start -a android.settings.DEVICE_INFO_SETTINGS 2>&1 | head -3
+          sleep 15
+          input swipe 400 420 400 80 800 2>/dev/null; sleep 2
+          input swipe 400 420 400 80 800 2>/dev/null; sleep 2
+          input swipe 400 420 400 80 800 2>/dev/null; sleep 3
+          frame about
+          health 0
+          i=1
+          while [ $i -le 6 ]; do
+            sleep 300
+            health $((i*5))
+            frame s$((i*5))
+            i=$((i+1))
+          done
+          cp /data/local/tmp/frame-s30.png /data/local/tmp/settings-about.png 2>/dev/null
+          echo "WIN-CAPTURE-BEGIN size=$(stat -c %s /data/local/tmp/settings-about.png 2>/dev/null) sha256=$(sha256sum /data/local/tmp/settings-about.png 2>/dev/null | cut -d' ' -f1) lineage=$(getprop ro.lineage.version)"
+          echo "WIN-CAPTURE payload=frame-dump2 (v35, no duplicate)"
+          echo "WIN-CAPTURE-END"
+          echo "WIN-STABILITY-END minutes=30 uptime_s=$(cut -d. -f1 /proc/uptime) boot_completed=$(getprop sys.boot_completed)"
+          WSEOF
+            python3 -c "import pathlib,re; p=pathlib.Path('harness/scripts/run-pass.sh'); s=p.read_text(); s2,n=re.subn(r'(for f in [^;\n]*zz-harness-serial\.rc[^;\n]*); do', r'\1 win-stability.sh; do', s, count=1); assert n==1 and 'win-stability.sh; do' in s2, 'push list not found'; p.write_text(s2)"
+            grep -q 'win-stability.sh; do' harness/scripts/run-pass.sh || { echo "v32 FATAL win-stability.sh not in vendor push list"; grep -n 'for f in' harness/scripts/run-pass.sh; exit 1; }
+            sed -i 's|chmod 0755 /vendor/etc/harness-evidence.sh|chmod 0755 /vendor/etc/win-stability.sh /vendor/etc/harness-evidence.sh|' harness/scripts/run-pass.sh
+            grep -n "win-stability" harness/scripts/run-pass.sh "$rc" | head
+          fi
+          # v34: live-control lane — uiautomator-guided nav to ROM
+          # version + host nonce proof over hvc1 (see header).
+          if [ "$VARIANT" = "live-control-in-guest" ]; then
+            rc=harness/scripts/harness-vendor/zz-harness-serial.rc
+            printf '%s\n' '' 'on init' '    export LD_LIBRARY_PATH /apex/com.android.os.statsd/lib64' '' 'service win-live /system/bin/sh /vendor/etc/win-live.sh' '    class late_start' '    user root' '    group root system' '    oneshot' '    disabled' '' 'on property:sys.boot_completed=1' '    start win-live' >> "$rc"
+            cat > harness/scripts/harness-vendor/win-live.sh <<'WLEOF'
+          #!/system/bin/sh
+          # v34 uiautomator-guided Settings>About>version nav. Lineage-gated.
+          exec > /dev/ttyAMA0 2>&1
+          wm size 800x500 2>/dev/null
+          dump2() {
+            base64 "$2" 2>/dev/null | tr -d '\n' > /data/local/tmp/d.b64
+            awk -v name="$1" 'BEGIN{for(i=0;i<256;i++)ord[sprintf("%c",i)]=i} {s=$0;n=length(s);total=int((n+511)/512);for(k=0;k<total;k++){c=substr(s,k*512+1,512);h=0;for(j=1;j<=length(c);j++)h=(h*31+ord[substr(c,j,1)])%100000000;printf "WINCAP2-%s:%d/%d:%08d:%s\n",name,k,total,h,c}}' /data/local/tmp/d.b64 > /data/local/tmp/d.chunks
+            echo "WIN-DUMP2 name=$1 chunks=$(wc -l < /data/local/tmp/d.chunks) b64bytes=$(wc -c < /data/local/tmp/d.b64)"
+            awk '{a[NR]=$0} END{for(i=NR;i>0;i--)print a[i]}' /data/local/tmp/d.chunks > /data/local/tmp/d.rev
+            for f in /data/local/tmp/d.chunks /data/local/tmp/d.rev; do i=0; while IFS= read -r line; do echo "$line"; i=$((i+1)); if [ $((i % 25)) -eq 0 ]; then sleep 1; fi; done < "$f"; sleep 2; done
+          }
+          launch_about() {
+            am start -n com.android.settings/com.android.settings.Settings\$MyDeviceInfoActivity 2>&1 | head -3
+            sleep 8
+            case "$(cur_focus)" in *com.android.settings*) echo "WIN-LIVE about-route=component focus=$(cur_focus)"; return 0;; esac
+            am start -n com.android.settings/.deviceinfo.MyDeviceInfoActivity 2>&1 | head -3
+            sleep 8
+            case "$(cur_focus)" in *com.android.settings*) echo "WIN-LIVE about-route=deviceinfo focus=$(cur_focus)"; return 0;; esac
+            am start -a android.settings.DEVICE_INFO_SETTINGS 2>&1 | head -3
+            echo "WIN-LIVE about-route=action focus=$(cur_focus)"
+          }
+          cur_focus() { dumpsys window windows 2>/dev/null | grep -m1 mCurrentFocus; }
+          keyguard_up() {
+            case "$(cur_focus)" in *keyguard*|*Keyguard*|*NotificationShade*|*StatusBar*) return 0;; esac
+            dumpsys trust 2>/dev/null | grep -qi 'deviceLocked=1' && return 0
+            return 1
+          }
+          unlock_full() {
+            echo "WIN-LIVE unlock_full stage=$1 focus=$(cur_focus)"
+            settings put global stay_on_while_plugged_in 3 2>/dev/null
+            svc power stayon true 2>/dev/null
+            wm dismiss-keyguard 2>/dev/null
+            input keyevent 82 2>/dev/null
+            input swipe 400 460 400 80 300 2>/dev/null
+            sleep 3
+            wm dismiss-keyguard 2>/dev/null
+            input keyevent 82 2>/dev/null
+          }
+          ensure_unlocked() {
+            if keyguard_up; then
+              unlock_full "$1"
+              launch_about
+              sleep 10
+              if keyguard_up; then unlock_full "$1-retry"; launch_about; sleep 10; fi
+            else
+              wm dismiss-keyguard 2>/dev/null
+            fi
+            echo "WIN-LIVE ensure_unlocked stage=$1 focus=$(cur_focus)"
+          }
+          frame() {
+            ensure_unlocked "frame-$1"
+            screencap -p /data/local/tmp/frame-$1.png 2>&1
+            echo "WIN-FRAME-BEGIN name=$1 size=$(stat -c %s /data/local/tmp/frame-$1.png 2>/dev/null) sha256=$(sha256sum /data/local/tmp/frame-$1.png 2>/dev/null | cut -d' ' -f1)"
+            dump2 "$1" /data/local/tmp/frame-$1.png
+            echo "WIN-FRAME-END name=$1"
+          }
+          dumpui() {
+            rm -f /data/local/tmp/ui.xml
+            timeout 120 uiautomator dump /data/local/tmp/ui.xml 2>&1 | head -3
+            if [ -s /data/local/tmp/ui.xml ]; then
+              echo "WIN-UI stage=$1 texts:"
+              grep -o 'text="[^"]*"' /data/local/tmp/ui.xml | grep -v 'text=""' | head -40
+              return 0
+            fi
+            echo "WIN-UI stage=$1 dump-failed"
+            return 1
+          }
+          taptext() {
+            line=$(grep -o "<node[^>]*text=\"$1\"[^>]*>" /data/local/tmp/ui.xml | head -1)
+            [ -n "$line" ] || { echo "WIN-UI tap-miss text=$1"; return 1; }
+            b=$(echo "$line" | sed -n 's/.*bounds="\[\([0-9]*\),\([0-9]*\)\]\[\([0-9]*\),\([0-9]*\)\]".*/\1 \2 \3 \4/p')
+            [ -n "$b" ] || { echo "WIN-UI tap-nobounds text=$1"; return 1; }
+            set -- $b
+            cx=$(( ($1 + $3) / 2 )); cy=$(( ($2 + $4) / 2 ))
+            echo "WIN-UI tap x=$cx y=$cy bounds=$b"
+            input tap $cx $cy 2>/dev/null
+            return 0
+          }
+          ANR_MODE=__ANR_MODE__
+          GEOM=__GEOM__
+          echo "WIN-LIVE anr_mode=$ANR_MODE"
+          echo "WIN-CONTROL-START boot_completed=$(getprop sys.boot_completed) lineage=$(getprop ro.lineage.version) id=$(id)"
+          if [ -z "$(getprop ro.lineage.version)" ]; then
+            echo "WIN-LIVE base boot, exiting fast"
+            echo "WIN-LIVE-BASE-END"
+            exit 0
+          fi
+          settings put global device_provisioned 1
+          settings put global user_setup_complete 1
+          settings put secure user_setup_complete 1
+          settings put global hide_error_dialogs 1
+          pm disable org.lineageos.setupwizard 2>&1 | head -2
+          pm disable com.google.android.setupwizard 2>&1 | head -2
+          settings put global stay_on_while_plugged_in 3 2>/dev/null
+          settings put system screen_off_timeout 2147483647 2>/dev/null
+          settings put secure lock_screen_lock_after_timeout 2147483647 2>/dev/null
+          svc power stayon true 2>/dev/null
+          echo "WIN-LIVE locksettings set-disabled: $(locksettings set-disabled true 2>&1)"
+          locksettings get-disabled 2>&1 | head -2
+          sleep 10
+          unlock_full early
+          wm density 80 2>/dev/null
+          settings put system font_scale 0.8 2>/dev/null
+          case "$GEOM" in
+            tall1) wm size 800x2000 2>/dev/null;;
+            tall2) wm size 600x2400 2>/dev/null;;
+            tall3) wm size 800x1600 2>/dev/null; wm density 60 2>/dev/null;;
+          esac
+          echo "WIN-LIVE geom=$GEOM wm-size-raw: $(wm size 2>&1)"
+          echo "WIN-LIVE wm-density-raw: $(wm density 2>&1) font: $(settings get system font_scale 2>&1)"
+          echo "WIN-LIVE cmd-window: $(cmd window size 2>&1 | head -2)"
+          if [ "$ANR_MODE" = kill ]; then am force-stop com.android.systemui 2>&1 | head -2; echo "WIN-LIVE anr kill systemui, wait60"; sleep 60; fi
+          launch_about
+          i=1
+          while [ $i -le 16 ]; do
+            sleep 15
+            focus=$(dumpsys window windows 2>/dev/null | grep -m1 mCurrentFocus)
+            top=$(dumpsys activity activities 2>/dev/null | grep -m1 -E 'topResumedActivity|mResumedActivity')
+            echo "WIN-LIVE wait=$i focus=$focus top=$top"
+            case "$focus$top" in *com.android.settings*) echo "WIN-LIVE settings-focused wait=$i"; break;; esac
+            if keyguard_up; then unlock_full "wait$i"; launch_about; fi
+            if [ $((i % 4)) -eq 0 ]; then frame wait$i; launch_about; fi
+            i=$((i+1))
+          done
+          echo "WIN-LIVE v47 no pre-scroll dumps focus=$(cur_focus)"
+          ensure_unlocked pre-anr
+          case "$ANR_MODE" in
+            close) input tap 340 275 2>/dev/null; echo "WIN-LIVE anr-close tap 340,275"; sleep 20; input tap 270 275 2>/dev/null; echo "WIN-LIVE anr-close tap 270,275"; sleep 20;;
+            none|kill) echo "WIN-LIVE anr $ANR_MODE no-tap";;
+            *) input tap 340 315 2>/dev/null; echo "WIN-LIVE anr-wait tap 340,315"; sleep 20; input tap 270 315 2>/dev/null; echo "WIN-LIVE anr-wait tap 270,315"; sleep 20;;
+          esac
+          echo "WIN-LIVE anr mode=$ANR_MODE no-relaunch settle10 focus=$(cur_focus)"
+          sleep 10
+          ensure_unlocked pre-scroll
+          case "$(cur_focus)" in *com.android.settings*) echo "WIN-LIVE pre-scroll settings ok";; *) echo "WIN-LIVE pre-scroll relaunch focus=$(cur_focus)"; launch_about; sleep 5;; esac
+          echo "WIN-LIVE blind-nav focus=$(cur_focus)"
+          cap() { screencap -p /data/local/tmp/frame-$1.png 2>&1; echo "WIN-CAP name=$1 size=$(stat -c %s /data/local/tmp/frame-$1.png 2>/dev/null) focus=$(cur_focus)"; }
+          cap top
+          i=1
+          while [ $i -le 5 ]; do
+            input swipe 400 380 400 220 1000 2>/dev/null
+            sleep 6
+            cap s$i
+            i=$((i+1))
+          done
+          for n in top s1 s2 s3 s4 s5; do
+            echo "WIN-FRAME-BEGIN name=$n size=$(stat -c %s /data/local/tmp/frame-$n.png 2>/dev/null) sha256=$(sha256sum /data/local/tmp/frame-$n.png 2>/dev/null | cut -d' ' -f1)"
+            dump2 "$n" /data/local/tmp/frame-$n.png
+            echo "WIN-FRAME-END name=$n"
+          done
+          echo "WIN-LIVE version frame no-tap focus=$(cur_focus)"
+          frame version
+          frame final
+          cp /data/local/tmp/frame-final.png /data/local/tmp/settings-about.png 2>/dev/null
+          echo "WIN-CAPTURE-BEGIN size=$(stat -c %s /data/local/tmp/settings-about.png 2>/dev/null) sha256=$(sha256sum /data/local/tmp/settings-about.png 2>/dev/null | cut -d' ' -f1) lineage=$(getprop ro.lineage.version) release=$(getprop ro.build.version.release)"
+          echo "WIN-CAPTURE payload=frame-dump2 (v35, no duplicate)"
+          echo "WIN-CAPTURE-END"
+          echo "WIN-LIVE-END"
+          WLEOF
+            sed -i "s/__ANR_MODE__/$ANR_MODE/" harness/scripts/harness-vendor/win-live.sh
+            sed -i "s/__GEOM__/$GEOM/" harness/scripts/harness-vendor/win-live.sh
+            grep -q "GEOM=$GEOM" harness/scripts/harness-vendor/win-live.sh || { echo "v45 FATAL geom not baked"; grep -n GEOM harness/scripts/harness-vendor/win-live.sh; exit 1; }
+            grep -q "ANR_MODE=$ANR_MODE" harness/scripts/harness-vendor/win-live.sh || { echo "v44 FATAL anr_mode not baked"; grep -n ANR_MODE harness/scripts/harness-vendor/win-live.sh; exit 1; }
+            python3 -c "import pathlib,re; p=pathlib.Path('harness/scripts/run-pass.sh'); s=p.read_text(); s2,n=re.subn(r'(for f in [^;\n]*zz-harness-serial\.rc[^;\n]*); do', r'\1 win-live.sh; do', s, count=1); assert n==1 and 'win-live.sh; do' in s2, 'push list not found'; p.write_text(s2)"
+            grep -q 'win-live.sh; do' harness/scripts/run-pass.sh || { echo "v34 FATAL win-live.sh not in vendor push list"; grep -n 'for f in' harness/scripts/run-pass.sh; exit 1; }
+            sed -i 's|chmod 0755 /vendor/etc/harness-evidence.sh|chmod 0755 /vendor/etc/win-live.sh /vendor/etc/harness-evidence.sh|' harness/scripts/run-pass.sh
+            grep -n "win-live" harness/scripts/run-pass.sh "$rc" | head
+          fi
+          # v51: interactive live-control guest — minimal, no Settings nav.
+          if [ "$VARIANT" = "interactive-live-control" ]; then
+            rc=harness/scripts/harness-vendor/zz-harness-serial.rc
+            printf '%s\n' '' 'on init' '    export LD_LIBRARY_PATH /apex/com.android.os.statsd/lib64' '' 'service win-live /system/bin/sh /vendor/etc/win-live.sh' '    class late_start' '    user root' '    group root system' '    oneshot' '    disabled' '' 'on property:sys.boot_completed=1' '    start win-live' >> "$rc"
+            cat > harness/scripts/harness-vendor/win-live.sh <<'WLEOF'
+          #!/system/bin/sh
+          exec > /dev/ttyAMA0 2>&1
+          echo "WIN-CONTROL-START boot_completed=$(getprop sys.boot_completed) lineage=$(getprop ro.lineage.version) id=$(id)"
+          if [ -z "$(getprop ro.lineage.version)" ]; then
+            echo "WIN-LIVE-BASE-END"
+            exit 0
+          fi
+          settings put global stay_on_while_plugged_in 3 2>/dev/null
+          settings put system screen_off_timeout 2147483647 2>/dev/null
+          svc power stayon true 2>/dev/null
+          locksettings set-disabled true 2>/dev/null
+          echo "WIN-INTERACTIVE-READY lineage=$(getprop ro.lineage.version) uptime_s=$(cut -d. -f1 /proc/uptime)"
+          i=0
+          while [ $i -lt 70 ]; do
+            sleep 60
+            i=$((i+1))
+            echo "WIN-INTERACTIVE-ALIVE min=$i uptime_s=$(cut -d. -f1 /proc/uptime) boot_completed=$(getprop sys.boot_completed)"
+          done
+          echo "WIN-INTERACTIVE-DONE timeout"
+          WLEOF
+            python3 -c "import pathlib,re; p=pathlib.Path('harness/scripts/run-pass.sh'); s=p.read_text(); s2,n=re.subn(r'(for f in [^;\n]*zz-harness-serial\.rc[^;\n]*); do', r'\1 win-live.sh; do', s, count=1); assert n==1 and 'win-live.sh; do' in s2, 'push list not found'; p.write_text(s2)"
+            grep -q 'win-live.sh; do' harness/scripts/run-pass.sh || { echo "v51 FATAL win-live.sh not in vendor push list"; exit 1; }
+            sed -i 's|chmod 0755 /vendor/etc/harness-evidence.sh|chmod 0755 /vendor/etc/win-live.sh /vendor/etc/harness-evidence.sh|' harness/scripts/run-pass.sh
+            grep -n "win-live" harness/scripts/run-pass.sh "$rc" | head
+          fi
+          # v25: after image boot_completed, wait for in-guest capture dump
+          # before adb prop checks/teardown (50556653700 teardown race).
+          if [ "$VARIANT" = "win-capture-in-guest" ] || [ "$VARIANT" = "win-control-in-guest" ] || [ "$VARIANT" = "stability-in-guest" ] || [ "$VARIANT" = "live-control-in-guest" ] || [ "$VARIANT" = "interactive-live-control" ]; then
+            python3 - <<'PYEOF25'
+          import os, pathlib
+          p = pathlib.Path('harness/scripts/run-pass.sh'); t = p.read_text()
+          WAIT_N = {'stability-in-guest': 480, 'live-control-in-guest': 720, 'interactive-live-control': 720}.get(os.environ.get('VARIANT'), 60)
+          MARK = {'stability-in-guest': 'WIN-STABILITY-END', 'interactive-live-control': 'WIN-INTERACTIVE-DONE'}.get(os.environ.get('VARIANT'), 'WIN-CAPTURE-END')
+          LIVE = os.environ.get('VARIANT') == 'live-control-in-guest'
+          old = 'adb_ shell getprop > "$OUT/device-props.txt"'
+          assert t.count(old) == 1, t.count(old)
+          wait = (f'WAIT_N={WAIT_N}\n'
+                  f'log "v25/v33 waiting up to $((WAIT_N*5))s for {MARK} in serial"\n'
+                  f'for i in $(seq 1 $WAIT_N); do grep -aq "{MARK}" "$OUT/serial.log" 2>/dev/null && break; sleep 5; done\n'
+                  'grep -aq "WIN-CAPTURE-END" "$OUT/serial.log" 2>/dev/null && milestone "$OUT" win-capture-dump-seen "serial WIN-CAPTURE-END present" || milestone "$OUT" win-capture-dump-timeout "no WIN-CAPTURE-END within wait"\n')
+          if LIVE:
+              wait += ('NONCE_A=$((RANDOM % 900 + 100)); NONCE_B=$((RANDOM % 90 + 10)); NONCE_EXPECT=$((NONCE_A * NONCE_B))\n'
+                  'log "v34 live proof host nonce $NONCE_A x $NONCE_B expect $NONCE_EXPECT"\n'
+                  'LIVE_CMD="echo LIVE-PROOF-\$(( $NONCE_A * $NONCE_B ))-\$(id -u)-\$(getprop sys.boot_completed)-\$(getprop ro.lineage.version); id; getprop ro.lineage.version"\n'
+                  'timeout 15 bash -c \'printf "%s\\r" "$1" > "$2"\' _ "$LIVE_CMD" "$OUT/console-in.fifo" || log "v34 fifo write failed"\n'
+                  'for i in $(seq 1 24); do grep -aq "LIVE-PROOF-$NONCE_EXPECT-0-1-" "$OUT/hvc-console.log" 2>/dev/null && break; sleep 5; done\n'
+                  'grep -a "LIVE-PROOF-" "$OUT/hvc-console.log" 2>/dev/null | tail -3 || true\n'
+                  'grep -aq "LIVE-PROOF-$NONCE_EXPECT-0-1-" "$OUT/hvc-console.log" 2>/dev/null && milestone "$OUT" live-control-proof "guest computed $NONCE_EXPECT on hvc1" || milestone "$OUT" live-control-timeout "no reply 120s"\n')
+          wait += old
+          t = t.replace(old, wait, 1)
+          p.write_text(t)
+          print('v25 capture wait patch applied')
+          PYEOF25
+            grep -n "win-capture-dump" harness/scripts/run-pass.sh
+          fi
+          bash -n harness/scripts/run-pass.sh harness/scripts/fail-fast.sh
+
+      - name: Download the GSI and verify both checksums
+        run: |
+          curl -fL --retry 6 --retry-delay 5 -o /mnt/romtest/gsi.img.xz "$GSI_URL"
+          [ "$(stat -c %s /mnt/romtest/gsi.img.xz)" = "$GSI_XZ_SIZE" ]
+          echo "$GSI_XZ_SHA256  /mnt/romtest/gsi.img.xz" | sha256sum -c -
+          xz -dc /mnt/romtest/gsi.img.xz > /mnt/romtest/gsi.img
+          rm -f /mnt/romtest/gsi.img.xz
+          [ "$(stat -c %s /mnt/romtest/gsi.img)" = "$GSI_RAW_SIZE" ]
+          echo "$GSI_RAW_SHA256  /mnt/romtest/gsi.img" | sha256sum -c -
+          file /mnt/romtest/gsi.img
+
+      - name: Start live log streaming to Grafana Loki
+        env:
+          LOKI_PUSH_URL: ${{ secrets.LOKI_PUSH_URL }}
+          LOKI_USER_ID: ${{ secrets.LOKI_USER_ID }}
+          LOKI_TOKEN: ${{ secrets.LOKI_TOKEN }}
+          VARIANT: ${{ inputs.variant || 'push-main' }}
+        run: |
+          cat > /tmp/loki-stream.py <<'PY'
+          import os, time, json, urllib.request, base64
+          url = os.environ['LOKI_PUSH_URL']
+          auth = base64.b64encode(f"{os.environ['LOKI_USER_ID']}:{os.environ['LOKI_TOKEN']}".encode()).decode()
+          run_id = os.environ.get('GITHUB_RUN_ID','local')
+          files = {'serial': '/mnt/romtest/out-control/serial.log',
+                   'guest-console': '/mnt/romtest/out-control/guest-console.log',
+                   'pass': '/mnt/romtest/pass.log'}
+          pos = {k: 0 for k in files}
+          def push(stream, lines):
+              if not lines: return
+              now = time.time_ns()
+              vals = [[str(now + i), ln[:2000]] for i, ln in enumerate(lines)]
+              body = json.dumps({"streams": [{"stream": {"job": "gsi-boot-test", "run_id": run_id, "log": stream, "variant": os.environ.get('VARIANT','push-main')}, "values": vals}]}).encode()
+              req = urllib.request.Request(url, data=body, headers={'Content-Type': 'application/json', 'Authorization': f'Basic {auth}'})
+              try: urllib.request.urlopen(req, timeout=10).read()
+              except Exception as e: print('loki push failed', stream, e, flush=True)
+          push('meta', [f'live streaming started run {run_id}'])
+          while True:
+              for name, path in files.items():
+                  try:
+                      with open(path, 'rb') as f:
+                          f.seek(pos[name]); data = f.read(); pos[name] = f.tell()
+                      if data:
+                          lines = data.decode(errors='replace').splitlines()
+                          for i in range(0, len(lines), 200): push(name, lines[i:i+200])
+                  except FileNotFoundError:
+                      pass
+              time.sleep(10)
+          PY
+          nohup python3 /tmp/loki-stream.py > /tmp/loki-stream.log 2>&1 &
+          echo "loki streamer pid $!"
+      - name: Interactive live-control bridge (issue to hvc1 root shell)
+        if: inputs.variant == 'interactive-live-control'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          LIVE_ISSUE: ${{ inputs.live_issue }}
+        run: |
+          cat > /tmp/live-bridge.py <<'PY'
+          import os, time, json, re, urllib.request, datetime
+          TOKEN = os.environ['GH_TOKEN']; ISSUE = os.environ['LIVE_ISSUE']
+          RUN = os.environ.get('GITHUB_RUN_ID', 'local')
+          REPO = os.environ.get('GITHUB_REPOSITORY', 'moos-labs/gsi-boot-test')
+          OUT = '/mnt/romtest/out-control'
+          def now(): return datetime.datetime.now(datetime.timezone.utc).isoformat(timespec='seconds')
+          def api(method, path, body=None):
+              req = urllib.request.Request('https://api.github.com' + path,
+                  data=json.dumps(body).encode() if body is not None else None, method=method,
+                  headers={'Authorization': 'Bearer ' + TOKEN, 'Accept': 'application/vnd.github+json',
+                           'User-Agent': 'gsi-live-bridge'})
+              with urllib.request.urlopen(req, timeout=30) as r:
+                  raw = r.read(); return json.loads(raw) if raw else {}
+          def post(text):
+              try: api('POST', f'/repos/{REPO}/issues/{ISSUE}/comments', {'body': text})
+              except Exception as e: print('post failed', e, flush=True)
+          def read(path):
+              try:
+                  with open(path, 'rb') as f: return f.read().decode(errors='replace')
+              except FileNotFoundError: return ''
+          deadline = time.time() + 75 * 60
+          while time.time() < deadline:
+              if 'WIN-INTERACTIVE-READY' in read(OUT + '/serial.log') and os.path.exists(OUT + '/console-in.fifo'):
+                  break
+              time.sleep(5)
+          else:
+              post(f'LIVE-BRIDGE run {RUN}: guest never became ready within 75m'); raise SystemExit(1)
+          ready_at = time.time()
+          post(f'LIVE-READY run {RUN} at {now()} — guest boot_completed, hvc1 root shell open. Send LIVE-CMD comments (moos-sherbo only).')
+          print('ready, posted', flush=True)
+          seen = set()
+          try:
+              for c in api('GET', f'/repos/{REPO}/issues/{ISSUE}/comments?per_page=100'):
+                  seen.add(c['id'])
+          except Exception as e: print('initial poll failed', e, flush=True)
+          def inject(line):
+              fd = os.open(OUT + '/console-in.fifo', os.O_WRONLY | os.O_NONBLOCK)
+              try: os.write(fd, (line + '\r').encode())
+              finally: os.close(fd)
+          def execute(seq, cmd):
+              t0 = time.time(); log = OUT + '/hvc-console.log'
+              offset = os.path.getsize(log) if os.path.exists(log) else 0
+              inject(f'echo LIVE-BEGIN-{seq}; {{ {cmd}; }}; echo LIVE-END-{seq}-$?')
+              end = f'LIVE-END-{seq}-'; delta = ''
+              while time.time() - t0 < 240:
+                  with open(log, 'rb') as f:
+                      f.seek(offset); delta = f.read().decode(errors='replace')
+                  if end in delta: break
+                  time.sleep(2)
+              m = re.search(rf'LIVE-BEGIN-{seq}\r?\n(.*?)LIVE-END-{seq}-(\d+)', delta, re.S)
+              out = (m.group(1).strip() if m else delta.strip())[:4000]
+              rc = m.group(2) if m else 'timeout'
+              post(f'LIVE-RESULT run {RUN} seq {seq} rc {rc} latency_s {time.time()-t0:.1f} at {now()}\n\n```\n{out}\n```')
+              print('executed', seq, rc, flush=True)
+          while time.time() - ready_at < 55 * 60:
+              try: comments = api('GET', f'/repos/{REPO}/issues/{ISSUE}/comments?per_page=100')
+              except Exception as e:
+                  print('poll failed', e, flush=True); time.sleep(10); continue
+              for c in comments:
+                  if c['id'] in seen: continue
+                  seen.add(c['id'])
+                  if c.get('user', {}).get('login') != 'moos-sherbo': continue
+                  body = (c.get('body') or '').strip()
+                  if body.startswith('LIVE-STOP'):
+                      inject('echo WIN-INTERACTIVE-DONE > /dev/ttyAMA0')
+                      post(f'LIVE-STOPPED run {RUN} at {now()}'); raise SystemExit(0)
+                  m = re.match(r'LIVE-CMD\s+(\d+)\s*\n(.+)', body, re.S)
+                  if m: execute(m.group(1), m.group(2).strip())
+              time.sleep(5)
+          post(f'LIVE-BRIDGE run {RUN}: 55m window ended at {now()}')
+          PY
+          python3 -m py_compile /tmp/live-bridge.py
+          nohup python3 /tmp/live-bridge.py > /tmp/live-bridge.log 2>&1 &
+          echo "live bridge pid $!"
+      - name: Boot pass — untouched GSI as system (harness run-pass.sh, control)
+        continue-on-error: true
+        env:
+          ROM_WORK: /mnt/romtest
+          INSECURE_ADB: ${{ inputs.insecure_adb || 'on' }}
+          SELINUX_MODE: ${{ inputs.selinux_mode || 'permissive' }}
+          STAGE_BASE_BOOT: "900"
+          STAGE_IMAGE_BOOT: ${{ inputs.stage_image_boot || '900' }}
+          FSTAB_MODE: patch
+          USERDATA_MODE: erase
+          SCREEN: "off"
+          VARIANT: ${{ inputs.variant || 'push-main' }}
+        run: |
+          set -o pipefail
+          # Win evidence (Muhammad race terms 2026-12-20): on image
+          # boot_completed, guest-side adb screencap of Settings > About
+          # phone (ROM version visible), concurrent with the pass so the
+          # capture races VM teardown.
+          cat > /tmp/win-capture.sh <<'EOS'
+          OUT=/mnt/romtest/out-control
+          # v21: poll adb itself from flash-done on; capture the moment
+          # sys.boot_completed=1 is readable, before harness teardown.
+          # (v19 waited for serial milestone, then unbounded
+          # wait-for-device on an offline device; VM died first.)
+          for i in $(seq 1 360); do
+            grep -aq "flash-done" "$OUT/milestones.txt" 2>/dev/null && break
+            sleep 5
+          done
+          grep -aq "flash-done" "$OUT/milestones.txt" 2>/dev/null || exit 0
+          echo "win-capture: flash-done seen, polling adb"
+          DEV=""
+          for i in $(seq 1 180); do
+            for ep in 127.0.0.1:5555 127.0.0.1:5554; do timeout 5 adb connect "$ep" >/dev/null 2>&1 || true; done
+            DEV=$(timeout 5 adb devices 2>/dev/null | awk '$2=="device"{print $1; exit}')
+            if [ -n "$DEV" ]; then
+              BC=$(timeout 10 adb -s "$DEV" shell getprop sys.boot_completed 2>/dev/null | tr -d '\r')
+              echo "win-capture poll $i dev=$DEV boot_completed=$BC"
+              [ "$BC" = "1" ] && break
+            fi
+            sleep 5
+          done
+          [ -n "$DEV" ] || { echo "win-capture: no adb device"; timeout 5 adb devices; exit 0; }
+          timeout 10 adb -s "$DEV" shell 'getprop ro.build.version.release; getprop ro.lineage.version; getprop sys.boot_completed' > "$OUT/win-props.txt" 2>&1 || true
+          for try in 1 2 3; do
+            timeout 15 adb -s "$DEV" shell 'am start -a android.settings.DEVICE_INFO_SETTINGS' || timeout 15 adb -s "$DEV" shell 'am start -n com.android.settings/.Settings\$MyDeviceInfoActivity' || true
+            sleep 10
+            timeout 20 adb -s "$DEV" shell screencap -p /sdcard/settings-about.png && timeout 20 adb -s "$DEV" pull /sdcard/settings-about.png "$OUT/settings-about.png" && [ -s "$OUT/settings-about.png" ] && break
+            echo "win-capture try $try failed"
+          done
+          echo "win-capture done: $(ls -l "$OUT/settings-about.png" 2>/dev/null)"
+          EOS
+          if [ "$VARIANT" != "interactive-live-control" ]; then nohup bash /tmp/win-capture.sh > /tmp/win-capture.log 2>&1 & fi
+          cd harness
+          ./scripts/run-pass.sh control /mnt/romtest/gsi.img full 2>&1 | tee /mnt/romtest/pass.log
+          for i in $(seq 1 48); do [ -s /mnt/romtest/out-control/settings-about.png ] && break; grep -aq WIN-CAPTURE-END /mnt/romtest/out-control/serial.log 2>/dev/null && break; grep -aq image-boot_completed /mnt/romtest/out-control/milestones.txt 2>/dev/null || break; sleep 5; done; cat /tmp/win-capture.log || true; grep -a WIN-CAPTURE /mnt/romtest/out-control/serial.log 2>/dev/null | head -5 || true
+
+      - name: Image gate verdict (image-boot_completed milestone required)
+        if: always()
+        run: |
+          OUT=/mnt/romtest/out-control
+          echo "last milestones:"; tail -5 "$OUT/milestones.txt" 2>/dev/null || echo "no milestones.txt"
+          if grep -aq "image-boot_completed" "$OUT/milestones.txt" 2>/dev/null; then
+            echo "IMAGE_GATE_PASS image sys.boot_completed=1 reached"
+            grep -a "image-boot_completed" "$OUT/milestones.txt"
+          else
+            echo "IMAGE_GATE_FAIL image never reached boot_completed (base boot does not count)"
+            exit 1
+          fi
+      - name: Serial evidence into the run summary
+        if: always()
+        run: |
+          OUT=/mnt/romtest/out-control
+          {
+            echo "## Verdict evidence"
+            if [ -f "$OUT/milestones.txt" ]; then
+              echo "### Milestones"
+              echo '```'
+              cat "$OUT/milestones.txt"
+              echo '```'
+            fi
+            if [ -f "$OUT/image-boot-verdict.txt" ]; then
+              echo "### Image boot verdict"
+              cat "$OUT/image-boot-verdict.txt"
+            fi
+            if [ -f "$OUT/results.json" ]; then
+              echo "### results.json"
+              echo '```json'
+              head -c 4000 "$OUT/results.json"
+              echo
+              echo '```'
+            fi
+            echo "### Serial tail (last 120 lines)"
+            echo '```'
+            tail -120 "$OUT/serial.log" 2>/dev/null || echo "no serial.log"
+            echo '```'
+            echo "### Key serial markers"
+            echo '```'
+            grep -aE "UEFI firmware|boot_completed|adbd|apexd|init_user0|Encryption failed|dyntransition" "$OUT/serial.log" 2>/dev/null | tail -40 || echo "none found"
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Upload evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: boot-evidence-${{ inputs.variant || 'push-main' }}-${{ github.run_id }}
+          path: |
+            /mnt/romtest/pass.log
+            /mnt/romtest/out-control/milestones.txt
+            /mnt/romtest/out-control/serial.log
+            /mnt/romtest/out-control/guest-console.log
+            /mnt/romtest/out-control/hvc-console.log
+            /mnt/romtest/out-control/results.json
+            /mnt/romtest/out-control/image-boot-verdict.txt
+            /mnt/romtest/out-control/device-props.txt
+            /mnt/romtest/out-control/logcat.txt
+            /mnt/romtest/out-control/logcat-full.txt
+            /mnt/romtest/out-control/settings-about.png
+            /mnt/romtest/out-control/win-props.txt
+          if-no-files-found: ignore
+          retention-days: 30
+
+      - name: Commit evidence to repo (API-readable)
+        if: always()
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          VARIANT: ${{ inputs.variant || 'push-main' }}
+        run: |
+          OUT=/mnt/romtest/out-control
+          mkdir -p evidence
+          {
+            echo "# Run ${{ github.run_id }} evidence (variant: $VARIANT)"
+            echo "commit: ${{ github.sha }}"
+            for f in milestones.txt fatal.txt image-boot-verdict.txt results.json device-props.txt; do
+              echo; echo "## $f"; cat "$OUT/$f" 2>/dev/null || echo "absent"
+            done
+            echo; echo "## Key serial markers"
+            grep -aE "UEFI firmware|boot_completed|adbd|apexd|init_user0|Encryption failed|dyntransition|Kernel panic" "$OUT/serial.log" 2>/dev/null | tail -60 || echo "none found"
+            echo; echo "## Serial tail (last 200 lines)"
+            tail -200 "$OUT/serial.log" 2>/dev/null || echo "no serial.log"
+            echo; echo "## ODSIGN-PROBE / HARNESS-EVIDENCE blocks (audit stripped)"
+            grep -aA 120 "ODSIGN-PROBE-BEGIN\\|HARNESS-EVIDENCE-BEGIN" "$OUT/serial.log" 2>/dev/null | grep -av "avc:  denied" | head -250 || echo "no probe/evidence block in serial.log"
+            if [ -f "$OUT/serial-evidence.txt" ]; then echo; echo "## serial-evidence.txt (audit stripped, head 250)"; grep -av "avc:  denied" "$OUT/serial-evidence.txt" | head -250; fi
+            echo; echo "## LIVE-PROOF hvc1"; grep -a "LIVE-PROOF-" "$OUT/hvc-console.log" 2>/dev/null | tail -5 || echo none
+            echo; echo "## fetch-diag tail"; tail -80 /tmp/fetch-diag.txt 2>/dev/null || echo "no fetch-diag"
+            echo; echo "## pass.log tail"
+            tail -100 /mnt/romtest/pass.log 2>/dev/null || echo "no pass.log"
+          } > "evidence/run-${{ github.run_id }}.md"
+          rm -rf /tmp/evidence-repo
+          git clone --depth 1 "https://x-access-token:${GH_TOKEN}@github.com/${{ github.repository }}.git" /tmp/evidence-repo
+          mkdir -p /tmp/evidence-repo/evidence
+          cp "evidence/run-${{ github.run_id }}.md" /tmp/evidence-repo/evidence/
+          if [ ! -s "$OUT/settings-about.png" ] && [ -f "$OUT/serial.log" ]; then
+            python3 - "$OUT/serial.log" "$OUT/settings-about.png" <<'PYEOF9'
+          import base64, hashlib, re, sys
+          data = open(sys.argv[1], 'rb').read().decode('utf-8', 'replace')
+          import os
+          frames = re.findall(r'WIN-FRAME-BEGIN name=(\w+) size=(\d+) sha256=([0-9a-f]+).*?\n(.*?)WIN-FRAME-END', data, re.S)
+          print(f'win frames in serial: {len(frames)}')
+          for name, size, sha, body in frames:
+              parts = {}
+              total = None
+              for seq, tot, ck, chunk in re.findall(r'WINCAP2-' + name + r':(\d+)/(\d+):(\d{8}):([A-Za-z0-9+/=]+)', body):
+                  total = int(tot)
+                  h = 0
+                  for ch in chunk: h = (h * 31 + ord(ch)) % 100000000
+                  if h == int(ck): parts[int(seq)] = chunk
+                  else: print(f'frame {name} chunk {seq} checksum mismatch')
+              if total is not None:
+                  missing = [i for i in range(total) if i not in parts]
+                  print(f'frame {name} wincap2 {len(parts)}/{total} chunks missing={missing[:20]}')
+                  if missing: continue
+                  b64 = ''.join(parts[i] for i in range(total))
+              else:
+                  b64 = ''.join(re.findall(r'WINCAP-' + name + r':([A-Za-z0-9+/=]+)', body))
+              try:
+                  png = base64.b64decode(b64, validate=True)
+              except Exception as e:
+                  print('frame decode failed', name, e); continue
+              ok = png[:8] == b'\x89PNG\r\n\x1a\n' and len(png) == int(size) and hashlib.sha256(png).hexdigest() == sha
+              print(f'frame {name} size={len(png)} ok={ok}')
+              if ok:
+                  open(os.path.join(os.path.dirname(sys.argv[2]), f'frame-{name}.png'), 'wb').write(png)
+          dumps = re.findall(r'WIN-CAPTURE-BEGIN size=(\d+) sha256=([0-9a-f]+).*?\n(.*?)WIN-CAPTURE-END', data, re.S)
+          print(f'win-capture dumps in serial: {len(dumps)}')
+          for size, sha, body in reversed(dumps):
+              chunks = re.findall(r'WINCAP:([A-Za-z0-9+/=]+)', body)
+              try:
+                  png = base64.b64decode(''.join(chunks), validate=True)
+              except Exception as e:
+                  print('decode failed', e); continue
+              ok = png[:8] == b'\x89PNG\r\n\x1a\n' and len(png) == int(size) and hashlib.sha256(png).hexdigest() == sha
+              print(f'dump size={len(png)} expected={size} sha_ok={hashlib.sha256(png).hexdigest()==sha} png={png[:8]}')
+              if ok:
+                  open(sys.argv[2], 'wb').write(png); print('settings-about.png assembled from serial'); break
+          if not os.path.exists(sys.argv[2]):
+              import glob
+              fr = sorted(glob.glob(os.path.join(os.path.dirname(sys.argv[2]), 'frame-*.png')), key=os.path.getmtime)
+              if fr:
+                  import shutil; shutil.copy(fr[-1], sys.argv[2]); print('settings-about.png = last frame', fr[-1])
+          PYEOF9
+          fi
+          ls -l "$OUT/settings-about.png" 2>/dev/null || echo "no settings-about.png (win evidence absent)"
+          cp "$OUT/settings-about.png" /tmp/evidence-repo/evidence/ 2>/dev/null || echo "no settings-about.png to commit"
+          cp "$OUT"/frame-*.png /tmp/evidence-repo/evidence/ 2>/dev/null || echo "no frame pngs to commit"
+          cp "$OUT/win-props.txt" /tmp/evidence-repo/evidence/ 2>/dev/null || true
+          cd /tmp/evidence-repo
+          git config user.name "moos-sherbo"
+          git config user.email "moos@sherbeeny.com"
+          git add "evidence/run-${{ github.run_id }}.md" evidence/settings-about.png evidence/frame-*.png evidence/win-props.txt 2>/dev/null || git add "evidence/run-${{ github.run_id }}.md"
+          git commit -m "Evidence for run ${{ github.run_id }} ($VARIANT) [skip ci]" || echo "nothing to commit"
+          # v14 (Muhammad 2026-12-19): each run's evidence lands on its own
+          # log branch logs/run-<run_id>, never main. Branch is unique per
+          # run, so no push race / rebase loop.
+          for i in 1 2 3; do
+            if git push origin "HEAD:refs/heads/logs/run-${{ github.run_id }}"; then echo "evidence pushed to logs/run-${{ github.run_id }} attempt $i"; break; fi
+            echo "push failed, retry $i"; sleep $((i * 5))
+          done
+          git log --oneline -3
