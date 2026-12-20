@@ -403,6 +403,20 @@ if ! wait_for_boot "$OUT" "$STAGE_IMAGE_BOOT" image; then
 fi
 kill "$LOGCAT_IMAGE_PID" 2>/dev/null || true
 
+# The guest writes its Settings screenshot out over the console as base64; turn that back into
+# a PNG in the run's screens directory so it is uploaded as an artifact, not left inside a log.
+if grep -q '===WINPNG-BEGIN===' "$OUT/serial.log" 2>/dev/null; then
+  mkdir -p "$OUT/screens"
+  awk '/===WINPNG-BEGIN===/{f=1;next} /===WINPNG-END===/{f=0} f' "$OUT/serial.log" \
+    | tr -d '\r' | grep -E '^[A-Za-z0-9+/=]+$' > "$OUT/screens/guest-settings.b64" || true
+  if base64 -d "$OUT/screens/guest-settings.b64" > "$OUT/screens/guest-settings.png" 2>/dev/null; then
+    log "guest screenshot: $(wc -c < "$OUT/screens/guest-settings.png") bytes in screens/guest-settings.png"
+    echo "===GUEST-SCREENSHOT $(wc -c < "$OUT/screens/guest-settings.png") bytes screens/guest-settings.png===" >> "$OUT/serial.log"
+  else
+    log "warning: the console WINPNG block did not decode; kept screens/guest-settings.b64"
+  fi
+fi
+
 # Live control, started the moment the image answers: a tokenised page that shows the guest's
 # hvc1 console and writes what is typed into the fifo console-tap already forwards. adb is not
 # coming back in this phase, so this is the control channel. The URL goes into the serial log

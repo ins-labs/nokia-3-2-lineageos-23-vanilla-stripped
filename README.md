@@ -15,6 +15,35 @@ This repository is not LineageOS and not MisterZtr's project. The image is his r
 (one byte changed in `/system/lib64/libhwui.so`), with components removed and nothing else
 touched. No license is granted here.
 
+## Run a ROM test in one dispatch
+
+The whole test is one workflow dispatch with no other flags:
+
+```
+gh workflow run harness.yml -f variant_label=mytest
+```
+
+That flashes the image, boots it, waits for `sys.boot_completed`, verifies it from the serial
+console, opens Settings > About device inside the guest, captures the screen from the guest
+itself, and uploads `screens/guest-settings.png` and the full serial log with the run. It exits
+non-zero if `sys.boot_completed` does not arrive inside the image budget. The only parameters
+that ever need changing are the image (pinned in the workflow) and the VNDK pin.
+
+### The winning configuration, recorded
+
+Two faults sat between this image and a boot, and both come from the same place: the image's
+vendor declares a VNDK version it does not ship, so `linkerconfig` dies before it writes any
+linker namespace, and every binary whose libraries live in an APEX then fails to link.
+
+| What | Setting | Why |
+| --- | --- | --- |
+| VNDK pin | `vndk: 30` (default) | the image ships v28-v34; pointing the vendor at one it ships lets `linkerconfig` finish. 30 (the vendor's declared version) and 34 both boot. |
+| LD_LIBRARY_PATH export | not needed | `ro.vndk.version=30` or `34` alone reaches `sys.boot_completed`; the export was only ever needed to get odsign past the gate while the config was still broken. |
+| Screenshot | inside the guest | this image never starts `adbd`, so adb cannot take the picture. A vendor service waits for `boot_completed`, opens `android.settings.DEVICE_INFO_SETTINGS`, runs `screencap`, and writes the PNG out over the serial console as base64; the pass decodes it into `screens/guest-settings.png`. |
+| Live console | `live_control: on` (optional tool) | exposes the guest's hvc1 root shell as a tokenised page behind a cloudflared quick tunnel, URL printed into the serial log at boot. A tool for us, not part of the test result. |
+
+Measured on this image, under TCG: boot_completed at guest t=665 (vndk 34) and t=678 (vndk 30).
+
 ## What the harness does
 
 `.github/workflows/harness.yml` runs on `ubuntu-latest`, free minutes, no self-hosted

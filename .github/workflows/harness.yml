@@ -21,9 +21,9 @@ on:
         options: ["copy", "all", "symlink", "off"]
         default: copy
       vndk:
-        description: "off = leave the vendor VNDK as shipped; 34 (or any version the image ships) = pin ro.vndk.version in /vendor/build.prop, which lets linkerconfig finish instead of dying on the missing v36 APEX"
+        description: "off = leave the vendor VNDK as shipped; a version the image ships (30 or 34 both boot) = pin ro.vndk.version in /vendor/build.prop, which is what lets linkerconfig finish instead of dying on the missing v36 APEX. Default 30: the vendor's own declared version."
         type: string
-        default: "off"
+        default: "30"
       live_control:
         description: "on = expose the guest's hvc1 console through a tokenised page and a cloudflared quick tunnel, printing the URL into the serial log the moment the image boots"
         type: choice
@@ -33,7 +33,7 @@ on:
         description: "on = after boot_completed the guest opens Settings > About and screencaps its own framebuffer, carrying the PNG out over the console as base64 (this image has no adbd)"
         type: choice
         options: ["off", "on"]
-        default: "off"
+        default: "on"
       regen:
         description: "on = run the real linkerconfig once apexd is ready, in init's namespace, and restart zygote (the image's generated config names only the bootstrap APEXes); off = none"
         type: choice
@@ -48,10 +48,10 @@ on:
         description: "short name for this run, shown in the run title and the live log"
         default: "base"
       stage:
-        description: "full = strip + both passes; strip = strip only; probe = one VM boot, no flash; control = untouched source image, full pass only"
+        description: "full = strip + both passes; strip = strip only; probe = one VM boot, no flash; control = untouched source image, full pass only (the default: one dispatch tests one image end to end)"
         type: choice
         options: [full, strip, probe, control]
-        default: full
+        default: control
       publish:
         description: "publish the stripped image as a release when both passes are green"
         type: boolean
