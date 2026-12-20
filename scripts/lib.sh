@@ -400,7 +400,10 @@ vendor_inject_harness() { # outdir
     milestone "$out" harness-inject-skipped "no patched vendor image to put the console instrumentation in"
     return 0
   fi
-  for f in zz-harness-serial.rc harness-evidence.sh harness-console.sh; do
+  # Every script the rc starts has to be in the image, or the service fails with a missing
+  # binary and the console stays silent. That is exactly how the win capture was lost before:
+  # only three files were copied and `start harness-win` had nothing to run.
+  for f in zz-harness-serial.rc $(cd "$src" && ls *.sh 2>/dev/null); do
     if [ ! -s "$src/$f" ]; then
       milestone "$out" harness-inject-failed "missing $src/$f"
       continue
@@ -416,6 +419,12 @@ vendor_inject_harness() { # outdir
       milestone "$out" harness-inject-failed "$f: $(tail -2 "$out/harness-inject-$f.log" 2>/dev/null | tr '\n' ' ' | cut -c1-200)"
     fi
   done
+  # The rc gates each probe on a switch file next to the scripts, so the switches have to be
+  # there too. win is on: the guest screencap of Settings is the evidence of record.
+  printf 'on\n' > "$out/harness-win.on"
+  debugfs -w -R "rm /etc/harness-win.on" "$img" >/dev/null 2>&1 || true
+  debugfs -w -R "write $out/harness-win.on /etc/harness-win.on" "$img" >/dev/null 2>&1 || true
+  debugfs -w -R "set_inode_field /etc/harness-win.on mode 0100644" "$img" >/dev/null 2>&1 || true
   e2fsck -fy "$img" >"$out/harness-inject-fsck.log" 2>&1 || true
   milestone "$out" harness-injected-image "$(debugfs -R 'ls -l /etc/init' "$img" 2>/dev/null | grep -E 'harness' | tr -s ' ' | tr '\n' '|' | cut -c1-400)"
 }
