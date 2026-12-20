@@ -78,11 +78,11 @@ echo $! > "$OUT/fail-fast.pid"
 nohup python3 ./log-reader.py "$OUT" "$VARIANT" "$OUT/serial.log" > "$OUT/log-reader.log" 2>&1 &
 echo $! > "$OUT/log-reader.pid"
 
-# A human has to be able to open the running ROM's screen and drive it, and the automated
-# side has to keep looking at it rather than check once. Both start here, as soon as the base
-# VM is up: a browser screen with tap/swipe/keys through adb, published on a public
-# cloudflared quick tunnel, and a watcher that keeps taking frames and logging state.
-if [ "${SCREEN:-on}" = on ]; then
+# Optional, off by default: a human-drivable view of the guest (a browser screen over adb, a
+# public cloudflared quick tunnel, a watcher taking frames). The goal is a pipeline nobody
+# watches, and a public tunnel per run is a security surface and a stall source, so it only
+# starts when a run asks for it with screen: on.
+if [ "${SCREEN:-off}" = on ]; then
   nohup python3 ./screen-server.py 8099 "$ADB_SERIAL" > "$OUT/screen-server.log" 2>&1 &
   echo $! > "$OUT/screen-server.pid"
   nohup timeout 90 ./screen-expose.sh "$OUT" "$VARIANT" 8099 "$VARIANT QEMU guest ($ADB_SERIAL)" || true
@@ -240,9 +240,11 @@ milestone "$OUT" rebooted-into-image
 # The guest's root shell on hvc1 comes from the vendor side, so it exists whether or not
 # zygote ever starts. Type into it in the background; it is a bonus channel, and the
 # evidence that matters is written by the guest itself to ttyAMA0 (harness-win.sh).
-nohup bash -c 'source ./pins.env; source ./lib.sh; source ./vm.sh; console_probe "$1"' _ "$OUT" \
-  > "$OUT/console-probe.log" 2>&1 &
-echo $! > "$OUT/console-probe.pid"
+if [ "${SCREEN:-off}" = on ]; then
+  nohup bash -c 'source ./pins.env; source ./lib.sh; source ./vm.sh; console_probe "$1"' _ "$OUT" \
+    > "$OUT/console-probe.log" 2>&1 &
+  echo $! > "$OUT/console-probe.pid"
+fi
 
 # The win evidence is a guest-side screenshot of the booted ROM, so start trying for it as soon
 # as the image boots rather than after the wait: the moment adb answers is the moment the picture

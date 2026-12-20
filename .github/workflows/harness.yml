@@ -29,6 +29,11 @@ on:
         type: choice
         options: ["off", "on"]
         default: "on"
+      screen:
+        description: "on = start the human-drivable console stack for this run (browser screen over adb, a public cloudflared quick tunnel, a frame watcher); off = unattended, nothing published"
+        type: choice
+        options: ["off", "on"]
+        default: "off"
       variant_label:
         description: "short name for this run, shown in the run title and the live log"
         default: "base"
@@ -127,6 +132,7 @@ jobs:
           STAGE_IMAGE_BOOT: ${{ inputs.image_boot_seconds }}
           CMDS_FILE: ${{ inputs.cmds_path }}
           INJECT_MODE: ${{ inputs.inject_mode }}
+          SCREEN: ${{ inputs.screen }}
         run: ./scripts/strip.sh
 
       - name: Nothing to strip in a probe
@@ -190,22 +196,13 @@ jobs:
       - name: Start the live log publisher
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-          LOKI_URL: ${{ secrets.LOKI_URL }}
-          LOKI_USER: ${{ secrets.LOKI_USER }}
-          LOKI_TOKEN: ${{ secrets.LOKI_TOKEN }}
         run: |
           set -euo pipefail
           chmod +x scripts/live-log.sh
           export VARIANT_LABEL="${{ inputs.variant_label }}"
           nohup ./scripts/live-log.sh "/mnt/romtest/out-${{ matrix.variant }}" "${{ matrix.variant }}" \
             > /mnt/romtest/live-log.out 2>&1 &
-          if [ -n "${LOKI_URL:-}" ]; then
-            nohup ./scripts/live-post.sh "/mnt/romtest/out-${{ matrix.variant }}" "${GITHUB_RUN_ID}" "${{ matrix.variant }}" \
-              >> /mnt/romtest/live-log.out 2>&1 &
-            echo "live post to loki enabled (run_id ${GITHUB_RUN_ID})" >> /mnt/romtest/live-log.out
-          else
-            echo "no LOKI_URL secret; live post disabled" >> /mnt/romtest/live-log.out
-          fi
+          echo "live log: branch run-logs/${GITHUB_RUN_ID} only (no external log sink)" >> /mnt/romtest/live-log.out
           sleep 3
           cat /mnt/romtest/live-log.out || true
           {
