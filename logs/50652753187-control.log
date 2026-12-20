@@ -3221,3 +3221,465 @@ console:/ $ [    8.808465][    T1] init: processing action (init) from (/system/
 [  427.894909][    T1] init: Encryption policy of /data/per_boot set to ea41deff77ef7707a81af71a5d55e6d3 v2 modes 1/4 flags 0x2
 [  427.909614][    T1] init: processing action (sys.boot_completed=1) from (/system/etc/init/atrace.rc:560)
 [  427.931353][    T1] init: processing action (sys.boot_completed=1 && sys.bootstat.first_boot_completed=0) from (/system/etc/init/bootstat.rc:67)
+[  427.959185][    T1] init: starting service 'exec 21 (/system/bin/bootstat --record_boot_complete --record_boot_reason --record_time_since_factory_reset -l)'...
+[  428.057990][    T1] init: ... started service 'exec 21 (/system/bin/bootstat --record_boot_complete --record_boot_reason --record_time_since_factory_reset -l)' has pid 2405
+[  428.097111][    T1] init: Command 'exec_background - system log -- /system/bin/bootstat --record_boot_complete --record_boot_reason --record_time_since_factory_reset -l' action=sys.boot_completed=1 && sys.bootstat.first_boot_completed=0 (/system/etc/init/bootstat.rc:72) took 139ms and succeeded
+[  428.133919][    T1] init: processing action (sys.boot_completed=1) from (/system/etc/init/dmesgd.rc:4)
+[  428.159805][    T1] init: processing action (sys.boot_completed=1) from (/system/etc/init/flags_health_check.rc:7)
+[  428.237000][    T1] init: Command 'setprop persist.device_config.attempted_boot_count 0' action=sys.boot_completed=1 (/system/etc/init/flags_health_check.rc:8) took 59ms and succeeded
+[  428.283411][    T1] init: processing action (sys.boot_completed=1) from (/system/etc/init/init-mmd-prop.rc:1)
+[  428.311541][    T1] init: processing action (sys.boot_completed=1) from (/system/etc/init/lmkd.rc:13)
+[  428.342216][    T1] init: starting service 'exec 22 (/system/bin/lmkd --boot_completed)'...
+[  428.495239][    T1] init: ... started service 'exec 22 (/system/bin/lmkd --boot_completed)' has pid 2408
+[  428.513257][    T1] init: Command 'exec_background /system/bin/lmkd --boot_completed' action=sys.boot_completed=1 (/system/etc/init/lmkd.rc:14) took 172ms and succeeded
+[  428.544887][    T1] init: processing action (sys.boot_completed=1) from (/system/etc/init/logd.rc:34)
+[  428.562733][    T1] init: starting service 'logd-auditctl'...
+[  428.724559][    T1] init: ... started service 'logd-auditctl' has pid 2414
+[  428.768853][    T1] init: Command 'start logd-auditctl' action=sys.boot_completed=1 (/system/etc/init/logd.rc:35) took 214ms and succeeded
+[  428.785256][    T1] init: Service 'exec 21 (/system/bin/bootstat --record_boot_complete --record_boot_reason --record_time_since_factory_reset -l)' (pid 2405) exited with status 0 oneshot service took 0.767000 seconds in background
+[  428.820738][    T1] init: Sending SIGKILL to service 'exec 21 (/system/bin/bootstat --record_boot_complete --record_boot_reason --record_time_since_factory_reset -l)' (pid 2405) process group...
+[  428.839764][    T1] libprocessgroup: Removed cgroup /sys/fs/cgroup/system/uid_1000/pid_2405
+[  428.850658][    T1] init: processing action (sys.boot_completed=1 && sys.wifitracing.started=0) from (/system/etc/init/wifi.rc:28)
+[  429.009978][    T1] init: Command 'write /sys/kernel/tracing/instances/wifi/buffer_size_kb 1' action=sys.boot_completed=1 && sys.wifitracing.started=0 (/system/etc/init/wifi.rc:33) took 109ms and succeeded
+[  429.044922][    T1] init: Service 'exec 22 (/system/bin/lmkd --boot_completed)' (pid 2408) exited with status 0 oneshot service took 0.657000 seconds in background
+[  429.070058][    T1] init: Sending SIGKILL to service 'exec 22 (/system/bin/lmkd --boot_completed)' (pid 2408) process group...
+[  429.081384][    T1] libprocessgroup: Removed cgroup /sys/fs/cgroup/system/uid_0/pid_2408
+[  429.091231][    T1] init: Service 'logd-auditctl' (pid 2414) exited with status 0 oneshot service took 0.492000 seconds in background
+[  429.100161][    T1] init: Sending SIGKILL to service 'logd-auditctl' (pid 2414) process group...
+[  429.112402][    T1] libprocessgroup: Removed cgroup /sys/fs/cgroup/system/uid_1036/pid_2414
+[  429.128538][  T247] type=1400 audit(1797786152.202:133): avc:  denied  { read } for  comm="adbd" path="socket:[7408]" dev="sockfs" ino=7408 scontext=u:r:su:s0 tcontext=u:r:su:s0 tclass=tcp_socket permissive=1
+[  429.182448][  T247] logd: HexToBytes: Invalid size: 15
+[  429.224810][  T247] type=1400 audit(1797786152.298:134): avc:  denied  { write } for  comm="adbd" path="socket:[7408]" dev="sockfs" ino=7408 scontext=u:r:su:s0 tcontext=u:r:su:s0 tclass=tcp_socket permissive=1
+[  429.263244][  T247] logd: HexToBytes: Invalid size: 15
+[  429.274065][    T1] init: Command 'write /sys/kernel/tracing/instances/wifi/events/net/filter name==${wifi.interface:-wlan0}' action=sys.boot_completed=1 && sys.wifitracing.started=0 (/system/etc/init/wifi.rc:54) took 72ms and succeeded
+[  429.302582][    T1] init: processing action (sys.boot_completed=1) from (/product/etc/init/device_virt_settings.rc:8)
+[  429.314461][    T1] init: starting service 'device_virt_settings'...
+[  429.382578][    T1] init: ... started service 'device_virt_settings' has pid 2423
+[  429.395020][  T247] type=1400 audit(1797786152.470:135): avc:  denied  { dac_override } for  comm="sh" capability=1  scontext=u:r:su:s0 tcontext=u:r:su:s0 tclass=capability permissive=1
+[  429.405094][    T1] init: Command 'start device_virt_settings' action=sys.boot_completed=1 (/product/etc/init/device_virt_settings.rc:9) took 92ms and succeeded
+[  429.429056][    T1] init: processing action (bootreceiver.enable=1 && dmesgd.start=1 && ro.product.cpu.abilist64=*) from (/system/etc/init/dmesgd.rc:12)
+[  429.433119][  T247] type=1400 audit(1797786152.486:136): avc:  denied  { write search } for  comm="sh" name="tmp" dev="dm-55" ino=360450 scontext=u:r:su:s0 tcontext=u:object_r:shell_data_file:s0 tclass=dir permissive=1
+[  429.439868][    T1] init: starting service 'dmesgd'...
+[  429.467644][  T247] type=1400 audit(1797786152.486:137): avc:  denied  { getattr } for  comm="sh" path="/data/local/tmp" dev="dm-55" ino=360450 scontext=u:r:su:s0 tcontext=u:object_r:shell_data_file:s0 tclass=dir permissive=1
+[  429.500828][  T247] logd: HexToBytes: Invalid size: 17
+[  429.634518][    T1] init: ... started service 'dmesgd' has pid 2424
+[  429.657195][    T1] init: Command 'start dmesgd' action=bootreceiver.enable=1 && dmesgd.start=1 && ro.product.cpu.abilist64=* (/system/etc/init/dmesgd.rc:13) took 218ms and succeeded
+[  429.685754][    T1] init: processing action (sys.user.0.ce_available=true) from (/system/etc/init/wifi.rc:21)
+[  429.688522][  T247] type=1400 audit(1797786152.762:138): avc:  denied  { read } for  comm="getprop" name="u:object_r:boot_status_prop:s0" dev="tmpfs" ino=82 scontext=u:r:su:s0 tcontext=u:object_r:boot_status_prop:s0 tclass=file permissive=1
+[  429.732418][  T247] type=1400 audit(1797786152.762:139): avc:  denied  { open } for  comm="getprop" path="/dev/__properties__/u:object_r:boot_status_prop:s0" dev="tmpfs" ino=82 scontext=u:r:su:s0 tcontext=u:object_r:boot_status_prop:s0 tclass=file permissive=1
+[  429.771558][  T247] logd: HexToBytes: Invalid characters: ", /
+[  429.783818][  T247] type=1400 audit(1797786152.762:140): avc:  denied  { getattr } for  comm="getprop" path="/dev/__properties__/u:object_r:boot_status_prop:s0" dev="tmpfs" ino=82 scontext=u:r:su:s0 tcontext=u:object_r:boot_status_prop:s0 tclass=file permissive=1
+[  429.804484][  T247] logd: HexToBytes: Invalid characters: ", /
+[  429.817072][  T247] type=1400 audit(1797786152.762:141): avc:  denied  { map } for  comm="getprop" path="/dev/__properties__/u:object_r:boot_status_prop:s0" dev="tmpfs" ino=82 scontext=u:r:su:s0 tcontext=u:object_r:boot_status_prop:s0 tclass=file permissive=1
+[  429.839001][  T247] logd: HexToBytes: Invalid characters: ", /
+[  430.196578][ T2232] audit: audit_lost=1 audit_rate_limit=5 audit_backlog_limit=64
+[  430.215344][ T2232] audit: rate limit exceeded
+[  430.688003][  T247] type=1400 audit(1797786153.762:147): avc:  denied  { getattr } for  comm="sh" path="/system/bin/reboot" dev="dm-3" ino=476 scontext=u:r:su:s0 tcontext=u:object_r:system_file:s0 tclass=file permissive=1
+[  430.717110][  T247] logd: HexToBytes: Invalid characters: ", /
+[  430.736997][  T247] type=1400 audit(1797786153.762:148): avc:  denied  { execute } for  comm="sh" name="reboot" dev="dm-3" ino=476 scontext=u:r:su:s0 tcontext=u:object_r:system_file:s0 tclass=file permissive=1
+[  430.737173][    T1] init: starting service 'idmap2d'...
+[  430.738228][  T247] type=1400 audit(1797786153.770:149): avc:  denied  { read open } for  comm="sh" path="/system/bin/reboot" dev="dm-3" ino=476 scontext=u:r:su:s0 tcontext=u:object_r:system_file:s0 tclass=file permissive=1
+[  430.792958][  T247] logd: HexToBytes: Invalid characters: ", /
+[  430.816900][  T247] type=1400 audit(1797786153.774:150): avc:  denied  { execute_no_trans } for  comm="sh" path="/system/bin/reboot" dev="dm-3" ino=476 scontext=u:r:su:s0 tcontext=u:object_r:system_file:s0 tclass=file permissive=1
+[  430.848875][  T247] logd: HexToBytes: Invalid characters: ", /
+[  430.862138][  T247] type=1400 audit(1797786153.778:151): avc:  denied  { map } for  comm="reboot" path="/system/bin/reboot" dev="dm-3" ino=476 scontext=u:r:su:s0 tcontext=u:object_r:system_file:s0 tclass=file permissive=1
+[  430.891856][  T247] logd: HexToBytes: Invalid characters: ", /
+[  430.985337][    T1] init: ... started service 'idmap2d' has pid 2434
+[  431.016788][    T1] init: Control message: Processed ctl.start for 'idmap2d' from pid: 1667 (system_server)
+[  431.145639][  T101] init: Received sys.powerctl='reboot,fastboot' from pid: 2431 (/system/bin/reboot)
+[  431.158402][    T1] init: Got shutdown_command 'reboot,fastboot' Calling HandlePowerctlMessage()
+[  431.239414][    T1] init: Clear action queue and start shutdown trigger
+[  431.267878][    T1] init: Entering shutdown mode
+[  431.279904][    T1] init: processing action (shutdown_done) from (<Builtin Action>:0)
+[  431.289986][    T1] init: Reboot start, reason: reboot,fastboot, reboot_target: recovery
+[  431.298510][    T1] init: Clean shutdown timeout: 6000 ms
+[  431.307052][    T1] init: Starting RebootMonitorThread
+[  431.317500][ T2441] init: RebootMonitorThread started for 300s
+[  431.470560][    T1] init: service 'ueventd' requested start, but it is already running (flags: 2084, pid: 104, started 427140ms ago)
+[  431.494382][    T1] init: starting service 'blank_screen'...
+[  431.606735][    T1] init: ... started service 'blank_screen' has pid 2445
+[  431.625915][    T1] init: service 'servicemanager' requested start, but it is already running (flags: 2084, pid: 236, started 423378ms ago)
+[  431.634362][    T1] init: service 'vold' requested start, but it is already running (flags: 2052, pid: 249, started 422522ms ago)
+[  431.645166][    T1] init: Stopping 116 services by sending SIGTERM
+[  431.653648][    T1] init: Sending SIGTERM to service 'idmap2d' (pid 2434) process group...
+[  431.665082][    T1] libprocessgroup: Still waiting on process(es) to exit for cgroup /sys/fs/cgroup/system/uid_1000/pid_2434 after 1 ms
+[  431.673413][    T1] libprocessgroup: Unable to remove cgroup /sys/fs/cgroup/system/uid_1000/pid_2434: Device or resource busy
+[  431.683809][    T1] init: Sending SIGTERM to service 'dmesgd' (pid 2424) process group...
+[  431.692033][    T1] libprocessgroup: Still waiting on process(es) to exit for cgroup /sys/fs/cgroup/system/uid_1086/pid_2424 after 0 ms
+[  431.700451][    T1] libprocessgroup: Unable to remove cgroup /sys/fs/cgroup/system/uid_1086/pid_2424: Device or resource busy
+[  431.710711][    T1] init: Sending SIGTERM to service 'device_virt_settings' (pid 2423) process group...
+[  431.719932][    T1] libprocessgroup: Still waiting on process(es) to exit for cgroup /sys/fs/cgroup/system/uid_0/pid_2423 after 0 ms
+[  431.728555][    T1] libprocessgroup: Unable to remove cgroup /sys/fs/cgroup/system/uid_0/pid_2423: Device or resource busy
+[  431.734664][   T78] binder: release 2433:2433 transaction 75630 out, still active
+[  431.739070][    T1] init: Sending SIGTERM to service 'vendor.audio-effect-hal-aidl' (pid 1589) process group...
+[  431.748493][   T78] binder: undelivered TRANSACTION_COMPLETE
+[  431.751409][    T1] libprocessgroup: Still waiting on process(es) to exit for cgroup /sys/fs/cgroup/system/uid_1041/pid_1589 after 0 ms
+[  431.763438][    T1] libprocessgroup: Unable to remove cgroup /sys/fs/cgroup/system/uid_1041/pid_1589: Device or resource busy
+[  431.772990][    T1] init: Sending SIGTERM to service 'vendor.audio-hal-aidl' (pid 1588) process group...
+[  431.781905][    T1] libprocessgroup: Still waiting on process(es) to exit for cgroup /sys/fs/cgroup/system/uid_1041/pid_1588 after 0 ms
+[  431.790956][    T1] libprocessgroup: Unable to remove cgroup /sys/fs/cgroup/system/uid_1041/pid_1588: Device or resource busy
+[  431.805465][    T1] init: Sending SIGTERM to service 'wificond' (pid 1587) process group...
+[  431.814472][    T1] libprocessgroup: Still waiting on process(es) to exit for cgroup /sys/fs/cgroup/system/uid_1010/pid_1587 after 0 ms
+[  431.822124][    T1] libprocessgroup: Unable to remove cgroup /sys/fs/cgroup/system/uid_1010/pid_1587: Device or resource busy
+[  431.831828][    T1] init: Sending SIGTERM to service 'netd' (pid 1586) process group...
+[  431.842300][    T1] libprocessgroup: Still waiting on process(es) to exit for cgroup /sys/fs/cgroup/system/uid_0/pid_1586 after 0 ms
+[  431.846398][ T1683] binder: 1683:1667 cannot find target node
+[  431.905887][    T1] libprocessgroup: Removed cgroup /sys/fs/cgroup/system/uid_0/pid_1586
+[  431.917579][    T1] init: Sending SIGTERM to service 'media' (pid 1585) process group...
+[  431.926254][    T1] libprocessgroup: Still waiting on process(es) to exit for cgroup /sys/fs/cgroup/system/uid_1013/pid_1585 after 0 ms
+[  431.934124][    T1] libprocessgroup: Unable to remove cgroup /sys/fs/cgroup/system/uid_1013/pid_1585: Device or resource busy
+[  431.943732][    T1] init: Sending SIGTERM to service 'cameraserver' (pid 1584) process group...
+[  431.952548][    T1] libprocessgroup: Still waiting on process(es) to exit for cgroup /sys/fs/cgroup/system/uid_1047/pid_1584 after 0 ms
+[  431.959469][    T1] libprocessgroup: Unable to remove cgroup /sys/fs/cgroup/system/uid_1047/pid_1584: Device or resource busy
+[  431.970778][    T1] init: Sending SIGTERM to service 'audioserver' (pid 1583) process group...
+[  431.981258][    T1] libprocessgroup: Still waiting on process(es) to exit for cgroup /sys/fs/cgroup/system/uid_1041/pid_1583 after 1 ms
+[  431.988853][    T1] libprocessgroup: Unable to remove cgroup /sys/fs/cgroup/system/uid_1041/pid_1583: Device or resource busy
+[  431.998735][    T1] init: Sending SIGTERM to service 'zygote' (pid 1582) process group...
+[  432.028038][    T1] libprocessgroup: Still waiting on process(es) to exit for cgroup /sys/fs/cgroup/system/uid_0/pid_1582 after 0 ms
+[  432.040465][    T1] libprocessgroup: Unable to remove cgroup /sys/fs/cgroup/system/uid_0/pid_1582: Device or resource busy
+[  432.054214][    T1] init: Sending SIGTERM to service 'bootanim' (pid 707) process group...
+[  432.065258][    T1] libprocessgroup: Still waiting on process(es) to exit for cgroup /sys/fs/cgroup/system/uid_1003/pid_707 after 0 ms
+[  432.073423][    T1] libprocessgroup: Unable to remove cgroup /sys/fs/cgroup/system/uid_1003/pid_707: Device or resource busy
+[  432.084409][    T1] init: Sending SIGTERM to service 'vendor.graphics.allocator.minigbm_upstream' (pid 650) process group...
+[  432.094420][    T1] libprocessgroup: Still waiting on process(es) to exit for cgroup /sys/fs/cgroup/system/uid_1000/pid_650 after 1 ms
+[  432.102421][    T1] libprocessgroup: Unable to remove cgroup /sys/fs/cgroup/system/uid_1000/pid_650: Device or resource busy
+[  432.112906][    T1] init: Sending SIGTERM to service 'gatekeeperd' (pid 635) process group...
+[  432.114839][ T1683] binder: 1667:1683 transaction async to 0:0 failed 75845/29189/-22, code 1 size 104-0 line 3436
+[  432.122056][    T1] libprocessgroup: Still waiting on process(es) to exit for cgroup /sys/fs/cgroup/system/uid_1000/pid_635 after 0 ms
+[  432.136049][    T1] libprocessgroup: Unable to remove cgroup /sys/fs/cgroup/system/uid_1000/pid_635: Device or resource busy
+[  432.146497][    T1] init: Sending SIGTERM to service 'media.swcodec' (pid 634) process group...
+[  432.157076][    T1] libprocessgroup: Still waiting on process(es) to exit for cgroup /sys/fs/cgroup/system/uid_1046/pid_634 after 0 ms
+[  432.162280][    T1] libprocessgroup: Unable to remove cgroup /sys/fs/cgroup/system/uid_1046/pid_634: Device or resource busy
+[  432.170889][    T1] init: Sending SIGTERM to service 'vendor.tablet2multitouch' (pid 632) process group...
+[  432.180034][    T1] libprocessgroup: Still waiting on process(es) to exit for cgroup /sys/fs/cgroup/system/uid_3011/pid_632 after 0 ms
+[  432.186074][    T1] libprocessgroup: Unable to remove cgroup /sys/fs/cgroup/system/uid_3011/pid_632: Device or resource busy
+[  432.188669][  T236] servicemanager: Caller(pid=2445,uid=1000,sid=u:r:blank_screen:s0) Could not find android.hardware.light.ILights/default in the VINTF manifest. No alternative instances declared in VINTF.
+[  432.196495][    T1] init: Sending SIGTERM to service 'adb_root' (pid 631) process group...
+[  432.217367][    T1] libprocessgroup: Still waiting on process(es) to exit for cgroup /sys/fs/cgroup/system/uid_0/pid_631 after 0 ms
+[  432.232660][    T1] libprocessgroup: Removed cgroup /sys/fs/cgroup/system/uid_0/pid_631
+[  432.242899][    T1] init: Sending SIGTERM to service 'storaged' (pid 628) process group...
+[  432.252011][    T1] libprocessgroup: Still waiting on process(es) to exit for cgroup /sys/fs/cgroup/system/uid_0/pid_628 after 0 ms
+[  432.261245][    T1] libprocessgroup: Unable to remove cgroup /sys/fs/cgroup/system/uid_0/pid_628: Device or resource busy
+[  432.271490][    T1] init: Sending SIGTERM to service 'mediametrics' (pid 620) process group...
+[  432.282381][    T1] libprocessgroup: Still waiting on process(es) to exit for cgroup /sys/fs/cgroup/system/uid_1013/pid_620 after 0 ms
+[  432.291309][    T1] libprocessgroup: Unable to remove cgroup /sys/fs/cgroup/system/uid_1013/pid_620: Device or resource busy
+[  432.301916][    T1] init: Sending SIGTERM to service 'mediaextractor' (pid 619) process group...
+[  432.311956][    T1] libprocessgroup: Still waiting on process(es) to exit for cgroup /sys/fs/cgroup/system/uid_1040/pid_619 after 0 ms
+[  432.320197][    T1] libprocessgroup: Unable to remove cgroup /sys/fs/cgroup/system/uid_1040/pid_619: Device or resource busy
+[  432.330817][    T1] init: Sending SIGTERM to service 'installd' (pid 618) process group...
+[  432.341034][    T1] libprocessgroup: Still waiting on process(es) to exit for cgroup /sys/fs/cgroup/system/uid_0/pid_618 after 0 ms
+[  432.349520][    T1] libprocessgroup: Unable to remove cgroup /sys/fs/cgroup/system/uid_0/pid_618: Device or resource busy
+[  432.357170][   T78] binder: release 618:633 transaction 75281 in, still active
+[  432.357405][   T78] binder: send failed reply for transaction 75281 to 1667:1690
+[  432.375233][    T1] init: Sending SIGTERM to service 'incidentd' (pid 617) process group...
+[  432.385794][    T1] libprocessgroup: Still waiting on process(es) to exit for cgroup /sys/fs/cgroup/system/uid_1067/pid_617 after 0 ms
+[  432.395817][    T1] libprocessgroup: Unable to remove cgroup /sys/fs/cgroup/system/uid_1067/pid_617: Device or resource busy
+[  432.428940][    T1] init: Sending SIGTERM to service 'traced' (pid 604) process group...
+[  432.446248][    T1] libprocessgroup: Still waiting on process(es) to exit for cgroup /sys/fs/cgroup/system/uid_9999/pid_604 after 0 ms
+[  432.465791][    T1] libprocessgroup: Removed cgroup /sys/fs/cgroup/system/uid_9999/pid_604
+[  432.477934][    T1] init: Sending SIGTERM to service 'traced_probes' (pid 602) process group...
+[  432.499336][    T1] libprocessgroup: Still waiting on process(es) to exit for cgroup /sys/fs/cgroup/system/uid_9999/pid_602 after 0 ms
+[  432.506548][    T1] libprocessgroup: Unable to remove cgroup /sys/fs/cgroup/system/uid_9999/pid_602: Device or resource busy
+[  432.509542][   T78] binder: undelivered death notification, b400007c93a0f630
+[  432.515936][    T1] init: Sending SIGTERM to service 'drm' (pid 591) process group...
+[  432.530142][    T1] libprocessgroup: Still waiting on process(es) to exit for cgroup /sys/fs/cgroup/system/uid_1019/pid_591 after 0 ms
+[  432.533895][   T78] binder: undelivered death notification, b4000077db60e4e0
+[  432.538613][    T1] libprocessgroup: Unable to remove cgroup /sys/fs/cgroup/system/uid_1019/pid_591: Device or resource busy
+[  432.553886][    T1] init: Sending SIGTERM to service 'mdnsd' (pid 590) process group...
+[  432.562945][    T1] libprocessgroup: Still waiting on process(es) to exit for cgroup /sys/fs/cgroup/system/uid_1020/pid_590 after 0 ms
+[  432.571137][    T1] libprocessgroup: Unable to remove cgroup /sys/fs/cgroup/system/uid_1020/pid_590: Device or resource busy
+[  432.581815][    T1] init: Sending SIGTERM to service 'surfaceflinger' (pid 572) process group...
+[  432.593122][    T1] libprocessgroup: Still waiting on process(es) to exit for cgroup /sys/fs/cgroup/system/uid_1000/pid_572 after 0 ms
+[  432.609974][    T1] libprocessgroup: Unable to remove cgroup /sys/fs/cgroup/system/uid_1000/pid_572: Device or resource busy
+[  432.621258][    T1] init: Sending SIGTERM to service 'gpu' (pid 561) process group...
+[  432.639756][    T1] libprocessgroup: Still waiting on process(es) to exit for cgroup /sys/fs/cgroup/system/uid_1072/pid_561 after 0 ms
+[  432.659263][    T1] libprocessgroup: Unable to remove cgroup /sys/fs/cgroup/system/uid_1072/pid_561: Device or resource busy
+[  432.670284][    T1] init: Sending SIGTERM to service 'credstore' (pid 560) process group...
+[  432.680841][    T1] libprocessgroup: Still waiting on process(es) to exit for cgroup /sys/fs/cgroup/system/uid_1076/pid_560 after 0 ms
+[  432.689534][    T1] libprocessgroup: Unable to remove cgroup /sys/fs/cgroup/system/uid_1076/pid_560: Device or resource busy
+[  432.700798][    T1] init: Sending SIGTERM to service 'vendor.health-cuttlefish' (pid 558) process group...
+[  432.710477][    T1] libprocessgroup: Still waiting on process(es) to exit for cgroup /sys/fs/cgroup/system/uid_1000/pid_558 after 0 ms
+[  432.719087][    T1] libprocessgroup: Unable to remove cgroup /sys/fs/cgroup/system/uid_1000/pid_558: Device or resource busy
+[  432.727278][  T696] binder_alloc: 572: binder_alloc_buf, no vma
+[  432.730928][    T1] init: Sending SIGTERM to service 'vendor.sensors-default' (pid 556) process group...
+[  432.739795][ T2089] binder: undelivered transaction 75941, process died.
+[  432.746071][    T1] libprocessgroup: Still waiting on process(es) to exit for cgroup /sys/fs/cgroup/system/uid_1000/pid_556 after 0 ms
+[  432.752370][  T696] binder: cannot allocate buffer: vma cleared, target dead or dying
+[  432.773659][    T1] libprocessgroup: Removed cgroup /sys/fs/cgroup/system/uid_1000/pid_556
+[  432.805341][    T1] init: Sending SIGTERM to service 'vendor.power.stats-default' (pid 550) process group...
+[  432.817740][    T1] libprocessgroup: Still waiting on process(es) to exit for cgroup /sys/fs/cgroup/system/uid_1000/pid_550 after 0 ms
+[  432.825118][    T1] libprocessgroup: Unable to remove cgroup /sys/fs/cgroup/system/uid_1000/pid_550: Device or resource busy
+[  432.831674][    T1] init: Sending SIGTERM to service 'vendor.power-default' (pid 549) process group...
+[  432.837445][    T1] libprocessgroup: Still waiting on process(es) to exit for cgroup /sys/fs/cgroup/system/uid_9999/pid_549 after 0 ms
+[  432.842344][    T1] libprocessgroup: Unable to remove cgroup /sys/fs/cgroup/system/uid_9999/pid_549: Device or resource busy
+[  432.853360][    T1] init: Sending SIGTERM to service 'vendor.memtrack-default' (pid 548) process group...
+[  432.863886][    T1] libprocessgroup: Still waiting on process(es) to exit for cgroup /sys/fs/cgroup/system/uid_9999/pid_548 after 0 ms
+[  432.873981][    T1] libprocessgroup: Removed cgroup /sys/fs/cgroup/system/uid_9999/pid_548
+[  432.884768][    T1] init: Sending SIGTERM to service 'vendor.drm-clearkey-service' (pid 544) process group...
+[  432.894994][    T1] libprocessgroup: Still waiting on process(es) to exit for cgroup /sys/fs/cgroup/system/uid_1013/pid_544 after 0 ms
+[  432.903803][    T1] libprocessgroup: Unable to remove cgroup /sys/fs/cgroup/system/uid_1013/pid_544: Device or resource busy
+[  432.914805][    T1] init: Sending SIGTERM to service 'vendor.cas-default' (pid 538) process group...
+[  432.924999][    T1] libprocessgroup: Still waiting on process(es) to exit for cgroup /sys/fs/cgroup/system/uid_1013/pid_538 after 0 ms
+[  432.940172][    T1] libprocessgroup: Removed cgroup /sys/fs/cgroup/system/uid_1013/pid_538
+[  432.951434][    T1] init: Sending SIGTERM to service 'vendor.hwcomposer-3.drm_upstream' (pid 534) process group...
+[  432.978241][    T1] libprocessgroup: Removed cgroup /sys/fs/cgroup/system/uid_1000/pid_534
+[  432.989477][    T1] init: Sending SIGTERM to service 'vendor.bluetooth-default' (pid 533) process group...
+[  432.999443][    T1] libprocessgroup: Still waiting on process(es) to exit for cgroup /sys/fs/cgroup/system/uid_1002/pid_533 after 0 ms
+[  433.008061][    T1] libprocessgroup: Unable to remove cgroup /sys/fs/cgroup/system/uid_1002/pid_533: Device or resource busy
+[  433.018591][    T1] init: Sending SIGTERM to service 'seriallogging' (pid 531) process group...
+[  433.029218][    T1] libprocessgroup: Still waiting on process(es) to exit for cgroup /sys/fs/cgroup/system/uid_1036/pid_531 after 0 ms
+[  433.037811][    T1] libprocessgroup: Unable to remove cgroup /sys/fs/cgroup/system/uid_1036/pid_531: Device or resource busy
+[  433.050574][    T1] init: Sending SIGTERM to service 'statsd' (pid 519) process group...
+[  433.063132][    T1] libprocessgroup: Still waiting on process(es) to exit for cgroup /sys/fs/cgroup/system/uid_1066/pid_519 after 0 ms
+[  433.080829][    T1] libprocessgroup: Unable to remove cgroup /sys/fs/cgroup/system/uid_1066/pid_519: Device or resource busy
+[  433.094975][    T1] init: Sending SIGTERM to service 'apexd' (pid 319) process group...
+[  433.109434][    T1] libprocessgroup: Still waiting on process(es) to exit for cgroup /sys/fs/cgroup/system/uid_0/pid_319 after 0 ms
+[  433.118795][    T1] libprocessgroup: Unable to remove cgroup /sys/fs/cgroup/system/uid_0/pid_319: Device or resource busy
+[  433.120544][  T236] servicemanager: A service was removed when there are clients
+[  433.130535][    T1] init: Sending SIGTERM to service 'vendor.gatekeeper_nonsecure' (pid 281) process group...
+[  433.145133][    T1] libprocessgroup: Still waiting on process(es) to exit for cgroup /sys/fs/cgroup/system/uid_1000/pid_281 after 0 ms
+[  433.155624][    T1] libprocessgroup: Removed cgroup /sys/fs/cgroup/system/uid_1000/pid_281
+[  433.165672][    T1] init: Sending SIGTERM to service 'vendor.boot-default' (pid 278) process group...
+[  433.169979][  T247] type=1400 audit(1797786156.246:156): avc:  denied  { read } for  comm=616462642061757468 path="socket:[20686]" dev="sockfs" ino=20686 scontext=u:r:su:s0 tcontext=u:r:adbd:s0 tclass=unix_stream_socket permissive=1
+[  433.173974][    T1] libprocessgroup: Still waiting on process(es) to exit for cgroup /sys/fs/cgroup/system/uid_1000/pid_278 after 0 ms
+[  433.189183][  T247] logd: HexToBytes: Invalid characters: ", s
+[  433.205856][    T1] libprocessgroup: Removed cgroup /sys/fs/cgroup/system/uid_1000/pid_278
+[  433.225496][    T1] init: Sending SIGTERM to service 'suspend_blocker' (pid 277) process group...
+[  433.234128][    T1] libprocessgroup: Still waiting on process(es) to exit for cgroup /sys/fs/cgroup/system/uid_0/pid_277 after 0 ms
+[  433.244085][    T1] libprocessgroup: Unable to remove cgroup /sys/fs/cgroup/system/uid_0/pid_277: Device or resource busy
+[  433.255851][    T1] init: Sending SIGTERM to service 'vendor.keymint-default' (pid 276) process group...
+[  433.265596][    T1] libprocessgroup: Still waiting on process(es) to exit for cgroup /sys/fs/cgroup/system/uid_9999/pid_276 after 0 ms
+[  433.274434][    T1] libprocessgroup: Unable to remove cgroup /sys/fs/cgroup/system/uid_9999/pid_276: Device or resource busy
+[  433.285300][    T1] init: Sending SIGTERM to service 'keystore2' (pid 275) process group...
+[  433.293411][    T1] libprocessgroup: Still waiting on process(es) to exit for cgroup /sys/fs/cgroup/system/uid_1017/pid_275 after 0 ms
+[  433.298673][    T1] libprocessgroup: Unable to remove cgroup /sys/fs/cgroup/system/uid_1017/pid_275: Device or resource busy
+[  433.307139][    T1] init: Sending SIGTERM to service 'system_suspend' (pid 274) process group...
+[  433.316621][    T1] libprocessgroup: Still waiting on process(es) to exit for cgroup /sys/fs/cgroup/system/uid_1000/pid_274 after 0 ms
+[  433.322451][    T1] libprocessgroup: Unable to remove cgroup /sys/fs/cgroup/system/uid_1000/pid_274: Device or resource busy
+[  433.334732][    T1] init: Sending SIGTERM to service 'lmkd' (pid 235) process group...
+[  433.344431][    T1] libprocessgroup: Still waiting on process(es) to exit for cgroup /sys/fs/cgroup/system/uid_1069/pid_235 after 0 ms
+[  433.353441][    T1] libprocessgroup: Unable to remove cgroup /sys/fs/cgroup/system/uid_1069/pid_235: Device or resource busy
+[  433.364005][    T1] init: Sending SIGTERM to service 'prng_seeder' (pid 230) process group...
+[  433.374475][    T1] libprocessgroup: Still waiting on process(es) to exit for cgroup /sys/fs/cgroup/system/uid_1092/pid_230 after 0 ms
+[  433.384051][    T1] libprocessgroup: Removed cgroup /sys/fs/cgroup/system/uid_1092/pid_230
+[  433.496914][    T1] init: Cannot get info for pid 238: failed to open /proc/238: No such file or directory
+[  433.596848][    T1] init: Stopping untracked process group 2333 by sending SIGTERM
+[  433.604659][    T1] init: Service 'prng_seeder' (pid 230) received SIGTERM
+[  433.613048][    T1] init: Sending SIGKILL to service 'prng_seeder' (pid 230) process group...
+[  433.621697][    T1] libprocessgroup: Failed to write 1 to /sys/fs/cgroup/system/uid_1092/pid_230/cgroup.kill: No such file or directory
+[  433.627018][    T1] libprocessgroup: Failed to open /sys/fs/cgroup/system/uid_1092/pid_230/cgroup.procs: No such file or directory
+[  433.637295][    T1] init: Service 'lmkd' (pid 235) received SIGTERM
+[  433.643706][    T1] init: Sending SIGKILL to service 'lmkd' (pid 235) process group...
+[  433.650530][    T1] libprocessgroup: Removed cgroup /sys/fs/cgroup/system/uid_1069/pid_235
+[  433.662794][    T1] init: Service 'system_suspend' (pid 274) received SIGTERM
+[  433.670759][    T1] init: Sending SIGKILL to service 'system_suspend' (pid 274) process group...
+[  433.677676][    T1] libprocessgroup: Removed cgroup /sys/fs/cgroup/system/uid_1000/pid_274
+[  433.691023][    T1] init: Service 'keystore2' (pid 275) received SIGTERM
+[  433.695913][    T1] init: Sending SIGKILL to service 'keystore2' (pid 275) process group...
+[  433.702537][    T1] libprocessgroup: Removed cgroup /sys/fs/cgroup/system/uid_1017/pid_275
+[  433.711931][    T1] init: Service 'vendor.keymint-default' (pid 276) received SIGTERM
+[  433.718771][    T1] init: Sending SIGKILL to service 'vendor.keymint-default' (pid 276) process group...
+[  433.726121][    T1] libprocessgroup: Removed cgroup /sys/fs/cgroup/system/uid_9999/pid_276
+[  433.737250][    T1] init: Service 'suspend_blocker' (pid 277) received SIGTERM
+[  433.741915][    T1] init: Sending SIGKILL to service 'suspend_blocker' (pid 277) process group...
+[  433.748741][    T1] libprocessgroup: Removed cgroup /sys/fs/cgroup/system/uid_0/pid_277
+[  433.757103][    T1] init: Service 'vendor.boot-default' (pid 278) received SIGTERM
+[  433.761771][    T1] init: Sending SIGKILL to service 'vendor.boot-default' (pid 278) process group...
+[  433.766833][    T1] libprocessgroup: Failed to write 1 to /sys/fs/cgroup/system/uid_1000/pid_278/cgroup.kill: No such file or directory
+[  433.772093][    T1] libprocessgroup: Failed to open /sys/fs/cgroup/system/uid_1000/pid_278/cgroup.procs: No such file or directory
+[  433.780937][    T1] init: Service 'vendor.gatekeeper_nonsecure' (pid 281) received SIGTERM
+[  433.785560][    T1] init: Sending SIGKILL to service 'vendor.gatekeeper_nonsecure' (pid 281) process group...
+[  433.790694][    T1] libprocessgroup: Failed to write 1 to /sys/fs/cgroup/system/uid_1000/pid_281/cgroup.kill: No such file or directory
+[  433.795453][    T1] libprocessgroup: Failed to open /sys/fs/cgroup/system/uid_1000/pid_281/cgroup.procs: No such file or directory
+[  433.803779][    T1] init: Service 'apexd' (pid 319) exited with status 0 oneshot service took 417.013000 seconds in background
+[  433.809024][    T1] init: Sending SIGKILL to service 'apexd' (pid 319) process group...
+[  433.814648][    T1] libprocessgroup: Removed cgroup /sys/fs/cgroup/system/uid_0/pid_319
+[  433.822836][    T1] init: Service 'statsd' (pid 519) received SIGTERM
+[  433.827774][    T1] init: Sending SIGKILL to service 'statsd' (pid 519) process group...
+[  433.835029][    T1] libprocessgroup: Removed cgroup /sys/fs/cgroup/system/uid_1066/pid_519
+[  433.843151][    T1] init: Service 'seriallogging' (pid 531) received SIGTERM oneshot service took 361.312012 seconds in background
+[  433.847831][    T1] init: Sending SIGKILL to service 'seriallogging' (pid 531) process group...
+[  433.854163][    T1] libprocessgroup: Removed cgroup /sys/fs/cgroup/system/uid_1036/pid_531
+[  433.862850][    T1] init: Service 'vendor.bluetooth-default' (pid 533) received SIGTERM
+[  433.867827][    T1] init: Sending SIGKILL to service 'vendor.bluetooth-default' (pid 533) process group...
+[  433.874181][    T1] libprocessgroup: Removed cgroup /sys/fs/cgroup/system/uid_1002/pid_533
+[  433.882684][    T1] init: Service 'vendor.hwcomposer-3.drm_upstream' (pid 534) received SIGTERM
+[  433.887147][    T1] init: Sending SIGKILL to service 'vendor.hwcomposer-3.drm_upstream' (pid 534) process group...
+[  433.891964][    T1] libprocessgroup: Failed to write 1 to /sys/fs/cgroup/system/uid_1000/pid_534/cgroup.kill: No such file or directory
+[  433.896531][    T1] libprocessgroup: Failed to open /sys/fs/cgroup/system/uid_1000/pid_534/cgroup.procs: No such file or directory
+[  433.904178][    T1] init: Service 'vendor.cas-default' (pid 538) received SIGTERM
+[  433.909171][    T1] init: Sending SIGKILL to service 'vendor.cas-default' (pid 538) process group...
+[  433.913884][    T1] libprocessgroup: Failed to write 1 to /sys/fs/cgroup/system/uid_1013/pid_538/cgroup.kill: No such file or directory
+[  433.918482][    T1] libprocessgroup: Failed to open /sys/fs/cgroup/system/uid_1013/pid_538/cgroup.procs: No such file or directory
+[  433.926153][    T1] init: Service 'vendor.drm-clearkey-service' (pid 544) received SIGTERM
+[  433.930771][    T1] init: Sending SIGKILL to service 'vendor.drm-clearkey-service' (pid 544) process group...
+[  433.936503][    T1] libprocessgroup: Removed cgroup /sys/fs/cgroup/system/uid_1013/pid_544
+[  433.944049][    T1] init: Service 'vendor.memtrack-default' (pid 548) received SIGTERM
+[  433.948052][    T1] init: Sending SIGKILL to service 'vendor.memtrack-default' (pid 548) process group...
+[  433.952819][    T1] libprocessgroup: Failed to write 1 to /sys/fs/cgroup/system/uid_9999/pid_548/cgroup.kill: No such file or directory
+[  433.957665][    T1] libprocessgroup: Failed to open /sys/fs/cgroup/system/uid_9999/pid_548/cgroup.procs: No such file or directory
+[  433.965595][    T1] init: Service 'vendor.power-default' (pid 549) received SIGTERM
+[  433.969956][    T1] init: Sending SIGKILL to service 'vendor.power-default' (pid 549) process group...
+[  433.975633][    T1] libprocessgroup: Removed cgroup /sys/fs/cgroup/system/uid_9999/pid_549
+[  433.983425][    T1] init: Service 'vendor.power.stats-default' (pid 550) received SIGTERM
+[  433.988370][    T1] init: Sending SIGKILL to service 'vendor.power.stats-default' (pid 550) process group...
+[  433.993918][    T1] libprocessgroup: Removed cgroup /sys/fs/cgroup/system/uid_1000/pid_550
+[  434.001985][    T1] init: Service 'vendor.sensors-default' (pid 556) received SIGTERM
+[  434.006662][    T1] init: Sending SIGKILL to service 'vendor.sensors-default' (pid 556) process group...
+[  434.011610][    T1] libprocessgroup: Failed to write 1 to /sys/fs/cgroup/system/uid_1000/pid_556/cgroup.kill: No such file or directory
+[  434.016511][    T1] libprocessgroup: Failed to open /sys/fs/cgroup/system/uid_1000/pid_556/cgroup.procs: No such file or directory
+[  434.024808][    T1] init: Service 'vendor.health-cuttlefish' (pid 558) received SIGTERM
+[  434.029245][    T1] init: Sending SIGKILL to service 'vendor.health-cuttlefish' (pid 558) process group...
+[  434.035709][    T1] libprocessgroup: Removed cgroup /sys/fs/cgroup/system/uid_1000/pid_558
+[  434.043693][    T1] init: Service 'credstore' (pid 560) received SIGTERM
+[  434.048572][    T1] init: Sending SIGKILL to service 'credstore' (pid 560) process group...
+[  434.054563][    T1] libprocessgroup: Removed cgroup /sys/fs/cgroup/system/uid_1076/pid_560
+[  434.062778][    T1] init: Service 'gpu' (pid 561) received SIGTERM
+[  434.067188][    T1] init: Sending SIGKILL to service 'gpu' (pid 561) process group...
+[  434.073452][    T1] libprocessgroup: Removed cgroup /sys/fs/cgroup/system/uid_1072/pid_561
+[  434.081382][    T1] init: Service 'surfaceflinger' (pid 572) received SIGTERM
+[  434.085984][    T1] init: Sending SIGKILL to service 'surfaceflinger' (pid 572) process group...
+[  434.091580][    T1] libprocessgroup: Removed cgroup /sys/fs/cgroup/system/uid_1000/pid_572
+[  434.100403][    T1] init: Service 'mdnsd' (pid 590) exited with status 4 oneshot service took 357.313995 seconds in background
+[  434.105673][    T1] init: Sending SIGKILL to service 'mdnsd' (pid 590) process group...
+[  434.111313][    T1] libprocessgroup: Removed cgroup /sys/fs/cgroup/system/uid_1020/pid_590
+[  434.119149][    T1] init: Service 'drm' (pid 591) received SIGTERM
+[  434.123783][    T1] init: Sending SIGKILL to service 'drm' (pid 591) process group...
+[  434.129786][    T1] libprocessgroup: Removed cgroup /sys/fs/cgroup/system/uid_1019/pid_591
+[  434.137758][    T1] init: Service 'traced_probes' (pid 602) received SIGTERM
+[  434.142113][    T1] init: Sending SIGKILL to service 'traced_probes' (pid 602) process group...
+[  434.147717][    T1] libprocessgroup: Removed cgroup /sys/fs/cgroup/system/uid_9999/pid_602
+[  434.155381][    T1] init: Service 'traced' (pid 604) received SIGTERM
+[  434.159945][    T1] init: Sending SIGKILL to service 'traced' (pid 604) process group...
+[  434.165005][    T1] libprocessgroup: Failed to write 1 to /sys/fs/cgroup/system/uid_9999/pid_604/cgroup.kill: No such file or directory
+[  434.169628][    T1] libprocessgroup: Failed to open /sys/fs/cgroup/system/uid_9999/pid_604/cgroup.procs: No such file or directory
+[  434.177892][    T1] init: Service 'incidentd' (pid 617) received SIGTERM
+[  434.182551][    T1] init: Sending SIGKILL to service 'incidentd' (pid 617) process group...
+[  434.188112][    T1] libprocessgroup: Removed cgroup /sys/fs/cgroup/system/uid_1067/pid_617
+[  434.195751][    T1] init: Service 'installd' (pid 618) received SIGTERM
+[  434.200377][    T1] init: Sending SIGKILL to service 'installd' (pid 618) process group...
+[  434.206302][    T1] libprocessgroup: Removed cgroup /sys/fs/cgroup/system/uid_0/pid_618
+[  434.214124][    T1] init: Service 'mediaextractor' (pid 619) received SIGTERM
+[  434.218617][    T1] init: Sending SIGKILL to service 'mediaextractor' (pid 619) process group...
+[  434.225006][    T1] libprocessgroup: Removed cgroup /sys/fs/cgroup/system/uid_1040/pid_619
+[  434.233849][    T1] init: Service 'mediametrics' (pid 620) received SIGTERM
+[  434.238255][    T1] init: Sending SIGKILL to service 'mediametrics' (pid 620) process group...
+[  434.244314][    T1] libprocessgroup: Removed cgroup /sys/fs/cgroup/system/uid_1013/pid_620
+[  434.252419][    T1] init: Service 'storaged' (pid 628) received SIGTERM
+[  434.256699][    T1] init: Sending SIGKILL to service 'storaged' (pid 628) process group...
+[  434.262761][    T1] libprocessgroup: Removed cgroup /sys/fs/cgroup/system/uid_0/pid_628
+[  434.270604][    T1] init: Service 'adb_root' (pid 631) received SIGTERM
+[  434.274750][    T1] init: Sending SIGKILL to service 'adb_root' (pid 631) process group...
+[  434.279416][    T1] libprocessgroup: Failed to write 1 to /sys/fs/cgroup/system/uid_0/pid_631/cgroup.kill: No such file or directory
+[  434.283954][    T1] libprocessgroup: Failed to open /sys/fs/cgroup/system/uid_0/pid_631/cgroup.procs: No such file or directory
+[  434.292872][    T1] init: Service 'vendor.tablet2multitouch' (pid 632) received SIGTERM oneshot service took 354.022003 seconds in background
+[  434.297026][    T1] init: Sending SIGKILL to service 'vendor.tablet2multitouch' (pid 632) process group...
+[  434.302197][    T1] libprocessgroup: Removed cgroup /sys/fs/cgroup/system/uid_3011/pid_632
+[  434.309592][    T1] init: Service 'media.swcodec' (pid 634) received SIGTERM
+[  434.314094][    T1] init: Sending SIGKILL to service 'media.swcodec' (pid 634) process group...
+[  434.319609][    T1] libprocessgroup: Removed cgroup /sys/fs/cgroup/system/uid_1046/pid_634
+[  434.329356][    T1] init: Service 'gatekeeperd' (pid 635) received SIGTERM
+[  434.333541][    T1] init: Sending SIGKILL to service 'gatekeeperd' (pid 635) process group...
+[  434.338906][    T1] libprocessgroup: Removed cgroup /sys/fs/cgroup/system/uid_1000/pid_635
+[  434.346877][    T1] init: Service 'vendor.graphics.allocator.minigbm_upstream' (pid 650) received SIGTERM
+[  434.351474][    T1] init: Sending SIGKILL to service 'vendor.graphics.allocator.minigbm_upstream' (pid 650) process group...
+[  434.357875][    T1] libprocessgroup: Removed cgroup /sys/fs/cgroup/system/uid_1000/pid_650
+[  434.366083][    T1] init: Service 'bootanim' (pid 707) received SIGTERM oneshot service took 349.083008 seconds in background
+[  434.370558][    T1] init: Sending SIGKILL to service 'bootanim' (pid 707) process group...
+[  434.375966][    T1] libprocessgroup: Removed cgroup /sys/fs/cgroup/system/uid_1003/pid_707
+[  434.386027][    T1] init: Service 'zygote' (pid 1582) received SIGTERM
+[  434.390315][    T1] init: Sending SIGKILL to service 'zygote' (pid 1582) process group...
+[  434.396678][    T1] libprocessgroup: Removed cgroup /sys/fs/cgroup/system/uid_0/pid_1582
+[  434.460517][    T1] init: Service 'audioserver' (pid 1583) received SIGTERM
+[  434.464086][    T1] init: Sending SIGKILL to service 'audioserver' (pid 1583) process group...
+[  434.469005][    T1] libprocessgroup: Failed to write 1 to /sys/fs/cgroup/system/uid_1041/pid_1583/cgroup.kill: No such file or directory
+[  434.473849][    T1] libprocessgroup: Failed to open /sys/fs/cgroup/system/uid_1041/pid_1583/cgroup.procs: No such file or directory
+[  434.487060][    T1] init: Service 'cameraserver' (pid 1584) received SIGTERM
+[  434.491992][    T1] init: Sending SIGKILL to service 'cameraserver' (pid 1584) process group...
+[  434.497045][    T1] libprocessgroup: Failed to write 1 to /sys/fs/cgroup/system/uid_1047/pid_1584/cgroup.kill: No such file or directory
+[  434.501764][    T1] libprocessgroup: Failed to open /sys/fs/cgroup/system/uid_1047/pid_1584/cgroup.procs: No such file or directory
+[  434.511260][    T1] init: Service 'media' (pid 1585) received SIGTERM
+[  434.515895][    T1] init: Sending SIGKILL to service 'media' (pid 1585) process group...
+[  434.520687][    T1] libprocessgroup: Failed to write 1 to /sys/fs/cgroup/system/uid_1013/pid_1585/cgroup.kill: No such file or directory
+[  434.525294][    T1] libprocessgroup: Failed to open /sys/fs/cgroup/system/uid_1013/pid_1585/cgroup.procs: No such file or directory
+[  434.534354][    T1] init: Service 'netd' (pid 1586) received SIGTERM
+[  434.538602][    T1] init: Sending SIGKILL to service 'netd' (pid 1586) process group...
+[  434.543221][    T1] libprocessgroup: Failed to write 1 to /sys/fs/cgroup/system/uid_0/pid_1586/cgroup.kill: No such file or directory
+[  434.547781][    T1] libprocessgroup: Failed to open /sys/fs/cgroup/system/uid_0/pid_1586/cgroup.procs: No such file or directory
+[  434.556093][    T1] init: Service 'wificond' (pid 1587) exited with status 0
+[  434.559920][    T1] init: Sending SIGKILL to service 'wificond' (pid 1587) process group...
+[  434.564315][    T1] libprocessgroup: Failed to write 1 to /sys/fs/cgroup/system/uid_1010/pid_1587/cgroup.kill: No such file or directory
+[  434.568868][    T1] libprocessgroup: Failed to open /sys/fs/cgroup/system/uid_1010/pid_1587/cgroup.procs: No such file or directory
+[  434.576782][    T1] init: Service 'vendor.audio-hal-aidl' (pid 1588) received SIGTERM
+[  434.581183][    T1] init: Sending SIGKILL to service 'vendor.audio-hal-aidl' (pid 1588) process group...
+[  434.585840][    T1] libprocessgroup: Failed to write 1 to /sys/fs/cgroup/system/uid_1041/pid_1588/cgroup.kill: No such file or directory
+[  434.590612][    T1] libprocessgroup: Failed to open /sys/fs/cgroup/system/uid_1041/pid_1588/cgroup.procs: No such file or directory
+[  434.598592][    T1] init: Service 'vendor.audio-effect-hal-aidl' (pid 1589) received SIGTERM
+[  434.603244][    T1] init: Sending SIGKILL to service 'vendor.audio-effect-hal-aidl' (pid 1589) process group...
+[  434.608083][    T1] libprocessgroup: Failed to write 1 to /sys/fs/cgroup/system/uid_1041/pid_1589/cgroup.kill: No such file or directory
+[  434.613088][    T1] libprocessgroup: Failed to open /sys/fs/cgroup/system/uid_1041/pid_1589/cgroup.procs: No such file or directory
+[  434.622956][    T1] init: Untracked process (pid: 2341 name: (crash_dump64) ppid: 1 pgrp: 2333 state: Z) received SIGTERM
+[  434.627744][    T1] init: Untracked process (pid: 2341 name: (crash_dump64) ppid: 1 pgrp: 2333 state: Z) did not have an associated service entry and will not be reaped
+[  434.636603][    T1] init: Untracked process (pid: 2343 name: (droid.bluetooth) ppid: 1 pgrp: 2343 state: Z) exited with status 0
+[  434.641451][    T1] init: Untracked process (pid: 2343 name: (droid.bluetooth) ppid: 1 pgrp: 2343 state: Z) did not have an associated service entry and will not be reaped
+[  434.649785][    T1] init: Service 'device_virt_settings' (pid 2423) received SIGTERM oneshot service took 5.319000 seconds in background
+[  434.654705][    T1] init: Sending SIGKILL to service 'device_virt_settings' (pid 2423) process group...
+[  434.659799][    T1] libprocessgroup: Failed to write 1 to /sys/fs/cgroup/system/uid_0/pid_2423/cgroup.kill: No such file or directory
+[  434.664825][    T1] libprocessgroup: Failed to open /sys/fs/cgroup/system/uid_0/pid_2423/cgroup.procs: No such file or directory
+[  434.672809][    T1] init: Service 'dmesgd' (pid 2424) received SIGTERM oneshot service took 5.199000 seconds in background
+[  434.677622][    T1] init: Sending SIGKILL to service 'dmesgd' (pid 2424) process group...
+[  434.682703][    T1] libprocessgroup: Failed to write 1 to /sys/fs/cgroup/system/uid_1086/pid_2424/cgroup.kill: No such file or directory
+[  434.687903][    T1] libprocessgroup: Failed to open /sys/fs/cgroup/system/uid_1086/pid_2424/cgroup.procs: No such file or directory
+[  434.695842][    T1] init: Service 'idmap2d' (pid 2434) received SIGTERM
+[  434.700969][    T1] init: Sending SIGKILL to service 'idmap2d' (pid 2434) process group...
+[  434.705883][    T1] libprocessgroup: Failed to write 1 to /sys/fs/cgroup/system/uid_1000/pid_2434/cgroup.kill: No such file or directory
+[  434.710988][    T1] libprocessgroup: Failed to open /sys/fs/cgroup/system/uid_1000/pid_2434/cgroup.procs: No such file or directory
+[  434.719176][    T1] init: Service 'blank_screen' (pid 2445) exited with status 255 oneshot service took 3.185000 seconds in background
+[  434.724388][    T1] init: Sending SIGKILL to service 'blank_screen' (pid 2445) process group...
+[  434.729460][    T1] libprocessgroup: Failed to write 1 to /sys/fs/cgroup/system/uid_1000/pid_2445/cgroup.kill: No such file or directory
+[  434.734551][    T1] libprocessgroup: Failed to open /sys/fs/cgroup/system/uid_1000/pid_2445/cgroup.procs: No such file or directory
+[  434.743352][    T1] init: Untracked process (pid: 2430 name: (dmesg) ppid: 1 pgrp: 2424 state: Z) received SIGTERM
+[  434.748563][    T1] init: Untracked process (pid: 2430 name: (dmesg) ppid: 1 pgrp: 2424 state: Z) did not have an associated service entry and will not be reaped
+[  434.757964][    T1] init: Untracked process (pid: 1590 name: (iptables-restor) ppid: 1 pgrp: 1586 state: Z) received SIGTERM
+[  434.763696][    T1] init: Untracked process (pid: 1590 name: (iptables-restor) ppid: 1 pgrp: 1586 state: Z) did not have an associated service entry and will not be reaped
+[  434.773353][    T1] init: Untracked process (pid: 1591 name: (ip6tables-resto) ppid: 1 pgrp: 1586 state: Z) received SIGTERM
+[  434.778565][    T1] init: Untracked process (pid: 1591 name: (ip6tables-resto) ppid: 1 pgrp: 1586 state: Z) did not have an associated service entry and will not be reaped
+[  434.788104][    T1] init: Untracked process (pid: 1667 name: (system_server) ppid: 1 pgrp: 1582 state: Z) received SIGTERM
+[  434.793285][    T1] init: Untracked process (pid: 1667 name: (system_server) ppid: 1 pgrp: 1582 state: Z) did not have an associated service entry and will not be reaped
+[  434.804708][    T1] init: Untracked process (pid: 1910 name: (ndroid.systemui) ppid: 1 pgrp: 1582 state: Z) received SIGTERM
+[  434.810007][    T1] init: Untracked process (pid: 1910 name: (ndroid.systemui) ppid: 1 pgrp: 1582 state: Z) did not have an associated service entry and will not be reaped
+[  434.821166][    T1] init: Untracked process (pid: 1949 name: (webview_zygote) ppid: 1 pgrp: 1582 state: Z) received SIGTERM
+[  434.826360][    T1] init: Untracked process (pid: 1949 name: (webview_zygote) ppid: 1 pgrp: 1582 state: Z) did not have an associated service entry and will not be reaped
+[  434.836400][    T1] init: Untracked process (pid: 1968 name: (rkstack.process) ppid: 1 pgrp: 1582 state: Z) received SIGTERM
+[  434.842837][    T1] init: Untracked process (pid: 1968 name: (rkstack.process) ppid: 1 pgrp: 1582 state: Z) did not have an associated service entry and will not be reaped
+[  434.853163][    T1] init: Untracked process (pid: 1995 name: (com.android.se) ppid: 1 pgrp: 1582 state: Z) received SIGTERM
+[  434.858256][    T1] init: Untracked process (pid: 1995 name: (com.android.se) ppid: 1 pgrp: 1582 state: Z) did not have an associated service entry and will not be reaped
+[  434.868570][    T1] init: Untracked process (pid: 2009 name: (m.android.phone) ppid: 1 pgrp: 1582 state: Z) received SIGTERM
+[  434.873828][    T1] init: Untracked process (pid: 2009 name: (m.android.phone) ppid: 1 pgrp: 1582 state: Z) did not have an associated service entry and will not be reaped
+[  434.884051][    T1] init: Untracked process (pid: 2010 name: (ndroid.settings) ppid: 1 pgrp: 1582 state: Z) received SIGTERM
+[  434.889631][    T1] init: Untracked process (pid: 2010 name: (ndroid.settings) ppid: 1 pgrp: 1582 state: Z) did not have an associated service entry and will not be reaped
+[  434.899977][    T1] init: Untracked process (pid: 2140 name: (ssioncontroller) ppid: 1 pgrp: 1582 state: Z) received SIGTERM
+[  434.905582][    T1] init: Untracked process (pid: 2140 name: (ssioncontroller) ppid: 1 pgrp: 1582 state: Z) did not have an associated service entry and will not be reaped
+[  434.915802][    T1] init: Untracked process (pid: 2221 name: (droid.launcher3) ppid: 1 pgrp: 1582 state: Z) received SIGTERM
+[  434.921032][    T1] init: Untracked process (pid: 2221 name: (droid.launcher3) ppid: 1 pgrp: 1582 state: Z) did not have an associated service entry and will not be reaped
+[  434.931224][    T1] init: Untracked process (pid: 2294 name: (droid.bluetooth) ppid: 1 pgrp: 1582 state: Z) received SIGTERM
+[  434.936694][    T1] init: Untracked process (pid: 2294 name: (droid.bluetooth) ppid: 1 pgrp: 1582 state: Z) did not have an associated service entry and will not be reaped
+[  434.946877][    T1] init: Untracked process (pid: 2388 name: (id.ext.services) ppid: 1 pgrp: 1582 state: Z) received SIGTERM
+[  434.952436][    T1] init: Untracked process (pid: 2388 name: (id.ext.services) ppid: 1 pgrp: 1582 state: Z) did not have an associated service entry and will not be reaped
+[  434.962710][    T1] init: Untracked process (pid: 2406 name: (elockcontroller) ppid: 1 pgrp: 1582 state: Z) received SIGTERM
+[  434.968434][    T1] init: Untracked process (pid: 2406 name: (elockcontroller) ppid: 1 pgrp: 1582 state: Z) did not have an associated service entry and will not be reaped
+[  436.607012][    T1] init: Waiting for 50 pids to be reaped took 3003ms with 1 of them still running
+[  436.614277][    T1] init: Still running: 2333
+[  436.619858][    T1] init: 
+[  436.696854][    T1] init: Stopping 116 services by sending SIGKILL
+[  436.839075][    T1] init: Calling /system/bin/vdc volume abort_fuse
+[  437.008313][ T2450] libbinder.BackendUnifiedServiceManager: Thread Pool max thread count is 0. Cannot cache binder as linkToDeath cannot be implemented. serviceName: vold
+[  437.019595][ T2450] vdc: Waited 0ms for vold
+[  437.035937][    T1] init: Calling /system/bin/vdc volume shutdown
+[  437.199425][ T2451] libbinder.BackendUnifiedServiceManager: Thread Pool max thread count is 0. Cannot cache binder as linkToDeath cannot be implemented. serviceName: vold
+[  437.211158][ T2451] vdc: Waited 0ms for vold
+[  437.224882][    T1] init: Sending SIGKILL to service 'vold' (pid 249) process group...
+[  437.238755][    T1] libprocessgroup: Removed cgroup /sys/fs/cgroup/system/uid_0/pid_249
+[  437.246541][    T1] init: Stopping 4 services by sending SIGKILL
+[  437.252607][    T1] init: Sending SIGKILL to service 'adbd' (pid 575) process group...
+[  437.274364][    T1] libprocessgroup: Removed cgroup /sys/fs/cgroup/system/uid_0/pid_575
