@@ -380,7 +380,7 @@ patch_vm_cmdline() { # path/to/vda.qcow2 outdir
   # Writing it into the disk offline is how the pass reaches fastbootd without booting the
   # base Android at all and without adb ever answering. `adb reboot fastboot` writes the same
   # block at runtime; this is the same command, one boot earlier.
-  if [ "${BCB_FASTBOOT:-on}" = on ]; then
+  if [ "${BCB_FASTBOOT:-off}" = on ]; then
     local miscdev="" mlbl
     for p in "${loop}"p*; do
       [ -b "$p" ] || continue
