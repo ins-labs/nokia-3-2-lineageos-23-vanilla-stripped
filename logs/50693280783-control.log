@@ -2371,4 +2371,31 @@ EFI stub: Exiting boot services...
 [  185.229688][  T235] servicemanager: Caller(pid=740,uid=1000,sid=u:r:system_server:s0) Found android.frameworks.sensorservice.ISensorManager/default in framework VINTF manifest.
 [  185.333314][  T245] type=1400 audit(1789626353.356:21): avc:  denied  { read } for  comm="InputReader" name="country" dev="sysfs" ino=26661 scontext=u:r:system_server:s0 tcontext=u:object_r:sysfs:s0 tclass=file permissive=0
 [  185.389073][    T1] libprocessgroup: Removed cgroup /sys/fs/cgroup/system/uid_1000/pid_593
-[  185.448174][    T1] init: Control message: Processed ctl.stop for 'idmap2d' from pid: 740 (sys
+[  185.448174][    T1] init: Control message: Processed ctl.stop for 'idmap2d' from pid: 740 (sys[  185.448174][    T1] init: Control message: Processed ctl.stop for 'idmap2d' from pid: 740 (system_server)
+[  185.496486][    T1] init: Service 'idmap2d' (pid 593) received SIGKILL
+[  185.526985][    T1] init: Sending SIGKILL to service 'idmap2d' (pid 593) process group...
+[  185.594246][    T1] libprocessgroup: Failed to write 1 to /sys/fs/cgroup/system/uid_1000/pid_593/cgroup.kill: No such file or directory
+[  185.628373][    T1] libprocessgroup: Failed to open /sys/fs/cgroup/system/uid_1000/pid_593/cgroup.procs: No such file or directory
+[  186.715039][    T1] init: processing action (sys.sysctl.extra_free_kbytes=*) from (/system/etc/init/hw/init.rc:1307)
+[  186.748386][    T1] init: starting service 'exec 17 (/system/bin/extra_free_kbytes.sh 12000)'...
+[  186.835457][    T1] init: ... started service 'exec 17 (/system/bin/extra_free_kbytes.sh 12000)' has pid 902
+[  186.860281][    T1] init: Command 'exec_background -- /system/bin/extra_free_kbytes.sh ${sys.sysctl.extra_free_kbytes}' action=sys.sysctl.extra_free_kbytes=* (/system/etc/init/hw/init.rc:1308) took 114ms and succeeded
+[  187.316684][    T1] init: processing action (persist.sys.theme=*) from (/vendor/etc/init/hw/init.virt.rc:18)
+[  187.338262][    T1] init: starting service 'vendor.grub-editenv-set-android_theme'...
+[  187.410131][    T1] init: ... started service 'vendor.grub-editenv-set-android_theme' has pid 904
+[  187.438036][    T1] init: Command 'start vendor.grub-editenv-set-android_theme' action=persist.sys.theme=* (/vendor/etc/init/hw/init.virt.rc:19) took 104ms and succeeded
+[  187.790472][  T235] servicemanager: Caller(pid=740,uid=1000,sid=u:r:system_server:s0) Since 'artd' could not be found trying to start it as a lazy AIDL service. (if it's not configured to be a lazy service, it may be stuck starting or still starting).
+[  187.906777][    T1] init: starting service 'artd'...
+[  188.040650][    T1] init: ... started service 'artd' has pid 912
+[  188.067454][    T1] init: Control message: Processed ctl.interface_start for 'aidl/artd' from pid: 235 (/system/bin/servicemanager)
+[  188.154072][    T1] init: Service 'vendor.grub-editenv-set-android_theme' (pid 904) exited with status 0 oneshot service took 0.783000 seconds in background
+[  188.201829][    T1] init: Sending SIGKILL to service 'vendor.grub-editenv-set-android_theme' (pid 904) process group...
+[  188.249663][    T1] libprocessgroup: Removed cgroup /sys/fs/cgroup/system/uid_1000/pid_904
+[  188.842926][  T235] servicemanager: Caller(pid=740,uid=1000,sid=u:r:system_server:s0) Since 'artd' could not be found trying to start it as a lazy AIDL service. (if it's not configured to be a lazy service, it may be stuck starting or still starting).
+[  189.188060][    T1] init: service 'artd' requested start, but it is already running (flags: 134, pid: 912, started 1233ms ago)
+[  189.213459][    T1] init: Control message: Processed ctl.interface_start for 'aidl/artd' from pid: 235 (/system/bin/servicemanager)
+[  189.399286][  T235] servicemanager: Notifying artd they do (previously: don't) have clients when service is guaranteed to be in use
+[  189.431486][  T235] libbinder.BpBinder: onLastStrongRef automatically unlinking death recipients for descriptor: '(not cached)'
+[  197.951691][    T1] init: Service 'exec 17 (/system/bin/extra_free_kbytes.sh 12000)' (pid 902) exited with status 0 oneshot service took 11.135000 seconds in background
+[  198.084042][    T1] init: Sending SIGKILL to service 'exec 17 (/system/bin/extra_free_kbytes.sh 12000)' (pid 902) process group...
+[  198.219953][    T1] libprocessgroup: Removed cgroup /sys/fs/cgroup/system/uid_0/pid_902
