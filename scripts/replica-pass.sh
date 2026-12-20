@@ -35,7 +35,7 @@ VMDATA="$WORK/vm/LineageOS_on_arm64.utm/Data"
 cp -f "$VMDATA/efi_vars.fd" "$OUT/efi_vars.fd"
 cp --sparse=always -f "$VMDATA/vda.qcow2" "$OUT/vda.qcow2"
 qemu-img create -f qcow2 "$OUT/vdb.qcow2" 8G >/dev/null
-patch_vm_cmdline "$OUT/vda.qcow2" "$OUT"
+SUPER_GROW_FOR="$GSI_RAW_SIZE" patch_vm_cmdline "$OUT/vda.qcow2" "$OUT"
 
 cleanup() {
   pkill -P $$ 2>/dev/null || true
@@ -60,19 +60,31 @@ done
 milestone "$OUT" adb-base-ready "$ADB_READY after at most 180s of bounded reconnects"
 [ "$ADB_READY" = yes ] || die "adb never answered in the base VM"
 
-# 2. ro.vndk.version=34 in the live vendor build.prop
+# 2. probe the vendor path before writing anything. In replica2 the pin silently did nothing
+# (`replica-vndk` came out empty) and both pushes went nowhere, so the mount state is the
+# evidence here, not the write.
+timeout 90 adb -s "$ADB_SERIAL" shell 'echo "== mounts"; mount | grep -iE "vendor|system|super" | head -20; echo "== /vendor"; ls -la /vendor 2>&1 | head -15; echo "== build.prop"; for f in /vendor/build.prop /vendor/etc/build.prop /system/vendor/build.prop; do if [ -f "$f" ]; then echo "FOUND $f"; else echo "missing $f"; fi; done; echo "== props"; getprop ro.vndk.version; getprop ro.boot.dynamic_partitions; echo "== by-name"; ls -l /dev/block/by-name 2>&1 | head -20; echo "== mapper"; ls -l /dev/block/mapper 2>&1 | head -20' > "$OUT/replica-probe.txt" 2>&1 || true
+milestone "$OUT" replica-vendor-probe "$(tr -d '\r' < "$OUT/replica-probe.txt" | tr '\n' '|' | cut -c1-900)"
+tr -d '\r' < "$OUT/replica-probe.txt" | grep -q '^FOUND /vendor/build.prop' || die "no /vendor/build.prop in the base boot; probe: $(tr -d '\r' < "$OUT/replica-probe.txt" | tr '\n' '|' | cut -c1-700)"
+
+# 3. ro.vndk.version=34 in the live vendor build.prop
 timeout 60 adb -s "$ADB_SERIAL" root >/dev/null 2>&1 || true
 sleep 5
 timeout 60 adb -s "$ADB_SERIAL" remount >/dev/null 2>&1 || timeout 60 adb -s "$ADB_SERIAL" shell 'mount -o rw,remount /vendor' >/dev/null 2>&1 || true
-timeout 60 adb -s "$ADB_SERIAL" shell 'f=/vendor/build.prop; [ -f "$f" ] || exit 3; if grep -q "^ro.vndk.version=" "$f"; then sed -i "s|^ro.vndk.version=.*|ro.vndk.version=34|" "$f"; else echo "ro.vndk.version=34" >> "$f"; fi; grep -n "^ro.vndk.version=" "$f"' > "$OUT/replica-vndk.txt" 2>&1 || true
+timeout 60 adb -s "$ADB_SERIAL" shell 'f=/vendor/build.prop; if grep -q "^ro.vndk.version=" "$f"; then sed -i "s|^ro.vndk.version=.*|ro.vndk.version=34|" "$f"; else echo "ro.vndk.version=34" >> "$f"; fi; grep -n "^ro.vndk.version=" "$f"' > "$OUT/replica-vndk.txt" 2>&1 || true
 milestone "$OUT" replica-vndk "$(tr -d '\r' < "$OUT/replica-vndk.txt" | tr '\n' ' ' | cut -c1-160)"
+tr -d '\r' < "$OUT/replica-vndk.txt" | grep -q 'ro.vndk.version=34' || die "the vndk pin did not land: $(tr -d '\r' < "$OUT/replica-vndk.txt" | tr '\n' '|' | cut -c1-300)"
 
-# 3 and 9. the vendor rc and the capture script, and a check that both landed
+# 4. the vendor rc and the capture script, and a check that both landed as files
 timeout 60 adb -s "$ADB_SERIAL" push scripts/replica/zz-harness-serial.rc /vendor/etc/init/zz-harness-serial.rc > "$OUT/replica-push.log" 2>&1 || true
 timeout 60 adb -s "$ADB_SERIAL" push scripts/replica/harness-win.sh /vendor/etc/harness-win.sh >> "$OUT/replica-push.log" 2>&1 || true
 timeout 60 adb -s "$ADB_SERIAL" shell 'chmod 0644 /vendor/etc/init/zz-harness-serial.rc; chmod 0755 /vendor/etc/harness-win.sh; ls -l /vendor/etc/init/zz-harness-serial.rc /vendor/etc/harness-win.sh' > "$OUT/replica-push-check.txt" 2>&1 || true
 milestone "$OUT" replica-push "$(tr -d '\r' < "$OUT/replica-push-check.txt" | tr '\n' '|' | cut -c1-300)"
-grep -q 'harness-win.sh' "$OUT/replica-push-check.txt" || die "the capture script is not in the vendor push list: $(tail -3 "$OUT/replica-push.log" | tr '\n' ' ')"
+# A "No such file or directory" line also contains the filename, so require a real mode line:
+# replica2 passed this guard while neither file existed.
+for f in zz-harness-serial.rc harness-win.sh; do
+  tr -d '\r' < "$OUT/replica-push-check.txt" | grep -qE "^-rw.*$f" || die "the push did not land: $f; push log: $(tr '\n' '|' < "$OUT/replica-push.log" | cut -c1-400) | check: $(tr -d '\r' < "$OUT/replica-push-check.txt" | tr '\n' '|' | cut -c1-300)"
+done
 
 # 5. one bounded reboot
 milestone "$OUT" reboot-to-fastbootd "budget ${STAGE_FASTBOOT:-600}s"

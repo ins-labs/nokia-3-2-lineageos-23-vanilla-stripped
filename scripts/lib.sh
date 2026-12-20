@@ -202,6 +202,16 @@ patch_vm_cmdline() { # path/to/vda.qcow2 outdir
   # dd failing with "No space left on device".
   if [ -s "$raw" ]; then rm -f "$disk"; fi
   milestone "$out" disk-free-after-convert "$(df -h "$out" | tail -1)"
+  # Grow `super` on our own disk so it can hold the image we are about to flash. The image
+  # stays byte-identical; only the disk we build changes. fastbootd refuses
+  # `Resizing 'system'` when super has no free space ("Not enough space to resize partition").
+  if [ -n "${SUPER_GROW_FOR:-}" ]; then
+    if python3 ./grow-super.py "$raw" "$SUPER_GROW_FOR" > "$out/grow-super.json" 2>"$out/grow-super.err"; then
+      milestone "$out" super-grown "$(tr -d '\n' < "$out/grow-super.json" | cut -c1-700)"
+    else
+      milestone "$out" super-grow-failed "$(tr '\n' ' ' < "$out/grow-super.err" | cut -c1-300)"
+    fi
+  fi
   loop=$(sudo losetup -Pf --show "$raw") || { log "warning: could not loop-mount $raw"; return 0; }
   log "raw disk $raw on $loop"
   espdev="${loop}p1"

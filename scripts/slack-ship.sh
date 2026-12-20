@@ -19,7 +19,7 @@ fi
 STATE="$OUT/slack-state"; mkdir -p "$STATE"
 LOG="$OUT/slack-ship.log"
 SER="$OUT/serial.log"; MIL="$OUT/milestones.txt"
-STAGE="dispatch"
+STAGE="dispatched"
 soff=0; moff=0
 last_state=""; last_post=0; last_digest=0
 queue=""
@@ -54,7 +54,7 @@ stage_from_milestone() { # last milestone line -> short stage label
 guest_clock() { tail -c 4000 "$SER" 2>/dev/null | grep -ao '\[ *[0-9][0-9]*\.[0-9][0-9]*\]' | tail -1 | tr -d '[] ' ; }
 last_line()   { tail -c 4000 "$SER" 2>/dev/null | tr -d '\r' | grep -v '^[[:space:]]*$' | tail -1 | cut -c1-220 ; }
 
-post serial "run started: branch ${BRANCH}, variant ${VARIANT}"
+post serial "dispatched: branch ${BRANCH}, variant ${VARIANT}, run ${RUN}"
 last_post=$(date +%s); last_digest=$last_post
 
 while [ ! -f "$OUT/live-state/stop-slack" ] && [ ! -f "$OUT/live-state/stop-loki" ]; do

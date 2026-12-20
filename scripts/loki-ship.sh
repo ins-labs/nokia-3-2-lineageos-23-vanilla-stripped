@@ -10,6 +10,17 @@ if [ -z "$URL" ] || [ -z "$USER" ] || [ -z "$TOKEN" ]; then
   echo "loki-ship: LOKI_URL/LOKI_USER/LOKI_TOKEN not all set; not shipping"
   exit 0
 fi
+# The secret may hold the host alone or the full push path. Appending blindly to a URL that
+# already ended in /loki/api/v1/push produced `.../push/loki/api/v1/push`, which Grafana
+# answers with `404 page not found`, and both replica1 and replica2 shipped nothing at all.
+URL=${URL%/}
+case "$URL" in
+  */loki/api/v1/push) PUSH=$URL; BASE=${URL%/loki/api/v1/push} ;;
+  */loki/api/v1)      PUSH="$URL/push"; BASE=$URL ;;
+  *)                  PUSH="$URL/loki/api/v1/push"; BASE=$URL ;;
+esac
+QUERY="$BASE/loki/api/v1/query_range"
+echo "loki-ship: push $PUSH | query $QUERY"
 STATE="$OUT/loki-state"; mkdir -p "$STATE"
 
 json_batch() { # stream path run variant
@@ -39,12 +50,12 @@ ship() { # stream path
   json_batch "$stream" "$STATE/$stream.new" "$RUN" "$VARIANT" > "$STATE/$stream.json" || return 0
   [ -s "$STATE/$stream.json" ] || return 0
   code=$(curl -sS -o "$STATE/$stream.body" -w '%{http_code}' -u "$USER:$TOKEN" \
-    -H 'Content-Type: application/json' --data-binary "@$STATE/$stream.json" "$URL/loki/api/v1/push" 2>/dev/null || echo 000)
+    -H 'Content-Type: application/json' --data-binary "@$STATE/$stream.json" "$PUSH" 2>/dev/null || echo 000)
   echo "$code" > "$STATE/$stream.code"
   if [ "$code" = 204 ] || [ "$code" = 200 ]; then
     echo "$total" > "$off_file"
   else
-    echo "loki-ship: $stream push failed HTTP $code: $(head -c 200 "$STATE/$stream.body" 2>/dev/null)" >&2
+    echo "loki-ship: $stream push failed HTTP $code at $PUSH: $(head -c 200 "$STATE/$stream.body" 2>/dev/null)" >&2
   fi
 }
 
@@ -52,12 +63,12 @@ readback() { # prove the stream answers a LogQL query with this credential
   local q='{job="rom-harness",run="'"$RUN"'"}'
   local code
   code=$(curl -sS -o "$STATE/query.body" -w '%{http_code}' -u "$USER:$TOKEN" \
-    --get --data-urlencode "query=$q" --data-urlencode "limit=5" "$URL/loki/api/v1/query_range" 2>/dev/null || echo 000)
+    --get --data-urlencode "query=$q" --data-urlencode "limit=5" "$QUERY" 2>/dev/null || echo 000)
   echo "$code" > "$STATE/query.code"
   if [ "$code" = 200 ]; then
-    echo "loki-readback: OK $(head -c 300 "$STATE/query.body")" >> "$OUT/loki-readback.log"
+    echo "loki-readback: OK at $QUERY $(head -c 300 "$STATE/query.body")" >> "$OUT/loki-readback.log"
   else
-    echo "loki-readback: HTTP $code $(head -c 200 "$STATE/query.body")" >> "$OUT/loki-readback.log"
+    echo "loki-readback: HTTP $code at $QUERY $(head -c 200 "$STATE/query.body")" >> "$OUT/loki-readback.log"
   fi
 }
 
