@@ -1,0 +1,16 @@
+# Moos's route, exactly: one export on init and one capture service on sys.boot_completed=1.
+# Nothing else is in this file.
+
+on init
+    export LD_LIBRARY_PATH /apex/com.android.os.statsd/lib64
+
+service harness-win /system/bin/sh /vendor/etc/harness-win.sh
+    class late_start
+    user root
+    group root system
+    disabled
+    oneshot
+    stdio_to_kmsg
+
+on property:sys.boot_completed=1
+    start harness-win

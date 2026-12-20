@@ -1,0 +1,69 @@
+name: replica (Moos route, source GSI, nothing of ours)
+
+# Exactly the route that boots repeatedly on the other side, on the untouched source GSI:
+# base boot, one bounded `adb reboot fastboot`, ro.vndk.version=34 in the live vendor build.prop,
+# the vendor rc with the statsd export, the capture script in /vendor/etc, flash the same image,
+# then the guest's own base64 PNG of Settings > About device over the console.
+#
+# No strip, no nonce, no 9p capture, no extra services, no loglevel change.
+
+on:
+  workflow_dispatch:
+    inputs:
+      variant_label:
+        description: "short name for this run, shown in the run title"
+        default: "replica"
+      base_boot_seconds:
+        description: "how long the base VM gets to reach boot_completed"
+        default: "900"
+      image_boot_seconds:
+        description: "how long the flashed image gets to reach boot_completed"
+        default: "1800"
+
+permissions:
+  contents: write
+
+jobs:
+  replica:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 180
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Make room
+        run: |
+          sudo rm -rf /usr/share/dotnet /opt/ghc /usr/local/lib/android /opt/hostedtoolcache /usr/local/share/boost /usr/local/.ghcup
+          sudo mkdir -p /mnt/romtest && sudo chown "$(id -u):$(id -g)" /mnt/romtest
+          df -h / /mnt
+
+      - name: Install QEMU, adb, fastboot
+        run: |
+          sudo apt-get update
+          sudo DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends \
+            qemu-system-arm qemu-efi-aarch64 qemu-utils e2fsprogs f2fs-tools android-sdk-libsparse-utils xz-utils lz4 unzip curl adb fastboot
+          qemu-system-aarch64 --version | head -1 || true
+          adb version | head -1 || true
+
+      - name: Run the replica
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          ROM_WORK: /mnt/romtest
+          STAGE_BASE_BOOT: ${{ inputs.base_boot_seconds }}
+          STAGE_IMAGE_BOOT: ${{ inputs.image_boot_seconds }}
+        run: |
+          set +e
+          timeout --signal=TERM --kill-after=60 5400 ./scripts/replica-pass.sh > /mnt/romtest/replica.out 2>&1
+          rc=$?
+          echo "replica finished with rc=$rc"
+          tail -400 /mnt/romtest/replica.out || true
+          pkill -9 -f 'fail-fast.sh' || true
+          pkill -9 -f 'console-tap' || true
+          exit "$rc"
+
+      - name: Upload the replica evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: replica
+          path: /mnt/romtest/out-replica
+          include-hidden-files: false
