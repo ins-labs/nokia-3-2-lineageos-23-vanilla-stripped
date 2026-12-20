@@ -116,6 +116,13 @@ console_probe() { # outdir
   console_send "$out" 'getprop ro.system.build.fingerprint'
   sleep 6
   console_send "$out" 'logcat -d -b all -v threadtime | grep -icE "odsign"'
+  sleep 6
+  # The guest's own words for the processes that matter, read through the console shell because
+  # adb never comes up in a broken boot. zygote exits with status 1 and says nothing on the
+  # kernel console; logcat is where it explains itself.
+  console_send "$out" 'logcat -d -b all -v threadtime | grep -iE "zygote|system_server|libandroidicu|libicu" | tail -25'
+  sleep 10
+  console_send "$out" 'echo HARNESS-LOGCAT-DONE'
   milestone "$out" console-probe-done
 }
 
