@@ -2422,3 +2422,28 @@ console:/ $ [   12.338968][    T1] init: Service 'boringssl_self_test64' (pid 24
 [  196.332943][    T1] init: Sending SIGKILL to service 'idmap2d' (pid 605) process group...
 [  196.356637][    T1] libprocessgroup: Failed to write 1 to /sys/fs/cgroup/system/uid_1000/pid_605/cgroup.kill: No such file or directory
 [  196.381426][    T1] libprocessgroup: Failed to open /sys/fs/cgroup/system/uid_1000/pid_605/cgroup.procs: No such file or directory
+[  197.861947][  T234] servicemanager: Caller(pid=759,uid=1000,sid=u:r:system_server:s0) Found android.frameworks.sensorservice.ISensorManager/default in framework VINTF manifest.
+[  198.030902][  T245] type=1400 audit(1789626353.188:24): avc:  denied  { read } for  comm="InputReader" name="country" dev="sysfs" ino=26661 scontext=u:r:system_server:s0 tcontext=u:object_r:sysfs:s0 tclass=file permissive=0
+[  199.325181][    T1] init: processing action (sys.sysctl.extra_free_kbytes=*) from (/system/etc/init/hw/init.rc:1307)
+[  199.359219][    T1] init: starting service 'exec 17 (/system/bin/extra_free_kbytes.sh 12000)'...
+[  199.529769][    T1] init: ... started service 'exec 17 (/system/bin/extra_free_kbytes.sh 12000)' has pid 929
+[  199.586538][    T1] init: Command 'exec_background -- /system/bin/extra_free_kbytes.sh ${sys.sysctl.extra_free_kbytes}' action=sys.sysctl.extra_free_kbytes=* (/system/etc/init/hw/init.rc:1308) took 233ms and succeeded
+[  200.329045][    T1] init: processing action (persist.sys.theme=*) from (/vendor/etc/init/hw/init.virt.rc:18)
+[  200.363980][    T1] init: starting service 'vendor.grub-editenv-set-android_theme'...
+[  200.481569][    T1] init: ... started service 'vendor.grub-editenv-set-android_theme' has pid 932
+[  200.533669][    T1] init: Command 'start vendor.grub-editenv-set-android_theme' action=persist.sys.theme=* (/vendor/etc/init/hw/init.virt.rc:19) took 179ms and succeeded
+[  200.926007][  T234] servicemanager: Caller(pid=759,uid=1000,sid=u:r:system_server:s0) Since 'artd' could not be found trying to start it as a lazy AIDL service. (if it's not configured to be a lazy service, it may be stuck starting or still starting).
+[  200.985589][    T1] init: starting service 'artd'...
+[  201.227336][    T1] init: ... started service 'artd' has pid 940
+[  201.249473][    T1] init: Control message: Processed ctl.interface_start for 'aidl/artd' from pid: 234 (/system/bin/servicemanager)
+[  201.276711][    T1] init: Service 'vendor.grub-editenv-set-android_theme' (pid 932) exited with status 0 oneshot service took 0.865000 seconds in background
+[  201.293845][    T1] init: Sending SIGKILL to service 'vendor.grub-editenv-set-android_theme' (pid 932) process group...
+[  201.313902][    T1] libprocessgroup: Removed cgroup /sys/fs/cgroup/system/uid_1000/pid_932
+[  201.978194][  T234] servicemanager: Caller(pid=759,uid=1000,sid=u:r:system_server:s0) Since 'artd' could not be found trying to start it as a lazy AIDL service. (if it's not configured to be a lazy service, it may be stuck starting or still starting).
+[  202.083487][    T1] init: service 'artd' requested start, but it is already running (flags: 134, pid: 940, started 1007ms ago)
+[  202.119218][    T1] init: Control message: Processed ctl.interface_start for 'aidl/artd' from pid: 234 (/system/bin/servicemanager)
+[  202.417240][  T234] libbinder.BpBinder: onLastStrongRef automatically unlinking death recipients for descriptor: '(not cached)'
+[  202.459526][  T234] servicemanager: Notifying artd they do (previously: don't) have clients when service is guaranteed to be in use
+[  209.290261][    T1] init: Service 'exec 17 (/system/bin/extra_free_kbytes.sh 12000)' (pid 929) exited with status 0 oneshot service took 9.818000 seconds in background
+[  209.436755][    T1] init: Sending SIGKILL to service 'exec 17 (/system/bin/extra_free_kbytes.sh 12000)' (pid 929) process group...
+[  209.547735][    T1] libprocessgroup: Removed cgroup /sys/fs/cgroup/system/uid_0/pid_929
