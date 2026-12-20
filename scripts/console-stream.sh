@@ -15,6 +15,10 @@ TOKEN=${SLACK_BOT_TOKEN:-}
 CHANNEL=${SLACK_CHANNEL:-C0CUALK9KGA}
 WAKE_KEY=${WAKE_KEY:-}
 WAKE_URL=${WAKE_URL:-https://ins-wake-sender.ins-sherbeeny.workers.dev/wake}
+# POST /log takes the line's text, posts it to #logs, returns the ts and permalink, and fires the
+# wake in the same call. Only qualifying events go there: every accepted call wakes main, so a
+# heartbeat must never use it.
+LOG_URL=${WAKE_LOG_URL:-https://ins-wake-sender.ins-sherbeeny.workers.dev/log}
 WAKE_DISABLE=${WAKE_DISABLE:-0}
 if [ -z "$HOOK" ] && [ -z "$TOKEN" ]; then
   echo "console-stream: neither SLACK_BOT_TOKEN nor SLACK_WEBHOOK_URL set; not streaming"
@@ -31,50 +35,73 @@ last_hb=0; last_hb_state=""
 # With a bot token the post goes through chat.postMessage, which returns a ts, so the message has a
 # permalink and the wake endpoint can be called with it. With only a webhook it still posts, but
 # there is no ts and therefore no wake.
-post() { # text [wake]
-  local text="run $RUN | $1" want_wake=${2:-no} code ts link
-  if [ -n "$TOKEN" ]; then
-    printf '%s' "$text" | python3 -c 'import json,sys; print(json.dumps({"channel": sys.argv[1], "text": sys.stdin.read(), "unfurl_links": False}))' "$CHANNEL" > "$STATE/p.json" || return 0
-    code=$(curl -sS -o "$STATE/resp" -w '%{http_code}' -H "Authorization: Bearer $TOKEN" \
-      -H 'Content-Type: application/json; charset=utf-8' --data-binary "@$STATE/p.json" \
-      https://slack.com/api/chat.postMessage 2>/dev/null || echo 000)
-    ts=$(python3 - "$STATE/resp" <<'TS'
+webhook_post() { # text
+  local text=$1 code
+  printf '%s' "$text" | python3 -c 'import json,sys; print(json.dumps({"text": sys.stdin.read()}))' > "$STATE/w.json" || return 1
+  code=$(curl -sS -o "$STATE/w.resp" -w '%{http_code}' -H 'Content-Type: application/json' \
+    --data-binary "@$STATE/w.json" "$HOOK" 2>/dev/null || echo 000)
+  printf '%s webhook HTTP %s %s\n' "$(date -u +%H:%M:%S)" "$code" "$(head -c 100 "$STATE/w.resp" 2>/dev/null)" >> "$LOG"
+  echo "console-stream: webhook HTTP $code"
+  case "$code" in 2*) return 0 ;; *) return 1 ;; esac
+}
+
+log_post() { # text -> posts AND wakes; success only when the body says ok:true with a ts
+  local text=$1 code verdict
+  text=$(printf '%s' "$text" | cut -c1-3400)
+  printf '%s' "$text" | python3 -c 'import json,sys; print(json.dumps({"text": sys.stdin.read()}))' > "$STATE/l.json" || return 1
+  code=$(curl -sS -m 15 -o "$STATE/l.resp" -w '%{http_code}' -X POST "$LOG_URL" \
+    -H 'content-type: application/json' -H "x-wake-key: $WAKE_KEY" \
+    --data-binary "@$STATE/l.json" 2>/dev/null || echo 000)
+  verdict=$(python3 - "$STATE/l.resp" <<'V'
 import json, sys
 try:
     d = json.load(open(sys.argv[1]))
 except Exception:
     d = {}
-print(d.get("ts", "") if d.get("ok") else "")
-TS
+if d.get("ok") and d.get("ts"):
+    print("ok " + d["ts"] + " " + d.get("permalink", ""))
+else:
+    print("fail " + str(d.get("error", "no_body")))
+V
 )
-    printf '%s %s postMessage HTTP %s ts=%s %s\n' "$(date -u +%H:%M:%S)" "$1" "$code" "${ts:-none}" "$(head -c 120 "$STATE/resp" 2>/dev/null)" >> "$LOG"
-    echo "console-stream: $1 postMessage HTTP $code ts=${ts:-none}"
-    if [ -z "$ts" ] && [ -n "$HOOK" ]; then
-      # A token Slack refuses (account_inactive, invalid_auth, not_in_channel) must not cost us the
-      # log line: fall back to the webhook, which needs no identity, and say why.
-      printf '%s' "$text" | python3 -c 'import json,sys; print(json.dumps({"text": sys.stdin.read()}))' > "$STATE/p2.json" || true
-      code=$(curl -sS -o "$STATE/resp2" -w '%{http_code}' -H 'Content-Type: application/json' \
-        --data-binary "@$STATE/p2.json" "$HOOK" 2>/dev/null || echo 000)
-      printf '%s %s webhook-fallback HTTP %s (no ts, no wake) %s\n' "$(date -u +%H:%M:%S)" "$1" "$code" "$(head -c 120 "$STATE/resp" 2>/dev/null)" >> "$LOG"
-      echo "console-stream: $1 webhook-fallback HTTP $code"
-    fi
-    if [ -n "$ts" ]; then
-      link="https://inssherbo.slack.com/archives/$CHANNEL/p${ts//./}"
-      if [ "$want_wake" = wake ] && [ -n "$WAKE_KEY" ] && [ "$WAKE_DISABLE" != 1 ]; then
-        code=$(curl -sS -m 10 -o "$STATE/wake.resp" -w '%{http_code}' -X POST "$WAKE_URL" \
-          -H 'content-type: application/json' -H "x-wake-key: $WAKE_KEY" \
-          --data-binary "{\"link\":\"$link\"}" 2>/dev/null || echo 000)
-        printf '%s wake HTTP %s %s\n' "$(date -u +%H:%M:%S)" "$code" "$(head -c 160 "$STATE/wake.resp" 2>/dev/null)" >> "$LOG"
-        echo "console-stream: wake HTTP $code"
-      fi
-    fi
-  else
-    printf '%s' "$text" | python3 -c 'import json,sys; print(json.dumps({"text": sys.stdin.read()}))' > "$STATE/p.json" || return 0
-    code=$(curl -sS -o "$STATE/resp" -w '%{http_code}' -H 'Content-Type: application/json' \
-      --data-binary "@$STATE/p.json" "$HOOK" 2>/dev/null || echo 000)
-    printf '%s %s webhook HTTP %s (no ts, no wake)\n' "$(date -u +%H:%M:%S)" "$1" "$code" >> "$LOG"
-    echo "console-stream: $1 webhook HTTP $code"
+  printf '%s log HTTP %s %s\n' "$(date -u +%H:%M:%S)" "$code" "$verdict" >> "$LOG"
+  echo "console-stream: log HTTP $code $verdict"
+  case "$verdict" in ok*) return 0 ;; esac
+  case "$verdict" in
+    *bad_text*)
+      text=$(printf '%s' "$text" | cut -c1-1200)
+      printf '%s' "$text" | python3 -c 'import json,sys; print(json.dumps({"text": sys.stdin.read()}))' > "$STATE/l2.json" || return 1
+      code=$(curl -sS -m 15 -o "$STATE/l.resp" -w '%{http_code}' -X POST "$LOG_URL" \
+        -H 'content-type: application/json' -H "x-wake-key: $WAKE_KEY" \
+        --data-binary "@$STATE/l2.json" 2>/dev/null || echo 000)
+      verdict=$(python3 - "$STATE/l.resp" <<'V'
+import json, sys
+try:
+    d = json.load(open(sys.argv[1]))
+except Exception:
+    d = {}
+print("ok" if d.get("ok") and d.get("ts") else "fail " + str(d.get("error", "no_body")))
+V
+)
+      printf '%s log-shortened HTTP %s %s\n' "$(date -u +%H:%M:%S)" "$code" "$verdict" >> "$LOG"
+      case "$verdict" in ok*) return 0 ;; *) return 1 ;; esac
+      ;;
+  esac
+  return 1
+}
+
+# post <text> [wake]
+# Qualifying events go to /log, which posts and wakes in one call. Everything else, heartbeats
+# included, goes to the webhook: it lands the line and wakes nobody. If /log refuses for any
+# reason other than bad_text, the webhook is tried once, so a dead endpoint costs the wake and
+# never the line.
+post() { # text [wake]
+  local text="run $RUN | $1" want_wake=${2:-no}
+  if [ "$want_wake" = wake ] && [ -n "$WAKE_KEY" ] && [ -n "$LOG_URL" ] && [ "$WAKE_DISABLE" != 1 ]; then
+    if log_post "$text"; then sleep 1; return 0; fi
+    echo "console-stream: /log refused, falling back to the webhook once"
   fi
+  webhook_post "$text"
   sleep 1
 }
 
