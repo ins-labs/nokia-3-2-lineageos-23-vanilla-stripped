@@ -157,6 +157,9 @@ if [ "${INSTRUMENT:-off}" = image ]; then
   debugfs -w -R "write $INST/harness-win.on /system/etc/harness/harness-win.on" "$WORK/stripped.img" >> "$WORK/debugfs.log" 2>&1 || true
   INJECTED_PATHS="$INJECTED_PATHS /system/etc/harness/harness-win.on"
   INJECTED_RELS="$INJECTED_RELS ./system/etc/harness/harness-win.on"
+  # The directory itself is an added path too, and the diff counts it.
+  INJECTED_PATHS="$INJECTED_PATHS /system/etc/harness"
+  INJECTED_RELS="$INJECTED_RELS ./system/etc/harness"
   log "instrument: harness files written into /system/etc/harness"
 fi
 
