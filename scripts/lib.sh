@@ -370,6 +370,35 @@ patch_vm_cmdline() { # path/to/vda.qcow2 outdir
     fi
   fi
 
+  # Android's first-stage init reads the bootloader control block in misc before it does
+  # anything else, and `boot-fastboot` there sends it to fastbootd instead of the system.
+  # Writing it into the disk offline is how the pass reaches fastbootd without booting the
+  # base Android at all and without adb ever answering. `adb reboot fastboot` writes the same
+  # block at runtime; this is the same command, one boot earlier.
+  if [ "${BCB_FASTBOOT:-on}" = on ]; then
+    local miscdev="" mlbl
+    for p in "${loop}"p*; do
+      [ -b "$p" ] || continue
+      mlbl=$(sudo lsblk -no PARTLABEL "$p" 2>/dev/null | tr -d ' \n')
+      [ "$mlbl" = misc ] && miscdev=$p
+    done
+    if [ -n "$miscdev" ]; then
+      python3 - "$out/bcb-fastboot.img" <<'PYBCB'
+import sys
+b = bytearray(4096)
+b[0:13] = b"boot-fastboot"
+open(sys.argv[1], "wb").write(bytes(b))
+PYBCB
+      if sudo dd if="$out/bcb-fastboot.img" of="$miscdev" bs=4096 count=1 conv=notrunc 2>/dev/null; then
+        milestone "$out" misc-bcb-boot-fastboot "wrote boot-fastboot into $(basename "$miscdev"); the guest should come up in fastbootd, not Android"
+      else
+        milestone "$out" misc-bcb-failed "could not write the control block into $(basename "$miscdev")"
+      fi
+    else
+      milestone "$out" misc-bcb-no-partition "no partition labelled misc on this disk"
+    fi
+  fi
+
   sudo losetup -d "$loop" 2>/dev/null || true
   log "patched VM disk ready at $raw"
   return 0

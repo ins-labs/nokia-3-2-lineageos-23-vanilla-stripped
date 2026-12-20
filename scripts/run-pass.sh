@@ -13,6 +13,7 @@ source ./vm.sh
 VARIANT=${1:?control|candidate}
 IMG=${2:?path to raw ext4 system image}
 MODE=${3:-full}
+[ "$MODE" = full ] || die "the probe and stock lanes were built on the base Android's adb and went with it; use stage: full"
 OUT="$WORK/out-$VARIANT"
 rm -rf "$OUT"; mkdir -p "$OUT"
 
@@ -67,8 +68,7 @@ cleanup() {
 }
 trap cleanup EXIT
 
-log "booting the base VM"
-STOCK_START=$(date +%s)
+log "booting the guest straight into fastbootd"
 qemu_start "$OUT"
 # React to the log instead of waiting out a budget: a fatal line ends this pass at once.
 nohup ./fail-fast.sh "$OUT" "$OUT/serial.log" "$$" > "$OUT/fail-fast.log" 2>&1 &
@@ -77,169 +77,6 @@ echo $! > "$OUT/fail-fast.pid"
 # and a digest goes out every minute.
 nohup python3 ./log-reader.py "$OUT" "$VARIANT" "$OUT/serial.log" > "$OUT/log-reader.log" 2>&1 &
 echo $! > "$OUT/log-reader.pid"
-if [ "$MODE" != probe ]; then
-  wait_for_boot "$OUT" "$STAGE_BASE_BOOT" base-vm || die "the base VM never reached boot_completed within ${STAGE_BASE_BOOT}s (see serial.log and screens/)"
-fi
-
-if [ "$MODE" != probe ]; then
-  # The gate above accepts the guest's own boot_completed; adb is a separate fact that can
-  # arrive minutes later (or, on this ROM, never as shell - see wait_for_adb). Never let a
-  # missing adb kill the pass: say so and carry on with what can be read.
-  # The base VM's adb comes up late under load and reads "device offline" until it does; 180s was
-  # not enough and every vendor push then went into a closed socket. Keep reconnecting, and say
-  # so plainly when it never answers.
-  adb_ok=no
-  for _ in $(seq 1 "${STAGE_ADB_TRIES:-40}"); do
-    case "$ADB_SERIAL" in *:*) adb connect "$ADB_SERIAL" >/dev/null 2>&1 || true ;; esac
-    if adb_ shell 'echo ADB-READY' 2>/dev/null | tr -d '\r' | grep -q ADB-READY; then adb_ok=yes; break; fi
-    sleep 10
-  done
-  milestone "$OUT" adb-base-usable "$adb_ok after $(( ${STAGE_ADB_TRIES:-40} * 10 ))s of reconnects"
-  if [ "$adb_ok" != yes ]; then
-    log "warning: adb never answered in the base phase; the vendor rc cannot be pushed"
-  fi
-  adb_ shell getprop > "$OUT/vm-props.txt" 2>/dev/null || true
-  VM_RELEASE=$(adb_ shell getprop ro.build.version.release 2>/dev/null | tr -d '\r' || true)
-  VM_SDK=$(adb_ shell getprop ro.build.version.sdk 2>/dev/null | tr -d '\r' || true)
-  VM_LINEAGE=$(adb_ shell getprop ro.lineage.build.version 2>/dev/null | tr -d '\r' || true)
-  log "base VM: Android ${VM_RELEASE:-unknown} (sdk ${VM_SDK:-unknown}), LineageOS ${VM_LINEAGE:-unknown}"
-  # The base VM reaches sys.boot_completed=1 on this same init, so its generated linker
-  # configuration is a known-good one for this system. Take it now, while adb is up, and take
-  # the same facts from the image boot later: if the base names APEX libraries and the image
-  # does not, that difference is the fault and its content is the fix.
-  {
-    echo "=== base-vm linker dump uptime=$(adb_ shell cat /proc/uptime 2>/dev/null | tr -d '\r')"
-    echo "--- linkerconfig"; adb_ shell ls -l /linkerconfig/ld.config.txt 2>&1
-    adb_ shell cat /linkerconfig/ld.config.txt > "$OUT/base-ld.config.txt" 2>/dev/null || true
-    echo "base-ld.config.txt bytes: $(wc -c < "$OUT/base-ld.config.txt" 2>/dev/null)"
-    echo "base-ld /apex mentions: $(grep -c '/apex/' "$OUT/base-ld.config.txt" 2>/dev/null || echo 0)"
-    echo "base-ld statsd mentions: $(grep -c 'com.android.os.statsd' "$OUT/base-ld.config.txt" 2>/dev/null || echo 0)"
-    adb_ shell grep -n 'namespace.default.search.paths' /linkerconfig/ld.config.txt 2>&1 | head -6
-    adb_ shell grep -n 'namespace.default.permitted.paths' /linkerconfig/ld.config.txt 2>&1 | head -4
-    adb_ shell grep -o '/apex/[a-zA-Z0-9._]*/lib64' /linkerconfig/ld.config.txt 2>&1 | sort -u | head -20
-    echo "--- apex mounts (base)"; adb_ shell ls /apex 2>&1 | head -40
-    echo "--- mountinfo apex count (base pid 1)"; adb_ shell grep -c ' /apex' /proc/1/mountinfo 2>&1
-    echo "--- mountinfo apex (base pid 1, head)"; adb_ shell grep ' /apex' /proc/1/mountinfo 2>&1 | head -12
-    echo "--- ldd odsign (base)"; adb_ shell ldd /system/bin/odsign 2>&1 | head -4
-    echo "--- linkerconfig generated lines"; adb_ shell dmesg 2>/dev/null | grep -a 'linkerconfig generated' | head -4
-  } > "$OUT/base-linker-dump.txt" 2>&1 || true
-  log "base linker dump: $(grep -c . "$OUT/base-linker-dump.txt") lines in base-linker-dump.txt"
-  # Print it too: the job log is readable without downloading the artifact.
-  while IFS= read -r line; do log "BASELD $line"; done < <(head -90 "$OUT/base-linker-dump.txt")
-  if [ -n "${VM_RELEASE:-}" ] && [ "$VM_RELEASE" != "$VM_ANDROID_RELEASE" ]; then
-    die "VM Android $VM_RELEASE != pinned $VM_ANDROID_RELEASE"
-  fi
-fi
-
-# /data is where every second boot has died. The VM's own ROM initialises it with metadata
-# encryption (a dm device, keys held by its keystore), and our GSI is a different build: it
-# cannot unlock that state, and with a wiped disk it formats /data and then dies inside
-# `vdc cryptfs encryptFstab` ("Encryption failed", then init_user0_failed, then init reboots
-# into recovery with --prompt_and_wipe_data). With the base boot's disk kept it mounts /data
-# read-only, keystore2 aborts and init reboots the same way.
-#
-# Encryption is not part of any test this harness runs, so take it out of the path: while
-# the base VM is up and adb-rooted, drop metadata_encryption/keydirectory/forceencrypt from
-# the /data record of the vendor fstab, then hand the GSI a wiped disk to format as a plain
-# ext4. The base VM has already booted by now, so its own boot is unaffected.
-if [ "${FSTAB_MODE:-patch}" = patch ] && [ "$MODE" != probe ]; then
-  milestone "$OUT" patch-vendor-fstab
-  # `adb root` on this VM kills adbd and the connection never returns, which took the vendor push
-  # down with it in five lanes tonight. The base VM runs insecure adb, so the shell is normally
-  # root already; only ask if it is not, and record what the shell actually is either way.
-  adb_ shell id 2>&1 | tr -d '\r' > "$OUT/vendor-id.txt" || true
-  if grep -q 'uid=0' "$OUT/vendor-id.txt" 2>/dev/null; then
-    echo "already-root: $(cat "$OUT/vendor-id.txt")" > "$OUT/vendor-root.txt"
-  else
-    adb_ root >"$OUT/vendor-root.txt" 2>&1 || log "adb root refused; the fstab patch may not apply"
-  fi
-  milestone "$OUT" adb-root-result "$(tr -d '\r' < "$OUT/vendor-root.txt" | tr '\n' ' ' | cut -c1-90) / id: $(tr -d '\r' < "$OUT/vendor-id.txt" | cut -c1-90)"
-  adb_ wait-for-device >/dev/null 2>&1 || true
-  sleep 3
-  adb_ remount >"$OUT/vendor-remount.txt" 2>&1 || log "adb remount failed"
-  if ! adb_ shell 'touch /vendor/.rw-test 2>/dev/null && rm -f /vendor/.rw-test && echo VENDOR-RW' 2>/dev/null | tr -d '\r' | grep -q VENDOR-RW; then
-    adb_ shell 'mount -o rw,remount /vendor' >>"$OUT/vendor-remount.txt" 2>&1 || true
-  fi
-  adb_ shell 'ls /vendor/etc/fstab* 2>/dev/null' | tr -d '\r' > "$OUT/vendor-fstabs.txt" 2>/dev/null || true
-  while IFS= read -r f; do
-    [ -n "$f" ] || continue
-    log "vendor fstab: $f"
-    adb_ shell "cat $f" | tr -d '\r' > "$OUT/$(basename "$f").orig" 2>/dev/null || true
-    adb_ shell "sed -i -E '/[[:space:]]\/data[[:space:]]/ { s/metadata_encryption=[^,[:space:]]*//g; s/keydirectory=[^,[:space:]]*//g; s/forceencrypt=[^,[:space:]]*//g; s/,+/,/g; s/,$// }' $f" >/dev/null 2>&1 \
-      || log "warning: could not rewrite $f"
-  done < "$OUT/vendor-fstabs.txt"
-  adb_ shell 'grep -H " /data " /vendor/etc/fstab* 2>/dev/null' | tr -d '\r' > "$OUT/vendor-fstab-data.txt" 2>/dev/null || true
-  milestone "$OUT" vendor-fstab-as-shipped "$(tr -d '\r' < "$OUT/vendor-fstab-data.txt" 2>/dev/null | tr '\n' ' ' | tr -s ' ' | cut -c1-300)"
-  log "vendor fstab /data records after patching:"
-  sed 's/^/    /' "$OUT/vendor-fstab-data.txt" 2>/dev/null | head -8 >&2 || true
-
-  # Console instrumentation. Once the image is running the guest cannot answer over adb, so
-  # the services that read it have to come from the vendor side - and vendor is a logical
-  # partition inside super, which this disk cannot reach offline (no LP geometry at offset 0)
-  # or through fastbootd ("Device does not support fetch command"). The one route that works
-  # is the base VM itself: it is up and rooted right now, and /vendor is writable after
-  # remount, which is the same route the fstab patch above uses.
-  # `adb root` restarts adbd and drops the connection; every push then fails with
-  # "connect failed: closed" and the guest runs with no harness rc at all. Wait for the device
-  # back and prove it answers before pushing anything.
-  # Only ask for root if the shell is not root already: on this VM `adb root` closes the
-  # connection and adbd does not always come back, which is what turned every vendor push into
-  # "connect failed: closed".
-  if ! adb_ shell id 2>/dev/null | tr -d '\r' | grep -q 'uid=0'; then
-    adb_ root >/dev/null 2>&1 || true
-  fi
-  # A TCP device does not come back on its own after adbd restarts: wait-for-device just waits
-  # forever on a serial that is no longer connected. Re-issue connect every attempt, and only
-  # stop once the guest actually answers.
-  for attempt in 1 2 3 4 5 6 7 8; do
-    case "$ADB_SERIAL" in *:*) adb connect "$ADB_SERIAL" >/dev/null 2>&1 || true ;; esac
-    adb_ wait-for-device >/dev/null 2>&1 || true
-    if adb_ shell 'echo ADB-READY' 2>/dev/null | tr -d '\r' | grep -q ADB-READY; then
-      milestone "$OUT" adb-ready-after-root "attempt $attempt id=$(adb_ shell id 2>/dev/null | tr -d '\r' | cut -c1-40)"
-      break
-    fi
-    sleep 6
-  done
-  for f in zz-harness-serial.rc harness-win.sh; do
-    # init parses /vendor/etc/init/*.rc, not /vendor/etc itself: the rc goes in the init
-    # directory, the two scripts it calls stay one level up.
-    case "$f" in *.rc) dest=/vendor/etc/init/ ;; *) dest=/vendor/etc/ ;; esac
-    pushed=no
-    for try in 1 2 3; do
-      if adb_ push "./harness-vendor/$f" "$dest" >>"$OUT/harness-push.log" 2>&1; then pushed=yes; break; fi
-      case "$ADB_SERIAL" in *:*) adb connect "$ADB_SERIAL" >/dev/null 2>&1 || true ;; esac
-      sleep 4
-    done
-    if [ "$pushed" = yes ]; then
-      log "pushed /vendor/etc/$f"
-    else
-      milestone "$OUT" harness-push-failed "$f: $(tail -2 "$OUT/harness-push.log" 2>/dev/null | tr '\n' ' ' | cut -c1-200)"
-    fi
-  done
-  # The image ships VNDK v28-v34 but asks linkerconfig for v36, and the generator dies on the
-  # missing APEX before it writes any namespace, which is why the image's config is 91KB with
-  # no APEX namespaces while the base VM's is 252KB with all of them. Pin the vendor VNDK to a
-  # version the image actually ships and the generator finishes. Vendor props are read from
-  # /vendor/build.prop, which is writable here after the remount above.
-  if [ -n "${VNDK_VERSION:-}" ] && [ "$VNDK_VERSION" != off ]; then
-    adb_ shell "f=/vendor/build.prop; [ -f \$f ] || f=/vendor/default.prop; touch \$f; if grep -q '^ro.vndk.version=' \$f; then sed -i 's|^ro.vndk.version=.*|ro.vndk.version=${VNDK_VERSION}|' \$f; else echo 'ro.vndk.version=${VNDK_VERSION}' >> \$f; fi; echo \"file=\$f\"; grep -n 'ro.vndk.version' \$f" 2>&1 | tr -d '\r' > "$OUT/vendor-vndk.txt" || true
-    milestone "$OUT" vendor-vndk-pinned "$(tr '\n' ' ' < "$OUT/vendor-vndk.txt" | cut -c1-160)"
-    adb_ shell 'ls /apex | grep -i vndk | tr "\n" " "; echo; getprop ro.vndk.version' 2>&1 | tr -d '\r' > "$OUT/vendor-vndk-apexes.txt" || true
-    log "vndk apexes after pin: $(tr '\n' ' ' < "$OUT/vendor-vndk-apexes.txt" | cut -c1-200)"
-  fi
-  if [ "${WINCAP:-off}" = on ]; then
-    adb_ shell 'chmod 0755 /vendor/etc/harness-win.sh; echo on > /vendor/etc/harness-win.on' >>"$OUT/harness-push.log" 2>&1 || true
-    milestone "$OUT" harness-win-enabled "guest screencap of Settings over the console"
-  fi
-  adb_ shell 'chmod 0644 /vendor/etc/init/zz-harness-serial.rc 2>/dev/null; chmod 0755 /vendor/etc/harness-win.sh 2>/dev/null; ls -l /vendor/etc/init/zz-harness-serial.rc /vendor/etc/harness-win.sh 2>/dev/null' \
-    | tr -d '\r' > "$OUT/harness-injected.txt" 2>/dev/null || true
-  milestone "$OUT" harness-injected "$(tr '\n' '|' < "$OUT/harness-injected.txt" | tr -s ' ' | cut -c1-400)"
-  # Bounded: this runs on a runner that has just written a 2.7 GB image and is holding two
-  # qcow2 disks, and an unbounded sync there has eaten minutes of a pass (final19 stalled here
-  # for seven minutes and never reached the flash).
-  timeout 120 sync || true
-  milestone "$OUT" vendor-fstab-adb-attempt-done
-fi
 
 # A human has to be able to open the running ROM's screen and drive it, and the automated
 # side has to keep looking at it rather than check once. Both start here, as soon as the base
@@ -253,48 +90,12 @@ if [ "${SCREEN:-on}" = on ]; then
   echo $! > "$OUT/watch.pid"
 fi
 
-# Lane: the stock VM itself, with nothing flashed. Same harness, same milestones, same live
-# log, but the device under test is the VM's own LineageOS build rather than our image. If
-# this lane passes and the flashed pass fails, the fault is in the image or the flash, not in
-# the harness; if this lane fails, the harness cannot test arm64 Android at all.
-if [ "$MODE" = stock ]; then
-  milestone "$OUT" stock-boot_completed "$(( $(date +%s) - STOCK_START ))s"
-  ./probe-capabilities.sh "$OUT" "$ADB_SERIAL" || true
-  milestone "$OUT" lane-done "stock-arm64"
-  exit 0
-fi
-
-if [ "$MODE" = probe ]; then
-  log "probe: collecting diagnostics"
-  probe_diagnostics "$OUT" 900
-  if [ "$(adb -s "$ADB_SERIAL" shell getprop sys.boot_completed 2>/dev/null | tr -d '\r\n ')" != "1" ]; then
-    log "probe: the VM never reached adb; stopping here"
-    echo "adb: no" >> "$OUT/probe.txt"
-    exit 0
-  fi
-  echo "adb: yes" > "$OUT/probe-adb.txt"
-  log "probe: asking the running VM to reboot into fastbootd"
-  adb_ reboot fastboot || true
-  if wait_for_fastboot 900; then
-    log "probe: fastbootd reached"
-    fb getvar product > "$OUT/probe-fastboot.txt" 2>&1 || true
-    fb getvar current-slot >> "$OUT/probe-fastboot.txt" 2>&1 || true
-    fb getvar super-partition-name >> "$OUT/probe-fastboot.txt" 2>&1 || true
-    echo "fastbootd: yes" > "$OUT/probe.txt"
-  else
-    log "probe: fastbootd NOT reached; capturing what the screen shows"
-    mkdir -p "$OUT/screens"
-    qemu_screendump "$OUT" "$OUT/screens/after-reboot-fastboot.ppm" || true
-    echo "fastbootd: no" > "$OUT/probe.txt"
-  fi
-  adb_ devices -l >> "$OUT/probe.txt" 2>&1 || true
-  fastboot -s "tcp:$FB_PORT" devices >> "$OUT/probe.txt" 2>&1 || true
-  exit 0
-fi
-
-milestone "$OUT" reboot-to-fastbootd "budget ${STAGE_FASTBOOT}s"
-adb_ reboot fastboot || true
-wait_for_fastboot "$STAGE_FASTBOOT" || die "never reached fastbootd within ${STAGE_FASTBOOT}s after adb reboot fastboot"
+# No adb anywhere before the flash. The disk was given a boot-fastboot control block offline
+# (misc-bcb-boot-fastboot), so first-stage init brings the guest up in fastbootd directly:
+# no base Android boot, no adb root, no vendor push over a socket that closes under load.
+log "waiting for fastbootd: the disk carries a boot-fastboot control block"
+milestone "$OUT" fastboot-wait "budget ${STAGE_FASTBOOT}s"
+wait_for_fastboot "$STAGE_FASTBOOT" || die "fastbootd never answered within ${STAGE_FASTBOOT}s; the control block in misc did not take (see serial.log)"
 milestone "$OUT" fastbootd-up
 
 # /data is where every second boot has died, and the cause is the vendor fstab: the VM's ROM
@@ -510,9 +311,9 @@ if [ "${LIVE_CONTROL:-off}" = on ]; then
     fi
   fi
 fi
-adb_ shell getprop > "$OUT/device-props.txt" 2>/dev/null || true
+timeout 30 adb_ shell getprop > "$OUT/device-props.txt" 2>/dev/null || true
 DEV_FINGERPRINT=$(grep -m1 '^\[ro\.system\.build\.fingerprint\]' "$OUT/device-props.txt" | sed 's/.*: \[\(.*\)\]/\1/' || true)
-DEV_RELEASE=$(adb_ shell getprop ro.build.version.release | tr -d '\r')
+DEV_RELEASE=$(timeout 30 adb_ shell getprop ro.build.version.release 2>/dev/null | tr -d '\r' || true)
 log "device says: release=$DEV_RELEASE fingerprint=$DEV_FINGERPRINT"
 # This image never starts adbd, so a booted system is often silent on adb. The boot was already
 # verified from the serial console, and the guest took its own screenshot; a dead adb is a fact
