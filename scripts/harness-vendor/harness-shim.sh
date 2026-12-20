@@ -17,7 +17,7 @@ say() { echo "$*" > $OUT; }
 say "HARNESS-SHIM-ENTER flag=$([ -f /vendor/etc/harness-shim.on ] && echo yes || echo no) uptime=$(cut -d. -f1 /proc/uptime)"
 [ -f /vendor/etc/harness-shim.on ] || { say "HARNESS-SHIM-OFF"; exit 0; }
 
-SRC=/apex/com.android.os.statsd/lib64/libstatspull.so
+SRC=/proc/1/root/apex/com.android.os.statsd/lib64/libstatspull.so
 i=0
 while [ "$i" -lt 400 ]; do
   if [ -e "$SRC" ] && [ ! -e /system/lib64/libstatspull.so ]; then
@@ -36,9 +36,17 @@ while [ "$i" -lt 400 ]; do
   # Method 3: name EVERY mounted APEX's lib dir in the system namespace, not just statsd's.
   # The image's generated linker config has no path to any APEX, so this is one change instead of
   # one copy per library: every /system/bin binary that needs an APEX library hits the same wall.
-  if [ "$i" = "20" ] || [ "$i" = "60" ]; then
+  if [ $((i % 20)) -eq 0 ]; then
     dirs=""
-    for d in /apex/*/lib64; do [ -d "$d" ] && dirs="$dirs:$d"; done
+    # init's root, not this process's /apex: /proc/1/root/apex holds every mounted APEX
+    # (the dump reads libstatspull.so there), while this process's /apex holds only the
+    # bootstrap set. The paths written into the config must be the real ones, /apex/<name>,
+    # because odsign and zygote run in init's namespace and resolve them there.
+    for d in /proc/1/root/apex/*/lib64; do
+      [ -d "$d" ] || continue
+      real="/apex/${d#/proc/1/root/apex/}"
+      dirs="$dirs:$real"
+    done
     if [ -n "$dirs" ]; then
       sed -i "s|^namespace.default.search.paths = /system/|namespace.default.search.paths = ${dirs}:/system/|" /linkerconfig/ld.config.txt 2>&1
       sed -i "s|^namespace.default.permitted.paths = /system/|namespace.default.permitted.paths = ${dirs}:/system/|" /linkerconfig/ld.config.txt 2>&1
