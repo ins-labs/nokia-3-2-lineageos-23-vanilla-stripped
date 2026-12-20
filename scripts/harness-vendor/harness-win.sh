@@ -16,13 +16,21 @@ while [ "$i" -lt 1200 ]; do
   i=$((i + 2))
 done
 say "HARNESS-WIN-BOOTED boot_completed=$(getprop sys.boot_completed) waited=${i}s uptime=$(cut -d. -f1 /proc/uptime)"
-# Let the UI settle before asking for the page: at boot_completed the launcher is still drawing.
-sleep 40
-say "HARNESS-WIN-AM $(/system/bin/am start -a android.settings.DEVICE_INFO_SETTINGS 2>&1 | head -2 | tr '\n' ' ')"
-sleep 30
-say "HARNESS-WIN-SCREENCAP uptime=$(cut -d. -f1 /proc/uptime)"
-/system/bin/screencap -p /data/local/tmp/harness-win.png 2>&1
-say "HARNESS-WIN-SIZE bytes=$(wc -c < /data/local/tmp/harness-win.png 2>/dev/null)"
+# Do not stake the picture on one moment: this image's system_server can still be settling, and a
+# frame taken too early is the boot animation. Try the page a few times, keep the first frame that
+# is big enough to be a real screen, and say which attempt produced it.
+n=0
+while [ "$n" -lt 6 ]; do
+  n=$((n + 1))
+  say "HARNESS-WIN-AM attempt=$n $(/system/bin/am start -a android.settings.DEVICE_INFO_SETTINGS 2>&1 | head -2 | tr '\n' ' ')"
+  sleep 30
+  say "HARNESS-WIN-SCREENCAP attempt=$n uptime=$(cut -d. -f1 /proc/uptime)"
+  /system/bin/screencap -p /data/local/tmp/harness-win.png 2>&1
+  bytes=$(wc -c < /data/local/tmp/harness-win.png 2>/dev/null || echo 0)
+  say "HARNESS-WIN-SIZE attempt=$n bytes=$bytes"
+  [ "$bytes" -gt 20000 ] && break
+  sleep 30
+done
 say "HARNESS-WIN-SETTINGS-ACTIVITY $(/system/bin/dumpsys activity activities 2>/dev/null | grep -m1 -o 'mResumedActivity[^\n]*' | cut -c1-120)"
 say "===WINPNG-BEGIN==="
 base64 -w 76 /data/local/tmp/harness-win.png 2>/dev/null > $OUT
