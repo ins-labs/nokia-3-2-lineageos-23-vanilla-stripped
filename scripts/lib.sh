@@ -539,11 +539,13 @@ vendor_inject_harness() { # outdir
     printf 'on\n' > "$out/harness-input-observe.on"
     debugfs -w -R "write $out/harness-input-observe.on /etc/harness-input-observe.on" "$img" >> "$out/harness-inject-input-observe.log" 2>&1
   fi
+  # The guest's full logcat has to exist on every run, not only when someone opts into the
+  # Loki push: without it the artifact and the live feed carry kernel/init console only, and
+  # "was there an ANR" has no evidence behind it. The switch is now unconditional; the push
+  # itself is still the opt-in part.
   debugfs -w -R 'rm /etc/harness-live-logcat.on' "$img" >/dev/null 2>&1 || true
-  if [ "${GUEST_LOGCAT_LOKI:-off}" = on ]; then
-    printf 'on\n' > "$out/harness-live-logcat.on"
-    debugfs -w -R "write $out/harness-live-logcat.on /etc/harness-live-logcat.on" "$img" >> "$out/harness-inject-live-logcat.log" 2>&1
-  fi
+  printf 'on\n' > "$out/harness-live-logcat.on"
+  debugfs -w -R "write $out/harness-live-logcat.on /etc/harness-live-logcat.on" "$img" >> "$out/harness-inject-live-logcat.log" 2>&1
   debugfs -w -R 'rm /etc/harness-perf-display.on' "$img" >/dev/null 2>&1 || true
   if [ "${PERF_PROFILE:-off}" = timeout4-display1024 ]; then
     printf 'on\n' > "$out/harness-perf-display.on"
@@ -651,6 +653,7 @@ live_publish() { # outdir
   local out=$1 tok=${GH_TOKEN:-${GITHUB_TOKEN:-}}
   [ -n "${GITHUB_RUN_ID:-}" ] && [ -n "${GITHUB_REPOSITORY:-}" ] && [ -n "$tok" ] || return 0
   local state="$out/live-state" dir="$out/live-state/repo" variant br repo off size rel
+  local lcoff lcsize lcrel lc="$out/guest-logcat.txt"
   variant=$(basename "$out"); variant=${variant#out-}
   br="run-logs/$GITHUB_RUN_ID"
   rel="logs/$GITHUB_RUN_ID-$variant.log"
@@ -671,14 +674,39 @@ live_publish() { # outdir
   fi
   off=$(cat "$state/offset" 2>/dev/null || echo 0)
   size=$(stat -c %s "$out/serial.log" 2>/dev/null || echo 0)
-  [ "${size:-0}" -gt "${off:-0}" ] 2>/dev/null || return 0
-  tail -c +$((off + 1)) "$out/serial.log" >> "$dir/$rel" 2>/dev/null || return 0
-  echo "$size" > "$state/offset" 2>/dev/null || true
+  lcrel="logs/$GITHUB_RUN_ID-$variant-logcat.log"
+  lcoff=$(cat "$state/offset-logcat" 2>/dev/null || echo 0)
+  lcsize=$(stat -c %s "$lc" 2>/dev/null || echo 0)
+  local grew=0
+  if [ "${size:-0}" -gt "${off:-0}" ] 2>/dev/null; then
+    tail -c +$((off + 1)) "$out/serial.log" >> "$dir/$rel" 2>/dev/null || return 0
+    echo "$size" > "$state/offset" 2>/dev/null || true
+    grew=1
+  fi
+  # The guest's logcat goes into the same feed as a sibling file: interleaving it into the
+  # console file would mix the kernel record with thousands of log lines and make both harder
+  # to read. Lines are verbatim, with the guest's own threadtime stamps.
+  if [ "${lcsize:-0}" -gt "${lcoff:-0}" ] 2>/dev/null; then
+    [ -f "$dir/$lcrel" ] || { echo "# full guest logcat, all buffers, threadtime, run $GITHUB_RUN_ID, variant $variant"
+                               echo "# appended as the guest writes it; timestamps are the guest's own"; } > "$dir/$lcrel"
+    # A feed is not an archive: the artifact keeps every line, the branch stops at a size that
+    # still pushes in seconds, and says where it stopped.
+    local cap=$((16 * 1024 * 1024)) published
+    published=$(stat -c %s "$dir/$lcrel" 2>/dev/null || echo 0)
+    if [ "${published:-0}" -lt "$cap" ]; then
+      tail -c +$((lcoff + 1)) "$lc" >> "$dir/$lcrel" 2>/dev/null || return 0
+    elif ! grep -q 'HARNESS-LOGCAT-FEED-TRUNCATED' "$dir/$lcrel" 2>/dev/null; then
+      echo "# HARNESS-LOGCAT-FEED-TRUNCATED at ${published} bytes; the full logcat is in the run artifact as guest-logcat.txt" >> "$dir/$lcrel"
+    fi
+    echo "$lcsize" > "$state/offset-logcat" 2>/dev/null || true
+    grew=1
+  fi
+  [ "$grew" = 1 ] || return 0
   git -C "$dir" add -A >/dev/null 2>&1 || true
   git -C "$dir" -c user.name=live-log -c user.email=live-log@users.noreply.github.com \
     commit -qm "console $(date -u '+%H:%M:%SZ')" >/dev/null 2>&1 || true
   if timeout 45 git -C "$dir" push -q origin "HEAD:refs/heads/$br" >/dev/null 2>>"$out/live-push.log"; then
-    echo "$(date -u '+%Y-%m-%dT%H:%M:%SZ') pushed $(wc -c < "$dir/$rel" 2>/dev/null) bytes" >> "$out/live-push.log"
+    echo "$(date -u '+%Y-%m-%dT%H:%M:%SZ') pushed console=$(wc -c < "$dir/$rel" 2>/dev/null) logcat=$(wc -c < "$dir/$lcrel" 2>/dev/null || echo 0) bytes" >> "$out/live-push.log"
   else
     echo "$(date -u '+%Y-%m-%dT%H:%M:%SZ') HARNESS-LIVELOG-FAILED $GITHUB_RUN_ID push rejected or timed out" >> "$out/live-push.log"
   fi

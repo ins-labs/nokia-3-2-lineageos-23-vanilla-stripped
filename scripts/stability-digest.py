@@ -14,7 +14,7 @@ from pathlib import Path
 
 out = Path(sys.argv[1])
 prefix = b'HARNESS-LIVE-LOGCAT '
-logcat_rel = ('logcat-image.txt', 'guest-logcat-private/hvc-console.log', 'hvc-console.log')
+logcat_rel = ('guest-logcat.txt', 'logcat-image.txt', 'guest-logcat-private/hvc-console.log', 'hvc-console.log')
 sources = [rel for rel in logcat_rel if (out / rel).exists() and (out / rel).stat().st_size]
 
 line_re = re.compile(r'^(\d\d-\d\d\s+\d\d:\d\d:\d\d\.\d+)\s+(\d+)\s+(\d+)\s+([VDIWEFS])\s+([^:]+):\s*(.*)$')

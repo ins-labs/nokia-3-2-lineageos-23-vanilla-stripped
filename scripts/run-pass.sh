@@ -61,16 +61,16 @@ patch_vm_cmdline "$OUT/vda.qcow2" "$OUT"
 
 cleanup() {
   touch "$OUT/live-state/stop-console-stream" 2>/dev/null || true
-  if [ -n "${GUEST_LOKI_PID:-}" ]; then
+  if [ -n "${GUEST_LOGCAT_PID:-}" ]; then
     # Stop the VM first so the shipper drains a finite backlog before cleanup.
     qemu_stop "$OUT" || true
     touch "$OUT/live-state/stop-guest-logcat"
     for _ in 1 2 3 4 5 6 7 8; do
-      kill -0 "$GUEST_LOKI_PID" 2>/dev/null || break
+      kill -0 "$GUEST_LOGCAT_PID" 2>/dev/null || break
       sleep 1
     done
-    if kill -0 "$GUEST_LOKI_PID" 2>/dev/null; then
-      printf 'Loki shipper did not finish its final drain; counts may be partial\n' >> "$OUT/guest-logcat-status.txt"
+    if kill -0 "$GUEST_LOGCAT_PID" 2>/dev/null; then
+      printf 'logcat collector did not finish its final drain; counts may be partial\n' >> "$OUT/guest-logcat-status.txt"
     fi
   fi
   # Background helpers (fail-fast, log-reader, console-tap, screen-server, win-capture, adb
@@ -345,11 +345,11 @@ milestone "$OUT" misc-cleared
 stat -c %s "$OUT/serial.log" > "$OUT/image-serial-offset.txt"
 fb reboot || die "fastboot reboot failed"
 milestone "$OUT" rebooted-into-image
-if [ "${GUEST_LOGCAT_LOKI:-off}" = on ]; then
-  nohup python3 ./loki-logcat.py "$OUT" "${GITHUB_RUN_ID:-local}" "$VARIANT" > "$OUT/guest-logcat-shipper.log" 2>&1 &
-  GUEST_LOKI_PID=$!
-  milestone "$OUT" guest-logcat-shipper-started "job=rom-harness run_id=${GITHUB_RUN_ID:-local} variant=$VARIANT source=guest-logcat stage=image"
-fi
+# The guest's full logcat, on every run. It lands in guest-logcat.txt for the artifact, in the
+# live feed beside the console, and in the incident digest; the Loki push is the only opt-in part.
+nohup python3 ./loki-logcat.py "$OUT" "${GITHUB_RUN_ID:-local}" "$VARIANT" > "$OUT/guest-logcat-shipper.log" 2>&1 &
+GUEST_LOGCAT_PID=$!
+milestone "$OUT" guest-logcat-collector-started "job=rom-harness run_id=${GITHUB_RUN_ID:-local} variant=$VARIANT source=guest-logcat stage=image loki=${GUEST_LOGCAT_LOKI:-off}"
 
 # The guest's root shell on hvc1 comes from the vendor side, so it exists whether or not
 # zygote ever starts. Type into it in the background; it is a bonus channel, and the
@@ -373,13 +373,12 @@ log "waiting for the image under test to boot"
 # it), so start reading it before the wait instead of after a success that may never come.
 # adb_ is a shell function and `timeout` cannot run one ("failed to run command 'adb_'"):
 # call the binary with the serial the harness picked.
-LOGCAT_IMAGE_PID=
-if [ "${GUEST_LOGCAT_LOKI:-off}" = on ]; then
-  milestone "$OUT" image-adb-logcat-skipped "full logcat uses the opt-in guest console path; direct ADB still measured separately"
-else
-  nohup timeout "$((STAGE_IMAGE_BOOT + 120))" adb -s "${ADB_SERIAL:-127.0.0.1:5555}" logcat -b all -v threadtime > "$OUT/logcat-image.txt" 2>&1 &
-  LOGCAT_IMAGE_PID=$!
-fi
+# Both logcat routes run: the guest console path is the one that works when adbd is in Trade-In
+# Mode and refuses a shell, and the direct ADB read is the one that works when the console path
+# is what broke. Neither is a substitute for the other, and one failing must not silence the run.
+nohup timeout "$((STAGE_IMAGE_BOOT + 120))" adb -s "${ADB_SERIAL:-127.0.0.1:5555}" logcat -b all -v threadtime > "$OUT/logcat-image.txt" 2>&1 &
+LOGCAT_IMAGE_PID=$!
+milestone "$OUT" image-adb-logcat-started "buffers=all format=threadtime serial=${ADB_SERIAL:-127.0.0.1:5555} parallel_with=guest-logcat"
 export BOOT_NONCE="$RUN_NONCE"
 if ! wait_for_boot "$OUT" "$STAGE_IMAGE_BOOT" image; then
   [ -z "$LOGCAT_IMAGE_PID" ] || kill "$LOGCAT_IMAGE_PID" 2>/dev/null || true
