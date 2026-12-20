@@ -3105,4 +3105,81 @@ EFI stub: Exiting boot services...
 [  478.747411][    T1] init: Command 'setprop persist.device_config.attempted_boot_count 0' action=sys.boot_completed=1 (/system/etc/init/flags_health_check.rc:8) took 53ms and succeeded
 [  478.798713][    T1] init: processing action (sys.boot_completed=1) from (/system/etc/init/init-mmd-prop.rc:1)
 [  478.833960][    T1] init: processing action (sys.boot_completed=1) from (/system/etc/init/lmkd.rc:13)
-[  478.859806][    T1] init: starting service 'ex
+[  478.859806][    T1] init: starting service 'exxec 22 (/system/bin/lmkd --boot_completed)'...
+[  478.949515][    T1] init: ... started service 'exec 22 (/system/bin/lmkd --boot_completed)' has pid 2349
+[  478.982020][    T1] init: Command 'exec_background /system/bin/lmkd --boot_completed' action=sys.boot_completed=1 (/system/etc/init/lmkd.rc:14) took 124ms and succeeded
+[  479.034512][    T1] init: processing action (sys.boot_completed=1) from (/system/etc/init/logd.rc:34)
+[  479.064584][    T1] init: starting service 'logd-auditctl'...
+[  479.225199][    T1] init: ... started service 'logd-auditctl' has pid 2357
+[  479.235359][    T1] init: Command 'start logd-auditctl' action=sys.boot_completed=1 (/system/etc/init/logd.rc:35) took 173ms and succeeded
+[  479.250194][    T1] init: processing action (sys.boot_completed=1 && sys.wifitracing.started=0) from (/system/etc/init/wifi.rc:28)
+[  479.316233][    T1] init: Service 'exec 21 (/system/bin/bootstat --record_boot_complete --record_boot_reason --record_time_since_factory_reset -l)' (pid 2343) exited with status 0 oneshot service took 0.888000 seconds in background
+[  479.338367][    T1] init: Sending SIGKILL to service 'exec 21 (/system/bin/bootstat --record_boot_complete --record_boot_reason --record_time_since_factory_reset -l)' (pid 2343) process group...
+[  479.364223][    T1] libprocessgroup: Removed cgroup /sys/fs/cgroup/system/uid_1000/pid_2343
+[  479.463760][    T1] init: Command 'write /sys/kernel/tracing/instances/wifi/buffer_size_kb 1' action=sys.boot_completed=1 && sys.wifitracing.started=0 (/system/etc/init/wifi.rc:33) took 68ms and succeeded
+[  479.552815][    T1] init: Service 'exec 22 (/system/bin/lmkd --boot_completed)' (pid 2349) exited with status 0 oneshot service took 0.659000 seconds in background
+[  479.601466][    T1] init: Sending SIGKILL to service 'exec 22 (/system/bin/lmkd --boot_completed)' (pid 2349) process group...
+[  479.602679][  T246] type=1400 audit(1797778922.518:105): avc:  denied  { read } for  comm="AnrMainProcessD" name="transactions" dev="binder" ino=1048589 scontext=u:r:system_server:s0 tcontext=u:object_r:binderfs_logs_transactions:s0 tclass=file permissive=0
+[  479.627588][    T1] libprocessgroup: Removed cgroup /sys/fs/cgroup/system/uid_0/pid_2349
+[  479.647584][    T1] init: Service 'logd-auditctl' (pid 2357) exited with status 0 oneshot service took 0.531000 seconds in background
+[  479.659325][    T1] init: Sending SIGKILL to service 'logd-auditctl' (pid 2357) process group...
+[  479.672572][    T1] libprocessgroup: Removed cgroup /sys/fs/cgroup/system/uid_1036/pid_2357
+[  479.861495][    T1] init: Command 'write /sys/kernel/tracing/instances/wifi/events/net/filter name==${wifi.interface:-wlan0}' action=sys.boot_completed=1 && sys.wifitracing.started=0 (/system/etc/init/wifi.rc:54) took 148ms and succeeded
+[  479.944199][    T1] init: processing action (sys.boot_completed=1) from (/product/etc/init/device_virt_settings.rc:8)
+[  479.958524][    T1] init: starting service 'device_virt_settings'...
+[  480.156754][    T1] init: ... started service 'device_virt_settings' has pid 2370
+[  480.173884][    T1] init: Command 'start device_virt_settings' action=sys.boot_completed=1 (/product/etc/init/device_virt_settings.rc:9) took 217ms and succeeded
+[  480.207431][    T1] init: processing action (sys.user.0.ce_available=true) from (/system/etc/init/wifi.rc:21)
+[  480.229282][    T1] init: processing action (bootreceiver.enable=1 && dmesgd.start=1 && ro.product.cpu.abilist64=*) from (/system/etc/init/dmesgd.rc:12)
+[  480.245193][    T1] init: starting service 'dmesgd'...
+[  480.387911][    T1] init: ... started service 'dmesgd' has pid 2371
+[  480.400497][    T1] init: Command 'start dmesgd' action=bootreceiver.enable=1 && dmesgd.start=1 && ro.product.cpu.abilist64=* (/system/etc/init/dmesgd.rc:13) took 157ms and succeeded
+[  481.507074][    T1] init: Service 'device_virt_settings' (pid 2370) exited with status 0 oneshot service took 1.522000 seconds in background
+[  481.535275][    T1] init: Sending SIGKILL to service 'device_virt_settings' (pid 2370) process group...
+[  481.559197][    T1] libprocessgroup: Removed cgroup /sys/fs/cgroup/system/uid_0/pid_2370
+[  482.989380][  T494] apexd: destroyCeSnapshotsNotSpecified() received by ApexService user_id : 0 retain_rollback_ids : []
+[  483.789544][  T317] apexd: Deleting unused dm device com.android.apex.cts.shim
+[  483.888699][  T317] apexd: Deleting unused dm device com.android.compos
+[  483.955751][  T317] apexd: Deleting unused dm device com.android.devicelock
+[  484.055134][  T317] apexd: Deleting unused dm device com.android.hardware.audio
+[  484.125872][  T317] apexd: Deleting unused dm device com.android.hardware.boot
+[  484.207186][  T317] apexd: Deleting unused dm device com.android.hardware.cas
+[  484.270744][  T317] apexd: Deleting unused dm device com.android.hardware.drm.clearkey
+[  484.336516][  T317] apexd: Deleting unused dm device com.android.hardware.gatekeeper
+[  484.403700][  T317] apexd: Deleting unused dm device com.android.hardware.graphics.composer
+[  484.446259][  T317] apexd: Deleting unused dm device com.android.hardware.memtrack
+[  484.514036][  T317] apexd: Deleting unused dm device com.android.hardware.power
+[  484.556236][  T317] apexd: Deleting unused dm device com.android.hardware.sensors
+[  484.611488][  T317] apexd: Deleting unused dm device com.android.hardware.wpa_supplicant
+[  484.674950][  T317] apexd: Deleting unused dm device com.android.healthfitness
+[  484.727240][  T317] apexd: Deleting unused dm device com.android.i18n
+[  484.787764][  T317] apexd: Deleting unused dm device com.android.os.statsd
+[  484.949575][  T317] apexd: Deleting unused dm device com.android.rkpd
+[  485.020678][  T317] apexd: Deleting unused dm device com.android.runtime
+[  485.080891][  T317] apexd: Deleting unused dm device com.android.sdkext
+[  485.127839][  T317] apexd: Deleting unused dm device com.android.tzdata
+[  485.173176][  T317] apexd: Deleting unused dm device com.android.virt
+[  485.226227][  T317] apexd: Deleting unused dm device com.google.cf.health
+[  485.532003][  T317] apexd: Deleting unused dm device org.lineageos.device.gralloc
+[  486.307501][    T1] init: Service 'dmesgd' (pid 2371) exited with status 0 oneshot service took 6.021000 seconds in background
+[  486.326269][    T1] init: Sending SIGKILL to service 'dmesgd' (pid 2371) process group...
+[  486.356647][    T1] libprocessgroup: Removed cgroup /sys/fs/cgroup/system/uid_1086/pid_2371
+[  486.899303][ T1640] binder_alloc: 2166: binder_alloc_buf, no vma
+[  486.931863][ T1640] binder: cannot allocate buffer: vma cleared, target dead or dying
+[  486.932370][ T1640] binder: 1616:1640 transaction async to 2166:0 failed 75660/29189/-3, code 20 size 80-0 line 3612
+[  488.321187][    T1] init: Sending SIGKILL to service 'idmap2d' (pid 2275) process group...
+[  488.353934][    T1] libprocessgroup: Removed cgroup /sys/fs/cgroup/system/uid_1000/pid_2275
+[  488.365661][    T1] init: Control message: Processed ctl.stop for 'idmap2d' from pid: 1616 (system_server)
+[  488.381763][    T1] init: Service 'idmap2d' (pid 2275) received SIGKILL
+[  488.391587][    T1] init: Sending SIGKILL to service 'idmap2d' (pid 2275) process group...
+[  488.406289][    T1] libprocessgroup: Failed to write 1 to /sys/fs/cgroup/system/uid_1000/pid_2275/cgroup.kill: No such file or directory
+[  488.417997][    T1] libprocessgroup: Failed to open /sys/fs/cgroup/system/uid_1000/pid_2275/cgroup.procs: No such file or directory
+[  493.389688][    T1] init: starting service 'idmap2d'...
+[  493.546092][    T1] init: ... started service 'idmap2d' has pid 2528
+[  493.557903][    T1] init: Control message: Processed ctl.start for 'idmap2d' from pid: 1616 (system_server)
+[  493.875241][  T236] servicemanager: Caller(pid=2440,uid=1000,sid=u:r:system_app:s0) Found android.hardware.graphics.allocator.IAllocator/default in device VINTF manifest.
+[  493.919194][  T236] servicemanager: Caller(pid=2440,uid=1000,sid=u:r:system_app:s0) Found android.hardware.graphics.allocator.IAllocator/default in device VINTF manifest.
+[  493.945651][  T236] servicemanager: Caller(pid=2440,uid=1000,sid=u:r:system_app:s0) Found mapper/minigbm_upstream in device VINTF manifest.
+[  496.122838][  T236] servicemanager: Caller(pid=2456,uid=10088,sid=u:r:untrusted_app:s0:c88,c256,c512,c768) Found android.hardware.graphics.allocator.IAllocator/default in device VINTF manifest.
+[  496.218557][  T236] servicemanager: Caller(pid=2456,uid=10088,sid=u:r:untrusted_app:s0:c88,c256,c512,c768) Found android.hardware.graphics.allocator.IAllocator/default in device VINTF manifest.
+[  496.247926][  T236] servicemanager: Caller(pid=2456,uid=10088,sid=u:r:untrusted_app:s0:c88,c256,c512,c768) Found mapper/minigbm_upstream in device VINTF manifest.
