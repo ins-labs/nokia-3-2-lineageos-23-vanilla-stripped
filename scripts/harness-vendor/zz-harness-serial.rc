@@ -67,7 +67,10 @@ on post-fs-data
 # makes odsign link - and tells us whether the linker failure is the only fault in front of
 # zygote. It does nothing unless /vendor/etc/harness-shim.on exists, so only the lane that
 # asks for it is affected, and the image under test is never modified.
-service harness-shim /system/bin/sh /vendor/etc/harness-shim.sh
+# nsenter into init's mount namespace: a service forked by init sees only the bootstrap APEX
+# mounts (35), while init itself sees all 130, which is why four shim lanes found no APEX library
+# and changed nothing. The evidence dump has always done this; the shim now does too.
+service harness-shim /system/bin/nsenter -t 1 -m -- /system/bin/sh /vendor/etc/harness-shim.sh
     class core
     user root
     group root system
