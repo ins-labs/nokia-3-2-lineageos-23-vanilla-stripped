@@ -6,6 +6,18 @@ while IFS= read -r request; do
   case "$request" in QMP_INPUT_BEFORE|QMP_INPUT_AFTER) ;; *) continue ;; esac
   echo "===${request}_BEGIN==="
   echo "uptime=$(cut -d. -f1 /proc/uptime) system_server=$(pidof system_server)"
+  echo '--- Android developer and debugging state (read-only) ---'
+  for key in development_settings_enabled adb_enabled adb_wifi_enabled device_provisioned; do
+    value=$(timeout 3 /system/bin/settings get global "$key" 2>&1)
+    rc=$?
+    echo "$key=$value (rc=$rc)"
+  done
+  value=$(timeout 3 /system/bin/settings --user 0 get secure user_setup_complete 2>&1)
+  rc=$?
+  echo "user_setup_complete=$value (rc=$rc)"
+  for key in ro.debuggable ro.adb.secure ro.boot.insecure_adb persist.adb.tradeinmode persist.sys.usb.config sys.usb.config sys.usb.state init.svc.adbd; do
+    echo "[$key]: [$(/system/bin/getprop "$key")]"
+  done
   echo '--- /proc/bus/input/devices ---'
   cat /proc/bus/input/devices
   echo '--- getevent -pl ---'
