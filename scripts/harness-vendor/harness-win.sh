@@ -39,6 +39,15 @@ while [ "$n" -lt 6 ]; do
   sleep 30
 done
 say "HARNESS-WIN-SETTINGS-ACTIVITY $(/system/bin/dumpsys activity activities 2>/dev/null | grep -m1 -o 'mResumedActivity[^\n]*' | cut -c1-120)"
+# Straight to the host share when it is there: no base64, no lost lines.
+mkdir -p /mnt/host 2>/dev/null
+mount -t 9p -o trans=virtio,version=9p2000.L hostshare /mnt/host 2>/dev/null
+if mountpoint -q /mnt/host 2>/dev/null; then
+  cp /data/local/tmp/harness-win.png /mnt/host/guest-settings.png 2>&1
+  say "HARNESS-WIN-HOSTSHARE bytes=$(wc -c < /mnt/host/guest-settings.png 2>/dev/null)"
+else
+  say "HARNESS-WIN-HOSTSHARE absent"
+fi
 say "===WINPNG-BEGIN==="
 base64 -w 76 /data/local/tmp/harness-win.png 2>/dev/null > $OUT
 say "===WINPNG-END==="

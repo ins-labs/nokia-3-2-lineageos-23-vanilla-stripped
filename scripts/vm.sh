@@ -65,6 +65,9 @@ qemu_start() { # outdir
     vda_file="$out/vda.raw"
   fi
   log "boot disk: $vda_file"
+  # A host share the guest can write to: the picture the guest takes of itself should not have to
+  # survive a 115200-baud console as base64, which drops lines. Mounted at /mnt/host in the guest.
+  mkdir -p "$out/hostshare"
   qemu-system-aarch64 \
     -machine "$machine" -cpu "$cpu" -accel tcg,tb-size=1024,thread=multi \
     -m "$mem" -smp "$smp" \
@@ -78,6 +81,7 @@ qemu_start() { # outdir
     -device virtio-gpu-pci,romfile= -device ramfb -vnc 127.0.0.1:1 \
     -device qemu-xhci,id=usb-bus -device usb-tablet,bus=usb-bus.0 -device usb-kbd,bus=usb-bus.0 \
     -device virtio-rng-pci,romfile= -device virtio-serial \
+    -virtfs local,path="$out/hostshare",mount_tag=hostshare,security_model=none,multidevs=remap \
     -audiodev none,id=audio0 -device intel-hda -device hda-output,audiodev=audio0 \
     -serial file:"$out/serial.log" \
     -chardev file,id=guestconsole,path="$out/guest-console.log" \
