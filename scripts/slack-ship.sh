@@ -16,6 +16,9 @@ HOOK=${SLACK_WEBHOOK_URL:-}
 # inbound event. An app mention is delivered as its own event type, so every post now opens
 # with one, outside the code fence, before the header block.
 MENTION=${SLACK_MENTION-U0C8EE0RXQE}
+# #logs is readable but does not wake main. A second webhook bound to the channel that does
+# reach it gets one short pointer line per dispatch, stage change and fatal - never a log body.
+RACE=${SLACK_RACE_WEBHOOK_URL:-}
 if [ -z "$HOOK" ]; then
   echo "slack-ship: SLACK_WEBHOOK_URL not set; not posting"
   exit 0
@@ -25,7 +28,7 @@ LOG="$OUT/slack-ship.log"
 SER="$OUT/serial.log"; MIL="$OUT/milestones.txt"
 STAGE="dispatched"
 soff=0; moff=0
-last_state=""; last_post=0; last_digest=0
+last_state=""; last_post=0; last_digest=0; prev_stage=""
 queue=""
 
 # Immediate serial patterns: a fatal, a failure, an adb/flash state change.
@@ -40,6 +43,16 @@ post() { # stream body
     --data-binary "@$STATE/payload.json" "$HOOK" 2>/dev/null || echo 000)
   printf '%s %s HTTP %s %s\n' "$(date -u +%H:%M:%S)" "$stream" "$code" "$(head -c 160 "$STATE/resp" 2>/dev/null)" >> "$LOG"
   echo "slack-ship: $stream post HTTP $code"
+}
+
+pointer() { # one short line to the channel that reaches main
+  local text=$1 code
+  [ -n "$RACE" ] || return 0
+  printf '%s' "$text" | python3 -c 'import json,sys; print(json.dumps({"text": sys.stdin.read()}))' > "$STATE/race.json" || return 0
+  code=$(curl -sS -o "$STATE/race.resp" -w '%{http_code}' -H 'Content-Type: application/json' \
+    --data-binary "@$STATE/race.json" "$RACE" 2>/dev/null || echo 000)
+  printf '%s race HTTP %s %s\n' "$(date -u +%H:%M:%S)" "$code" "$(head -c 120 "$STATE/race.resp" 2>/dev/null)" >> "$LOG"
+  echo "slack-ship: pointer HTTP $code"
 }
 
 stage_from_milestone() { # last milestone line -> short stage label
@@ -60,6 +73,7 @@ guest_clock() { tail -c 4000 "$SER" 2>/dev/null | grep -ao '\[ *[0-9][0-9]*\.[0-
 last_line()   { tail -c 4000 "$SER" 2>/dev/null | tr -d '\r' | grep -v '^[[:space:]]*$' | tail -1 | cut -c1-220 ; }
 
 post serial "dispatched: branch ${BRANCH}, variant ${VARIANT}, run ${RUN}"
+pointer "run ${RUN} | dispatched | logs in #logs"
 last_post=$(date +%s); last_digest=$last_post
 
 while [ ! -f "$OUT/live-state/stop-slack" ] && [ ! -f "$OUT/live-state/stop-loki" ]; do
@@ -71,6 +85,10 @@ while [ ! -f "$OUT/live-state/stop-slack" ] && [ ! -f "$OUT/live-state/stop-loki
       moff=$total
       if [ -n "$newmil" ]; then
         STAGE=$(stage_from_milestone "$(printf '%s\n' "$newmil" | tail -1)")
+        if [ "$STAGE" != "$prev_stage" ]; then
+          pointer "run ${RUN} | ${STAGE} | logs in #logs"
+          prev_stage=$STAGE
+        fi
         queue+="$newmil"$'\n'
       fi
     fi
@@ -90,7 +108,11 @@ while [ ! -f "$OUT/live-state/stop-slack" ] && [ ! -f "$OUT/live-state/stop-loki
   now=$(date +%s)
   if [ -n "$queue" ]; then
     if [ $((now - last_post)) -ge 10 ]; then
-      post serial "$(printf '%s' "$queue" | head -60)"
+      batch="$(printf '%s' "$queue" | head -60)"
+      post serial "$batch"
+      if printf '%s' "$batch" | grep -qaE 'FAIL|FATAL|Kernel panic'; then
+        pointer "run ${RUN} | FAIL $(printf '%s' "$batch" | grep -aE 'FAIL|FATAL|Kernel panic' | head -1 | cut -c1-100) | logs in #logs"
+      fi
       queue=""
       last_post=$now; last_digest=$now
     fi
