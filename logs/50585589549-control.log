@@ -2092,3 +2092,24 @@ EFI stub: Exiting boot services...
 [  112.157338][    T1] init: Command 'exec_background -- /system/bin/extra_free_kbytes.sh ${sys.sysctl.extra_free_kbytes}' action=sys.sysctl.extra_free_kbytes=* (/system/etc/init/hw/init.rc:1308) took 80ms and succeeded
 [  112.639770][    T1] init: processing action (persist.sys.theme=*) from (/vendor/etc/init/hw/init.virt.rc:18)
 [  112.653429][    T1] init: starting service 'vendor.grub-editenv-set-android_theme'...
+[  112.748669][    T1] init: ... started service 'vendor.grub-editenv-set-android_theme' has pid 882
+[  112.773716][    T1] init: Command 'start vendor.grub-editenv-set-android_theme' action=persist.sys.theme=* (/vendor/etc/init/hw/init.virt.rc:19) took 123ms and succeeded
+[  112.871856][  T232] servicemanager: Caller(pid=732,uid=1000,sid=u:r:system_server:s0) Since 'artd' could not be found trying to start it as a lazy AIDL service. (if it's not configured to be a lazy service, it may be stuck starting or still starting).
+[  112.908275][    T1] init: starting service 'artd'...
+[  112.970584][    T1] init: ... started service 'artd' has pid 889
+[  112.980553][    T1] init: Control message: Processed ctl.interface_start for 'aidl/artd' from pid: 232 (/system/bin/servicemanager)
+[  113.117128][    T1] init: Service 'vendor.grub-editenv-set-android_theme' (pid 882) exited with status 0 oneshot service took 0.439000 seconds in background
+[  113.140663][    T1] init: Sending SIGKILL to service 'vendor.grub-editenv-set-android_theme' (pid 882) process group...
+[  113.162914][    T1] libprocessgroup: Removed cgroup /sys/fs/cgroup/system/uid_1000/pid_882
+[  113.729775][  T232] servicemanager: Notifying artd they do (previously: don't) have clients when service is guaranteed to be in use
+[  113.749554][  T232] libbinder.BpBinder: onLastStrongRef automatically unlinking death recipients for descriptor: '(not cached)'
+[  115.717222][    T1] init: Sending SIGKILL to service 'idmap2d' (pid 588) process group...
+[  115.839444][    T1] libprocessgroup: Removed cgroup /sys/fs/cgroup/system/uid_1000/pid_588
+[  115.865162][    T1] init: Control message: Processed ctl.stop for 'idmap2d' from pid: 732 (system_server)
+[  115.886103][    T1] init: Service 'idmap2d' (pid 588) received SIGKILL
+[  115.920545][    T1] init: Sending SIGKILL to service 'idmap2d' (pid 588) process group...
+[  115.952938][    T1] libprocessgroup: Failed to write 1 to /sys/fs/cgroup/system/uid_1000/pid_588/cgroup.kill: No such file or directory
+[  115.972684][    T1] libprocessgroup: Failed to open /sys/fs/cgroup/system/uid_1000/pid_588/cgroup.procs: No such file or directory
+[  117.498242][    T1] init: Service 'exec 17 (/system/bin/extra_free_kbytes.sh 12000)' (pid 877) exited with status 0 oneshot service took 5.362000 seconds in background
+[  117.549269][    T1] init: Sending SIGKILL to service 'exec 17 (/system/bin/extra_free_kbytes.sh 12000)' (pid 877) process group...
+[  117.593347][    T1] libprocessgroup: Removed cgroup /sys/fs/cgroup/system/uid_0/pid_877
