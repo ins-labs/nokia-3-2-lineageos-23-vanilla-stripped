@@ -146,8 +146,14 @@ while [ ! -f "$OUT/live-state/stop-console-stream" ]; do
       # Every HARNESS-WIN-* line is the guest reporting on the capture itself: those wake. Read
       # them out of the whole file by count so a line split across two reads is posted once, and
       # hold back a trailing partial line until its newline lands.
-      wintotal=$(grep -ac 'HARNESS-WIN-' "$SER" 2>/dev/null || echo 0)
-      [ "$(tail -c 1 "$SER" 2>/dev/null | od -An -c | tr -d ' \n')" = '\n' ] || wintotal=$((wintotal - 1))
+      # grep -c prints 0 AND exits 1 when nothing matches, so `|| echo 0` yields two lines and
+      # every later arithmetic use of it is a syntax error. Take the count, then scrub it.
+      wintotal=$(grep -ac 'HARNESS-WIN-' "$SER" 2>/dev/null | head -1)
+      case "$wintotal" in ''|*[!0-9]*) wintotal=0 ;; esac
+      if [ "$wintotal" -gt 0 ] \
+         && [ "$(tail -c 1 "$SER" 2>/dev/null | od -An -c | tr -d ' \n')" != '\n' ]; then
+        wintotal=$((wintotal - 1))
+      fi
       if [ "${wintotal:-0}" -gt "${winseen:-0}" ]; then
         grep -a 'HARNESS-WIN-' "$SER" 2>/dev/null | sed -n "$((winseen + 1)),${wintotal}p" | tr -d '\r' | cut -c1-200 \
           | while IFS= read -r wl; do post "guest | $wl" wake; done
