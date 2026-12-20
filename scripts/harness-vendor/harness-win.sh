@@ -1,6 +1,5 @@
 #!/system/bin/sh
-# The image has no adbd at all (adbd is in com.android.adbd.capex and never starts in this VM),
-# so the guest cannot be asked for a screenshot over adb. The hvc1 root shell and this console
+# The image does not reliably expose adbd after flash, so do not depend on adb for a screenshot. The hvc1 root shell and this console
 # can still run commands inside the guest, and screencap writes a real PNG of the guest's own
 # framebuffer. Carry it out over the console as base64 with explicit markers: toybox here has
 # no fold applet, so base64 wraps itself with -w 76.
@@ -34,9 +33,23 @@ say "HARNESS-WIN-BOOTED boot_completed=$(getprop sys.boot_completed) waited=${i}
 # Do not stake the picture on one moment: this image's system_server can still be settling, and a
 # frame taken too early is the boot animation. Try the page a few times, keep the first frame that
 # is big enough to be a real screen, and say which attempt produced it.
+# Observe the settings and service state without enabling debugging or changing USB config.
+# The start trigger is otherwise lost when system_server restarts before the host has ADB.
+adb_diag() {
+  phase=$1
+  enabled=unknown
+  if command -v timeout >/dev/null 2>&1; then
+    result=$(timeout 3 /system/bin/settings get global adb_enabled 2>/dev/null) || result=
+    case "$result" in 0|1|null) enabled=$result ;; esac
+  fi
+  sys_pid=$(pidof system_server 2>/dev/null | tr ' ' ',')
+  say "HARNESS-ADB phase=$phase uptime=$(cut -d. -f1 /proc/uptime) system_server=${sys_pid:-none} adb_enabled=$enabled persistent_usb=$(getprop persist.sys.usb.config) usb_config=$(getprop sys.usb.config) usb_state=$(getprop sys.usb.state) adbd=$(getprop init.svc.adbd) bootanim=$(getprop init.svc.bootanim)"
+}
+
 n=0
 while [ "$n" -lt 6 ]; do
   n=$((n + 1))
+  adb_diag "attempt-$n"
   say "HARNESS-WIN-AM attempt=$n $(/system/bin/am start -a android.settings.DEVICE_INFO_SETTINGS 2>&1 | head -2 | tr '\n' ' ')"
   sleep 30
   say "HARNESS-WIN-SCREENCAP attempt=$n uptime=$(cut -d. -f1 /proc/uptime)"
@@ -75,3 +88,4 @@ fi
 # only route the pass accepts; the stub is just proof the file existed at this moment.
 say "===WINPNG-STUB $(dd if=/data/local/tmp/harness-win.png bs=1 count=64 2>/dev/null | base64 -w 0 2>/dev/null)==="
 say "HARNESS-WIN-END"
+adb_diag post-capture
