@@ -16814,3 +16814,40 @@ APEXD-WATCH done at t=675
 [  748.760254][  T258] servicemanager: Caller(pid=2883,uid=1041,sid=u:r:audioserver:s0) Since 'sensor_privacy' could not be found trying to start it as a lazy AIDL service. (if it's not configured to be a lazy service, it may be stuck starting or still starting).
 [  748.840365][    T1] init: Control message: Could not find 'aidl/sensor_privacy' for ctl.interface_start from pid: 258 (/system/bin/servicemanager)
 [  748.880411][ T3152] servicemanager: Caller(pid=2883,uid=1041,sid=u:r:audioserver:s0) Tried to start aidl service sensor_privacy as a lazy service, but was unable to. Usually this happens when a service is not installed, but if the service is intended to be used as a lazy service, then it may be configured incorrectly.
+[  749.330145][  T258] libbinder.BpBinder: onLastStrongRef automatically unlinking death recipients for descriptor: '(not cached)'
+[  749.554195][  T258] servicemanager: Caller(pid=3004,uid=1000,sid=u:r:system_server:s0) Found android.hardware.sensors.ISensors/default in device VINTF manifest.
+[  750.611052][  T258] servicemanager: Caller(pid=3004,uid=1000,sid=u:r:system_server:s0) Found android.hardware.health.IHealth/default in device VINTF manifest.
+[  750.725320][ T1579] healthd: battery none chg=
+[  755.912611][  T258] servicemanager: Caller(pid=3004,uid=1000,sid=u:r:system_server:s0) Found android.hardware.power.IPower/default in device VINTF manifest.
+[  756.132476][  T258] servicemanager: Caller(pid=3004,uid=1000,sid=u:r:system_server:s0) Could not find android.hardware.vibrator.IVibratorManager/default in the VINTF manifest. No alternative instances declared in VINTF.
+[  756.188922][  T258] servicemanager: Caller(pid=3004,uid=1000,sid=u:r:system_server:s0) Could not find android.hardware.vibrator.IVibrator/default in the VINTF manifest. No alternative instances declared in VINTF.
+[  756.232427][  T258] servicemanager: Caller(pid=3004,uid=1000,sid=u:r:system_server:s0) Could not find android.hardware.vibrator.IVibrator/vibratorfeature in the VINTF manifest. No alternative instances declared in VINTF.
+[  756.298506][  T258] servicemanager: Caller(pid=3004,uid=1000,sid=u:r:system_server:s0) Found android.frameworks.vibrator.IVibratorControlService/default in framework VINTF manifest.
+[  756.338157][  T258] servicemanager: Caller(pid=3004,uid=1000,sid=u:r:system_server:s0) Found android.frameworks.vibrator.IVibratorControlService/default in framework VINTF manifest.
+[  757.478912][  T258] servicemanager: Caller(pid=3004,uid=1000,sid=u:r:system_server:s0) Found android.frameworks.devicestate.IDeviceStateService/default in framework VINTF manifest.
+[  757.531929][  T258] servicemanager: Caller(pid=3004,uid=1000,sid=u:r:system_server:s0) Found android.frameworks.devicestate.IDeviceStateService/default in framework VINTF manifest.
+[  759.112042][    T1] init: Sending SIGKILL to service 'idmap2d' (pid 3147) process group...
+[  759.228334][    T1] libprocessgroup: Removed cgroup /sys/fs/cgroup/system/uid_1000/pid_3147
+[  759.274968][    T1] init: Control message: Processed ctl.stop for 'idmap2d' from pid: 3004 (system_server)
+[  759.313800][    T1] init: Service 'idmap2d' (pid 3147) received SIGKILL
+[  759.343852][    T1] init: Sending SIGKILL to service 'idmap2d' (pid 3147) process group...
+[  759.391437][    T1] libprocessgroup: Failed to write 1 to /sys/fs/cgroup/system/uid_1000/pid_3147/cgroup.kill: No such file or directory
+[  759.421419][    T1] libprocessgroup: Failed to open /sys/fs/cgroup/system/uid_1000/pid_3147/cgroup.procs: No such file or directory
+[  761.044385][  T258] servicemanager: Caller(pid=3004,uid=1000,sid=u:r:system_server:s0) Found android.frameworks.sensorservice.ISensorManager/default in framework VINTF manifest.
+[  761.216604][  T270] type=1400 audit(1779626460.420:3041): avc:  denied  { read } for  comm="InputReader" name="country" dev="sysfs" ino=26575 scontext=u:r:system_server:s0 tcontext=u:object_r:sysfs:s0 tclass=file permissive=1
+[  761.277058][  T270] type=1400 audit(1779626460.420:3042): avc:  denied  { open } for  comm="InputReader" path="/sys/devices/pci0000:00/0000:00:05.0/usb1/1-2/1-2:1.0/0003:0627:0001.0002/country" dev="sysfs" ino=26575 scontext=u:r:system_server:s0 tcontext=u:object_r:sysfs:s0 tclass=file permissive=1
+[  761.323563][  T270] logd: HexToBytes: Invalid size: 83
+[  761.355170][  T270] type=1400 audit(1779626460.420:3043): avc:  denied  { getattr } for  comm="InputReader" path="/sys/devices/pci0000:00/0000:00:05.0/usb1/1-2/1-2:1.0/0003:0627:0001.0002/country" dev="sysfs" ino=26575 scontext=u:r:system_server:s0 tcontext=u:object_r:sysfs:s0 tclass=file permissive=1
+[  761.388993][  T270] logd: HexToBytes: Invalid size: 83
+[  763.811626][    T1] init: processing action (sys.sysctl.extra_free_kbytes=*) from (/system/etc/init/hw/init.rc:1307)
+[  763.839570][    T1] init: starting service 'exec 26 (/system/bin/extra_free_kbytes.sh 12000)'...
+[  763.950725][    T1] init: ... started service 'exec 26 (/system/bin/extra_free_kbytes.sh 12000)' has pid 3194
+[  764.000491][    T1] init: Command 'exec_background -- /system/bin/extra_free_kbytes.sh ${sys.sysctl.extra_free_kbytes}' action=sys.sysctl.extra_free_kbytes=* (/system/etc/init/hw/init.rc:1308) took 163ms and succeeded
+[  764.437018][    T1] init: processing action (persist.sys.theme=*) from (/vendor/etc/init/hw/init.virt.rc:18)
+[  764.509977][    T1] init: starting service 'vendor.grub-editenv-set-android_theme'...
+[  764.720784][    T1] init: ... started service 'vendor.grub-editenv-set-android_theme' has pid 3198
+[  765.223999][    T1] init: Command 'start vendor.grub-editenv-set-android_theme' action=persist.sys.theme=* (/vendor/etc/init/hw/init.virt.rc:19) took 745ms and succeeded
+[  765.928392][    T1] init: Service 'vendor.grub-editenv-set-android_theme' (pid 3198) exited with status 0 oneshot service took 1.344000 seconds in background
+[  765.970546][    T1] init: Sending SIGKILL to service 'vendor.grub-editenv-set-android_theme' (pid 3198) process group...
+[  766.010398][    T1] libprocessgroup: Removed cgroup /sys/fs/cgroup/system/uid_1000/pid_3198
+[  768.928903][  T258] servicemanager: Caller(pid=3004,uid=1000,sid=u:r:system_server:s0) Could not find android.hardware.oemlock.IOemLock/default in the VINTF manifest. No alternative instances declared in VINTF.
