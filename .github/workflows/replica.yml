@@ -56,6 +56,16 @@ jobs:
           sleep 3
           cat /mnt/romtest/loki-ship.out || true
 
+      - name: Start the Slack poster
+        env:
+          SLACK_WEBHOOK_URL: ${{ secrets.SLACK_WEBHOOK_URL }}
+        run: |
+          if [ -n "${SLACK_WEBHOOK_URL:-}" ]; then echo "slack: webhook present"; else echo "slack: webhook missing"; fi
+          chmod +x scripts/slack-ship.sh
+          nohup ./scripts/slack-ship.sh /mnt/romtest/out-replica "${GITHUB_RUN_ID}" replica "${GITHUB_REF_NAME}" > /mnt/romtest/slack-ship.out 2>&1 &
+          sleep 3
+          cat /mnt/romtest/slack-ship.out || true
+
       - name: Run the replica
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
@@ -80,10 +90,11 @@ jobs:
       - name: Stop the Loki shipper
         if: always()
         run: |
-          touch /mnt/romtest/out-replica/live-state/stop-loki || true
+          touch /mnt/romtest/out-replica/live-state/stop-loki /mnt/romtest/out-replica/live-state/stop-slack || true
           sleep 6
           tail -20 /mnt/romtest/loki-ship.out 2>/dev/null || true
           tail -5 /mnt/romtest/out-replica/loki-readback.log 2>/dev/null || true
+          echo "--- slack-ship.log"; tail -20 /mnt/romtest/out-replica/slack-ship.log 2>/dev/null || true
 
       - name: Upload the replica evidence
         if: always()
