@@ -149,10 +149,10 @@ if [ "${INSTRUMENT:-off}" = image ]; then
     INJECTED_PATHS="$INJECTED_PATHS /system/etc/harness/$f"
     INJECTED_RELS="$INJECTED_RELS ./system/etc/harness/$f"
   done
-  debugfs -w -R "write $INST/zz-harness-serial.rc /system/etc/init/zz-harness-serial.rc" "$WORK/stripped.img" >> "$WORK/debugfs.log" 2>&1 || log "instrument: could not write the rc"
-  debugfs -w -R "sif /system/etc/init/zz-harness-serial.rc mode 0100644" "$WORK/stripped.img" >> "$WORK/debugfs.log" 2>&1 || true
-  INJECTED_PATHS="$INJECTED_PATHS /system/etc/init/zz-harness-serial.rc"
-  INJECTED_RELS="$INJECTED_RELS ./system/etc/init/zz-harness-serial.rc"
+  debugfs -w -R "write $INST/zz-harness-serial.rc /system/etc/init/aa-harness-serial.rc" "$WORK/stripped.img" >> "$WORK/debugfs.log" 2>&1 || log "instrument: could not write the rc"
+  debugfs -w -R "sif /system/etc/init/aa-harness-serial.rc mode 0100644" "$WORK/stripped.img" >> "$WORK/debugfs.log" 2>&1 || true
+  INJECTED_PATHS="$INJECTED_PATHS /system/etc/init/aa-harness-serial.rc"
+  INJECTED_RELS="$INJECTED_RELS ./system/etc/init/aa-harness-serial.rc"
   printf 'on\n' > "$INST/harness-win.on"
   debugfs -w -R "write $INST/harness-win.on /system/etc/harness/harness-win.on" "$WORK/stripped.img" >> "$WORK/debugfs.log" 2>&1 || true
   INJECTED_PATHS="$INJECTED_PATHS /system/etc/harness/harness-win.on"
