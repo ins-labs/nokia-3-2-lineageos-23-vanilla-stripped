@@ -14,11 +14,17 @@ say() { echo "$*" > $OUT; }
 say "HARNESS-REGEN-ENTER uptime=$(cut -d. -f1 /proc/uptime) flag=$([ -f /vendor/etc/harness-regen.on ] && echo yes || echo no)"
 [ -f /vendor/etc/harness-regen.on ] || { say "HARNESS-REGEN-OFF"; exit 0; }
 
+# Wait for the mounts, not for the property: in the untouched image apexd sits at
+# "activated" and never reaches "ready", while the APEXes are already mounted by t~100
+# (the shim counted 80 lib dirs through /proc/1/root at that point). Forty dirs is well past
+# the 12 bootstrap ones and is the state this regeneration needs.
 i=0
-while [ "$i" -lt 900 ]; do
+while [ "$i" -lt 600 ]; do
   [ "$(getprop apexd.status)" = "ready" ] && break
-  sleep 1
-  i=$((i + 1))
+  dirs=$(ls -d /proc/1/root/apex/*/lib64 2>/dev/null | wc -l)
+  [ "$dirs" -ge 40 ] && break
+  sleep 2
+  i=$((i + 2))
 done
 say "HARNESS-REGEN-READY status=$(getprop apexd.status) waited=${i}s apexdirs=$(ls -d /proc/1/root/apex/*/lib64 2>/dev/null | wc -l)"
 say "HARNESS-REGEN-BEFORE bytes=$(wc -c < /linkerconfig/ld.config.txt 2>/dev/null) mentions=$(grep -c '/apex/' /linkerconfig/ld.config.txt 2>/dev/null) statsd=$(grep -c 'com.android.os.statsd' /linkerconfig/ld.config.txt 2>/dev/null)"
