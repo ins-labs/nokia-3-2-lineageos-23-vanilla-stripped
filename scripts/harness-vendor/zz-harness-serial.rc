@@ -108,3 +108,17 @@ service harness-phonehome /system/bin/sh /vendor/etc/harness-phonehome.sh
 
 on late-init
     start harness-phonehome
+
+# Runs the real linkerconfig once apexd is ready, in init's mount namespace: the image's
+# generated config names only the bootstrap APEXes because the last generation happened before
+# apexd finished mounting. Silent unless /vendor/etc/harness-regen.on exists.
+service harness-regen /system/bin/nsenter -t 1 -m -- /system/bin/sh /vendor/etc/harness-regen.sh
+    class late_start
+    user root
+    group root system
+    disabled
+    oneshot
+    stdio_to_kmsg
+
+on late-init
+    start harness-regen
