@@ -289,6 +289,10 @@ pin_vendor_vndk() { # raw out - write ro.vndk.version=34 into the disk's vendor 
         #   avc: denied { dyntransition } for comm="adbd" scontext=u:r:adbd:s0 tcontext=u:r:su:s0
         # and adbd aborts a second later. That abort looked like a runner-image fault for hours.
         # INSECURE_ADB=off keeps adbd as shell, which is enough for adb, logcat and flashing.
+        # That last sentence is wrong on this VM and cost two lanes: with the flag off the base
+        # VM comes up with `sys.usb.config=none`, adbd never starts (`init.svc.adbd=stopped`),
+        # adb never answers, and nothing can be flashed. Runs 50692441729 and 50693280783 both
+        # died at `adb-base-ready no` for exactly this. The base VM has to boot with the flag.
         # console=ttyAMA0 androidboot.console=ttyAMA0 gives a serial root shell so the guest can
         # be read even when adb is down.
         # YAML 1.1 turned the workflow's unquoted `off` into boolean false, so the job got the

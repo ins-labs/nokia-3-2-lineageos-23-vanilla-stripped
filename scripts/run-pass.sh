@@ -138,7 +138,23 @@ for _ in $(seq 1 "${STAGE_ADB_TRIES:-18}"); do
   sleep 10
 done
 milestone "$OUT" adb-base-ready "$ADB_READY after at most $(( ${STAGE_ADB_TRIES:-18} * 10 ))s of bounded reconnects"
-[ "$ADB_READY" = yes ] || die "adb never answered in the base VM after $(( ${STAGE_ADB_TRIES:-18} * 10 ))s, so fastbootd cannot be asked for; nothing was flashed"
+# Why adb is not answering has to be in the artifact, not inferred later from a console tail.
+# adbd only starts when the guest's USB config says adb, so record what the base VM decided.
+usb_state() {
+  local out=$1 line
+  line=$(grep -aoE 'init: processing action \(sys\.usb\.config=[a-z,]+[^)]*\)' "$out/serial.log" 2>/dev/null | tail -1)
+  printf 'sys-usb-config=%s' "${line:-unobserved}"
+  printf ' adbd-start=%s' "$(grep -ac "init: starting service 'adbd'" "$out/serial.log" 2>/dev/null || true)"
+  printf ' adbd-stopped-actions=%s' "$(grep -ac 'init.svc.adbd=stopped' "$out/serial.log" 2>/dev/null || true)"
+  printf ' debuggable-actions=%s' "$(grep -ac 'ro.debuggable=1' "$out/serial.log" 2>/dev/null || true)"
+  printf ' format-userdata=%s' "$(grep -ac 'mke2fs: Creating filesystem' "$out/serial.log" 2>/dev/null || true)"
+}
+milestone "$OUT" base-usb-state "$(usb_state "$OUT")"
+if [ "$ADB_READY" != yes ]; then
+  cp -f "$OUT/serial.log" "$OUT/serial-base-stage.log" 2>/dev/null || true
+  milestone "$OUT" adb-base-unavailable "adb never answered in the base VM after $(( ${STAGE_ADB_TRIES:-18} * 10 ))s: $(usb_state "$OUT")"
+  die "adb never answered in the base VM after $(( ${STAGE_ADB_TRIES:-18} * 10 ))s, so fastbootd cannot be asked for; nothing was flashed; usb state: $(usb_state "$OUT")"
+fi
 
 # `fastboot fetch vendor` needs a fetch command this fastbootd does not have, and without the
 # patched vendor fstab the image under test dies at t=64 with `Encryption failed`, which fail-fast
