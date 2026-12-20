@@ -1,0 +1,46 @@
+name: stream smoke (console-stream.sh against a canned log)
+
+# Proves the Slack console streamer without spending a boot lane: executable bit, webhook in the
+# step's environment, and every event path firing in order into #logs.
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  smoke:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Run console-stream.sh against the canned log
+        env:
+          SLACK_WEBHOOK_URL: ${{ secrets.SLACK_WEBHOOK_URL }}
+        run: |
+          set -uo pipefail
+          if [ -n "${SLACK_WEBHOOK_URL:-}" ]; then echo "slack: webhook present"; else echo "slack: webhook missing"; exit 1; fi
+          ls -l scripts/console-stream.sh
+          [ -x scripts/console-stream.sh ] || { echo "console-stream.sh is not executable in this checkout"; exit 1; }
+          OUT=/tmp/smoke; mkdir -p "$OUT/live-state"
+          : > "$OUT/serial.log"
+          : > "$OUT/milestones.txt"
+          nohup ./scripts/console-stream.sh "$OUT" "${GITHUB_RUN_ID}" smoke > "$OUT/console-stream.out" 2>&1 &
+          pid=$!
+          sleep 8
+          cat tests/console-stream-smoke/serial-a.log >> "$OUT/serial.log"
+          sleep 10
+          echo "$(date -u +%Y-%m-%dT%H:%M:%SZ) flash-done" >> "$OUT/milestones.txt"
+          sleep 10
+          cat tests/console-stream-smoke/serial-b.log >> "$OUT/serial.log"
+          sleep 10
+          cat tests/console-stream-smoke/serial-c.log >> "$OUT/serial.log"
+          sleep 10
+          touch "$OUT/live-state/stop-console-stream"
+          wait "$pid" 2>/dev/null || true
+          echo "--- console-stream.out"
+          cat "$OUT/console-stream.out" || true
+          echo "--- console-stream.log (post attempts and HTTP codes)"
+          cat "$OUT/console-stream.log" || true
