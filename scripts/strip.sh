@@ -179,14 +179,14 @@ log "stripped: $NEW_SIZE bytes, $NEW_BLOCKS blocks, $NEW_FREE_BLOCKS free blocks
 
 [ "$NEW_SIZE" = "$GSI_RAW_SIZE" ] || die "image size changed: $NEW_SIZE != $GSI_RAW_SIZE"
 [ "$NEW_BLOCKS" = "$BASE_BLOCKS" ] || die "block count changed: $NEW_BLOCKS != $BASE_BLOCKS"
-if [ "${INJECT_MODE:-copy}" != copy ] || [ -n "${CMDS_FILE:-}" ]; then
+if [ "${INJECT_MODE:-copy}" != copy ] || [ -n "${CMDS_FILE:-}" ] || [ "${INSTRUMENT:-off}" = image ]; then
   log "diagnostic variant: pins skipped (free blocks $NEW_FREE_BLOCKS, free inodes $NEW_FREE_INODES)"
 elif [ -n "${STRIPPED_FREE_BLOCKS:-}" ]; then
   [ "$NEW_FREE_BLOCKS" = "$STRIPPED_FREE_BLOCKS" ] || die "free blocks $NEW_FREE_BLOCKS != expected $STRIPPED_FREE_BLOCKS"
 else
   log "no pinned free-block count; recording $NEW_FREE_BLOCKS"
 fi
-if [ "${INJECT_MODE:-copy}" != copy ] || [ -n "${CMDS_FILE:-}" ]; then
+if [ "${INJECT_MODE:-copy}" != copy ] || [ -n "${CMDS_FILE:-}" ] || [ "${INSTRUMENT:-off}" = image ]; then
   :
 elif [ -n "${STRIPPED_FREE_INODES:-}" ]; then
   [ "$NEW_FREE_INODES" = "$STRIPPED_FREE_INODES" ] || die "free inodes $NEW_FREE_INODES != expected $STRIPPED_FREE_INODES"
@@ -204,7 +204,7 @@ REMOVED=$(LC_ALL=C comm -23 "$WORK/base.paths" "$WORK/stripped.paths" | wc -l)
 ADDED=$(LC_ALL=C comm -13 "$WORK/base.paths" "$WORK/stripped.paths" | wc -l)
 log "path diff: $REMOVED removed, $ADDED added"
 LC_ALL=C comm -23 "$WORK/base.paths" "$WORK/stripped.paths" > "$WORK/removed.paths"
-if [ "${INJECT_MODE:-copy}" != copy ] || [ -n "${CMDS_FILE:-}" ]; then
+if [ "${INJECT_MODE:-copy}" != copy ] || [ -n "${CMDS_FILE:-}" ] || [ "${INSTRUMENT:-off}" = image ]; then
   log "diagnostic variant: removed $REMOVED paths, added $ADDED (pins skipped)"
 elif [ -n "${STRIPPED_PATHS_REMOVED:-}" ]; then
   [ "$REMOVED" = "$STRIPPED_PATHS_REMOVED" ] || die "removed $REMOVED paths, expected $STRIPPED_PATHS_REMOVED"
@@ -235,7 +235,7 @@ BASE_FILES=$(wc -l < "$WORK/base.sums")
 STRIPPED_FILES=$(wc -l < "$WORK/stripped.sums")
 log "files: source $BASE_FILES, stripped $STRIPPED_FILES, compared $JOINED, differing $DIFFERING"
 [ "$JOINED" = "$STRIPPED_FILES" ] || die "only $JOINED of $STRIPPED_FILES surviving files were compared"
-if [ "${INJECT_MODE:-copy}" != copy ] || [ -n "${CMDS_FILE:-}" ]; then
+if [ "${INJECT_MODE:-copy}" != copy ] || [ -n "${CMDS_FILE:-}" ] || [ "${INSTRUMENT:-off}" = image ]; then
   :
 elif [ -n "${STRIPPED_FILES_PIN:-}" ]; then
   [ "$STRIPPED_FILES" = "$STRIPPED_FILES_PIN" ] || die "surviving files $STRIPPED_FILES != pinned $STRIPPED_FILES_PIN"
