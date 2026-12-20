@@ -2181,3 +2181,43 @@ console:/ $ [    8.670405][    T1] init: Service 'boringssl_self_test64' (pid 24
 [  131.117340][  T235] servicemanager: Caller(pid=746,uid=1000,sid=u:r:system_server:s0) Found android.hardware.sensors.ISensors/default in device VINTF manifest.
 [  131.221852][  T235] servicemanager: Caller(pid=746,uid=1000,sid=u:r:system_server:s0) Found android.hardware.health.IHealth/default in device VINTF manifest.
 [  131.301803][  T556] healthd: battery none chg=
+[  135.391702][  T235] servicemanager: Caller(pid=746,uid=1000,sid=u:r:system_server:s0) Found android.hardware.power.IPower/default in device VINTF manifest.
+[  135.765965][  T235] servicemanager: Caller(pid=746,uid=1000,sid=u:r:system_server:s0) Could not find android.hardware.vibrator.IVibratorManager/default in the VINTF manifest. No alternative instances declared in VINTF.
+[  135.801055][  T235] servicemanager: Caller(pid=746,uid=1000,sid=u:r:system_server:s0) Could not find android.hardware.vibrator.IVibrator/default in the VINTF manifest. No alternative instances declared in VINTF.
+[  135.919689][  T235] servicemanager: Caller(pid=746,uid=1000,sid=u:r:system_server:s0) Found android.frameworks.vibrator.IVibratorControlService/default in framework VINTF manifest.
+[  135.946151][  T235] servicemanager: Caller(pid=746,uid=1000,sid=u:r:system_server:s0) Found android.frameworks.vibrator.IVibratorControlService/default in framework VINTF manifest.
+[  136.490780][  T235] servicemanager: Caller(pid=746,uid=1000,sid=u:r:system_server:s0) Found android.frameworks.devicestate.IDeviceStateService/default in framework VINTF manifest.
+[  136.523351][  T235] servicemanager: Caller(pid=746,uid=1000,sid=u:r:system_server:s0) Found android.frameworks.devicestate.IDeviceStateService/default in framework VINTF manifest.
+[  138.185259][  T235] servicemanager: Caller(pid=746,uid=1000,sid=u:r:system_server:s0) Found android.frameworks.sensorservice.ISensorManager/default in framework VINTF manifest.
+[  138.332585][  T246] type=1400 audit(1789626352.244:62): avc:  denied  { read } for  comm="InputReader" name="country" dev="sysfs" ino=27353 scontext=u:r:system_server:s0 tcontext=u:object_r:sysfs:s0 tclass=file permissive=1
+[  138.376837][  T246] type=1400 audit(1789626352.244:63): avc:  denied  { open } for  comm="InputReader" path="/sys/devices/pci0000:00/0000:00:05.0/usb1/1-2/1-2:1.0/0003:0627:0001.0002/country" dev="sysfs" ino=27353 scontext=u:r:system_server:s0 tcontext=u:object_r:sysfs:s0 tclass=file permissive=1
+[  138.412441][  T246] logd: HexToBytes: Invalid size: 83
+[  138.432961][  T246] type=1400 audit(1789626352.244:64): avc:  denied  { getattr } for  comm="InputReader" path="/sys/devices/pci0000:00/0000:00:05.0/usb1/1-2/1-2:1.0/0003:0627:0001.0002/country" dev="sysfs" ino=27353 scontext=u:r:system_server:s0 tcontext=u:object_r:sysfs:s0 tclass=file permissive=1
+[  138.455860][  T246] logd: HexToBytes: Invalid size: 83
+[  139.816145][    T1] init: processing action (sys.sysctl.extra_free_kbytes=*) from (/system/etc/init/hw/init.rc:1307)
+[  139.854676][    T1] init: starting service 'exec 17 (/system/bin/extra_free_kbytes.sh 12000)'...
+[  139.978607][    T1] init: ... started service 'exec 17 (/system/bin/extra_free_kbytes.sh 12000)' has pid 897
+[  140.004527][    T1] init: Command 'exec_background -- /system/bin/extra_free_kbytes.sh ${sys.sysctl.extra_free_kbytes}' action=sys.sysctl.extra_free_kbytes=* (/system/etc/init/hw/init.rc:1308) took 152ms and succeeded
+[  140.276839][    T1] init: processing action (persist.sys.theme=*) from (/vendor/etc/init/hw/init.virt.rc:18)
+[  140.292739][    T1] init: starting service 'vendor.grub-editenv-set-android_theme'...
+[  140.375342][    T1] init: ... started service 'vendor.grub-editenv-set-android_theme' has pid 900
+[  140.404042][    T1] init: Command 'start vendor.grub-editenv-set-android_theme' action=persist.sys.theme=* (/vendor/etc/init/hw/init.virt.rc:19) took 114ms and succeeded
+[  140.755906][  T235] servicemanager: Caller(pid=746,uid=1000,sid=u:r:system_server:s0) Since 'artd' could not be found trying to start it as a lazy AIDL service. (if it's not configured to be a lazy service, it may be stuck starting or still starting).
+[  140.834808][    T1] init: starting service 'artd'...
+[  140.926972][    T1] init: ... started service 'artd' has pid 908
+[  140.961389][    T1] init: Control message: Processed ctl.interface_start for 'aidl/artd' from pid: 235 (/system/bin/servicemanager)
+[  140.988246][    T1] init: Sending SIGKILL to service 'idmap2d' (pid 611) process group...
+[  141.103046][    T1] libprocessgroup: Removed cgroup /sys/fs/cgroup/system/uid_1000/pid_611
+[  141.140429][    T1] init: Control message: Processed ctl.stop for 'idmap2d' from pid: 746 (system_server)
+[  141.169900][    T1] init: Service 'idmap2d' (pid 611) received SIGKILL
+[  141.205661][    T1] init: Sending SIGKILL to service 'idmap2d' (pid 611) process group...
+[  141.226304][    T1] libprocessgroup: Failed to write 1 to /sys/fs/cgroup/system/uid_1000/pid_611/cgroup.kill: No such file or directory
+[  141.249609][    T1] libprocessgroup: Failed to open /sys/fs/cgroup/system/uid_1000/pid_611/cgroup.procs: No such file or directory
+[  141.286031][    T1] init: Service 'vendor.grub-editenv-set-android_theme' (pid 900) exited with status 0 oneshot service took 0.963000 seconds in background
+[  141.297432][    T1] init: Sending SIGKILL to service 'vendor.grub-editenv-set-android_theme' (pid 900) process group...
+[  141.314532][    T1] libprocessgroup: Removed cgroup /sys/fs/cgroup/system/uid_1000/pid_900
+[  141.625587][  T235] libbinder.BpBinder: onLastStrongRef automatically unlinking death recipients for descriptor: '(not cached)'
+[  141.657747][  T235] servicemanager: Notifying artd they do (previously: don't) have clients when service is guaranteed to be in use
+[  147.402102][    T1] init: Service 'exec 17 (/system/bin/extra_free_kbytes.sh 12000)' (pid 897) exited with status 0 oneshot service took 7.480000 seconds in background
+[  147.457024][    T1] init: Sending SIGKILL to service 'exec 17 (/system/bin/extra_free_kbytes.sh 12000)' (pid 897) process group...
+[  147.504364][    T1] libprocessgroup: Removed cgroup /sys/fs/cgroup/system/uid_0/pid_897
