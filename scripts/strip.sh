@@ -18,6 +18,14 @@ OUT_XZ="$WORK/LineageOS-23.2-20260524-VANILLA-EXT4-GSI-libhwui-fix-stripped.img.
 RESULT="$WORK/strip-result.json"
 
 [ -f "$CMDS" ] || die "missing $CMDS"
+# The debloat set is pinned. cmds3 and cmds4 strip ManagedProvisioning, the SIM stack, both
+# browsers and the backup agents by mistake; a run that quietly fell back to one of those would
+# still look green, so the hash decides, not the filename.
+CMDS_GOT=$(sha256sum "$CMDS" | cut -d' ' -f1)
+if [ "$CMDS_GOT" != "$CMDS_SHA256" ]; then
+  die "the strip would apply $CMDS (sha256 $CMDS_GOT), which is not the pinned debloat set ${CMDS_FILE_PIN} (sha256 $CMDS_SHA256). Refusing to strip an image with the wrong set."
+fi
+log "strip manifest: $CMDS sha256=$CMDS_GOT pinned=${CMDS_FILE_PIN} commands=$(grep -c . "$CMDS")"
 log "work dir: $WORK"
 
 fetch_verified "$GSI_ASSET_URL" "$WORK/source.img.xz" "$GSI_ASSET_SIZE" "$GSI_ASSET_SHA256"

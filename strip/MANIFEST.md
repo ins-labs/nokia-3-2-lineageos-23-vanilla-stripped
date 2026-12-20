@@ -1,6 +1,6 @@
 # Strip manifest - LineageOS 23.2 arm64 A-only VANILLA EXT4 GSI
 
-Revision 3 (keeps restored after review: ManagedProvisioning, the SIM stack including WAPPushManager, both AOSP browsers, camera extensions, Bluetooth MIDI, PAC processor, both bookmark providers, and the backup agents).
+Revision 5, applied as `strip/cmds5.txt` (keeps restored after review: ManagedProvisioning, the SIM stack including WAPPushManager, both AOSP browsers, camera extensions, Bluetooth MIDI, PAC processor, both bookmark providers, and the backup agents).
 
 ## Totals
 
