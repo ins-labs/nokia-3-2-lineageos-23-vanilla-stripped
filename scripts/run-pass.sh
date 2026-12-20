@@ -132,8 +132,15 @@ fi
 # ext4. The base VM has already booted by now, so its own boot is unaffected.
 if [ "${FSTAB_MODE:-patch}" = patch ] && [ "$MODE" != probe ]; then
   milestone "$OUT" patch-vendor-fstab
-  adb_ root >"$OUT/vendor-root.txt" 2>&1 || log "adb root refused; the fstab patch may not apply"
+  # `adb root` on this VM kills adbd and the connection never returns, which took the vendor push
+  # down with it in five lanes tonight. The base VM runs insecure adb, so the shell is normally
+  # root already; only ask if it is not, and record what the shell actually is either way.
   adb_ shell id 2>&1 | tr -d '\r' > "$OUT/vendor-id.txt" || true
+  if grep -q 'uid=0' "$OUT/vendor-id.txt" 2>/dev/null; then
+    echo "already-root: $(cat "$OUT/vendor-id.txt")" > "$OUT/vendor-root.txt"
+  else
+    adb_ root >"$OUT/vendor-root.txt" 2>&1 || log "adb root refused; the fstab patch may not apply"
+  fi
   milestone "$OUT" adb-root-result "$(tr -d '\r' < "$OUT/vendor-root.txt" | tr '\n' ' ' | cut -c1-90) / id: $(tr -d '\r' < "$OUT/vendor-id.txt" | cut -c1-90)"
   adb_ wait-for-device >/dev/null 2>&1 || true
   sleep 3
