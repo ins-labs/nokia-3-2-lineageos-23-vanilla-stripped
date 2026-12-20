@@ -28,7 +28,7 @@ SER="$OUT/serial.log"; MIL="$OUT/milestones.txt"
 STATE="$OUT/console-stream.state"; mkdir -p "$STATE"
 LOG="$OUT/console-stream.log"
 off=0; moff=0
-seen_first_image=0; crash=unknown; odsign=0; flashed=0; booted=0; timedout=0
+seen_first_image=0; crash=unknown; odsign=0; flashed=0; booted=0; timedout=0; winseen=0
 last_hb=0; last_hb_state=""
 
 # post <text> [wake]
