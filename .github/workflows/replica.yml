@@ -44,6 +44,18 @@ jobs:
           qemu-system-aarch64 --version | head -1 || true
           adb version | head -1 || true
 
+      - name: Start the Loki shipper
+        env:
+          LOKI_URL: ${{ secrets.LOKI_URL }}
+          LOKI_USER: ${{ secrets.LOKI_USER }}
+          LOKI_TOKEN: ${{ secrets.LOKI_TOKEN }}
+        run: |
+          mkdir -p /mnt/romtest/out-replica/live-state
+          chmod +x scripts/loki-ship.sh
+          nohup ./scripts/loki-ship.sh /mnt/romtest/out-replica "${GITHUB_RUN_ID}" replica > /mnt/romtest/loki-ship.out 2>&1 &
+          sleep 3
+          cat /mnt/romtest/loki-ship.out || true
+
       - name: Run the replica
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
@@ -59,6 +71,14 @@ jobs:
           pkill -9 -f 'fail-fast.sh' || true
           pkill -9 -f 'console-tap' || true
           exit "$rc"
+
+      - name: Stop the Loki shipper
+        if: always()
+        run: |
+          touch /mnt/romtest/out-replica/live-state/stop-loki || true
+          sleep 6
+          tail -20 /mnt/romtest/loki-ship.out 2>/dev/null || true
+          tail -5 /mnt/romtest/out-replica/loki-readback.log 2>/dev/null || true
 
       - name: Upload the replica evidence
         if: always()
