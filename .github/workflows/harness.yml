@@ -328,7 +328,10 @@ jobs:
           # stalled final14, final15, final16 and final17: the script had long exited, and the job
           # sat in_progress with its artifacts never uploaded.
           set +e
-          timeout --signal=TERM --kill-after=60 1500 ./scripts/run-pass.sh "${{ matrix.variant }}" "$IMG" "${{ inputs.stage == 'probe' && 'probe' || 'full' }}" > "/mnt/romtest/pass-${{ matrix.variant }}.out" 2>&1
+          # The ceiling covers the stage budgets, not an arbitrary 25 minutes: base 900 + fastboot
+          # 600 + wipe 300 + flash 1200 + image boot 900, plus 300 of slack. At 1500s the pass was
+          # killed while it was still waiting for fastbootd, before the flash, in final14 to final19.
+          timeout --signal=TERM --kill-after=60 4200 ./scripts/run-pass.sh "${{ matrix.variant }}" "$IMG" "${{ inputs.stage == 'probe' && 'probe' || 'full' }}" > "/mnt/romtest/pass-${{ matrix.variant }}.out" 2>&1
           rc=$?
           echo "pass finished with rc=$rc"
           tail -300 "/mnt/romtest/pass-${{ matrix.variant }}.out" || true

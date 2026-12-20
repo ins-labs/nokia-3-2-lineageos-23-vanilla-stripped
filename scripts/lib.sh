@@ -18,9 +18,9 @@ milestone() { # outdir name [detail]
 }
 
 STAGE_BASE_BOOT="${STAGE_BASE_BOOT:-600}"       # base VM to sys.boot_completed (Sherbo: 10 min; proven 483-524s)
-STAGE_FASTBOOT="${STAGE_FASTBOOT:-1200}"        # adb reboot fastboot -> fastbootd answering
-STAGE_WIPE="${STAGE_WIPE:-900}"                 # erase userdata + delete logical partitions
-STAGE_FLASH="${STAGE_FLASH:-2400}"              # fastboot flash system
+STAGE_FASTBOOT="${STAGE_FASTBOOT:-600}"        # adb reboot fastboot -> fastbootd answering
+STAGE_WIPE="${STAGE_WIPE:-300}"                 # erase userdata + delete logical partitions
+STAGE_FLASH="${STAGE_FLASH:-1200}"              # fastboot flash system
 STAGE_IMAGE_BOOT="${STAGE_IMAGE_BOOT:-900}"     # flashed image to sys.boot_completed (Sherbo: 15 min)
 STAGE_TESTS="${STAGE_TESTS:-2400}"              # the test suite
 

@@ -343,6 +343,31 @@ if [ "${FSTAB_MODE:-patch}" = patch ]; then
              && debugfs -w -R "write $OUT/fstab.vendor.new /etc/$FSTAB_IN_IMAGE" "$OUT/vendor.img" >/dev/null 2>&1 \
              && debugfs -w -R "set_inode_field /etc/$FSTAB_IN_IMAGE mode 0100644" "$OUT/vendor.img" >/dev/null 2>&1 \
              && e2fsck -fy "$OUT/vendor.img" >/dev/null 2>&1; then
+            # The vndk pin is the fix that makes the image boot: the vendor asks linkerconfig
+            # for a VNDK it does not ship, linkerconfig aborts, and no APEX namespace is written.
+            # Until now it was applied over adb in the base VM, and adb is the least reliable part
+            # of the pass: every recent run logged "vendor-vndk-pinned error: closed" and shipped
+            # an unpinned vendor. Set it in the fetched vendor image, the same way the fstab is
+            # rewritten, so there is no adb in the path at all.
+            if [ -n "${VNDK_VERSION:-}" ] && [ "$VNDK_VERSION" != off ]; then
+              VP=""
+              for cand in /build.prop /default.prop /etc/build.prop; do
+                if debugfs -R "dump $cand $OUT/vendor-prop.orig" "$OUT/vendor.img" >/dev/null 2>&1 && [ -s "$OUT/vendor-prop.orig" ]; then VP=$cand; break; fi
+              done
+              if [ -n "$VP" ]; then
+                awk -v v="$VNDK_VERSION" 'BEGIN{done=0} /^ro\.vndk\.version=/{print "ro.vndk.version=" v; done=1; next} {print} END{if(!done) print "ro.vndk.version=" v}' \
+                  "$OUT/vendor-prop.orig" > "$OUT/vendor-prop.new"
+                if debugfs -w -R "rm $VP" "$OUT/vendor.img" >/dev/null 2>&1 \
+                   && debugfs -w -R "write $OUT/vendor-prop.new $VP" "$OUT/vendor.img" >/dev/null 2>&1 \
+                   && debugfs -w -R "set_inode_field $VP mode 0100644" "$OUT/vendor.img" >/dev/null 2>&1; then
+                  milestone "$OUT" vendor-vndk-in-image "$VP: $(grep -m1 '^ro\.vndk\.version=' "$OUT/vendor-prop.new")"
+                else
+                  milestone "$OUT" vendor-vndk-in-image-failed "could not rewrite $VP in the fetched vendor image"
+                fi
+              else
+                milestone "$OUT" vendor-vndk-no-prop "no build.prop or default.prop at the root of the fetched vendor image"
+              fi
+            fi
             cp -f "$OUT/vendor.img" "$OUT/vendor-patched.img"
             milestone "$OUT" vendor-patched "$(stat -c %s "$OUT/vendor-patched.img") bytes, /etc/$FSTAB_IN_IMAGE rewritten"
           else
