@@ -85,7 +85,19 @@ if [ "$MODE" != probe ]; then
   # The gate above accepts the guest's own boot_completed; adb is a separate fact that can
   # arrive minutes later (or, on this ROM, never as shell - see wait_for_adb). Never let a
   # missing adb kill the pass: say so and carry on with what can be read.
-  wait_for_adb "$OUT" "${STAGE_ADB_WAIT:-180}" adb || log "warning: adb has no device; props and adb-driven steps will be skipped"
+  # The base VM's adb comes up late under load and reads "device offline" until it does; 180s was
+  # not enough and every vendor push then went into a closed socket. Keep reconnecting, and say
+  # so plainly when it never answers.
+  adb_ok=no
+  for _ in $(seq 1 "${STAGE_ADB_TRIES:-40}"); do
+    case "$ADB_SERIAL" in *:*) adb connect "$ADB_SERIAL" >/dev/null 2>&1 || true ;; esac
+    if adb_ shell 'echo ADB-READY' 2>/dev/null | tr -d '\r' | grep -q ADB-READY; then adb_ok=yes; break; fi
+    sleep 10
+  done
+  milestone "$OUT" adb-base-usable "$adb_ok after $(( ${STAGE_ADB_TRIES:-40} * 10 ))s of reconnects"
+  if [ "$adb_ok" != yes ]; then
+    log "warning: adb never answered in the base phase; the vendor rc cannot be pushed"
+  fi
   adb_ shell getprop > "$OUT/vm-props.txt" 2>/dev/null || true
   VM_RELEASE=$(adb_ shell getprop ro.build.version.release 2>/dev/null | tr -d '\r' || true)
   VM_SDK=$(adb_ shell getprop ro.build.version.sdk 2>/dev/null | tr -d '\r' || true)
