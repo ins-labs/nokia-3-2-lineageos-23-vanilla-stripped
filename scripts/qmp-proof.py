@@ -46,7 +46,7 @@ def main(out, coords):
                 os.write(fd, (token + "\n").encode())
             finally:
                 os.close(fd)
-            deadline = time.monotonic() + 28
+            deadline = time.monotonic() + 35
             while time.monotonic() < deadline:
                 if log.exists():
                     with log.open("rb") as transcript:
