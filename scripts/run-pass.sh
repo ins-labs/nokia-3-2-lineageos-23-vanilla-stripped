@@ -160,6 +160,18 @@ if [ "${FSTAB_MODE:-patch}" = patch ] && [ "$MODE" != probe ]; then
   # or through fastbootd ("Device does not support fetch command"). The one route that works
   # is the base VM itself: it is up and rooted right now, and /vendor is writable after
   # remount, which is the same route the fstab patch above uses.
+  # `adb root` restarts adbd and drops the connection; every push then fails with
+  # "connect failed: closed" and the guest runs with no harness rc at all. Wait for the device
+  # back and prove it answers before pushing anything.
+  adb_ root >/dev/null 2>&1 || true
+  for attempt in 1 2 3 4 5 6; do
+    adb_ wait-for-device >/dev/null 2>&1 || true
+    if adb_ shell 'echo ADB-READY' 2>/dev/null | tr -d '\r' | grep -q ADB-READY; then
+      milestone "$OUT" adb-ready-after-root "attempt $attempt"
+      break
+    fi
+    sleep 5
+  done
   for f in zz-harness-serial.rc harness-evidence.sh harness-dump.sh harness-console.sh apexd-watch.sh harness-phonehome.sh harness-regen.sh harness-win.sh; do
     # init parses /vendor/etc/init/*.rc, not /vendor/etc itself: the rc goes in the init
     # directory, the two scripts it calls stay one level up.
