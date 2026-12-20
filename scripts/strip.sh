@@ -252,7 +252,16 @@ if [ "${INJECT_MODE:-copy}" != copy ] || [ -n "${CMDS_FILE:-}" ] || [ "${INSTRUM
 elif [ -n "${STRIPPED_FILES_PIN:-}" ]; then
   [ "$STRIPPED_FILES" = "$STRIPPED_FILES_PIN" ] || die "surviving files $STRIPPED_FILES != pinned $STRIPPED_FILES_PIN"
 fi
-[ "$DIFFERING" = 0 ] || die "$DIFFERING surviving files differ from the source"
+# Appending the harness rc to atrace.rc is the one surviving file this build is allowed to
+# change, and only when it is instrumenting. Name it in the log so the exception is visible.
+if [ "${INSTRUMENT:-off}" = image ] && [ "$DIFFERING" != 0 ]; then
+  DIFF_PATHS=$(join -j2 <(LC_ALL=C sort -k2 "$WORK/base.sums") <(LC_ALL=C sort -k2 "$WORK/stripped.sums") | awk '{ if ($2 != $3) print $1 }')
+  OTHERS=$(printf '%s\n' "$DIFF_PATHS" | grep -v '^\./system/etc/init/atrace\.rc$' | grep -c . || true)
+  log "instrument: differing files: $(printf '%s' "$DIFF_PATHS" | tr '\n' ' ')"
+  [ "$OTHERS" = 0 ] || die "$OTHERS surviving files differ from the source beyond the instrumented atrace.rc"
+else
+  [ "$DIFFERING" = 0 ] || die "$DIFFERING surviving files differ from the source"
+fi
 
 rm -rf "$WORK/tree-base" "$WORK/tree-stripped"
 
