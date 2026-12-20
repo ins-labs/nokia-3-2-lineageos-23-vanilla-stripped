@@ -33,6 +33,19 @@ while [ "$i" -lt 400 ]; do
       say "HARNESS-SHIM-NOT-VISIBLE t=$i"
     fi
   fi
+  # Method 3: name EVERY mounted APEX's lib dir in the system namespace, not just statsd's.
+  # The image's generated linker config has no path to any APEX, so this is one change instead of
+  # one copy per library: every /system/bin binary that needs an APEX library hits the same wall.
+  if [ "$i" = "20" ] || [ "$i" = "60" ]; then
+    dirs=""
+    for d in /apex/*/lib64; do [ -d "$d" ] && dirs="$dirs:$d"; done
+    if [ -n "$dirs" ]; then
+      sed -i "s|^namespace.default.search.paths = /system/|namespace.default.search.paths = ${dirs}:/system/|" /linkerconfig/ld.config.txt 2>&1
+      sed -i "s|^namespace.default.permitted.paths = /system/|namespace.default.permitted.paths = ${dirs}:/system/|" /linkerconfig/ld.config.txt 2>&1
+      say "HARNESS-SHIM-ALLAPEX t=$i dirs=$(echo "$dirs" | tr ':' ' ' | wc -w) mentions=$(grep -c '/apex/' /linkerconfig/ld.config.txt 2>/dev/null)"
+    fi
+  fi
+
   # Method 2, once, whatever method 1 did: name the APEX dir in the system namespace.
   if [ -e "$SRC" ] && [ "$(grep -c 'com.android.os.statsd' /linkerconfig/ld.config.txt 2>/dev/null)" = "0" ]; then
     cp /linkerconfig/ld.config.txt /dev/harness-ldconfig.bak 2>&1
