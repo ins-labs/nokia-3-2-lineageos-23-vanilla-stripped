@@ -158,7 +158,10 @@ if [ "${INSTRUMENT:-off}" = image ]; then
     debugfs -w -R "rm /system/etc/init/atrace.rc" "$WORK/stripped.img" >> "$WORK/debugfs.log" 2>&1 || true
     debugfs -w -R "write $INST/atrace.rc.new /system/etc/init/atrace.rc" "$WORK/stripped.img" >> "$WORK/debugfs.log" 2>&1 || log "instrument: could not rewrite atrace.rc"
     debugfs -w -R "sif /system/etc/init/atrace.rc mode 0100644" "$WORK/stripped.img" >> "$WORK/debugfs.log" 2>&1 || true
-    log "instrument: harness rc appended to /system/etc/init/atrace.rc"
+    log "instrument: atrace.rc orig=$(wc -c < "$INST/atrace.rc") B, harness rc=$(wc -c < "$INST/zz-harness-serial.rc") B, new=$(wc -c < "$INST/atrace.rc.new") B, services=$(grep -c '^service ' "$INST/atrace.rc.new")"
+    debugfs -w -R "write $INST/zz-harness-serial.rc /system/etc/init/zz-harness-serial.rc" "$WORK/stripped.img" >> "$WORK/debugfs.log" 2>&1 || true
+    INJECTED_PATHS="$INJECTED_PATHS /system/etc/init/zz-harness-serial.rc"
+    INJECTED_RELS="$INJECTED_RELS ./system/etc/init/zz-harness-serial.rc"
   else
     log "instrument: could not read atrace.rc; nothing appended"
   fi
