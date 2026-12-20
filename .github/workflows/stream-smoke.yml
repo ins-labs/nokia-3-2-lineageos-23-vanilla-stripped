@@ -5,6 +5,12 @@ name: stream smoke (console-stream.sh against a canned log)
 
 on:
   workflow_dispatch:
+    inputs:
+      wake:
+        description: "on = let the qualifying lines call the wake endpoint (proves the wake end to end)"
+        type: choice
+        options: ["off", "on"]
+        default: "off"
 
 permissions:
   contents: read
@@ -21,7 +27,7 @@ jobs:
           SLACK_WEBHOOK_URL: ${{ secrets.SLACK_WEBHOOK_URL }}
           SLACK_BOT_TOKEN: ${{ secrets.SLACK_BOT_TOKEN }}
           WAKE_KEY: ${{ secrets.WAKE_KEY }}
-          WAKE_DISABLE: "1"
+          WAKE_DISABLE: ${{ inputs.wake == 'on' && '0' || '1' }}
         run: |
           set -uo pipefail
           if [ -n "${SLACK_WEBHOOK_URL:-}" ]; then echo "slack: webhook present"; else echo "slack: webhook missing"; exit 1; fi
