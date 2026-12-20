@@ -78,6 +78,57 @@ else
   die "the statsd APEX is not where this fix expects it ($STATSD_APEX)"
 fi
 
+# --- mode "all": every APEX library the image lacks goes into /system/lib64 ---------------
+# odsign is only the first binary that cannot link: the image's [system] namespace has no path
+# into any APEX, so every /system/bin binary whose DT_NEEDED lives in an APEX fails the same way
+# (56 of them in the untouched image: libandroidicu and the rest of i18n for zygote, the statsd
+# libraries, the graphics HALs). Copying odsign's two libraries proves the mechanism and leaves
+# the rest broken. This mode closes the mechanism: for every APEX in /system/apex and
+# /system/system_ext/apex, unpack the payload and write every lib64/*.so that /system/lib64 does
+# not already have. Existing libraries are never overwritten, and a failed write is logged and
+# skipped rather than aborting the lane, so one full partition does not lose the whole run.
+if [ "$INJECT_MODE" = all ]; then
+  AX="$WORK/apex-all"; rm -rf "$AX"; mkdir -p "$AX"
+  : > "$AX/list"
+  for d in /system/apex /system/system_ext/apex; do
+    debugfs -R "ls -p $d" "$WORK/stripped.img" 2>/dev/null \
+      | awk -F/ -v d="$d" 'NF>6 && $6 ~ /\.apex$/ {print d"/"$6}' >> "$AX/list"
+  done
+  sort -u -o "$AX/list" "$AX/list"
+  log "injectall: $(wc -l < "$AX/list") APEX files to unpack"
+  APEXES=0; ADDED=0; PRESENT=0; FAILED=0
+  while read -r apx; do
+    [ -n "$apx" ] || continue
+    base=$(basename "$apx" .apex)
+    rm -rf "$AX/$base"; mkdir -p "$AX/$base"
+    debugfs -R "dump $apx $AX/$base.apex" "$WORK/stripped.img" >/dev/null 2>&1 || { log "injectall: could not dump $apx"; continue; }
+    unzip -o -q "$AX/$base.apex" apex_payload.img -d "$AX/$base" 2>/dev/null || { log "injectall: $apx has no apex_payload.img"; continue; }
+    APEXES=$((APEXES+1))
+    debugfs -R "ls -p /lib64" "$AX/$base/apex_payload.img" 2>/dev/null \
+      | awk -F/ 'NF>6 && $6 ~ /\.so$/ {print $6}' | sort -u > "$AX/$base.solist"
+    while read -r so; do
+      [ -n "$so" ] || continue
+      if debugfs -R "stat /system/lib64/$so" "$WORK/stripped.img" 2>&1 | grep -q 'Inode:'; then
+        PRESENT=$((PRESENT+1)); continue
+      fi
+      rm -f "$AX/$so"
+      debugfs -R "dump /lib64/$so $AX/$so" "$AX/$base/apex_payload.img" >/dev/null 2>&1 || { log "injectall: could not extract $so from $apx"; FAILED=$((FAILED+1)); continue; }
+      if debugfs -w -R "write $AX/$so /system/lib64/$so" "$WORK/stripped.img" >> "$WORK/debugfs.log" 2>&1; then
+        debugfs -w -R "sif /system/lib64/$so mode 0100644" "$WORK/stripped.img" >/dev/null 2>&1 || true
+        debugfs -w -R "sif /system/lib64/$so uid 1000" "$WORK/stripped.img" >/dev/null 2>&1 || true
+        debugfs -w -R "sif /system/lib64/$so gid 1000" "$WORK/stripped.img" >/dev/null 2>&1 || true
+        ADDED=$((ADDED+1))
+        log "injectall: +/system/lib64/$so ($(stat -c %s "$AX/$so") B) from $apx"
+      else
+        FAILED=$((FAILED+1)); log "injectall: WRITE FAILED /system/lib64/$so from $apx"
+      fi
+    done < "$AX/$base.solist"
+    rm -f "$AX/$base.apex"
+  done < "$AX/list"
+  log "injectall: payloads=$APEXES added=$ADDED already-present=$PRESENT failed=$FAILED"
+  [ "$ADDED" -gt 0 ] || die "injectall added no libraries"
+fi
+
 log "e2fsck -fy"
 e2fsck -fy "$WORK/stripped.img" > "$WORK/fsck-1.log" 2>&1 || die "e2fsck -fy reported an uncorrected error"
 log "e2fsck -fD -y"

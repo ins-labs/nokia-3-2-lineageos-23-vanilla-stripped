@@ -16,9 +16,9 @@ on:
         options: ["off", "on"]
         default: "off"
       inject_mode:
-        description: "copy = put the two statsd libraries in /system/lib64 (the fix); symlink = point /system/lib64 at the APEX instead; off = no injection"
+        description: "copy = put the two statsd libraries in /system/lib64 (the fix); all = put every APEX library the image lacks in /system/lib64 (closes the mechanism for zygote and the HALs too); symlink = point /system/lib64 at the APEX instead; off = no injection"
         type: choice
-        options: ["copy", "symlink", "off"]
+        options: ["copy", "all", "symlink", "off"]
         default: copy
       phonehome:
         description: "on = the guest announces itself to a per-run relay topic when it is up, then polls our repo for commands (live channel, no credential in the image); off = none"
