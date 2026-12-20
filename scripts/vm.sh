@@ -335,7 +335,12 @@ wait_for_boot() { # outdir timeout_seconds [label]
       # our evidence dump writes logcat to the console, and keystore2 logs "monitoring for
       # sys.boot_completed=1", which satisfied this gate in runs 50534650322 and 50534903413
       # at guest t=131 while zygote had not started at all.
-      if tail -c +$((offset + 1)) "$out/serial.log" 2>/dev/null | grep -qaE 'processing action \(sys\.boot_completed=1\)'; then
+      # grep -c, not grep -q: under `set -o pipefail` a -q that exits at the match gives tail
+      # SIGPIPE, the pipeline returns 141, and the gate silently never fires. Run 50689911399
+      # booted at guest t=705 with 14 boot_completed lines in the log and still timed out at
+      # 900s for exactly this reason; it only ever worked when the match sat at the tail.
+      bc_lines=$(tail -c +$((offset + 1)) "$out/serial.log" 2>/dev/null | grep -acE 'processing action \(sys\.boot_completed=1\)' || true)
+      if [ "${bc_lines:-0}" -gt 0 ]; then
         bc=1; src=serial
       fi
     fi
