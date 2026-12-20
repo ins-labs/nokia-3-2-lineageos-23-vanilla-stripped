@@ -39,6 +39,16 @@ while [ "$n" -lt 6 ]; do
   sleep 30
 done
 say "HARNESS-WIN-SETTINGS-ACTIVITY $(/system/bin/dumpsys activity activities 2>/dev/null | grep -m1 -o 'mResumedActivity[^\n]*' | cut -c1-120)"
+# The picture has to prove itself. Print the size, the dimensions out of the PNG header and a
+# hash of the exact file, so a truncated copy can never pass for a screenshot: the pass compares
+# this line against the file that actually arrives on the host.
+PNG=/data/local/tmp/harness-win.png
+PBYTES=$(wc -c < "$PNG" 2>/dev/null || echo 0)
+PWH=$(od -An -tu1 -j16 -N8 "$PNG" 2>/dev/null | awk 'NF==8 {w=$1*16777216+$2*65536+$3*256+$4; h=$5*16777216+$6*65536+$7*256+$8; print w" "h}')
+PW=$(printf '%s' "$PWH" | cut -d' ' -f1); PH=$(printf '%s' "$PWH" | cut -d' ' -f2)
+PHASH=$(sha256sum "$PNG" 2>/dev/null | cut -d' ' -f1)
+[ -n "$PHASH" ] || PHASH="cksum$(cksum "$PNG" 2>/dev/null | cut -d' ' -f1)"
+say "HARNESS-WIN-PNG bytes=$PBYTES w=${PW:-0} h=${PH:-0} hash=$PHASH"
 # Straight to the host share when it is there: no base64, no lost lines.
 mkdir -p /mnt/host 2>/dev/null
 mount -t 9p -o trans=virtio,version=9p2000.L hostshare /mnt/host 2>/dev/null

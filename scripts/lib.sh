@@ -461,6 +461,45 @@ vendor_inject_harness() { # outdir
 # In this state the guest cannot answer over adb, so what it wrote to the kernel console is
 # the only record. Pull it out of serial.log by its markers, and put the lines the question
 # is actually about into the milestones so they survive in the job summary too.
+verify_win_capture() { # outdir
+  local out=$1 line bytes w h hash host hosthash hw hh
+  host="$out/hostshare/guest-settings.png"
+  line=$(grep -a 'HARNESS-WIN-PNG ' "$out/serial.log" 2>/dev/null | tail -1 || true)
+  if [ -z "$line" ]; then
+    milestone "$out" win-png-missing "the guest never printed HARNESS-WIN-PNG: the capture service did not run, or screencap wrote nothing"
+    return 0
+  fi
+  bytes=$(printf '%s' "$line" | sed -n 's/.*bytes=\([0-9]*\).*/\1/p')
+  w=$(printf '%s' "$line" | sed -n 's/.* w=\([0-9]*\).*/\1/p')
+  h=$(printf '%s' "$line" | sed -n 's/.* h=\([0-9]*\).*/\1/p')
+  hash=$(printf '%s' "$line" | sed -n 's/.*hash=\([^ ]*\).*/\1/p')
+  milestone "$out" win-png "$(printf '%s' "$line" | cut -c1-200)"
+  [ "${w:-0}" -ge 100 ] && [ "${h:-0}" -ge 100 ] \
+    || die "the guest's capture is ${w:-0}x${h:-0}: that is not a screen, so the PNG is truncated or empty"
+  if [ ! -s "$host" ]; then
+    die "the guest printed HARNESS-WIN-PNG ($bytes bytes, ${w}x${h}) but nothing arrived at hostshare/guest-settings.png"
+  fi
+  # The host file has to be the same picture: same size, same dimensions, and the same hash when
+  # the guest could compute one (this image's toybox may not ship sha256sum, in which case the
+  # guest prints a cksum and the pass says so rather than pretending it verified a hash).
+  case "$hash" in
+    cksum*)
+      milestone "$out" win-png-hash "the guest has no sha256sum; comparing size and dimensions only"
+      ;;
+    *)
+      hosthash=$(sha256sum "$host" | cut -d' ' -f1)
+      [ "$hosthash" = "$hash" ] \
+        || die "the PNG on the host (sha256 $hosthash) is not the file the guest hashed (sha256 $hash)"
+      milestone "$out" win-png-hash "sha256 matches the guest: $hash"
+      ;;
+  esac
+  hw=$(od -An -tu1 -j16 -N8 "$host" 2>/dev/null | awk 'NF==8 {a=$1*16777216+$2*65536+$3*256+$4; b=$5*16777216+$6*65536+$7*256+$8; print a"x"b}')
+  hh=$(wc -c < "$host" | tr -d ' ')
+  milestone "$out" win-png-host "hostshare/guest-settings.png $hh bytes $hw"
+  [ "$hh" = "$bytes" ] || die "the PNG on the host is $hh bytes, the guest's is $bytes: the copy was truncated"
+  [ "$hw" = "${w}x${h}" ] || die "the PNG on the host is $hw, the guest's is ${w}x${h}"
+}
+
 extract_serial_evidence() { # outdir
   local out=$1 ev="$1/serial-evidence.txt" n
   awk '/===HARNESS-EVIDENCE-BEGIN/{on=1} on{print} /===HARNESS-EVIDENCE-END/{on=0; print ""}' \

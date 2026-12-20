@@ -276,6 +276,8 @@ kill "$LOGCAT_IMAGE_PID" 2>/dev/null || true
 cp -f "$OUT/serial.log" "$OUT/serial-image-stage.log" 2>/dev/null || true
 milestone "$OUT" serial-image "bytes=$(stat -c %s "$OUT/serial.log" 2>/dev/null || echo 0) boots=$(grep -ac 'Booting Linux' "$OUT/serial.log" 2>/dev/null || echo 0) atrace-parse=$(grep -ac 'Parsing file /system/etc/init/atrace.rc' "$OUT/serial.log" 2>/dev/null || echo 0) harness-lines=$(grep -aic harness "$OUT/serial.log" 2>/dev/null || echo 0) win-lines=$(grep -ac 'HARNESS-WIN' "$OUT/serial.log" 2>/dev/null || echo 0) guest-t=$(grep -aoE '^\[ *[0-9]+\.[0-9]+\]' "$OUT/serial.log" 2>/dev/null | tail -1 | tr -d '[] ' || echo 0)"
 
+verify_win_capture "$OUT"
+
 # The guest writes its Settings screenshot out over the console as base64; turn that back into
 # a PNG in the run's screens directory so it is uploaded as an artifact, not left inside a log.
 if grep -q '===WINPNG-BEGIN===' "$OUT/serial.log" 2>/dev/null; then
