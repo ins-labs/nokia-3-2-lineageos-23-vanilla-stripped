@@ -43,27 +43,64 @@ adb_diag() {
     case "$result" in 0|1|null) enabled=$result ;; esac
   fi
   sys_pid=$(pidof system_server 2>/dev/null | tr ' ' ',')
-  say "HARNESS-ADB phase=$phase uptime=$(cut -d. -f1 /proc/uptime) system_server=${sys_pid:-none} adb_enabled=$enabled persistent_usb=$(getprop persist.sys.usb.config) usb_config=$(getprop sys.usb.config) usb_state=$(getprop sys.usb.state) adbd=$(getprop init.svc.adbd) bootanim=$(getprop init.svc.bootanim)"
+  say "HARNESS-ADB phase=$phase uptime=$(cut -d. -f1 /proc/uptime) system_server=${sys_pid:-none} adb_enabled=$enabled persistent_usb=$(getprop persist.sys.usb.config) usb_config=$(getprop sys.usb.config) usb_state=$(getprop sys.usb.state) adbd=$(getprop init.svc.adbd) bootanim=$(getprop init.svc.bootanim) tradein=$(getprop persist.adb.tradeinmode)"
+}
+
+resumed_activity() {
+  timeout 6 /system/bin/dumpsys activity activities 2>/dev/null |
+    grep -m1 -E '(^|[[:space:]])(topResumedActivity|mResumedActivity)[[:space:]:=]' |
+    tr -d '\r' | cut -c1-200
+}
+settings_resumed() {
+  printf '%s\n' "$1" | grep -Eq '(^|[[:space:]])com\.android\.settings/([^[:space:]}]*[.$])?DeviceInfoSettings(Activity)?([[:space:]}]|$)'
+}
+monitor_adb() {
+  monitor=0
+  while [ "$monitor" -lt 18 ]; do
+    adb_diag monitor
+    monitor=$((monitor + 1))
+    sleep 8
+  done
 }
 
 n=0
+captured=no
 while [ "$n" -lt 6 ]; do
   n=$((n + 1))
   adb_diag "attempt-$n"
   say "HARNESS-WIN-AM attempt=$n $(/system/bin/am start -a android.settings.DEVICE_INFO_SETTINGS 2>&1 | head -2 | tr '\n' ' ')"
   sleep 30
+  activity=$(resumed_activity)
+  if ! settings_resumed "$activity"; then
+    say "HARNESS-WIN-settings-not-resumed attempt=$n before=[$activity]"
+    continue
+  fi
   say "HARNESS-WIN-SCREENCAP attempt=$n uptime=$(cut -d. -f1 /proc/uptime)"
-  # Write to a temp name, sync, then rename: a reader never sees a half-written PNG, and the
-  # size the guest reports is the size of a complete file.
-  /system/bin/screencap -p /data/local/tmp/harness-win.tmp 2>&1
-  sync
-  mv -f /data/local/tmp/harness-win.tmp /data/local/tmp/harness-win.png 2>/dev/null || cp -f /data/local/tmp/harness-win.tmp /data/local/tmp/harness-win.png
-  bytes=$(wc -c < /data/local/tmp/harness-win.png 2>/dev/null || echo 0)
-  say "HARNESS-WIN-SIZE attempt=$n bytes=$bytes"
-  [ "$bytes" -gt 20000 ] && break
-  sleep 30
+  rm -f /data/local/tmp/harness-win.tmp
+  if ! /system/bin/screencap -p /data/local/tmp/harness-win.tmp > "$OUT" 2>&1 || [ ! -s /data/local/tmp/harness-win.tmp ]; then
+    say "HARNESS-WIN-capture-failed attempt=$n"
+    continue
+  fi
+  activity_after=$(resumed_activity)
+  if ! settings_resumed "$activity_after"; then
+    say "HARNESS-WIN-settings-not-resumed attempt=$n after=[$activity_after]"
+    continue
+  fi
+  if ! mv -f /data/local/tmp/harness-win.tmp /data/local/tmp/harness-win.png; then
+    say "HARNESS-WIN-capture-failed attempt=$n could-not-move-png"
+    continue
+  fi
+  say "HARNESS-WIN-SETTINGS-ACTIVITY $activity_after"
+  say "HARNESS-WIN-SIZE attempt=$n bytes=$(wc -c < /data/local/tmp/harness-win.png)"
+  captured=yes
+  break
 done
-say "HARNESS-WIN-SETTINGS-ACTIVITY $(/system/bin/dumpsys activity activities 2>/dev/null | grep -m1 -o 'mResumedActivity[^\n]*' | cut -c1-120)"
+if [ "$captured" != yes ]; then
+  say "HARNESS-WIN-FAIL settings-not-resumed-or-capture-failed attempts=$n"
+  say "HARNESS-WIN-END"
+  monitor_adb
+  exit 1
+fi
 # The picture has to prove itself. Print the size, the dimensions out of the PNG header and a
 # hash of the exact file, so a truncated copy can never pass for a screenshot: the pass compares
 # this line against the file that actually arrives on the host.
@@ -89,11 +126,4 @@ fi
 say "===WINPNG-STUB $(dd if=/data/local/tmp/harness-win.png bs=1 count=64 2>/dev/null | base64 -w 0 2>/dev/null)==="
 say "HARNESS-WIN-END"
 adb_diag post-capture
-# Supply fresh read-only readiness samples while the host is waiting and trying both aliases.
-# Keep this bounded and do not change the guest's USB or debugging settings.
-monitor=0
-while [ "$monitor" -lt 18 ]; do
-  adb_diag monitor
-  monitor=$((monitor + 1))
-  sleep 8
-done
+monitor_adb

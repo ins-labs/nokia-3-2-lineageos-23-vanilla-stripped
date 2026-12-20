@@ -525,7 +525,7 @@ vendor_inject_harness() { # outdir
 # the only record. Pull it out of serial.log by its markers, and put the lines the question
 # is actually about into the milestones so they survive in the job summary too.
 verify_win_capture() { # outdir
-  local out=$1 line bytes w h hash host hosthash hw hh waited=0
+  local out=$1 line bytes w h hash host hosthash hw hh pixels waited=0
   host="$out/hostshare/guest-settings.png"
   line=$(grep -a 'HARNESS-WIN-PNG ' "$out/serial.log" 2>/dev/null | tail -1 || true)
   # The guest's capture sleeps 30s after `am start`, then screencaps, and retries up to six times,
@@ -534,6 +534,9 @@ verify_win_capture() { # outdir
   if [ -z "$line" ]; then
     milestone "$out" win-png-wait "no HARNESS-WIN-PNG yet at boot_completed; waiting up to ${WIN_PNG_WAIT:-300}s"
     while [ "$waited" -lt "${WIN_PNG_WAIT:-300}" ]; do
+      if grep -aq '^HARNESS-WIN-FAIL ' "$out/serial.log"; then
+        die "the guest could not capture a resumed Settings device-info activity"
+      fi
       sleep 10; waited=$((waited + 10))
       line=$(grep -a 'HARNESS-WIN-PNG ' "$out/serial.log" 2>/dev/null | tail -1 || true)
       [ -n "$line" ] && break
@@ -542,7 +545,7 @@ verify_win_capture() { # outdir
   fi
   if [ -z "$line" ]; then
     milestone "$out" win-png-missing "the guest never printed HARNESS-WIN-PNG: the capture service did not run, or screencap wrote nothing"
-    return 0
+    die "the guest did not supply a Settings PNG within the capture budget"
   fi
   bytes=$(printf '%s' "$line" | sed -n 's/.*bytes=\([0-9]*\).*/\1/p')
   w=$(printf '%s' "$line" | sed -n 's/.* w=\([0-9]*\).*/\1/p')
@@ -554,6 +557,10 @@ verify_win_capture() { # outdir
   milestone "$out" win-png "$(printf '%s' "$line" | cut -c1-200)"
   [ "${w:-0}" -ge 100 ] && [ "${h:-0}" -ge 100 ] \
     || die "the guest's capture is ${w:-0}x${h:-0}: that is not a screen, so the PNG is truncated or empty"
+  for _ in 1 2 3 4 5; do
+    grep -aq '^HARNESS-WIN-HOSTSHARE bytes=' "$out/serial.log" && break
+    sleep 2
+  done
   if [ ! -s "$host" ]; then
     die "the guest printed HARNESS-WIN-PNG ($bytes bytes, ${w}x${h}) but nothing arrived at hostshare/guest-settings.png"
   fi
@@ -576,6 +583,12 @@ verify_win_capture() { # outdir
   milestone "$out" win-png-host "hostshare/guest-settings.png $hh bytes $hw"
   [ "$hh" = "$bytes" ] || die "the PNG on the host is $hh bytes, the guest's is $bytes: the copy was truncated"
   [ "$hw" = "${w}x${h}" ] || die "the PNG on the host is $hw, the guest's is ${w}x${h}"
+  if ! pixels=$(/usr/bin/python3 ./check-settings-png.py "$host" 2>&1); then
+    milestone "$out" win-png-pixels-rejected "$pixels"
+    die "capture failed the screen pixel check: $pixels"
+  fi
+  milestone "$out" win-png-pixels "$pixels"
+
 }
 
 extract_serial_evidence() { # outdir

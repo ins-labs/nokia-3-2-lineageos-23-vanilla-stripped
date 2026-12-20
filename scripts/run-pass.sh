@@ -359,7 +359,13 @@ done
 MISC_LINE=$(grep -a 'HARNESS-MISC ' "$OUT/serial.log" 2>/dev/null | tail -1 || true)
 [ -n "$MISC_LINE" ] && milestone "$OUT" misc-in-guest "$(printf '%s' "$MISC_LINE" | cut -c1-160)"
 
-verify_win_capture "$OUT"
+CAPTURE_RC=0
+if [ "${WINCAP:-on}" = on ]; then
+  # The capture check runs in a subshell so the ADB diagnostics still run if the PNG fails.
+  (verify_win_capture "$OUT") || CAPTURE_RC=$?
+else
+  milestone "$OUT" win-png-skipped "capture is off"
+fi
 
 # What init said about our own services, and why an exec failed when it did. init prints
 # `failed (2)` for ENOENT on the binary and `failed (13)` for EACCES, so the next run names the
@@ -422,6 +428,8 @@ fi
 if [ -n "$IMAGE_FINGERPRINT" ] && [ "$DEV_FINGERPRINT" != "$IMAGE_FINGERPRINT" ]; then
   die "the running system is not the image under test (device $DEV_FINGERPRINT != image $IMAGE_FINGERPRINT)"
 fi
+
+[ "$CAPTURE_RC" -eq 0 ] || die "Settings capture did not pass; see win-png milestones"
 
 if [ ! -s "$OUT/adb-image.txt" ] || ! grep -q '^adb-ok' "$OUT/adb-image.txt"; then
   log "pass $VARIANT: image booted, guest evidence captured, app tests skipped (no adbd in this image)"
