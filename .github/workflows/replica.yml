@@ -62,6 +62,11 @@ jobs:
           ROM_WORK: /mnt/romtest
           STAGE_BASE_BOOT: ${{ inputs.base_boot_seconds }}
           STAGE_IMAGE_BOOT: ${{ inputs.image_boot_seconds }}
+          # Leave the ROM's own androidboot.insecure_adb=1 in the cmdline: stripping it makes
+          # adbd start as a plain shell and die of the dyntransition denial, which is exactly
+          # what ended replica1 at `adb-base-ready no`.
+          INSECURE_ADB: "on"
+          STAGE_ADB_TRIES: "40"
         run: |
           set +e
           timeout --signal=TERM --kill-after=60 5400 ./scripts/replica-pass.sh > /mnt/romtest/replica.out 2>&1
