@@ -15,6 +15,23 @@ milestone() { # outdir name [detail]
   local out=$1 name=$2 detail=${3:-} line
   line="$(date -u '+%Y-%m-%dT%H:%M:%SZ') ${name}${detail:+ ${detail}}"
   printf '%s\n' "$line" | tee -a "$out/milestones.txt" >&2
+  # Guest-side clock beside the host clock. The console's own [seconds] prefix is the
+  # only measure of how long the guest itself has been up, so a 796s boot can be read as
+  # slow rather than stuck, and before/after comparisons have a guest baseline.
+  local phase=base_or_recovery start=0 partial guest=unobserved total
+  if [ -s "$out/image-serial-offset.txt" ]; then
+    phase=flashed_image
+    start=$(cat "$out/image-serial-offset.txt" 2>/dev/null || echo 0)
+  fi
+  total=$(stat -c %s "$out/serial.log" 2>/dev/null || echo 0)
+  if [ "${total:-0}" -gt "${start:-0}" ]; then
+    partial=$((total - start))
+    [ "$partial" -le 65536 ] || partial=65536
+    guest=$(tail -c "$partial" "$out/serial.log" 2>/dev/null | grep -aEo '^\[[[:space:]]*[0-9]+\.[0-9]+\]' | tail -1 | tr -d '[] ' || true)
+    guest=${guest:-unobserved}
+  fi
+  printf '%s\t%s\t%s\t%s\n' "${line%% *}" "$name" "$phase" "$guest" | tee -a "$out/phase-clocks.tsv" >&2
+
 }
 
 STAGE_BASE_BOOT="${STAGE_BASE_BOOT:-600}"       # base VM to sys.boot_completed (Sherbo: 10 min; proven 483-524s)

@@ -2,6 +2,7 @@
 """Ship only opt-in guest logcat records; preserve ordering and report delivery gaps."""
 import base64
 import collections
+from datetime import datetime, timezone
 import json
 import os
 from pathlib import Path
@@ -13,6 +14,8 @@ from urllib import request, parse, error
 out = Path(sys.argv[1]); run = sys.argv[2]; variant = sys.argv[3]
 source = out / 'guest-logcat-private' / 'hvc-console.log'; stop = out / 'live-state' / 'stop-guest-logcat'
 status = out / 'guest-logcat-status.txt'; summary = out / 'guest-logcat-counts.txt'
+incidents = out / 'guest-logcat-incidents.jsonl'
+incidents.touch()
 labels = dict(job='rom-harness', run_id=run, variant=variant, source='guest-logcat', stage='image')
 url = os.environ.get('LOKI_URL', '').rstrip('/')
 parts = parse.urlsplit(url)
@@ -31,24 +34,38 @@ opener = request.build_opener(NoRedirect)
 auth = 'Basic ' + base64.b64encode(f'{user}:{secret}'.encode()).decode()
 counts = collections.Counter(); processes = {}; seen_processes = set()
 offset = 0; last_ts = 0; pending = []; sent = 0; captured = 0; status_code = None; disabled = False
-line_re = re.compile(r'^\d\d-\d\d\s+\S+\s+(\d+)\s+\d+\s+([VDIWEFS])\s+([^:]+):\s*(.*)$')
+line_re = re.compile(r'^(\d\d-\d\d\s+\d\d:\d\d:\d\d\.\d+)\s+(\d+)\s+\d+\s+([VDIWEFS])\s+([^:]+):\s*(.*)$')
 name_re = r'[A-Za-z0-9._:$@/-]+'
 
 def count(line):
     m = line_re.match(line)
     if not m:
         return
-    pid, level, tag, msg = m.groups(); tag = tag.strip()
+    guest_stamp, pid, level, tag, msg = m.groups(); tag = tag.strip()
+
+    def incident(kind, proc, task_pid):
+        record = dict(kind=kind, process=proc, pid=task_pid, guest_logcat_time=guest_stamp,
+                      host_observed_utc=datetime.now(timezone.utc).isoformat())
+        with incidents.open('a') as stream:
+            print(json.dumps(record), file=stream)
+
+    if tag == 'Watchdog' and 'WATCHDOG KILLING SYSTEM PROCESS' in msg:
+        counts['framework watchdog kill report', 'system_server'] += 1
+        incident('framework watchdog kill report', 'system_server', pid)
     start = re.match(r'\[\s*\d+\s*,\s*(\d+)\s*,\s*\d+\s*,\s*(' + name_re + r')\s*,', msg) if tag == 'am_proc_start' else None
     if start:
         newpid, proc = start.groups()
         if proc in seen_processes:
             counts['process start after prior start', proc] += 1
+            if proc in ('zygote', 'zygote64', 'system_server'):
+                incident('process start after prior start', proc, newpid)
         seen_processes.add(proc); processes[newpid] = proc
     event = re.match(r'\[\s*\d+\s*,\s*(\d+)\s*,\s*(' + name_re + r')\s*,', msg) if tag in ('am_anr', 'am_crash') else None
     if event:
         target_pid, proc = event.groups(); processes[target_pid] = proc
-        counts['ANR' if tag == 'am_anr' else 'crash', proc] += 1
+        kind = 'ANR' if tag == 'am_anr' else 'crash'
+        counts[kind, proc] += 1
+        incident(kind, proc, target_pid)
     named = re.match(r'Process: (' + name_re + r'), PID: (\d+)', msg) if tag == 'AndroidRuntime' else None
     if named:
         proc, target_pid = named.groups(); processes[target_pid] = proc

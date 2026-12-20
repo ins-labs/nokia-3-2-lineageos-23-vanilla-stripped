@@ -16,6 +16,7 @@ MODE=${3:-full}
 [ "$MODE" = full ] || die "the probe and stock lanes were built on the base Android's adb and went with it; use stage: full"
 OUT="$WORK/out-$VARIANT"
 rm -rf "$OUT"; mkdir -p "$OUT"
+printf 'host_utc\tmilestone\tphase\tguest_uptime_s\n' > "$OUT/phase-clocks.tsv"
 
 [ -f "$IMG" ] || die "no image at $IMG"
 
