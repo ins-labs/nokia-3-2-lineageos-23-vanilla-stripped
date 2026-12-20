@@ -409,8 +409,8 @@ if [ "${LIVE_CONTROL:-off}" = on ]; then
   fi
 fi
 if [ "${QMP_PROOF_TAP:-off}" != off ]; then
-  if [ "${QMP_INPUT:-off}" != on ]; then
-    die "qmp_proof_tap requires qmp_input=on"
+  if [ "${QMP_INPUT:-off}" = off ]; then
+    die "qmp_proof_tap requires local QMP input"
   fi
   if /usr/bin/python3 ./qmp-proof.py "$OUT" "$QMP_PROOF_TAP"; then
     milestone "$OUT" qmp-proof-observed "navigation candidate; verify the timestamped frames"

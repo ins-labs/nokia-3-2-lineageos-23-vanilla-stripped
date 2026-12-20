@@ -32,6 +32,15 @@ observe_stability &
 
 # The crash-buffer record names the process being dumped, while kernel init lines only
 # name the crash_dump64/32 helper. Export only helper PID and target process, not log bodies.
+report_input_axes() {
+  # Device capability inventory only, never live keystrokes or taps.
+  timeout 6 /system/bin/getevent -lp 2>/dev/null |
+    awk '/add device/ {dev=$NF} /^[[:space:]]*name:/ {name=$0}
+         /ABS_(X|Y|MT_POSITION_X|MT_POSITION_Y)[[:space:]]*:/ {
+           printf "HARNESS-INPUT node=%s %s %s\n", dev, name, $0
+         }' > "$OUT"
+}
+
 report_crash_targets() {
   timeout 6 /system/bin/logcat -b crash -d -v brief -s DEBUG:F 2>/dev/null |
     sed -nE 's/^F\/DEBUG[[:space:]]*\([[:space:]]*([0-9]+)[[:space:]]*\):.*>>>[[:space:]]*([[:alnum:]_.:+@/-]+)[[:space:]]*<<<.*/HARNESS-CRASH helper=\1 process=\2/p' |
@@ -126,6 +135,7 @@ if [ "$captured" != yes ]; then
   say "HARNESS-WIN-FAIL settings-not-resumed-or-capture-failed attempts=$n"
   say "HARNESS-WIN-END"
   report_crash_targets
+  report_input_axes
   monitor_adb
   exit 1
 fi
@@ -155,4 +165,5 @@ say "===WINPNG-STUB $(dd if=/data/local/tmp/harness-win.png bs=1 count=64 2>/dev
 say "HARNESS-WIN-END"
 adb_diag post-capture
 report_crash_targets
+report_input_axes
 monitor_adb

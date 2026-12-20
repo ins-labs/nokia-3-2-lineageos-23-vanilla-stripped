@@ -99,11 +99,14 @@ qemu_start() { # outdir
   local smp="${QEMU_SMP:-4}"
   log "qemu: machine=$machine cpu=$cpu mem=$mem smp=$smp"
   # Keep QMP on a private Unix socket; never tunnel it or bind it on TCP.
-  local qmp_args=() qmp_dir="$out/qmp-private"
-  if [ "${QMP_INPUT:-off}" = on ]; then
+  local qmp_args=() pointer_args=(-device usb-tablet,bus=usb-bus.0) qmp_dir="$out/qmp-private"
+  if [ "${QMP_INPUT:-off}" != off ]; then
     install -d -m 0700 "$qmp_dir" || return 1
     rm -f "$qmp_dir/control.sock"
     qmp_args=(-qmp "unix:$qmp_dir/control.sock,server=on,wait=off")
+    if [ "$QMP_INPUT" = virtio-tablet ]; then
+      pointer_args=(-device virtio-tablet-pci,id=qmp-virtio-tablet)
+    fi
   fi
   # Two ways in. The image ships an ESP with GRUB, so UEFI is the documented route; if
   # KERNEL_PATH and INITRD_PATH are set we load the same kernel and ramdisk straight from
@@ -147,7 +150,7 @@ qemu_start() { # outdir
     -device virtio-net-pci,netdev=net0,romfile= \
     -netdev user,id=net0,hostfwd=tcp:127.0.0.1:5555-:5555,hostfwd=tcp:127.0.0.1:5554-:5554 \
     -device virtio-gpu-pci,romfile= -device ramfb -vnc 127.0.0.1:1 \
-    -device qemu-xhci,id=usb-bus -device usb-tablet,bus=usb-bus.0 -device usb-kbd,bus=usb-bus.0 \
+    -device qemu-xhci,id=usb-bus "${pointer_args[@]}" -device usb-kbd,bus=usb-bus.0 \
     -device virtio-rng-pci,romfile= -device virtio-serial \
     -virtfs local,path="$out/hostshare",mount_tag=hostshare,security_model=none,multidevs=remap \
     -audiodev none,id=audio0 -device intel-hda -device hda-output,audiodev=audio0 \
@@ -161,7 +164,7 @@ qemu_start() { # outdir
     -pidfile "$out/qemu.pid" \
     -daemonize
   log "qemu started, pid $(cat "$out/qemu.pid" 2>/dev/null || echo '?')"
-  if [ "${QMP_INPUT:-off}" = on ]; then
+  if [ "${QMP_INPUT:-off}" != off ]; then
     [ -S "$qmp_dir/control.sock" ] || die "QMP socket not created: $qmp_dir/control.sock"
     milestone "$out" qmp-local-socket "$qmp_dir/control.sock (runner-local Unix socket)"
   fi

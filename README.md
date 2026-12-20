@@ -164,3 +164,10 @@ A tap with no verified target is not recorded as Settings navigation. The
 job stores each captured step as a timestamped PNG in `qmp-frames-*`, and lists
 observed pixel changes in the job summary. Re-run with an adjusted coordinate
 only after inspecting the frame; coordinates are constrained to the same button.
+
+For a more visible response, use `qmp_proof_tap: 600,480` for the Legal
+information row on the inspected 1280x800 About device layout. The index logs
+QEMU's current pointer and both pixel and wire coordinates; 0..32767 is the
+QMP protocol range, not a guest input-device measurement. `qmp_input:
+virtio-tablet` substitutes one VirtIO absolute tablet for the USB tablet; the
+keyboard, guest image, ADB and SELinux settings are unchanged.

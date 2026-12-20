@@ -55,7 +55,7 @@ def main():
     commands = parser.add_subparsers(dest="action", required=True)
     shot = commands.add_parser("shot")
     shot.add_argument("name", help="new PPM basename, stored in outdir/qmp-private/frames")
-    for action in ("move", "tap"):
+    for action in ("move", "tap", "route"):
         p = commands.add_parser(action)
         for key in ("x", "y", "width", "height"):
             p.add_argument(key, type=int)
@@ -80,8 +80,21 @@ def main():
                 if not frame.is_file() or frame.stat().st_size == 0:
                     raise RuntimeError("QEMU did not write a framebuffer")
                 print(frame)
-            elif args.action in ("move", "tap"):
-                qmp.call("input-send-event", events=point(args.x, args.y, args.width, args.height))
+            elif args.action in ("move", "tap", "route"):
+                events = point(args.x, args.y, args.width, args.height)
+                if args.action in ("tap", "route"):
+                    devices = qmp.call("query-mice")
+                    print(json.dumps({
+                        "current_pointer": [device for device in devices if device.get("current")],
+                        "pointer_devices": devices,
+                        "protocol_abs_range": [0, 32767],
+                        "per_device_axis_range_reported_by_qmp": False,
+                        "screen_xy": [args.x, args.y],
+                        "qmp_abs_xy": [e["data"]["value"] for e in events],
+                    }, separators=(",", ":")), flush=True)
+                if args.action == "route":
+                    return
+                qmp.call("input-send-event", events=events)
                 if args.action == "tap":
                     for down in (True, False):
                         qmp.call("input-send-event", events=[{"type": "btn", "data": {"button": "left", "down": down}}])

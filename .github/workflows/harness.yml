@@ -29,12 +29,12 @@ on:
         options: ["off", "on"]
         default: "on"
       qmp_input:
-        description: "on = enable a local-only JSON QMP socket for framebuffer and input testing; off = no QMP socket"
+        description: "on = local QMP with USB tablet; virtio-tablet = local QMP with VirtIO tablet instead; off = no QMP socket"
         type: choice
-        options: ["off", "on"]
+        options: ["off", "on", "virtio-tablet"]
         default: "off"
       qmp_proof_tap:
-        description: "off or X,Y for one QMP tap in the Back-button proof region; requires qmp_input on"
+        description: "off or X,Y for a QMP tap in the Legal information or Back proof region; requires local QMP"
         default: "off"
       screen:
         description: "on = start the human-drivable console stack for this run (browser screen over adb, a public cloudflared quick tunnel, a frame watcher); off = unattended, nothing published"

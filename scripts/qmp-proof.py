@@ -74,8 +74,10 @@ def main(out, coords):
         w, h = before.size
         # Always preserve the visual sequence around the requested coordinate. A header
         # mismatch changes the interpretation, not whether a coordinate probe is sent.
-        # The configured probe remains confined to the small Back-button test region.
-        if not (30 <= x <= 73 and 10 <= y <= 54 and x < w and y < h):
+        # The only supported targets are the old Back test and the Legal information row.
+        is_legal_row = 130 <= x <= 1150 and 470 <= y <= 514
+        is_back = 30 <= x <= 73 and 10 <= y <= 54
+        if not ((is_legal_row or is_back) and x < w and y < h):
             say("Coordinate outside the permitted proof region; no input was requested at this location")
             return 1
         transport_ok = True
@@ -89,7 +91,8 @@ def main(out, coords):
         say(f"02 {name}: pointer probe ({x},{y}); {differing_pixels(before, moved)} changed pixels at luma delta >=16")
         moved_match = header_similarity(moved)
         try:
-            qmp("tap", x, y, w, h)
+            say("03 pre-tap input route: " + qmp("route", x, y, w, h))
+            say("03 actual tap input route: " + qmp("tap", x, y, w, h))
         except (OSError, ValueError, subprocess.SubprocessError) as exc:
             transport_ok = False
             say(f"03 tap command error: {exc}")
@@ -97,7 +100,7 @@ def main(out, coords):
         after, name = shot("03-after-tap")
         diff = differing_pixels(moved, after)
         still_about = header_similarity(after)
-        target = "Settings Back" if moved_match >= 0.80 else "unidentified control at proof coordinate"
+        target = ("Legal information row" if is_legal_row else "Settings Back") if moved_match >= 0.80 else "unidentified control at proof coordinate"
         say(f"03 {name}: tap probe ({x},{y}) target={target}; {diff} changed pixels; About device header match={still_about:.3f}")
         # The frame sequence must still be inspected to name the resulting page.
         return 0 if transport_ok and match >= 0.88 and moved_match >= 0.80 and diff >= 5000 and still_about < 0.50 else 1
