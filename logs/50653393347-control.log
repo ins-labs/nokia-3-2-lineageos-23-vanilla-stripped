@@ -6154,3 +6154,57 @@ EFI stub: Exiting boot services...
 [   35.766737][  T270] logd: HexToBytes: Invalid size: 3
 [   36.192431][  T346] EXT4-fs (dm-2): re-mounted 91a1c064-d3f3-55eb-8c0e-d12bb3eaea2c ro.
 [   61.866251][    T1] init: Control message: Processed ctl.stop for 'console' from pid: 524 (setprop ctl.stop console)
+[   83.119698][  T104] init: Unable to set property 'ro.product.first_api_level' from uid:0 gid:0 pid:650: Read-only property was already set
+[   95.895788][    T1] init: Service 'exec 8 (/system/bin/rw-system.sh)' (pid 323) exited with status 0 waiting took 63.757000 seconds
+[   95.905672][    T1] init: Sending SIGKILL to service 'exec 8 (/system/bin/rw-system.sh)' (pid 323) process group...
+[   95.926190][    T1] libprocessgroup: Removed cgroup /sys/fs/cgroup/system/uid_0/pid_323
+[   95.950044][    T1] init: Command 'start watchdogd-gsi' action=post-fs (/system/etc/init/vndk.rc:7) took 0ms and failed: service watchdogd-gsi not found
+[   95.961367][    T1] init: processing action (late-fs) from (/system/etc/init/hw/init.rc:675)
+[   95.984393][    T1] init: starting service 'system_suspend'...
+[   96.068728][    T1] init: ... started service 'system_suspend' has pid 747
+[   96.079635][    T1] init: starting service 'keystore2'...
+[   96.170534][    T1] init: ... started service 'keystore2' has pid 748
+[   96.183100][    T1] init: starting service 'vendor.keymint-default'...
+[   96.262859][    T1] init: ... started service 'vendor.keymint-default' has pid 749
+[   96.282404][    T1] init: starting service 'suspend_blocker'...
+[   96.398956][    T1] init: ... started service 'suspend_blocker' has pid 750
+[   96.429706][    T1] init: starting service 'vendor.boot-default'...
+[   96.526373][    T1] init: ... started service 'vendor.boot-default' has pid 751
+[   96.566359][    T1] init: starting service 'vendor.gatekeeper_nonsecure'...
+[   96.637373][  T258] servicemanager: Caller(pid=747,uid=1000,sid=u:r:system_suspend:s0) Found android.system.suspend.ISystemSuspend/default in framework VINTF manifest.
+[   96.694161][    T1] init: ... started service 'vendor.gatekeeper_nonsecure' has pid 754
+[   96.710621][    T1] init: Command 'class_start early_hal' action=late-fs (/system/etc/init/hw/init.rc:682) took 734ms and succeeded
+[   96.727434][    T1] init: processing action (late-fs) from (/system/etc/init/hw/init.rc:693)
+[   96.749896][    T1] init: processing action (late-fs) from (/vendor/etc/init/hw/init.virtio.rc:32)
+[   96.842974][    T1] init: Calling: /system/bin/vdc checkpoint restoreCheckpoint /dev/block/vdb
+[   97.165338][  T258] servicemanager: Caller(pid=751,uid=1000,sid=u:r:hal_bootctl_default:s0) Found android.hardware.boot.IBootControl/default in device VINTF manifest.
+[   97.282583][  T258] servicemanager: Caller(pid=750,uid=0,sid=u:r:suspend_blocker:s0) Found android.system.suspend.ISystemSuspend/default in framework VINTF manifest.
+[   97.465596][  T755] libbinder.BackendUnifiedServiceManager: Thread Pool max thread count is 0. Cannot cache binder as linkToDeath cannot be implemented. serviceName: vold
+[   97.467856][  T258] servicemanager: Caller(pid=749,uid=9999,sid=u:r:hal_keymint_default:s0) Found android.hardware.security.keymint.IKeyMintDevice/default in device VINTF manifest.
+[   97.506725][  T755] vdc: Waited 0ms for vold
+[   97.544560][  T258] servicemanager: Caller(pid=749,uid=9999,sid=u:r:hal_keymint_default:s0) Found android.hardware.security.secureclock.ISecureClock/default in device VINTF manifest.
+[   97.565924][  T272] Checkpoint: No magic
+[   97.590384][  T258] servicemanager: Caller(pid=749,uid=9999,sid=u:r:hal_keymint_default:s0) Found android.hardware.security.sharedsecret.ISharedSecret/default in device VINTF manifest.
+[   97.602838][  T755] vdc: Command: checkpoint restoreCheckpoint /dev/block/vdb Failed: Status(-8, EX_SERVICE_SPECIFIC): '22: No magic'
+[   97.627036][  T258] servicemanager: Caller(pid=749,uid=9999,sid=u:r:hal_keymint_default:s0) Found android.hardware.security.keymint.IRemotelyProvisionedComponent/default in device VINTF manifest.
+[   97.651285][    T1] vdc: vdc terminated by exit(25)
+[   97.670737][    T1] vdc: 
+[   97.689755][    T1] init: vdc call failed with error code: 25
+[   97.705871][    T1] init: Calling: /system/bin/vdc checkpoint needsCheckpoint
+[   97.769897][  T258] servicemanager: Caller(pid=748,uid=1017,sid=u:r:keystore:s0) Found android.system.keystore2.IKeystoreService/default in framework VINTF manifest.
+[   97.790618][  T258] servicemanager: Caller(pid=754,uid=1000,sid=u:r:hal_gatekeeper_default:s0) Found android.hardware.security.sharedsecret.ISharedSecret/gatekeeper in device VINTF manifest.
+[   97.817792][  T258] servicemanager: Caller(pid=754,uid=1000,sid=u:r:hal_gatekeeper_default:s0) Found android.hardware.gatekeeper.IGatekeeper/default in device VINTF manifest.
+[   97.983148][  T762] libbinder.BackendUnifiedServiceManager: Thread Pool max thread count is 0. Cannot cache binder as linkToDeath cannot be implemented. serviceName: vold
+[   98.001231][  T762] vdc: Waited 0ms for vold
+[   98.017749][  T258] servicemanager: Caller(pid=272,uid=0,sid=u:r:vold:s0) Found android.hardware.boot.IBootControl/default in device VINTF manifest.
+[   98.068681][    T1] init: [libfs_mgr] Invalid ext4 superblock on '/dev/block/vdb'
+[   98.079266][    T1] init: [libfs_mgr] mount_with_alternatives(): skipping mount due to invalid magic, mountpoint=/data blk_dev=/dev/block/vdb rec[7].fs_type=ext4
+[   98.097332][    T1] init: [libfs_mgr] Invalid f2fs superblock on '/dev/block/vdb'
+[   98.106779][    T1] init: [libfs_mgr] mount_with_alternatives(): skipping mount due to invalid magic, mountpoint=/data blk_dev=/dev/block/vdb rec[8].fs_type=f2fs
+[   98.126624][    T1] init: [libfs_mgr] fs_mgr_mount_all(): /dev/block/vdb is wiped and /data ext4 is formattable. Format it.
+[   98.141027][    T1] init: Calling: /system/bin/vdc cryptfs encryptFstab /dev/block/vdb /data true ext4 false 0  
+[   98.366682][  T764] libbinder.BackendUnifiedServiceManager: Thread Pool max thread count is 0. Cannot cache binder as linkToDeath cannot be implemented. serviceName: vold
+[   98.385869][  T764] vdc: Waited 0ms for vold
+[   98.484352][  T272] vold: keystore2 Keystore createOperation returned service specific error: -33
+[   98.494543][  T272] vold: decryptWithKeystoreKey failed
+[   98.506766][  T272] vold: read_key failed in mountFstab
