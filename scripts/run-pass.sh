@@ -168,6 +168,17 @@ if [ "${FSTAB_MODE:-patch}" = patch ] && [ "$MODE" != probe ]; then
     adb_ shell 'chmod 0755 /vendor/etc/harness-shim.sh; echo on > /vendor/etc/harness-shim.on' >>"$OUT/harness-push.log" 2>&1 || true
     milestone "$OUT" harness-shim-enabled "bind-mount test of the statsd APEX lib"
   fi
+  # The image ships VNDK v28-v34 but asks linkerconfig for v36, and the generator dies on the
+  # missing APEX before it writes any namespace, which is why the image's config is 91KB with
+  # no APEX namespaces while the base VM's is 252KB with all of them. Pin the vendor VNDK to a
+  # version the image actually ships and the generator finishes. Vendor props are read from
+  # /vendor/build.prop, which is writable here after the remount above.
+  if [ -n "${VNDK_VERSION:-}" ] && [ "$VNDK_VERSION" != off ]; then
+    adb_ shell "f=/vendor/build.prop; [ -f \$f ] || f=/vendor/default.prop; touch \$f; if grep -q '^ro.vndk.version=' \$f; then sed -i 's|^ro.vndk.version=.*|ro.vndk.version=${VNDK_VERSION}|' \$f; else echo 'ro.vndk.version=${VNDK_VERSION}' >> \$f; fi; echo \"file=\$f\"; grep -n 'ro.vndk.version' \$f" 2>&1 | tr -d '\r' > "$OUT/vendor-vndk.txt" || true
+    milestone "$OUT" vendor-vndk-pinned "$(tr '\n' ' ' < "$OUT/vendor-vndk.txt" | cut -c1-160)"
+    adb_ shell 'ls /apex | grep -i vndk | tr "\n" " "; echo; getprop ro.vndk.version' 2>&1 | tr -d '\r' > "$OUT/vendor-vndk-apexes.txt" || true
+    log "vndk apexes after pin: $(tr '\n' ' ' < "$OUT/vendor-vndk-apexes.txt" | cut -c1-200)"
+  fi
   if [ "${REGEN:-off}" = on ]; then
     adb_ shell 'chmod 0755 /vendor/etc/harness-regen.sh; echo on > /vendor/etc/harness-regen.on' >>"$OUT/harness-push.log" 2>&1 || true
     milestone "$OUT" harness-regen-enabled "run the real linkerconfig once apexd is ready"

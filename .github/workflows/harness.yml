@@ -20,6 +20,10 @@ on:
         type: choice
         options: ["copy", "all", "symlink", "off"]
         default: copy
+      vndk:
+        description: "off = leave the vendor VNDK as shipped; 34 (or any version the image ships) = pin ro.vndk.version in /vendor/build.prop, which lets linkerconfig finish instead of dying on the missing v36 APEX"
+        type: string
+        default: "off"
       regen:
         description: "on = run the real linkerconfig once apexd is ready, in init's namespace, and restart zygote (the image's generated config names only the bootstrap APEXes); off = none"
         type: choice
@@ -292,6 +296,7 @@ jobs:
           FSTAB_MODE: ${{ inputs.fstab_mode }}
           SHIM: ${{ inputs.shim }}
           REGEN: ${{ inputs.regen }}
+          VNDK_VERSION: ${{ inputs.vndk }}
           PHONEHOME: ${{ inputs.phonehome }}
           INJECT_MODE: ${{ inputs.inject_mode }}
         run: |

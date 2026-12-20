@@ -82,6 +82,13 @@ dump() { # label
   grep -n 'namespace.default.permitted.paths' /linkerconfig/ld.config.txt 2>&1 | head -4
   grep -o '/apex/[a-zA-Z0-9._]*/lib64' /linkerconfig/ld.config.txt 2>&1 | sort -u | head -20
   echo "statsd-mentions=$(grep -c 'com.android.os.statsd' /linkerconfig/ld.config.txt 2>&1)"
+  echo "--- linkerconfig crash and vndk"
+  echo "ro.vndk.version=$(getprop ro.vndk.version) ro.vndk.lite=$(getprop ro.vndk.lite)"
+  ls /apex 2>/dev/null | grep -i vndk | tr '\n' ' '; echo
+  ls /system/system_ext/apex 2>/dev/null | grep -i vndk | tr '\n' ' '; echo
+  dmesg 2>/dev/null | grep -a -i 'linkerconfig' | tail -12
+  dmesg 2>/dev/null | grep -a -i 'vndk' | tail -8
+  ls -l /linkerconfig/ 2>&1 | head -8
   # Does the guest actually reach the internet? QEMU user-mode NAT provides 10.0.2.x with
   # gateway 10.0.2.2 and DNS 10.0.2.3, but that is the host side; Android's stack has to bring
   # the interface up itself, and in a broken boot netd never starts. Measure, do not assume.
