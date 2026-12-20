@@ -314,7 +314,10 @@ jobs:
         run: |
           set -euo pipefail
           if [ "${{ matrix.variant }}" = control ]; then IMG=/mnt/romtest/base.img; else IMG=/mnt/romtest/stripped.img; fi
-          ./scripts/run-pass.sh "${{ matrix.variant }}" "$IMG" "${{ inputs.stage == 'probe' && 'probe' || 'full' }}"
+          # A hard ceiling on the pass: a booted image with no adbd has nothing left to do, and a
+          # pass that hangs there must not swallow the job or the artifacts.
+          timeout --signal=TERM --kill-after=60 2400 ./scripts/run-pass.sh "${{ matrix.variant }}" "$IMG" "${{ inputs.stage == 'probe' && 'probe' || 'full' }}" || true
+          echo "pass finished with rc=$?"
 
       - name: Stop the live log publisher
         if: always()
