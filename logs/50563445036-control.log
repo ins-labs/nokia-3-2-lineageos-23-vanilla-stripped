@@ -2217,3 +2217,39 @@ console:/ $ [   10.030483][  T230] logd: Loaded bug_map file: /system_ext/etc/se
 [  152.731287][  T232] servicemanager: Caller(pid=748,uid=1000,sid=u:r:system_server:s0) Found android.frameworks.vibrator.IVibratorControlService/default in framework VINTF manifest.
 [  153.325858][  T232] servicemanager: Caller(pid=748,uid=1000,sid=u:r:system_server:s0) Found android.frameworks.devicestate.IDeviceStateService/default in framework VINTF manifest.
 [  153.356166][  T232] servicemanager: Caller(pid=748,uid=1000,sid=u:r:system_server:s0) Found android.frameworks.devicestate.IDeviceStateService/default in framework VINTF manifest.
+[  155.395940][  T232] servicemanager: Caller(pid=748,uid=1000,sid=u:r:system_server:s0) Found android.frameworks.sensorservice.ISensorManager/default in framework VINTF manifest.
+[  155.699181][  T243] type=1400 audit(1789626352.848:62): avc:  denied  { read } for  comm="InputReader" name="country" dev="sysfs" ino=26575 scontext=u:r:system_server:s0 tcontext=u:object_r:sysfs:s0 tclass=file permissive=1
+[  155.736488][  T243] type=1400 audit(1789626352.848:63): avc:  denied  { open } for  comm="InputReader" path="/sys/devices/pci0000:00/0000:00:05.0/usb1/1-2/1-2:1.0/0003:0627:0001.0002/country" dev="sysfs" ino=26575 scontext=u:r:system_server:s0 tcontext=u:object_r:sysfs:s0 tclass=file permissive=1
+[  155.767905][  T243] logd: HexToBytes: Invalid size: 83
+[  155.790604][  T243] type=1400 audit(1789626352.848:64): avc:  denied  { getattr } for  comm="InputReader" path="/sys/devices/pci0000:00/0000:00:05.0/usb1/1-2/1-2:1.0/0003:0627:0001.0002/country" dev="sysfs" ino=26575 scontext=u:r:system_server:s0 tcontext=u:object_r:sysfs:s0 tclass=file permissive=1
+[  155.820190][  T243] logd: HexToBytes: Invalid size: 83
+[  156.019213][    T1] init: Sending SIGKILL to service 'idmap2d' (pid 607) process group...
+[  156.100545][    T1] libprocessgroup: Removed cgroup /sys/fs/cgroup/system/uid_1000/pid_607
+[  156.120171][    T1] init: Control message: Processed ctl.stop for 'idmap2d' from pid: 748 (system_server)
+[  156.135842][    T1] init: Service 'idmap2d' (pid 607) received SIGKILL
+[  156.151023][    T1] init: Sending SIGKILL to service 'idmap2d' (pid 607) process group...
+[  156.163396][    T1] libprocessgroup: Failed to write 1 to /sys/fs/cgroup/system/uid_1000/pid_607/cgroup.kill: No such file or directory
+[  156.182243][    T1] libprocessgroup: Failed to open /sys/fs/cgroup/system/uid_1000/pid_607/cgroup.procs: No such file or directory
+[  156.814437][    T1] init: processing action (sys.sysctl.extra_free_kbytes=*) from (/system/etc/init/hw/init.rc:1307)
+[  156.838832][    T1] init: starting service 'exec 17 (/system/bin/extra_free_kbytes.sh 12000)'...
+[  156.899413][    T1] init: ... started service 'exec 17 (/system/bin/extra_free_kbytes.sh 12000)' has pid 907
+[  156.926223][    T1] init: Command 'exec_background -- /system/bin/extra_free_kbytes.sh ${sys.sysctl.extra_free_kbytes}' action=sys.sysctl.extra_free_kbytes=* (/system/etc/init/hw/init.rc:1308) took 89ms and succeeded
+[  157.518448][    T1] init: processing action (persist.sys.theme=*) from (/vendor/etc/init/hw/init.virt.rc:18)
+[  157.548396][    T1] init: starting service 'vendor.grub-editenv-set-android_theme'...
+[  157.619998][    T1] init: ... started service 'vendor.grub-editenv-set-android_theme' has pid 910
+[  157.647141][    T1] init: Command 'start vendor.grub-editenv-set-android_theme' action=persist.sys.theme=* (/vendor/etc/init/hw/init.virt.rc:19) took 114ms and succeeded
+[  158.005198][    T1] init: Service 'vendor.grub-editenv-set-android_theme' (pid 910) exited with status 0 oneshot service took 0.430000 seconds in background
+[  158.021455][    T1] init: Sending SIGKILL to service 'vendor.grub-editenv-set-android_theme' (pid 910) process group...
+[  158.042451][    T1] libprocessgroup: Removed cgroup /sys/fs/cgroup/system/uid_1000/pid_910
+[  158.156694][  T232] servicemanager: Caller(pid=748,uid=1000,sid=u:r:system_server:s0) Since 'artd' could not be found trying to start it as a lazy AIDL service. (if it's not configured to be a lazy service, it may be stuck starting or still starting).
+[  158.421809][    T1] init: starting service 'artd'...
+[  158.550256][    T1] init: ... started service 'artd' has pid 919
+[  158.576254][    T1] init: Control message: Processed ctl.interface_start for 'aidl/artd' from pid: 232 (/system/bin/servicemanager)
+[  159.255426][  T232] servicemanager: Caller(pid=748,uid=1000,sid=u:r:system_server:s0) Since 'artd' could not be found trying to start it as a lazy AIDL service. (if it's not configured to be a lazy service, it may be stuck starting or still starting).
+[  159.315294][    T1] init: service 'artd' requested start, but it is already running (flags: 134, pid: 919, started 845ms ago)
+[  159.334919][    T1] init: Control message: Processed ctl.interface_start for 'aidl/artd' from pid: 232 (/system/bin/servicemanager)
+[  159.533847][  T232] libbinder.BpBinder: onLastStrongRef automatically unlinking death recipients for descriptor: '(not cached)'
+[  159.555732][  T232] servicemanager: Notifying artd they do (previously: don't) have clients when service is guaranteed to be in use
+[  164.010740][    T1] init: Service 'exec 17 (/system/bin/extra_free_kbytes.sh 12000)' (pid 907) exited with status 0 oneshot service took 7.124000 seconds in background
+[  164.078648][    T1] init: Sending SIGKILL to service 'exec 17 (/system/bin/extra_free_kbytes.sh 12000)' (pid 907) process group...
+[  164.138700][    T1] libprocessgroup: Removed cgroup /sys/fs/cgroup/system/uid_0/pid_907
