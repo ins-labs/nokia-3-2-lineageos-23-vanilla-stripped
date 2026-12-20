@@ -84,6 +84,29 @@ if [ "$MODE" != probe ]; then
   VM_SDK=$(adb_ shell getprop ro.build.version.sdk 2>/dev/null | tr -d '\r' || true)
   VM_LINEAGE=$(adb_ shell getprop ro.lineage.build.version 2>/dev/null | tr -d '\r' || true)
   log "base VM: Android ${VM_RELEASE:-unknown} (sdk ${VM_SDK:-unknown}), LineageOS ${VM_LINEAGE:-unknown}"
+  # The base VM reaches sys.boot_completed=1 on this same init, so its generated linker
+  # configuration is a known-good one for this system. Take it now, while adb is up, and take
+  # the same facts from the image boot later: if the base names APEX libraries and the image
+  # does not, that difference is the fault and its content is the fix.
+  {
+    echo "=== base-vm linker dump uptime=$(adb_ shell cat /proc/uptime 2>/dev/null | tr -d '\r')"
+    echo "--- linkerconfig"; adb_ shell ls -l /linkerconfig/ld.config.txt 2>&1
+    adb_ shell cat /linkerconfig/ld.config.txt > "$OUT/base-ld.config.txt" 2>/dev/null || true
+    echo "base-ld.config.txt bytes: $(wc -c < "$OUT/base-ld.config.txt" 2>/dev/null)"
+    echo "base-ld /apex mentions: $(grep -c '/apex/' "$OUT/base-ld.config.txt" 2>/dev/null || echo 0)"
+    echo "base-ld statsd mentions: $(grep -c 'com.android.os.statsd' "$OUT/base-ld.config.txt" 2>/dev/null || echo 0)"
+    adb_ shell grep -n 'namespace.default.search.paths' /linkerconfig/ld.config.txt 2>&1 | head -6
+    adb_ shell grep -n 'namespace.default.permitted.paths' /linkerconfig/ld.config.txt 2>&1 | head -4
+    adb_ shell grep -o '/apex/[a-zA-Z0-9._]*/lib64' /linkerconfig/ld.config.txt 2>&1 | sort -u | head -20
+    echo "--- apex mounts (base)"; adb_ shell ls /apex 2>&1 | head -40
+    echo "--- mountinfo apex count (base pid 1)"; adb_ shell grep -c ' /apex' /proc/1/mountinfo 2>&1
+    echo "--- mountinfo apex (base pid 1, head)"; adb_ shell grep ' /apex' /proc/1/mountinfo 2>&1 | head -12
+    echo "--- ldd odsign (base)"; adb_ shell ldd /system/bin/odsign 2>&1 | head -4
+    echo "--- linkerconfig generated lines"; adb_ shell dmesg 2>/dev/null | grep -a 'linkerconfig generated' | head -4
+  } > "$OUT/base-linker-dump.txt" 2>&1 || true
+  log "base linker dump: $(grep -c . "$OUT/base-linker-dump.txt") lines in base-linker-dump.txt"
+  # Print it too: the job log is readable without downloading the artifact.
+  while IFS= read -r line; do log "BASELD $line"; done < <(head -90 "$OUT/base-linker-dump.txt")
   if [ -n "${VM_RELEASE:-}" ] && [ "$VM_RELEASE" != "$VM_ANDROID_RELEASE" ]; then
     die "VM Android $VM_RELEASE != pinned $VM_ANDROID_RELEASE"
   fi
