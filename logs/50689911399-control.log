@@ -1518,3 +1518,643 @@ console:/ $ [    9.194790][    T1] init: Service 'boringssl_self_test64' (pid 24
 [   69.179501][  T235] servicemanager: Notifying apexservice they don't (previously: do) have clients when we now have no record of a client
 [   69.187579][  T496] libbinder.AidlLazyServiceRegistrar: Process has 0 (of 1 available) client(s) in use after notification apexservice has clients: 0
 [   69.198369][  T496] libbinder.AidlLazyServiceRegistrar: Shutdown prevented by forcePersist override flag.
+[   69.405925][    T1] init: Service 'derive_classpath' (pid 507) exited with status 0 waiting took 0.286000 seconds
+[   69.412926][    T1] init: Sending SIGKILL to service 'derive_classpath' (pid 507) process group...
+[   69.420818][    T1] libprocessgroup: Removed cgroup /sys/fs/cgroup/system/uid_1000/pid_507
+[   69.436144][    T1] init: starting service 'art_boot'...
+[   69.472300][    T1] init: ... started service 'art_boot' has pid 508
+[   69.483013][    T1] init: SVC_EXEC service 'art_boot' pid 508 (uid 0 gid 0+0 context default) started; waiting...
+[   69.490274][    T1] init: Command 'exec_start art_boot' action=post-fs-data (/system/etc/init/hw/init.rc:1093) took 56ms and succeeded
+[   69.647244][    T1] init: Service 'art_boot' (pid 508) exited with status 0 waiting took 0.198000 seconds
+[   69.654033][    T1] init: Sending SIGKILL to service 'art_boot' (pid 508) process group...
+[   69.661937][    T1] libprocessgroup: Removed cgroup /sys/fs/cgroup/system/uid_0/pid_508
+[   69.673710][    T1] init: starting service 'odsign'...
+[   69.713131][    T1] init: ... started service 'odsign' has pid 509
+[   72.114572][  T509] fs-verity: sha256 using implementation "sha256-ce" (multibuffer)
+[   72.159364][  T103] init: Wait for property 'odsign.key.done=1' took 2437ms
+[   72.171984][    T1] init: starting service 'apexd-snapshotde'...
+[   72.208566][    T1] init: ... started service 'apexd-snapshotde' has pid 512
+[   72.216220][    T1] init: SVC_EXEC service 'apexd-snapshotde' pid 512 (uid 0 gid 1000+0 context default) started; waiting...
+[   72.222915][    T1] init: Command 'exec_start apexd-snapshotde' action=post-fs-data (/system/etc/init/hw/init.rc:1112) took 52ms and succeeded
+[   72.232938][    T1] init: Sending SIGKILL to service 'odsign' (pid 509) process group...
+[   72.247205][    T1] libprocessgroup: Removed cgroup /sys/fs/cgroup/system/uid_0/pid_509
+[   72.256404][    T1] init: Control message: Processed ctl.stop for 'odsign' from pid: 509 (/system/bin/odsign)
+[   72.268048][    T1] init: Service 'odsign' (pid 509) received SIGKILL
+[   72.274327][    T1] init: Sending SIGKILL to service 'odsign' (pid 509) process group...
+[   72.281057][    T1] libprocessgroup: Failed to write 1 to /sys/fs/cgroup/system/uid_0/pid_509/cgroup.kill: No such file or directory
+[   72.287627][    T1] libprocessgroup: Failed to open /sys/fs/cgroup/system/uid_0/pid_509/cgroup.procs: No such file or directory
+[   72.440484][  T512] apexd: Started. subcommand = --snapshotde
+[   72.462603][  T512] libbinder.BackendUnifiedServiceManager: Thread Pool max thread count is 0. Cannot cache binder as linkToDeath cannot be implemented. serviceName: vold
+[   72.479407][  T512] apexd-snapshotde: Marking APEXd as ready
+[   72.503734][    T1] init: Service 'apexd-snapshotde' (pid 512) exited with status 0 waiting took 0.318000 seconds
+[   72.510249][    T1] init: Sending SIGKILL to service 'apexd-snapshotde' (pid 512) process group...
+[   72.517807][    T1] libprocessgroup: Removed cgroup /sys/fs/cgroup/system/uid_0/pid_512
+[   72.584896][    T1] init: Command 'setprop persist.sys.fuse true' action=post-fs-data (/system/etc/init/hw/init.rc:1119) took 56ms and succeeded
+[   72.592586][    T1] init: Command 'verity_update_state' action=post-fs-data (/system/etc/init/hw/init.rc:1122) took 1ms and failed: fs_mgr_load_verity_state() failed
+[   72.603288][    T1] init: processing action (post-fs-data) from (/system/etc/init/hw/init.usb.rc:6)
+[   72.615370][    T1] init: Encryption policy of /data/adb set to ba1b509e0e3a148e0d77b78457ed3b38 v2 modes 1/4 flags 0x2
+[   72.622761][    T1] init: processing action (post-fs-data) from (/system/etc/init/bootstat.rc:9)
+[   72.636074][    T1] init: processing action (post-fs-data) from (/system/etc/init/gsid.rc:17)
+[   72.644329][    T1] init: Not setting encryption policy on: /data/gsi
+[   72.655227][    T1] init: processing action (post-fs-data) from (/system/etc/init/incidentd.rc:21)
+[   72.663041][    T1] init: processing action (post-fs-data) from (/system/etc/init/perfetto.rc:104)
+[   72.669279][    T1] init: Command 'rm /data/misc/perfetto-traces/.guardraildata' action=post-fs-data (/system/etc/init/perfetto.rc:105) took 0ms and failed: unlink() failed: No such file or directory
+[   72.679567][    T1] init: processing action (post-fs-data) from (/system/etc/init/recovery-persist.rc:1)
+[   72.690879][    T1] init: starting service 'exec 9 (/system/bin/recovery-persist)'...
+[   72.738894][    T1] init: ... started service 'exec 9 (/system/bin/recovery-persist)' has pid 513
+[   72.748231][    T1] init: Command 'exec_background - system log -- /system/bin/recovery-persist' action=post-fs-data (/system/etc/init/recovery-persist.rc:3) took 58ms and succeeded
+[   72.761373][    T1] init: processing action (post-fs-data) from (/system/etc/init/wifi.rc:18)
+[   72.773742][    T1] selinux: SELinux: Skipping restorecon on directory(/data/misc/apexdata/com.android.wifi)
+[   72.780181][    T1] init: processing action (post-fs-data) from (/system_ext/etc/init/adb_root.rc:6)
+[   72.786346][    T1] init: Top-level directory needs encryption action, eg mkdir /data/adbroot <mode> <uid> <gid> encryption=Require
+[   72.795919][    T1] init: Encryption policy of /data/adbroot set to ba1b509e0e3a148e0d77b78457ed3b38 v2 modes 1/4 flags 0x2
+[   72.802645][    T1] init: processing action (post-fs-data) from (/system_ext/etc/init/init.lineage-updater.rc:1)
+[   72.812050][    T1] init: Encryption policy of /data/lineageos_updates set to ba1b509e0e3a148e0d77b78457ed3b38 v2 modes 1/4 flags 0x2
+[   72.818873][    T1] init: processing action (post-fs-data) from (/product/etc/init/init.openssh.rc:1)
+[   72.828966][    T1] init: Encryption policy of /data/ssh set to ba1b509e0e3a148e0d77b78457ed3b38 v2 modes 1/4 flags 0x2
+[   72.838866][    T1] init: processing action (load-bpf-programs) from (/system/etc/init/hw/init.rc:1137)
+[   72.850105][    T1] init: starting service 'bpfloader'...
+[   72.900588][    T1] init: ... started service 'bpfloader' has pid 514
+[   72.910962][    T1] init: SVC_EXEC service 'bpfloader' pid 514 (uid 0 gid 0+7 context default) started; waiting...
+[   72.917987][    T1] init: Command 'exec_start bpfloader' action=load-bpf-programs (/system/etc/init/hw/init.rc:1144) took 70ms and succeeded
+[   72.925516][    T1] init: Service 'exec 9 (/system/bin/recovery-persist)' (pid 513) exited with status 0 oneshot service took 0.219000 seconds in background
+[   72.931742][    T1] init: Sending SIGKILL to service 'exec 9 (/system/bin/recovery-persist)' (pid 513) process group...
+[   72.942962][    T1] libprocessgroup: Removed cgroup /sys/fs/cgroup/system/uid_1000/pid_513
+[   73.086634][  T514] NetBpfLoad: NetBpfLoad (/apex/com.android.tethering/bin/netbpfload) api:36/3610 kver:60c0051 (64-on-aarch64) libbpf: v1.4 uid:0 rc:01
+[   73.097762][  T514] NetBpfLoad: Tethering APEX version 361099999
+[   73.104393][  T514] NetBpfLoad: detected 5 of 5: 2025Q4 api:36.1.0
+[   73.125113][  T514] NetBpfLoad: Loading ELF object /apex/com.android.tethering/etc/bpf/mainline/offload.o with license Apache 2.0
+[   73.131356][  T514] NetBpfLoad: Processing ELF object /apex/com.android.tethering/etc/bpf/mainline/offload.o
+[   73.892576][  T514] NetBpfLoad: bpf_create_map[tether_error_map] btf:1 -> 5
+[   73.901294][  T514] NetBpfLoad: map /sys/fs/bpf/tethering/map_offload_tether_error_map id 1
+[   73.909300][  T514] NetBpfLoad: bpf_create_map[tether_stats_map] btf:1 -> 6
+[   73.915425][  T514] NetBpfLoad: map /sys/fs/bpf/tethering/map_offload_tether_stats_map id 2
+[   73.921883][  T514] NetBpfLoad: bpf_create_map[tether_limit_map] btf:1 -> 7
+[   73.927831][  T514] NetBpfLoad: map /sys/fs/bpf/tethering/map_offload_tether_limit_map id 3
+[   73.934155][  T514] NetBpfLoad: bpf_create_map[tether_downstream6_map] btf:1 -> 8
+[   73.940029][  T514] NetBpfLoad: map /sys/fs/bpf/tethering/map_offload_tether_downstream6_map id 4
+[   73.946472][  T514] NetBpfLoad: bpf_create_map[tether_downstream64_map] btf:1 -> 9
+[   73.952193][  T514] NetBpfLoad: map /sys/fs/bpf/tethering/map_offload_tether_downstream64_map id 5
+[   73.958597][  T514] NetBpfLoad: bpf_create_map[tether_upstream6_map] btf:1 -> 10
+[   73.964455][  T514] NetBpfLoad: map /sys/fs/bpf/tethering/map_offload_tether_upstream6_map id 6
+[   73.973740][  T514] NetBpfLoad: bpf_create_map[tether_downstream4_map] btf:1 -> 11
+[   73.980320][  T514] NetBpfLoad: map /sys/fs/bpf/tethering/map_offload_tether_downstream4_map id 7
+[   73.986407][  T514] NetBpfLoad: bpf_create_map[tether_upstream4_map] btf:1 -> 12
+[   73.992013][  T514] NetBpfLoad: map /sys/fs/bpf/tethering/map_offload_tether_upstream4_map id 8
+[   73.997818][  T514] NetBpfLoad: bpf_create_map[tether_dev_map] btf:0 -> 13
+[   74.003777][  T514] NetBpfLoad: map /sys/fs/bpf/tethering/map_offload_tether_dev_map id 9
+[   74.329630][  T514] NetBpfLoad: cs[0].name:schedcls_tether_downstream6_ether kver in [5040000,ffffffff) bpfloader ver in [0x00c1c,0x10000)
+[   74.396970][  T514] NetBpfLoad: BPF_PROG_LOAD call for /apex/com.android.tethering/etc/bpf/mainline/offload.o (schedcls_tether_downstream6_ether) returned 'processed 785 insns (limit 1000000) max_states_per_insn 2 total_states 48 peak_states 48 mark_read 7' fd: 4 (ok)
+[   74.409527][  T514] NetBpfLoad: prog /sys/fs/bpf/tethering/prog_offload_schedcls_tether_downstream6_ether id 2 len jit:2212 xlat:3384
+[   74.415422][  T514] NetBpfLoad: cs[1].name:schedcls_tether_upstream6_ether kver in [5040000,ffffffff) bpfloader ver in [0x00c1c,0x10000)
+[   74.464011][  T514] NetBpfLoad: BPF_PROG_LOAD call for /apex/com.android.tethering/etc/bpf/mainline/offload.o (schedcls_tether_upstream6_ether) returned 'processed 792 insns (limit 1000000) max_states_per_insn 2 total_states 52 peak_states 52 mark_read 8' fd: 14 (ok)
+[   74.475511][  T514] NetBpfLoad: prog /sys/fs/bpf/tethering/prog_offload_schedcls_tether_upstream6_ether id 3 len jit:2316 xlat:3536
+[   74.481230][  T514] NetBpfLoad: cs[2].name:schedcls_tether_downstream6_ether kver in [4090000,5040000) bpfloader ver in [0x00c1c,0x10000)
+[   74.486824][  T514] NetBpfLoad: cs[3].name:schedcls_tether_upstream6_ether kver in [4090000,5040000) bpfloader ver in [0x00c1c,0x10000)
+[   74.492270][  T514] NetBpfLoad: cs[4].name:schedcls_tether_downstream6_rawip kver in [5040000,ffffffff) bpfloader ver in [0x00c1c,0x10000)
+[   74.521779][  T514] NetBpfLoad: BPF_PROG_LOAD call for /apex/com.android.tethering/etc/bpf/mainline/offload.o (schedcls_tether_downstream6_rawip) returned 'processed 472 insns (limit 1000000) max_states_per_insn 1 total_states 37 peak_states 37 mark_read 7' fd: 15 (ok)
+[   74.533230][  T514] NetBpfLoad: prog /sys/fs/bpf/tethering/prog_offload_schedcls_tether_downstream6_rawip id 4 len jit:2308 xlat:3472
+[   74.538976][  T514] NetBpfLoad: cs[5].name:schedcls_tether_upstream6_rawip kver in [5040000,ffffffff) bpfloader ver in [0x00c1c,0x10000)
+[   74.571226][  T514] NetBpfLoad: BPF_PROG_LOAD call for /apex/com.android.tethering/etc/bpf/mainline/offload.o (schedcls_tether_upstream6_rawip) returned 'processed 507 insns (limit 1000000) max_states_per_insn 1 total_states 41 peak_states 41 mark_read 8' fd: 16 (ok)
+[   74.582829][  T514] NetBpfLoad: prog /sys/fs/bpf/tethering/prog_offload_schedcls_tether_upstream6_rawip id 5 len jit:2420 xlat:3632
+[   74.588924][  T514] NetBpfLoad: cs[6].name:schedcls_tether_downstream6_rawip kver in [40e0000,5040000) bpfloader ver in [0x00c1c,0x10000)
+[   74.594557][  T514] NetBpfLoad: cs[7].name:schedcls_tether_upstream6_rawip kver in [40e0000,5040000) bpfloader ver in [0x00c1c,0x10000)
+[   74.600308][  T514] NetBpfLoad: cs[8].name:schedcls_tether_downstream6_rawip kver in [4090000,40e0000) bpfloader ver in [0x00c1c,0x10000)
+[   74.607562][  T514] NetBpfLoad: cs[9].name:schedcls_tether_upstream6_rawip kver in [4090000,40e0000) bpfloader ver in [0x00c1c,0x10000)
+[   74.613334][  T514] NetBpfLoad: cs[10].name:schedcls_tether_downstream4_rawip kver in [50a0000,ffffffff) bpfloader ver in [0x00c1c,0x10000)
+[   74.672164][  T514] NetBpfLoad: BPF_PROG_LOAD call for /apex/com.android.tethering/etc/bpf/mainline/offload.o (schedcls_tether_downstream4_rawip) returned 'processed 966 insns (limit 1000000) max_states_per_insn 0 total_states 71 peak_states 71 mark_read 11' fd: 17 (ok)
+[   74.683895][  T514] NetBpfLoad: prog /sys/fs/bpf/tethering/prog_offload_schedcls_tether_downstream4_rawip id 6 len jit:5124 xlat:7664
+[   74.689770][  T514] NetBpfLoad: cs[11].name:schedcls_tether_upstream4_rawip kver in [50a0000,ffffffff) bpfloader ver in [0x00c1c,0x10000)
+[   74.745560][  T514] NetBpfLoad: BPF_PROG_LOAD call for /apex/com.android.tethering/etc/bpf/mainline/offload.o (schedcls_tether_upstream4_rawip) returned 'processed 966 insns (limit 1000000) max_states_per_insn 0 total_states 71 peak_states 71 mark_read 11' fd: 18 (ok)
+[   74.758510][  T514] NetBpfLoad: prog /sys/fs/bpf/tethering/prog_offload_schedcls_tether_upstream4_rawip id 7 len jit:5132 xlat:7648
+[   74.765016][  T514] NetBpfLoad: cs[12].name:schedcls_tether_downstream4_ether kver in [50a0000,ffffffff) bpfloader ver in [0x00c1c,0x10000)
+[   74.821675][  T514] NetBpfLoad: BPF_PROG_LOAD call for /apex/com.android.tethering/etc/bpf/mainline/offload.o (schedcls_tether_downstream4_ether) returned 'processed 925 insns (limit 1000000) max_states_per_insn 0 total_states 60 peak_states 60 mark_read 8' fd: 19 (ok)
+[   74.833340][  T514] NetBpfLoad: prog /sys/fs/bpf/tethering/prog_offload_schedcls_tether_downstream4_ether id 8 len jit:4708 xlat:7144
+[   74.839547][  T514] NetBpfLoad: cs[13].name:schedcls_tether_upstream4_ether kver in [50a0000,ffffffff) bpfloader ver in [0x00c1c,0x10000)
+[   74.896575][  T514] NetBpfLoad: BPF_PROG_LOAD call for /apex/com.android.tethering/etc/bpf/mainline/offload.o (schedcls_tether_upstream4_ether) returned 'processed 925 insns (limit 1000000) max_states_per_insn 0 total_states 60 peak_states 60 mark_read 8' fd: 20 (ok)
+[   74.908424][  T514] NetBpfLoad: prog /sys/fs/bpf/tethering/prog_offload_schedcls_tether_upstream4_ether id 9 len jit:4708 xlat:7128
+[   74.915008][  T514] NetBpfLoad: cs[14].name:schedcls_tether_downstream4_rawip kver in [5040000,50a0000) bpfloader ver in [0x00c1c,0x10000)
+[   74.921251][  T514] NetBpfLoad: cs[15].name:schedcls_tether_upstream4_rawip kver in [5040000,50a0000) bpfloader ver in [0x00c1c,0x10000)
+[   74.927626][  T514] NetBpfLoad: cs[16].name:schedcls_tether_downstream4_ether kver in [5040000,50a0000) bpfloader ver in [0x00c1c,0x10000)
+[   74.934642][  T514] NetBpfLoad: cs[17].name:schedcls_tether_upstream4_ether kver in [5040000,50a0000) bpfloader ver in [0x00c1c,0x10000)
+[   74.940997][  T514] NetBpfLoad: cs[18].name:schedcls_tether_downstream4_rawip kver in [40e0000,5040000) bpfloader ver in [0x00c1c,0x10000)
+[   74.947155][  T514] NetBpfLoad: cs[19].name:schedcls_tether_upstream4_rawip kver in [40e0000,5040000) bpfloader ver in [0x00c1c,0x10000)
+[   74.953354][  T514] NetBpfLoad: cs[20].name:schedcls_tether_downstream4_ether kver in [40e0000,5040000) bpfloader ver in [0x00c1c,0x10000)
+[   74.959993][  T514] NetBpfLoad: cs[21].name:schedcls_tether_upstream4_ether kver in [40e0000,5040000) bpfloader ver in [0x00c1c,0x10000)
+[   74.966323][  T514] NetBpfLoad: cs[22].name:schedcls_tether_downstream4_rawip kver in [5040000,50a0000) bpfloader ver in [0x00c1c,0x10000)
+[   74.973011][  T514] NetBpfLoad: cs[23].name:schedcls_tether_upstream4_rawip kver in [5040000,50a0000) bpfloader ver in [0x00c1c,0x10000)
+[   74.979502][  T514] NetBpfLoad: cs[24].name:schedcls_tether_downstream4_rawip kver in [40e0000,5040000) bpfloader ver in [0x00c1c,0x10000)
+[   74.985987][  T514] NetBpfLoad: cs[25].name:schedcls_tether_upstream4_rawip kver in [40e0000,5040000) bpfloader ver in [0x00c1c,0x10000)
+[   74.992880][  T514] NetBpfLoad: cs[26].name:schedcls_tether_downstream4_ether kver in [40e0000,50a0000) bpfloader ver in [0x00c1c,0x10000)
+[   74.999160][  T514] NetBpfLoad: cs[27].name:schedcls_tether_upstream4_ether kver in [40e0000,50a0000) bpfloader ver in [0x00c1c,0x10000)
+[   75.005705][  T514] NetBpfLoad: cs[28].name:schedcls_tether_downstream4_rawip kver in [4090000,5040000) bpfloader ver in [0x00c1c,0x10000)
+[   75.012150][  T514] NetBpfLoad: cs[29].name:schedcls_tether_upstream4_rawip kver in [4090000,5040000) bpfloader ver in [0x00c1c,0x10000)
+[   75.021010][  T514] NetBpfLoad: cs[30].name:schedcls_tether_downstream4_ether kver in [4090000,40e0000) bpfloader ver in [0x00c1c,0x10000)
+[   75.028192][  T514] NetBpfLoad: cs[31].name:schedcls_tether_upstream4_ether kver in [4090000,40e0000) bpfloader ver in [0x00c1c,0x10000)
+[   75.035536][  T514] NetBpfLoad: Loaded object: /apex/com.android.tethering/etc/bpf/mainline/offload.o, libbpf: 0
+[   75.043396][  T514] NetBpfLoad: Loading ELF object /apex/com.android.tethering/etc/bpf/mainline/test.o with license Apache 2.0
+[   75.049646][  T514] NetBpfLoad: Processing ELF object /apex/com.android.tethering/etc/bpf/mainline/test.o
+[   75.073318][  T514] NetBpfLoad: bpf_create_map[tether_downstream6_map] btf:1 -> 5
+[   75.080029][  T514] NetBpfLoad: map /sys/fs/bpf/tethering/map_test_tether_downstream6_map id 10
+[   75.086837][  T514] NetBpfLoad: bpf_create_map[tether2_downstream6_map] btf:1 -> 6
+[   75.093204][  T514] NetBpfLoad: map /sys/fs/bpf/tethering/map_test_tether2_downstream6_map id 11
+[   75.099274][  T514] NetBpfLoad: bpf_create_map[tether3_downstream6_map] btf:1 -> 7
+[   75.105860][  T514] NetBpfLoad: map /sys/fs/bpf/tethering/map_test_tether3_downstream6_map id 12
+[   75.112518][  T514] NetBpfLoad: bpf_create_map[bitmap] btf:1 -> 8
+[   75.118873][  T514] NetBpfLoad: map /sys/fs/bpf/tethering/map_test_bitmap id 13
+[   75.125937][  T514] NetBpfLoad: Loaded object: /apex/com.android.tethering/etc/bpf/mainline/test.o, libbpf: 0
+[   75.135475][  T514] NetBpfLoad: Loading ELF object /apex/com.android.tethering/etc/bpf/mainline/clatd.o with license Apache 2.0
+[   75.141266][  T514] NetBpfLoad: Processing ELF object /apex/com.android.tethering/etc/bpf/mainline/clatd.o
+[   75.173238][  T514] NetBpfLoad: bpf_create_map[clat_ingress6_map] btf:1 -> 5
+[   75.180081][  T514] NetBpfLoad: map /sys/fs/bpf/net_shared/map_clatd_clat_ingress6_map id 14
+[   75.186439][  T514] NetBpfLoad: bpf_create_map[clat_egress4_map] btf:1 -> 6
+[   75.192473][  T514] NetBpfLoad: map /sys/fs/bpf/net_shared/map_clatd_clat_egress4_map id 15
+[   75.210547][  T514] NetBpfLoad: cs[0].name:schedcls_ingress6_clat_ether kver in [40e0000,ffffffff) bpfloader ver in [0x00ce4,0x10000)
+[   75.266059][  T514] NetBpfLoad: BPF_PROG_LOAD call for /apex/com.android.tethering/etc/bpf/mainline/clatd.o (schedcls_ingress6_clat_ether) returned 'processed 711 insns (limit 1000000) max_states_per_insn 1 total_states 20 peak_states 20 mark_read 8' fd: 4 (ok)
+[   75.277367][  T514] NetBpfLoad: prog /sys/fs/bpf/net_shared/prog_clatd_schedcls_ingress6_clat_ether id 10 len jit:2012 xlat:3176
+[   75.283028][  T514] NetBpfLoad: cs[1].name:schedcls_ingress6_clat_ether kver in [4090000,40e0000) bpfloader ver in [0x00ce4,0x10000)
+[   75.288812][  T514] NetBpfLoad: cs[2].name:schedcls_ingress6_clat_rawip kver in [40e0000,ffffffff) bpfloader ver in [0x00ce4,0x10000)
+[   75.331414][  T514] NetBpfLoad: BPF_PROG_LOAD call for /apex/com.android.tethering/etc/bpf/mainline/clatd.o (schedcls_ingress6_clat_rawip) returned 'processed 507 insns (limit 1000000) max_states_per_insn 1 total_states 19 peak_states 19 mark_read 6' fd: 7 (ok)
+[   75.342382][  T514] NetBpfLoad: prog /sys/fs/bpf/net_shared/prog_clatd_schedcls_ingress6_clat_rawip id 11 len jit:1628 xlat:2520
+[   75.348092][  T514] NetBpfLoad: cs[3].name:schedcls_ingress6_clat_rawip kver in [4090000,40e0000) bpfloader ver in [0x00ce4,0x10000)
+[   75.353634][  T514] NetBpfLoad: cs[4].name:schedcls_egress4_clat_rawip kver in [4090000,ffffffff) bpfloader ver in [0x00ce4,0x10000)
+[   75.381437][  T514] NetBpfLoad: BPF_PROG_LOAD call for /apex/com.android.tethering/etc/bpf/mainline/clatd.o (schedcls_egress4_clat_rawip) returned 'processed 355 insns (limit 1000000) max_states_per_insn 1 total_states 13 peak_states 13 mark_read 2' fd: 8 (ok)
+[   75.392196][  T514] NetBpfLoad: prog /sys/fs/bpf/net_shared/prog_clatd_schedcls_egress4_clat_rawip id 12 len jit:1364 xlat:2080
+[   75.398094][  T514] NetBpfLoad: Loaded object: /apex/com.android.tethering/etc/bpf/mainline/clatd.o, libbpf: 0
+[   75.406357][  T514] NetBpfLoad: Loading ELF object /apex/com.android.tethering/etc/bpf/mainline/dscpPolicy.o with license Apache 2.0
+[   75.411978][  T514] NetBpfLoad: Processing ELF object /apex/com.android.tethering/etc/bpf/mainline/dscpPolicy.o
+[   75.431347][  T514] NetBpfLoad: bpf_create_map[socket_policy_cache_map] btf:1 -> 5
+[   75.438131][  T514] NetBpfLoad: map /sys/fs/bpf/net_shared/map_dscpPolicy_socket_policy_cache_map id 16
+[   75.444040][  T514] NetBpfLoad: bpf_create_map[ipv4_dscp_policies_map] btf:1 -> 6
+[   75.449904][  T514] NetBpfLoad: map /sys/fs/bpf/net_shared/map_dscpPolicy_ipv4_dscp_policies_map id 17
+[   75.455525][  T514] NetBpfLoad: bpf_create_map[ipv6_dscp_policies_map] btf:1 -> 7
+[   75.461346][  T514] NetBpfLoad: map /sys/fs/bpf/net_shared/map_dscpPolicy_ipv6_dscp_policies_map id 18
+[   75.471870][  T514] NetBpfLoad: cs[0].name:schedcls_set_dscp_ether kver in [50f0000,ffffffff) bpfloader ver in [0x00ce4,0x10000)
+[   75.803391][  T514] NetBpfLoad: BPF_PROG_LOAD call for /apex/com.android.tethering/etc/bpf/mainline/dscpPolicy.o (schedcls_set_dscp_ether) returned 'processed 5366 insns (limit 1000000) max_states_per_insn 5 total_states 71 peak_states 59 mark_read 17' fd: 4 (ok)
+[   75.814783][  T514] NetBpfLoad: prog /sys/fs/bpf/net_shared/prog_dscpPolicy_schedcls_set_dscp_ether id 13 len jit:2756 xlat:4720
+[   75.821029][  T514] NetBpfLoad: Loaded object: /apex/com.android.tethering/etc/bpf/mainline/dscpPolicy.o, libbpf: 0
+[   75.831188][  T514] NetBpfLoad: Loading ELF object /apex/com.android.tethering/etc/bpf/mainline/netd.o with license Apache 2.0
+[   75.837252][  T514] NetBpfLoad: Processing ELF object /apex/com.android.tethering/etc/bpf/mainline/netd.o
+[   77.502500][  T514] NetBpfLoad: bpf_create_map[configuration_map] btf:1 -> 5
+[   77.509717][  T514] NetBpfLoad: map /sys/fs/bpf/netd_shared/map_netd_configuration_map id 19
+[   77.516028][  T514] NetBpfLoad: bpf_create_map[blocked_ports_map] btf:1 -> 6
+[   77.522458][  T514] NetBpfLoad: map /sys/fs/bpf/netd_shared/map_netd_blocked_ports_map id 20
+[   77.530637][  T514] NetBpfLoad: bpf_create_map[cookie_tag_map] btf:1 -> 7
+[   77.536509][  T514] NetBpfLoad: map /sys/fs/bpf/netd_shared/map_netd_cookie_tag_map id 21
+[   77.545422][  T514] NetBpfLoad: bpf_create_map[uid_counterset_map] btf:1 -> 8
+[   77.551300][  T514] NetBpfLoad: map /sys/fs/bpf/netd_shared/map_netd_uid_counterset_map id 22
+[   77.559234][  T514] NetBpfLoad: bpf_create_map[app_uid_stats_map] btf:1 -> 9
+[   77.565291][  T514] NetBpfLoad: map /sys/fs/bpf/netd_shared/map_netd_app_uid_stats_map id 23
+[   77.572256][  T514] NetBpfLoad: bpf_create_map[stats_map_A] btf:1 -> 10
+[   77.578537][  T514] NetBpfLoad: map /sys/fs/bpf/netd_shared/map_netd_stats_map_A id 24
+[   77.585626][  T514] NetBpfLoad: bpf_create_map[stats_map_B] btf:1 -> 11
+[   77.591536][  T514] NetBpfLoad: map /sys/fs/bpf/netd_shared/map_netd_stats_map_B id 25
+[   77.597529][  T514] NetBpfLoad: bpf_create_map[iface_stats_map] btf:1 -> 12
+[   77.603203][  T514] NetBpfLoad: map /sys/fs/bpf/netd_shared/map_netd_iface_stats_map id 26
+[   77.611661][  T514] NetBpfLoad: bpf_create_map[uid_owner_map] btf:1 -> 13
+[   77.617349][  T514] NetBpfLoad: map /sys/fs/bpf/netd_shared/map_netd_uid_owner_map id 27
+[   77.623771][  T514] NetBpfLoad: bpf_create_map[uid_permission_map] btf:1 -> 14
+[   77.629713][  T514] NetBpfLoad: map /sys/fs/bpf/netd_shared/map_netd_uid_permission_map id 28
+[   77.635221][  T514] NetBpfLoad: bpf_create_map[ingress_discard_map] btf:1 -> 15
+[   77.641083][  T514] NetBpfLoad: map /sys/fs/bpf/netd_shared/map_netd_ingress_discard_map id 29
+[   77.646321][  T514] NetBpfLoad: bpf_create_map[lock_array_test_map] btf:1 -> 16
+[   77.651578][  T514] NetBpfLoad: map /sys/fs/bpf/netd_shared/map_netd_lock_array_test_map id 30
+[   77.657268][  T514] NetBpfLoad: bpf_create_map[lock_hash_test_map] btf:1 -> 17
+[   77.662569][  T514] NetBpfLoad: map /sys/fs/bpf/netd_shared/map_netd_lock_hash_test_map id 31
+[   77.668574][  T514] NetBpfLoad: bpf_create_map[sk_storage] btf:1 -> 18
+[   77.675343][  T514] NetBpfLoad: map /sys/fs/bpf/netd_shared/map_netd_sk_storage id 32
+[   77.681118][  T514] NetBpfLoad: bpf_create_map[iface_index_name_map] btf:1 -> 19
+[   77.686392][  T514] NetBpfLoad: map /sys/fs/bpf/netd_shared/map_netd_iface_index_name_map id 33
+[   77.691501][  T514] NetBpfLoad: bpf_create_map[packet_trace_enabled_map] btf:1 -> 20
+[   77.697373][  T514] NetBpfLoad: map /sys/fs/bpf/netd_shared/map_netd_packet_trace_enabled_map id 34
+[   77.703113][  T514] NetBpfLoad: bpf_create_map[packet_trace_ringbuf] btf:0 -> 21
+[   77.708359][  T514] NetBpfLoad: map /sys/fs/bpf/netd_shared/map_netd_packet_trace_ringbuf id 35
+[   77.713643][  T514] NetBpfLoad: bpf_create_map[data_saver_enabled_map] btf:1 -> 22
+[   77.719031][  T514] NetBpfLoad: map /sys/fs/bpf/netd_shared/map_netd_data_saver_enabled_map id 36
+[   77.724128][  T514] NetBpfLoad: bpf_create_map[local_net_access_map] btf:1 -> 23
+[   77.729551][  T514] NetBpfLoad: map /sys/fs/bpf/netd_shared/map_netd_local_net_access_map id 37
+[   77.735026][  T514] NetBpfLoad: bpf_create_map[local_net_blocked_uid_map] btf:1 -> 24
+[   77.740162][  T514] NetBpfLoad: map /sys/fs/bpf/netd_shared/map_netd_local_net_blocked_uid_map id 38
+[   77.745011][  T514] NetBpfLoad: skipping map l4s_accecn_ce_map which requires bpfloader min ver 0x00e74
+[   77.749863][  T514] NetBpfLoad: skipping map l4s_accecn_byte_map which requires bpfloader min ver 0x00e74
+[   77.754521][  T514] NetBpfLoad: skipping map l4s_accecn_mss_map which requires bpfloader min ver 0x00e74
+[   78.026709][  T514] NetBpfLoad: cs[0].name:cgroupskb_ingress_stats kver in [50a0000,ffffffff) bpfloader ver in [0x00e10,0x10000)
+[   78.161722][  T514] NetBpfLoad: BPF_PROG_LOAD call for /apex/com.android.tethering/etc/bpf/mainline/netd.o (cgroupskb_ingress_stats) returned 'processed 2425 insns (limit 1000000) max_states_per_insn 3 total_states 151 peak_states 151 mark_read 14' fd: 4 (ok)
+[   78.171480][  T514] NetBpfLoad: prog /sys/fs/bpf/netd_shared/prog_netd_cgroupskb_ingress_stats id 14 len jit:4348 xlat:6056
+[   78.177017][  T514] NetBpfLoad: cs[1].name:cgroupskb_ingress_stats kver in [5040000,50a0000) bpfloader ver in [0x00e10,0x10000)
+[   78.181826][  T514] NetBpfLoad: cs[2].name:cgroupskb_ingress_stats kver in [50a0000,ffffffff) bpfloader ver in [0x00d48,0x00e10)
+[   78.186882][  T514] NetBpfLoad: cs[3].name:cgroupskb_ingress_stats kver in [5040000,ffffffff) bpfloader ver in [0x00ce4,0x10000)
+[   78.192282][  T514] NetBpfLoad: New bpf prog load reusing prog /sys/fs/bpf/netd_shared/prog_netd_cgroupskb_ingress_stats, ret: 25 (ok)
+[   78.197374][  T514] NetBpfLoad: prog /sys/fs/bpf/netd_shared/prog_netd_cgroupskb_ingress_stats id 14 len jit:4348 xlat:6056
+[   78.202118][  T514] NetBpfLoad: cs[4].name:cgroupskb_ingress_stats kver in [4130000,5040000) bpfloader ver in [0x00ce4,0x10000)
+[   78.206813][  T514] NetBpfLoad: cs[5].name:cgroupskb_ingress_stats kver in [4090000,4130000) bpfloader ver in [0x00ce4,0x10000)
+[   78.211410][  T514] NetBpfLoad: cs[6].name:cgroupskb_egress_stats kver in [50a0000,ffffffff) bpfloader ver in [0x00e10,0x10000)
+[   78.289927][  T514] NetBpfLoad: BPF_PROG_LOAD call for /apex/com.android.tethering/etc/bpf/mainline/netd.o (cgroupskb_egress_stats) returned 'processed 1509 insns (limit 1000000) max_states_per_insn 2 total_states 95 peak_states 95 mark_read 14' fd: 26 (ok)
+[   78.299456][  T514] NetBpfLoad: prog /sys/fs/bpf/netd_shared/prog_netd_cgroupskb_egress_stats id 15 len jit:3924 xlat:5376
+[   78.304382][  T514] NetBpfLoad: cs[7].name:cgroupskb_egress_stats kver in [5040000,50a0000) bpfloader ver in [0x00e10,0x10000)
+[   78.309381][  T514] NetBpfLoad: cs[8].name:cgroupskb_egress_stats kver in [50a0000,ffffffff) bpfloader ver in [0x00d48,0x00e10)
+[   78.314221][  T514] NetBpfLoad: cs[9].name:cgroupskb_egress_stats kver in [5040000,ffffffff) bpfloader ver in [0x00ce4,0x10000)
+[   78.319202][  T514] NetBpfLoad: New bpf prog load reusing prog /sys/fs/bpf/netd_shared/prog_netd_cgroupskb_egress_stats, ret: 27 (ok)
+[   78.323974][  T514] NetBpfLoad: prog /sys/fs/bpf/netd_shared/prog_netd_cgroupskb_egress_stats id 15 len jit:3924 xlat:5376
+[   78.328850][  T514] NetBpfLoad: cs[10].name:cgroupskb_egress_stats kver in [4130000,5040000) bpfloader ver in [0x00ce4,0x10000)
+[   78.333537][  T514] NetBpfLoad: cs[11].name:cgroupskb_egress_stats kver in [4090000,4130000) bpfloader ver in [0x00ce4,0x10000)
+[   78.338182][  T514] NetBpfLoad: cs[12].name:skfilter_egress_xtbpf kver in [4090000,ffffffff) bpfloader ver in [0x00ce4,0x10000)
+[   78.348869][  T514] NetBpfLoad: BPF_PROG_LOAD call for /apex/com.android.tethering/etc/bpf/mainline/netd.o (skfilter_egress_xtbpf) returned 'processed 84 insns (limit 1000000) max_states_per_insn 0 total_states 7 peak_states 7 mark_read 2' fd: 29 (ok)
+[   78.358319][  T514] NetBpfLoad: prog /sys/fs/bpf/netd_shared/prog_netd_skfilter_egress_xtbpf id 16 len jit:596 xlat:648
+[   78.363275][  T514] NetBpfLoad: cs[13].name:skfilter_ingress_xtbpf kver in [4090000,ffffffff) bpfloader ver in [0x00ce4,0x10000)
+[   78.372901][  T514] NetBpfLoad: BPF_PROG_LOAD call for /apex/com.android.tethering/etc/bpf/mainline/netd.o (skfilter_ingress_xtbpf) returned 'processed 65 insns (limit 1000000) max_states_per_insn 0 total_states 4 peak_states 4 mark_read 2' fd: 30 (ok)
+[   78.382149][  T514] NetBpfLoad: prog /sys/fs/bpf/netd_shared/prog_netd_skfilter_ingress_xtbpf id 17 len jit:444 xlat:496
+[   78.387172][  T514] NetBpfLoad: cs[14].name:schedact_ingress_account kver in [4090000,ffffffff) bpfloader ver in [0x00ce4,0x10000)
+[   78.396427][  T514] NetBpfLoad: BPF_PROG_LOAD call for /apex/com.android.tethering/etc/bpf/mainline/netd.o (schedact_ingress_account) returned 'processed 69 insns (limit 1000000) max_states_per_insn 0 total_states 6 peak_states 6 mark_read 2' fd: 31 (ok)
+[   78.406340][  T514] NetBpfLoad: prog /sys/fs/bpf/netd_shared/prog_netd_schedact_ingress_account id 18 len jit:452 xlat:512
+[   78.411572][  T514] NetBpfLoad: cs[15].name:skfilter_allowlist_xtbpf kver in [4090000,ffffffff) bpfloader ver in [0x00ce4,0x10000)
+[   78.419348][  T514] NetBpfLoad: BPF_PROG_LOAD call for /apex/com.android.tethering/etc/bpf/mainline/netd.o (skfilter_allowlist_xtbpf) returned 'processed 30 insns (limit 1000000) max_states_per_insn 0 total_states 2 peak_states 2 mark_read 2' fd: 32 (ok)
+[   78.429498][  T514] NetBpfLoad: prog /sys/fs/bpf/netd_shared/prog_netd_skfilter_allowlist_xtbpf id 19 len jit:268 xlat:240
+[   78.434990][  T514] NetBpfLoad: cs[16].name:skfilter_denylist_xtbpf kver in [4090000,ffffffff) bpfloader ver in [0x00ce4,0x10000)
+[   78.442178][  T514] NetBpfLoad: BPF_PROG_LOAD call for /apex/com.android.tethering/etc/bpf/mainline/netd.o (skfilter_denylist_xtbpf) returned 'processed 17 insns (limit 1000000) max_states_per_insn 0 total_states 2 peak_states 2 mark_read 2' fd: 33 (ok)
+[   78.453026][  T514] NetBpfLoad: prog /sys/fs/bpf/netd_shared/prog_netd_skfilter_denylist_xtbpf id 20 len jit:196 xlat:144
+[   78.458544][  T514] NetBpfLoad: cs[17].name:cgroupsock_inet_create kver in [50a0000,ffffffff) bpfloader ver in [0x00ce4,0x10000)
+[   78.469444][  T514] NetBpfLoad: BPF_PROG_LOAD call for /apex/com.android.tethering/etc/bpf/mainline/netd.o (cgroupsock_inet_create) returned 'processed 90 insns (limit 1000000) max_states_per_insn 1 total_states 7 peak_states 7 mark_read 2' fd: 34 (ok)
+[   78.480536][  T514] NetBpfLoad: prog /sys/fs/bpf/netd_shared/prog_netd_cgroupsock_inet_create id 21 len jit:548 xlat:624
+[   78.486985][  T514] NetBpfLoad: cs[18].name:cgroupsock_inet_create kver in [40e0000,50a0000) bpfloader ver in [0x00ce4,0x10000)
+[   78.493156][  T514] NetBpfLoad: cs[19].name:cgroupsockrelease_inet_release kver in [50a0000,ffffffff) bpfloader ver in [0x00ce4,0x10000)
+[   78.500971][  T514] NetBpfLoad: BPF_PROG_LOAD call for /apex/com.android.tethering/etc/bpf/mainline/netd.o (cgroupsockrelease_inet_release) returned 'processed 10 insns (limit 1000000) max_states_per_insn 0 total_states 1 peak_states 1 mark_read 0' fd: 35 (ok)
+[   78.512565][  T514] NetBpfLoad: prog /sys/fs/bpf/netd_shared/prog_netd_cgroupsockrelease_inet_release id 22 len jit:156 xlat:80
+[   78.518612][  T514] NetBpfLoad: cs[20].name:bind4_inet4_bind kver in [4130000,ffffffff) bpfloader ver in [0x00ce4,0x10000)
+[   78.528448][  T514] NetBpfLoad: BPF_PROG_LOAD call for /apex/com.android.tethering/etc/bpf/mainline/netd.o (bind4_inet4_bind) returned 'processed 53 insns (limit 1000000) max_states_per_insn 0 total_states 4 peak_states 4 mark_read 1' fd: 36 (ok)
+[   78.539906][  T514] NetBpfLoad: prog /sys/fs/bpf/netd_shared/prog_netd_bind4_inet4_bind id 23 len jit:284 xlat:328
+[   78.545884][  T514] NetBpfLoad: cs[21].name:bind6_inet6_bind kver in [4130000,ffffffff) bpfloader ver in [0x00ce4,0x10000)
+[   78.555360][  T514] NetBpfLoad: BPF_PROG_LOAD call for /apex/com.android.tethering/etc/bpf/mainline/netd.o (bind6_inet6_bind) returned 'processed 53 insns (limit 1000000) max_states_per_insn 0 total_states 4 peak_states 4 mark_read 1' fd: 37 (ok)
+[   78.567210][  T514] NetBpfLoad: prog /sys/fs/bpf/netd_shared/prog_netd_bind6_inet6_bind id 24 len jit:284 xlat:328
+[   78.573509][  T514] NetBpfLoad: cs[22].name:connect4_inet4_connect kver in [4130000,ffffffff) bpfloader ver in [0x00dac,0x10000)
+[   78.581440][  T514] NetBpfLoad: BPF_PROG_LOAD call for /apex/com.android.tethering/etc/bpf/mainline/netd.o (connect4_inet4_connect) returned 'processed 2 insns (limit 1000000) max_states_per_insn 0 total_states 0 peak_states 0 mark_read 0' fd: 38 (ok)
+[   78.593781][  T514] NetBpfLoad: prog /sys/fs/bpf/netd_shared/prog_netd_connect4_inet4_connect id 25 len jit:60 xlat:16
+[   78.599984][  T514] NetBpfLoad: cs[23].name:connect6_inet6_connect kver in [4130000,ffffffff) bpfloader ver in [0x00dac,0x10000)
+[   78.607441][  T514] NetBpfLoad: BPF_PROG_LOAD call for /apex/com.android.tethering/etc/bpf/mainline/netd.o (connect6_inet6_connect) returned 'processed 2 insns (limit 1000000) max_states_per_insn 0 total_states 0 peak_states 0 mark_read 0' fd: 39 (ok)
+[   78.619676][  T514] NetBpfLoad: prog /sys/fs/bpf/netd_shared/prog_netd_connect6_inet6_connect id 26 len jit:60 xlat:16
+[   78.626231][  T514] NetBpfLoad: cs[24].name:recvmsg4_udp4_recvmsg kver in [4130000,ffffffff) bpfloader ver in [0x00dac,0x10000)
+[   78.633952][  T514] NetBpfLoad: BPF_PROG_LOAD call for /apex/com.android.tethering/etc/bpf/mainline/netd.o (recvmsg4_udp4_recvmsg) returned 'processed 2 insns (limit 1000000) max_states_per_insn 0 total_states 0 peak_states 0 mark_read 0' fd: 40 (ok)
+[   78.646620][  T514] NetBpfLoad: prog /sys/fs/bpf/netd_shared/prog_netd_recvmsg4_udp4_recvmsg id 27 len jit:60 xlat:16
+[   78.653304][  T514] NetBpfLoad: cs[25].name:recvmsg6_udp6_recvmsg kver in [4130000,ffffffff) bpfloader ver in [0x00dac,0x10000)
+[   78.661285][  T514] NetBpfLoad: BPF_PROG_LOAD call for /apex/com.android.tethering/etc/bpf/mainline/netd.o (recvmsg6_udp6_recvmsg) returned 'processed 2 insns (limit 1000000) max_states_per_insn 0 total_states 0 peak_states 0 mark_read 0' fd: 41 (ok)
+[   78.674164][  T514] NetBpfLoad: prog /sys/fs/bpf/netd_shared/prog_netd_recvmsg6_udp6_recvmsg id 28 len jit:60 xlat:16
+[   78.682381][  T514] NetBpfLoad: cs[26].name:sendmsg4_udp4_sendmsg kver in [4130000,ffffffff) bpfloader ver in [0x00dac,0x10000)
+[   78.690310][  T514] NetBpfLoad: BPF_PROG_LOAD call for /apex/com.android.tethering/etc/bpf/mainline/netd.o (sendmsg4_udp4_sendmsg) returned 'processed 2 insns (limit 1000000) max_states_per_insn 0 total_states 0 peak_states 0 mark_read 0' fd: 42 (ok)
+[   78.703469][  T514] NetBpfLoad: prog /sys/fs/bpf/netd_shared/prog_netd_sendmsg4_udp4_sendmsg id 29 len jit:60 xlat:16
+[   78.710170][  T514] NetBpfLoad: cs[27].name:sendmsg6_udp6_sendmsg kver in [4130000,ffffffff) bpfloader ver in [0x00dac,0x10000)
+[   78.717950][  T514] NetBpfLoad: BPF_PROG_LOAD call for /apex/com.android.tethering/etc/bpf/mainline/netd.o (sendmsg6_udp6_sendmsg) returned 'processed 2 insns (limit 1000000) max_states_per_insn 0 total_states 0 peak_states 0 mark_read 0' fd: 43 (ok)
+[   78.730729][  T514] NetBpfLoad: prog /sys/fs/bpf/netd_shared/prog_netd_sendmsg6_udp6_sendmsg id 30 len jit:60 xlat:16
+[   78.737348][  T514] NetBpfLoad: cs[28].name:getsockopt_prog kver in [5040000,ffffffff) bpfloader ver in [0x00dac,0x10000)
+[   78.745480][  T514] NetBpfLoad: BPF_PROG_LOAD call for /apex/com.android.tethering/etc/bpf/mainline/netd.o (getsockopt_prog) returned 'processed 4 insns (limit 1000000) max_states_per_insn 0 total_states 0 peak_states 0 mark_read 0' fd: 44 (ok)
+[   78.758453][  T514] NetBpfLoad: prog /sys/fs/bpf/netd_shared/prog_netd_getsockopt_prog id 31 len jit:68 xlat:32
+[   78.765199][  T514] NetBpfLoad: cs[29].name:setsockopt_prog kver in [5040000,ffffffff) bpfloader ver in [0x00dac,0x10000)
+[   78.773151][  T514] NetBpfLoad: BPF_PROG_LOAD call for /apex/com.android.tethering/etc/bpf/mainline/netd.o (setsockopt_prog) returned 'processed 4 insns (limit 1000000) max_states_per_insn 0 total_states 0 peak_states 0 mark_read 0' fd: 45 (ok)
+[   78.785869][  T514] NetBpfLoad: prog /sys/fs/bpf/netd_shared/prog_netd_setsockopt_prog id 32 len jit:68 xlat:32
+[   78.792518][  T514] NetBpfLoad: cs[30].name:sockops_accecn_option kver in [6010000,ffffffff) bpfloader ver in [0x00e74,0x10000)
+[   78.799395][  T514] NetBpfLoad: cs[31].name:schedcls_ingress_accecn_eth kver in [6010000,ffffffff) bpfloader ver in [0x00e74,0x10000)
+[   78.806179][  T514] NetBpfLoad: cs[32].name:schedcls_egress_accecn_eth kver in [6010000,ffffffff) bpfloader ver in [0x00e74,0x10000)
+[   78.812879][  T514] NetBpfLoad: cs[33].name:schedcls_ingress_accecn_rawip kver in [6010000,ffffffff) bpfloader ver in [0x00e74,0x10000)
+[   78.819445][  T514] NetBpfLoad: cs[34].name:schedcls_egress_accecn_rawip kver in [6010000,ffffffff) bpfloader ver in [0x00e74,0x10000)
+[   78.827089][  T514] NetBpfLoad: Loaded object: /apex/com.android.tethering/etc/bpf/mainline/netd.o, libbpf: 0
+[   78.837196][  T514] NetBpfLoad: done, transferring control to uprobestatsbpfload.
+[   79.006020][  T514] UprobeStatsBpfLoad: UprobeStatsBpfLoad loading optional ELF object /apex/com.android.uprobestats/etc/bpf/uprobestats/BitmapAllocation.o with license GPL
+[   79.042275][  T514] UprobeStatsBpfLoad: map /sys/fs/bpf/uprobestats/map_BitmapAllocation_output_buf id 40
+[   79.054485][  T514] UprobeStatsBpfLoad: map /sys/fs/bpf/uprobestats/map_BitmapAllocation_active_bitmaps id 41
+[   79.062314][  T514] UprobeStatsBpfLoad: map /sys/fs/bpf/uprobestats/map_BitmapAllocation_output id 42
+[   79.082708][  T514] UprobeStatsBpfLoad: prog /sys/fs/bpf/uprobestats/prog_BitmapAllocation_uprobe_bitmap_constructor_heap id 33
+[   79.097704][  T514] UprobeStatsBpfLoad: prog /sys/fs/bpf/uprobestats/prog_BitmapAllocation_uprobe_bitmap_creation id 34
+[   79.112877][  T514] UprobeStatsBpfLoad: prog /sys/fs/bpf/uprobestats/prog_BitmapAllocation_uprobe_bitmap_creation_for_snapshot id 35
+[   79.127248][  T514] UprobeStatsBpfLoad: prog /sys/fs/bpf/uprobestats/prog_BitmapAllocation_uprobe_apply_free_function id 36
+[   79.142431][  T514] UprobeStatsBpfLoad: prog /sys/fs/bpf/uprobestats/prog_BitmapAllocation_uprobe_activity_perform_start id 37
+[   79.152821][  T514] UprobeStatsBpfLoad: UprobeStatsBpfLoad loading optional ELF object /apex/com.android.uprobestats/etc/bpf/uprobestats/Binder.o with license GPL
+[   79.173144][  T514] UprobeStatsBpfLoad: map /sys/fs/bpf/uprobestats/map_Binder_interfaces id 43
+[   79.180249][  T514] UprobeStatsBpfLoad: map /sys/fs/bpf/uprobestats/map_Binder_output_buf id 44
+[   79.218164][  T514] UprobeStatsBpfLoad: prog /sys/fs/bpf/uprobestats/prog_Binder_uprobe_exec_transact_internal id 38
+[   79.228369][  T514] UprobeStatsBpfLoad: UprobeStatsBpfLoad loading optional ELF object /apex/com.android.uprobestats/etc/bpf/uprobestats/GenericInstrumentation.o with license GPL
+[   79.256894][  T514] UprobeStatsBpfLoad: map /sys/fs/bpf/uprobestats/map_GenericInstrumentation_call_detail_buf id 45
+[   79.263541][  T514] UprobeStatsBpfLoad: map /sys/fs/bpf/uprobestats/map_GenericInstrumentation_call_timestamp_buf id 46
+[   79.281982][  T514] UprobeStatsBpfLoad: prog /sys/fs/bpf/uprobestats/prog_GenericInstrumentation_uprobe_call_detail id 39
+[   79.294718][  T514] UprobeStatsBpfLoad: prog /sys/fs/bpf/uprobestats/prog_GenericInstrumentation_uprobe_call_timestamp_1 id 40
+[   79.306982][  T514] UprobeStatsBpfLoad: prog /sys/fs/bpf/uprobestats/prog_GenericInstrumentation_uprobe_call_timestamp_2 id 41
+[   79.319600][  T514] UprobeStatsBpfLoad: prog /sys/fs/bpf/uprobestats/prog_GenericInstrumentation_uprobe_call_timestamp_3 id 42
+[   79.332072][  T514] UprobeStatsBpfLoad: prog /sys/fs/bpf/uprobestats/prog_GenericInstrumentation_uprobe_call_timestamp_4 id 43
+[   79.344372][  T514] UprobeStatsBpfLoad: prog /sys/fs/bpf/uprobestats/prog_GenericInstrumentation_uprobe_call_timestamp_5 id 44
+[   79.353396][  T514] UprobeStatsBpfLoad: UprobeStatsBpfLoad loading optional ELF object /apex/com.android.uprobestats/etc/bpf/uprobestats/ProcessManagement.o with license GPL
+[   79.377801][  T514] UprobeStatsBpfLoad: map /sys/fs/bpf/uprobestats/map_ProcessManagement_output_buf id 47
+[   79.384114][  T514] UprobeStatsBpfLoad: map /sys/fs/bpf/uprobestats/map_ProcessManagement_update_device_idle_temp_allowlist_records id 48
+[   79.390874][  T514] UprobeStatsBpfLoad: map /sys/fs/bpf/uprobestats/map_ProcessManagement_process_change_output_buf id 49
+[   79.407171][  T514] UprobeStatsBpfLoad: prog /sys/fs/bpf/uprobestats/prog_ProcessManagement_uprobe_set_uid_temp_allowlist_state id 45
+[   79.422911][  T514] UprobeStatsBpfLoad: prog /sys/fs/bpf/uprobestats/prog_ProcessManagement_uprobe_update_device_idle_temp_allowlist id 46
+[   79.437022][  T514] UprobeStatsBpfLoad: prog /sys/fs/bpf/uprobestats/prog_ProcessManagement_uprobe_set_pid id 47
+[   79.470914][  T514] UprobeStatsBpfLoad: prog /sys/fs/bpf/uprobestats/prog_ProcessManagement_uprobe_make_active id 48
+[   79.486256][  T514] UprobeStatsBpfLoad: prog /sys/fs/bpf/uprobestats/prog_ProcessManagement_uprobe_on_process_active id 49
+[   79.494735][  T514] UprobeStatsBpfLoad: UprobeStatsBpfLoad loading optional ELF object /apex/com.android.uprobestats/etc/bpf/uprobestats/DisruptiveApp.o with license GPL
+[   79.511953][  T514] UprobeStatsBpfLoad: map /sys/fs/bpf/uprobestats/map_DisruptiveApp_BindServiceLocked_output_buf id 50
+[   79.518072][  T514] UprobeStatsBpfLoad: map /sys/fs/bpf/uprobestats/map_DisruptiveApp_ComponentEnabledSetting_output_buf id 51
+[   79.540844][  T514] UprobeStatsBpfLoad: prog /sys/fs/bpf/uprobestats/prog_DisruptiveApp_uprobe_bind_service_locked id 50
+[   79.557520][  T514] UprobeStatsBpfLoad: prog /sys/fs/bpf/uprobestats/prog_DisruptiveApp_uprobe_set_component_enabled_setting id 51
+[   80.034712][  T514] BpfLoader: Platform BpfLoader loading critical for healthd ELF object /vendor/etc/bpf/filterPowerSupplyEvents.o with license Apache 2.0
+[   80.049057][  T514] BpfLoader: No maps section could be found in elf object
+[   81.303538][  T514] NetBpfLoad: success.
+[   81.314892][    T1] init: Service 'bpfloader' (pid 514) exited with status 0 waiting took 8.446000 seconds
+[   81.320188][    T1] init: Sending SIGKILL to service 'bpfloader' (pid 514) process group...
+[   81.327003][    T1] libprocessgroup: Removed cgroup /sys/fs/cgroup/system/uid_0/pid_514
+[   81.338367][    T1] init: processing action (bpf-progs-loaded) from (/system/etc/init/hw/init.rc:1149)
+[   81.347032][    T1] init: starting service 'netd'...
+[   81.354138][    T1] init: Created socket '/dev/socket/dnsproxyd', mode 660, user 0, group 3003
+[   81.360283][    T1] init: Created socket '/dev/socket/mdns', mode 660, user 0, group 1000
+[   81.366896][    T1] init: Created socket '/dev/socket/fwmarkd', mode 660, user 0, group 3003
+[   81.399981][    T1] init: ... started service 'netd' has pid 515
+[   81.406212][    T1] init: Command 'start netd' action=bpf-progs-loaded (/system/etc/init/hw/init.rc:1150) took 61ms and succeeded
+[   81.413214][    T1] init: processing action (zygote-start) from (/system/etc/init/hw/init.rc:1154)
+[   81.419013][    T1] init: start_waiting_for_property("odsign.verification.done", "1"): already set
+[   81.427130][    T1] init: starting service 'statsd'...
+[   81.436160][    T1] init: Created socket '/dev/socket/statsdw', mode 222, user 1066, group 1066
+[   81.487682][    T1] init: ... started service 'statsd' has pid 516
+[   81.498547][    T1] init: Command 'start statsd' action=zygote-start (/system/etc/init/hw/init.rc:1156) took 73ms and succeeded
+[   81.507423][    T1] init: starting service 'zygote'...
+[   81.517086][    T1] init: Created socket '/dev/socket/zygote', mode 660, user 0, group 1000
+[   81.527820][    T1] init: Created socket '/dev/socket/usap_pool_primary', mode 660, user 0, group 1000
+[   81.592100][    T1] init: ... started service 'zygote' has pid 517
+[   81.603085][    T1] init: Command 'start zygote' action=zygote-start (/system/etc/init/hw/init.rc:1157) took 97ms and succeeded
+[   81.614033][    T1] init: Command 'start zygote_secondary' action=zygote-start (/system/etc/init/hw/init.rc:1158) took 0ms and failed: service zygote_secondary not found
+[   81.630465][    T1] init: processing action (firmware_mounts_complete) from (/system/etc/init/hw/init.rc:553)
+[   81.641601][    T1] init: processing action (ro.vendor.graphics.gpu=virtio_gpu && early-boot) from (/vendor/etc/init/hw/init.virtio.rc:50)
+[   81.656252][    T1] init: starting service 'exec 10 (/vendor/bin/virtgpu_detect)'...
+[   81.720379][    T1] init: ... started service 'exec 10 (/vendor/bin/virtgpu_detect)' has pid 518
+[   81.734028][    T1] init: SVC_EXEC service 'exec 10 (/vendor/bin/virtgpu_detect)' pid 518 (uid 1000 gid 1003+0 context u:r:vendor_virtgpu_detect:s0) started; waiting...
+[   81.759526][    T1] init: Command 'exec u:r:vendor_virtgpu_detect:s0 system graphics -- /vendor/bin/virtgpu_detect' action=ro.vendor.graphics.gpu=virtio_gpu && early-boot (/vendor/etc/init/hw/init.virtio.rc:51) took 105ms and succeeded
+[   82.006455][    T1] init: Service 'exec 10 (/vendor/bin/virtgpu_detect)' (pid 518) exited with status 0 waiting took 0.327000 seconds
+[   82.013861][    T1] init: Sending SIGKILL to service 'exec 10 (/vendor/bin/virtgpu_detect)' (pid 518) process group...
+[   82.023302][    T1] libprocessgroup: Removed cgroup /sys/fs/cgroup/system/uid_1000/pid_518
+[   82.032086][    T1] init: processing action (early-boot) from (/vendor/etc/init/hw/init.mainline.rc:9)
+[   82.065001][    T1] init: processing action (early-boot) from (/system/etc/init/installd.rc:7)
+[   82.186671][    T1] init: processing action (early-boot) from (/system/etc/init/kcmdlinectrl.rc:17)
+[   82.199213][    T1] init: starting service 'exec 11 (/system/bin/kcmdlinectrl update-props)'...
+[   82.250023][    T1] init: ... started service 'exec 11 (/system/bin/kcmdlinectrl update-props)' has pid 527
+[   82.263184][    T1] init: Command 'exec_background -- /system/bin/kcmdlinectrl update-props' action=early-boot (/system/etc/init/kcmdlinectrl.rc:18) took 66ms and succeeded
+[   82.285342][    T1] init: processing action (ro.vendor.seriallogging=* && early-boot) from (/vendor/etc/init/init.logcat-to-serial.rc:15)
+[   82.306340][    T1] init: starting service 'seriallogging'...
+[   82.369514][    T1] init: ... started service 'seriallogging' has pid 528
+[   82.381148][    T1] init: Command 'start seriallogging' action=ro.vendor.seriallogging=* && early-boot (/vendor/etc/init/init.logcat-to-serial.rc:18) took 76ms and succeeded
+[   82.400278][    T1] init: processing action (early-boot) from (/vendor/etc/init/setup_sound_card.rc:7)
+[   82.415639][    T1] init: starting service 'vendor.setup_sound_card'...
+[   82.498534][    T1] init: ... started service 'vendor.setup_sound_card' has pid 529
+[   82.511822][    T1] init: Command 'start vendor.setup_sound_card' action=early-boot (/vendor/etc/init/setup_sound_card.rc:8) took 99ms and succeeded
+[   82.541464][    T1] init: processing action (boot) from (/system/etc/init/hw/init.rc:1175)
+[   82.603110][    T1] init: Service 'exec 11 (/system/bin/kcmdlinectrl update-props)' (pid 527) exited with status 0 oneshot service took 0.383000 seconds in background
+[   82.622249][    T1] init: Sending SIGKILL to service 'exec 11 (/system/bin/kcmdlinectrl update-props)' (pid 527) process group...
+[   82.637017][    T1] libprocessgroup: Removed cgroup /sys/fs/cgroup/system/uid_0/pid_527
+[   82.664970][    T1] init: Command 'symlink /sys/fs/f2fs/${dev.mnt.dev.data} /dev/sys/fs/by-name/userdata' action=boot (/system/etc/init/hw/init.rc:1198) took 0ms and failed: property 'dev.mnt.dev.data' doesn't exist while expanding '/sys/fs/f2fs/${dev.mnt.dev.data}'
+[   82.691097][    T1] init: Command 'symlink /sys/class/block/${dev.mnt.dev.data} /dev/sys/block/by-name/userdata' action=boot (/system/etc/init/hw/init.rc:1203) took 0ms and failed: property 'dev.mnt.dev.data' doesn't exist while expanding '/sys/class/block/${dev.mnt.dev.data}'
+[   82.712969][    T1] init: Command 'symlink /sys/class/block/${dev.mnt.rootdisk.data} /dev/sys/block/by-name/rootdisk' action=boot (/system/etc/init/hw/init.rc:1204) took 0ms and failed: property 'dev.mnt.rootdisk.data' doesn't exist while expanding '/sys/class/block/${dev.mnt.rootdisk.data}'
+[   82.780147][  T243] logd: logdr: UID=1036 GID=0 PID=528 b tail=0 logMask=10 pid=0 start=0ns deadline=0ns
+[   82.791850][    T1] init: starting service 'vendor.bluetooth-default'...
+[   82.870687][    T1] init: ... started service 'vendor.bluetooth-default' has pid 535
+[   82.891906][    T1] init: starting service 'vendor.hwcomposer-3.drm_upstream'...
+[   82.967165][    T1] init: ... started service 'vendor.hwcomposer-3.drm_upstream' has pid 537
+[   82.991427][  T235] servicemanager: getDeviceHalManifest: Reloading VINTF information.
+[   83.005991][    T1] init: starting service 'vendor.audio-hal-aidl'...
+[   83.020017][  T235] servicemanager: getDeviceHalManifest: Reading VINTF information.
+[   83.044361][  T235] servicemanager: Loaded APEX Infos from /apex/apex-info-list.xml
+[   83.094954][    T1] init: ... started service 'vendor.audio-hal-aidl' has pid 545
+[   83.115987][    T1] init: starting service 'vendor.audio-effect-hal-aidl'...
+[   83.165591][  T235] servicemanager: Loaded APEX Infos from /apex/apex-info-list.xml
+[   83.175091][    T1] init: ... started service 'vendor.audio-effect-hal-aidl' has pid 546
+[   83.190789][  T235] servicemanager: getDeviceHalManifest: Successfully processed VINTF information
+[   83.194978][    T1] init: starting service 'vendor.cas-default'...
+[   83.211101][  T235] servicemanager: getFrameworkHalManifest: Reloading VINTF information.
+[   83.233573][  T235] servicemanager: getFrameworkHalManifest: Reading VINTF information.
+[   83.277807][  T235] servicemanager: Loaded APEX Infos from /apex/apex-info-list.xml
+[   83.312157][    T1] init: ... started service 'vendor.cas-default' has pid 547
+[   83.314086][  T235] servicemanager: getFrameworkHalManifest: Successfully processed VINTF information
+[   83.341308][  T235] servicemanager: Caller(pid=515,uid=0,sid=u:r:netd:s0) Found android.system.net.netd.INetd/default in framework VINTF manifest.
+[   83.354168][    T1] init: starting service 'vendor.drm-clearkey-service'...
+[   83.451549][    T1] init: ... started service 'vendor.drm-clearkey-service' has pid 548
+[   83.480188][    T1] init: starting service 'vendor.memtrack-default'...
+[   83.494933][  T235] servicemanager: Caller(pid=535,uid=1002,sid=u:r:hal_bluetooth_default:s0) Found android.hardware.bluetooth.IBluetoothHci/default in device VINTF manifest.
+[   83.570416][    T1] init: ... started service 'vendor.memtrack-default' has pid 549
+[   83.603187][    T1] init: starting service 'vendor.power-default'...
+[   83.733749][    T1] init: ... started service 'vendor.power-default' has pid 550
+[   83.746246][  T235] servicemanager: Caller(pid=547,uid=1013,sid=u:r:hal_cas_default:s0) Found android.hardware.cas.IMediaCasService/default in device VINTF manifest.
+[   83.777146][    T1] init: starting service 'vendor.power.stats-default'...
+[   83.857645][    T1] init: ... started service 'vendor.power.stats-default' has pid 553
+[   83.895944][    T1] init: starting service 'vendor.sensors-default'...
+[   83.969789][  T235] servicemanager: Caller(pid=537,uid=1000,sid=u:r:hal_graphics_composer_default:s0) Found android.hardware.graphics.composer3.IComposer/default in device VINTF manifest.
+[   84.024515][    T1] init: ... started service 'vendor.sensors-default' has pid 554
+[   84.048392][    T1] init: starting service 'vendor.health-cuttlefish'...
+[   84.109674][  T235] servicemanager: Caller(pid=549,uid=9999,sid=u:r:hal_memtrack_default:s0) Found android.hardware.memtrack.IMemtrack/default in device VINTF manifest.
+[   84.199053][    T1] init: ... started service 'vendor.health-cuttlefish' has pid 555
+[   84.225718][    T1] init: Command 'class_start hal' action=boot (/system/etc/init/hw/init.rc:1284) took 1435ms and succeeded
+[   84.258012][    T1] init: Service 'vendor.setup_sound_card' (pid 529) exited with status 1 oneshot service took 1.815000 seconds in background
+[   84.281333][    T1] init: Sending SIGKILL to service 'vendor.setup_sound_card' (pid 529) process group...
+[   84.304309][    T1] libprocessgroup: Removed cgroup /sys/fs/cgroup/system/uid_1041/pid_529
+[   84.337146][    T1] init: service 'ueventd' requested start, but it is already running (flags: 2084, pid: 105, started 79854ms ago)
+[   84.352173][    T1] init: service 'console' requested start, but it is already running (flags: 2196, pid: 236, started 75608ms ago)
+[   84.369407][    T1] init: service 'apexd' requested start, but it is already running (flags: 134, pid: 318, started 66384ms ago)
+[   84.388211][    T1] init: starting service 'audioserver'...
+[   84.464432][    T1] init: ... started service 'audioserver' has pid 556
+[   84.487297][    T1] init: starting service 'credstore'...
+[   84.579932][  T235] servicemanager: Caller(pid=548,uid=1013,sid=u:r:hal_drm_clearkey_aidl:s0) Found android.hardware.drm.IDrmFactory/clearkey in device VINTF manifest.
+[   84.707057][  T235] servicemanager: Caller(pid=553,uid=1000,sid=u:r:hal_power_stats_default:s0) Found android.hardware.power.stats.IPowerStats/default in device VINTF manifest.
+[   84.719233][    T1] init: ... started service 'credstore' has pid 557
+[   84.778136][    T1] init: starting service 'gpu'...
+[   84.826986][  T235] servicemanager: Caller(pid=550,uid=9999,sid=u:r:hal_power_default:s0) Found android.hardware.power.IPower/default in device VINTF manifest.
+[   84.914801][  T235] servicemanager: Caller(pid=554,uid=1000,sid=u:r:hal_sensors_default:s0) Found android.hardware.sensors.ISensors/default in device VINTF manifest.
+[   84.938666][    T1] init: ... started service 'gpu' has pid 567
+[   84.952048][    T1] init: service 'lmkd' requested start, but it is already running (flags: 36, pid: 234, started 76432ms ago)
+[   84.967024][    T1] init: starting service 'misctrl'...
+[   84.982021][  T555] healthd: No battery devices found
+[   85.030161][    T1] init: ... started service 'misctrl' has pid 568
+[   85.043604][    T1] init: service 'servicemanager' requested start, but it is already running (flags: 2084, pid: 235, started 76453ms ago)
+[   85.058964][    T1] init: starting service 'surfaceflinger'...
+[   85.077781][  T235] servicemanager: Caller(pid=555,uid=1000,sid=u:r:hal_health_default:s0) Found android.hardware.health.IHealth/default in device VINTF manifest.
+[   85.127779][    T1] init: ... started service 'surfaceflinger' has pid 569
+[   85.136381][  T555] HealthLoop: Successfully attached the BPF filter to the uevent socket
+[   85.141440][    T1] init: service 'vold' requested start, but it is already running (flags: 2052, pid: 248, started 75519ms ago)
+[   85.165935][    T1] init: Command 'class_start core' action=boot (/system/etc/init/hw/init.rc:1286) took 829ms and succeeded
+[   85.181860][    T1] init: processing action (persist.sys.usb.config=* && boot) from (/system/etc/init/hw/init.usb.rc:109)
+[   85.190022][  T555] healthd: battery none chg=
+[   85.199789][    T1] init: processing action (boot) from (/system/etc/init/dumpstate.rc:1)
+[   85.217356][    T1] init: processing action (boot) from (/system/etc/init/gsid.rc:25)
+[   85.230900][    T1] init: starting service 'exec 12 (/system/bin/gsid run-startup-tasks)'...
+[   85.291804][    T1] init: ... started service 'exec 12 (/system/bin/gsid run-startup-tasks)' has pid 570
+[   85.317845][    T1] init: Command 'exec_background - root root -- /system/bin/gsid run-startup-tasks' action=boot (/system/etc/init/gsid.rc:26) took 89ms and succeeded
+[   85.366583][    T1] init: processing action (enable_property_trigger) from (<Builtin Action>:0)
+[   85.391541][    T1] init: processing action (bootreceiver.enable=1 && ro.product.cpu.abilist64=*) from (/system/etc/init/hw/init.rc:697)
+[   85.489551][    T1] init: Command 'mkdir /sys/kernel/tracing/instances/bootreceiver 0700 system system' action=bootreceiver.enable=1 && ro.product.cpu.abilist64=* (/system/etc/init/hw/init.rc:701) took 72ms and succeeded
+[   85.606075][  T246] type=1400 audit(85.532:12): avc:  denied  { write } for  comm="init" name="error_report_end" dev="tracefs" ino=7565 scontext=u:r:init:s0 tcontext=u:object_r:debugfs_bootreceiver_tracing:s0 tclass=dir permissive=1
+[   85.641832][  T246] type=1400 audit(85.532:13): avc:  denied  { add_name } for  comm="init" name="enable" scontext=u:r:init:s0 tcontext=u:object_r:debugfs_bootreceiver_tracing:s0 tclass=dir permissive=1
+[   85.646101][    T1] init: processing action (vold.checkpoint_committed=1) from (/system/etc/init/hw/init.rc:1124)
+[   85.677996][    T1] init: Service 'misctrl' (pid 568) exited with status 1 oneshot service took 0.691000 seconds in background
+[   85.697293][    T1] init: Sending SIGKILL to service 'misctrl' (pid 568) process group...
+[   85.711251][    T1] libprocessgroup: Removed cgroup /sys/fs/cgroup/system/uid_0/pid_568
+[   85.741666][    T1] init: processing action (net.tcp_def_init_rwnd=*) from (/system/etc/init/hw/init.rc:1316)
+[   85.763902][    T1] init: processing action (ro.debuggable=1) from (/system/etc/init/hw/init.rc:1356)
+[   85.793070][    T1] init: processing action (sys.usb.config=adb && sys.usb.configfs=0) from (/system/etc/init/hw/init.usb.rc:41)
+[   85.825684][    T1] init: starting service 'adbd'...
+[   85.847918][    T1] init: Created socket '/dev/socket/adbd', mode 660, user 1000, group 1000
+[   85.941391][    T1] init: ... started service 'adbd' has pid 576
+[   85.973264][    T1] init: Command 'start adbd' action=sys.usb.config=adb && sys.usb.configfs=0 (/system/etc/init/hw/init.usb.rc:47) took 155ms and succeeded
+[   85.994060][    T1] init: Service 'exec 12 (/system/bin/gsid run-startup-tasks)' (pid 570) exited with status 0 oneshot service took 0.740000 seconds in background
+[   86.021827][    T1] init: Sending SIGKILL to service 'exec 12 (/system/bin/gsid run-startup-tasks)' (pid 570) process group...
+[   86.040002][    T1] libprocessgroup: Removed cgroup /sys/fs/cgroup/system/uid_0/pid_570
+[   86.060765][    T1] init: processing action (ro.vendor.graphics=swiftshader) from (/vendor/etc/init/hw/init.virt.rc:42)
+[   86.103000][  T246] type=1107 audit(86.032:14): uid=0 auid=4294967295 ses=4294967295 subj=u:r:init:s0 msg='avc:  denied  { set } for property=ro.surface_flinger.native_window_buffers_format pid=104 uid=0 gid=0 scontext=u:r:vendor_init:s0 tcontext=u:object_r:default_prop:s0 tclass=property_service permissive=1'
+[   86.136517][    T1] init: processing action (apexd.status=ready && ro.product.cpu.abilist64=*) from (/system/etc/init/hw/init.boringssl.zygote64.rc:3)
+[   86.152493][    T1] init: starting service 'boringssl_self_test_apex64'...
+[   86.214830][    T1] init: ... started service 'boringssl_self_test_apex64' has pid 578
+[   86.226808][    T1] init: SVC_EXEC service 'boringssl_self_test_apex64' pid 578 (uid 9999 gid 0+0 context default) started; waiting...
+[   86.239885][    T1] init: Command 'exec_start boringssl_self_test_apex64' action=apexd.status=ready && ro.product.cpu.abilist64=* (/system/etc/init/hw/init.boringssl.zygote64.rc:4) took 90ms and succeeded
+[   86.546792][  T235] servicemanager: Caller(pid=545,uid=1041,sid=u:r:hal_audio_default:s0) Found android.hardware.audio.core.IConfig/default in device VINTF manifest.
+[   86.579132][  T235] servicemanager: Caller(pid=545,uid=1041,sid=u:r:hal_audio_default:s0) Found android.hardware.audio.core.IModule/default in device VINTF manifest.
+[   86.611391][  T235] servicemanager: Caller(pid=545,uid=1041,sid=u:r:hal_audio_default:s0) Found android.hardware.audio.core.IModule/r_submix in device VINTF manifest.
+[   86.650544][  T246] type=1400 audit(86.576:15): avc:  denied  { dyntransition } for  comm="adbd" scontext=u:r:adbd:s0 tcontext=u:r:su:s0 tclass=process permissive=1
+[   86.667765][  T235] servicemanager: Caller(pid=546,uid=1041,sid=u:r:hal_audio_default:s0) Found android.hardware.audio.effect.IFactory/default in device VINTF manifest.
+[   86.688998][  T246] type=1400 audit(86.604:16): avc:  denied  { open } for  comm="adbd" path="/dev/__properties__/u:object_r:test_harness_prop:s0" dev="tmpfs" ino=360 scontext=u:r:su:s0 tcontext=u:object_r:test_harness_prop:s0 tclass=file permissive=1
+[   86.727516][  T246] logd: HexToBytes: Invalid size: 53
+[   86.749878][  T246] type=1400 audit(86.604:17): avc:  denied  { getattr } for  comm="adbd" path="/dev/__properties__/u:object_r:test_harness_prop:s0" dev="tmpfs" ino=360 scontext=u:r:su:s0 tcontext=u:object_r:test_harness_prop:s0 tclass=file permissive=1
+[   86.757150][  T235] servicemanager: Caller(pid=545,uid=1041,sid=u:r:hal_audio_default:s0) Found android.hardware.bluetooth.audio.IBluetoothAudioProviderFactory/default in device VINTF manifest.
+[   86.777731][    T1] init: Service 'boringssl_self_test_apex64' (pid 578) exited with status 0 waiting took 0.599000 seconds
+[   86.777941][    T1] init: Sending SIGKILL to service 'boringssl_self_test_apex64' (pid 578) process group...
+[   86.789282][    T1] libprocessgroup: Removed cgroup /sys/fs/cgroup/system/uid_9999/pid_578
+[   86.789469][  T246] logd: HexToBytes: Invalid size: 53
+[   86.790004][  T246] type=1400 audit(86.604:18): avc:  denied  { map } for  comm="adbd" path="/dev/__properties__/u:object_r:test_harness_prop:s0" dev="tmpfs" ino=360 scontext=u:r:su:s0 tcontext=u:object_r:test_harness_prop:s0 tclass=file permissive=1
+[   86.790192][  T246] logd: HexToBytes: Invalid size: 53
+[   86.790391][  T246] type=1400 audit(86.628:19): avc:  denied  { getattr } for  comm="adbd" path="/dev/socket/adbd" scontext=u:r:su:s0 tcontext=u:r:adbd:s0 tclass=unix_stream_socket permissive=1
+[   86.790831][  T246] logd: HexToBytes: Invalid characters: ", /
+[   86.791053][  T246] type=1400 audit(86.628:20): avc:  denied  { listen } for  comm="adbd" path="/dev/socket/adbd" scontext=u:r:su:s0 tcontext=u:r:adbd:s0 tclass=unix_stream_socket permissive=1
+[   86.791236][  T246] logd: HexToBytes: Invalid characters: ", /
+[   86.791432][  T246] type=1400 audit(86.636:21): avc:  denied  { open } for  comm="adbd" path="/dev/__properties__/u:object_r:system_prop:s0" dev="tmpfs" ino=352 scontext=u:r:su:s0 tcontext=u:object_r:system_prop:s0 tclass=file permissive=1
+[   86.791602][  T246] logd: HexToBytes: Invalid size: 47
+[   86.791804][  T246] type=1400 audit(86.636:22): avc:  denied  { getattr } for  comm="adbd" path="/dev/__properties__/u:object_r:system_prop:s0" dev="tmpfs" ino=352 scontext=u:r:su:s0 tcontext=u:object_r:system_prop:s0 tclass=file permissive=1
+[   86.791971][  T246] logd: HexToBytes: Invalid size: 47
+[   86.792160][  T246] type=1400 audit(86.636:23): avc:  denied  { map } for  comm="adbd" path="/dev/__properties__/u:object_r:system_prop:s0" dev="tmpfs" ino=352 scontext=u:r:su:s0 tcontext=u:object_r:system_prop:s0 tclass=file permissive=1
+[   86.792337][  T246] logd: HexToBytes: Invalid size: 47
+[   86.792584][  T246] type=1400 audit(86.636:24): avc:  denied  { open } for  comm="adbd" path="/dev/__properties__/u:object_r:adbd_config_prop:s0" dev="tmpfs" ino=55 scontext=u:r:su:s0 tcontext=u:object_r:adbd_config_prop:s0 tclass=file permissive=1
+[   86.792800][  T246] logd: HexToBytes: Invalid characters: ", /
+[   86.792996][  T246] type=1400 audit(86.636:25): avc:  denied  { getattr } for  comm="adbd" path="/dev/__properties__/u:object_r:adbd_config_prop:s0" dev="tmpfs" ino=55 scontext=u:r:su:s0 tcontext=u:object_r:adbd_config_prop:s0 tclass=file permissive=1
+[   86.793160][  T246] logd: HexToBytes: Invalid characters: ", /
+[   86.793337][  T246] type=1400 audit(86.636:26): avc:  denied  { map } for  comm="adbd" path="/dev/__properties__/u:object_r:adbd_config_prop:s0" dev="tmpfs" ino=55 scontext=u:r:su:s0 tcontext=u:object_r:adbd_config_prop:s0 tclass=file permissive=1
+[   86.793500][  T246] logd: HexToBytes: Invalid characters: ", /
+[   86.793716][  T246] type=1400 audit(86.636:27): avc:  denied  { open } for  comm="adbd" path="/dev/__properties__/u:object_r:system_adbd_prop:s0" dev="tmpfs" ino=347 scontext=u:r:su:s0 tcontext=u:object_r:system_adbd_prop:s0 tclass=file permissive=1
+[   86.794064][  T246] logd: HexToBytes: Invalid characters: ", /
+[   86.794275][  T246] type=1400 audit(86.636:28): avc:  denied  { getattr } for  comm="adbd" path="/dev/__properties__/u:object_r:system_adbd_prop:s0" dev="tmpfs" ino=347 scontext=u:r:su:s0 tcontext=u:object_r:system_adbd_prop:s0 tclass=file permissive=1
+[   86.794458][  T246] logd: HexToBytes: Invalid characters: ", /
+[   86.794667][  T246] type=1400 audit(86.636:29): avc:  denied  { map } for  comm="adbd" path="/dev/__properties__/u:object_r:system_adbd_prop:s0" dev="tmpfs" ino=347 scontext=u:r:su:s0 tcontext=u:object_r:system_adbd_prop:s0 tclass=file permissive=1
+[   86.794837][  T246] logd: HexToBytes: Invalid characters: ", /
+[   86.795023][  T246] type=1400 audit(86.644:30): avc:  denied  { open } for  comm="adbd" path="/dev/__properties__/u:object_r:adbd_prop:s0" dev="tmpfs" ino=56 scontext=u:r:su:s0 tcontext=u:object_r:adbd_prop:s0 tclass=file permissive=1
+[   86.795205][  T246] logd: HexToBytes: Invalid size: 45
+[   86.795391][  T246] type=1400 audit(86.644:31): avc:  denied  { getattr } for  comm="adbd" path="/dev/__properties__/u:object_r:adbd_prop:s0" dev="tmpfs" ino=56 scontext=u:r:su:s0 tcontext=u:object_r:adbd_prop:s0 tclass=file permissive=1
+[   86.795559][  T246] logd: HexToBytes: Invalid size: 45
+[   86.795763][  T246] type=1400 audit(86.644:32): avc:  denied  { map } for  comm="adbd" path="/dev/__properties__/u:object_r:adbd_prop:s0" dev="tmpfs" ino=56 scontext=u:r:su:s0 tcontext=u:object_r:adbd_prop:s0 tclass=file permissive=1
+[   86.795940][  T246] logd: HexToBytes: Invalid size: 45
+[   86.796120][  T246] type=1400 audit(86.644:33): avc:  denied  { open } for  comm="adbd" path="/dev/__properties__/u:object_r:serialno_prop:s0" dev="tmpfs" ino=327 scontext=u:r:su:s0 tcontext=u:object_r:serialno_prop:s0 tclass=file permissive=1
+[   86.796290][  T246] logd: HexToBytes: Invalid size: 49
+[   86.796481][  T246] type=1400 audit(86.644:34): avc:  denied  { getattr } for  comm="adbd" path="/dev/__properties__/u:object_r:serialno_prop:s0" dev="tmpfs" ino=327 scontext=u:r:su:s0 tcontext=u:object_r:serialno_prop:s0 tclass=file permissive=1
+[   86.796646][  T246] logd: HexToBytes: Invalid size: 49
+[   86.796849][  T246] type=1400 audit(86.644:35): avc:  denied  { map } for  comm="adbd" path="/dev/__properties__/u:object_r:serialno_prop:s0" dev="tmpfs" ino=327 scontext=u:r:su:s0 tcontext=u:object_r:serialno_prop:s0 tclass=file permissive=1
+[   86.797020][  T246] logd: HexToBytes: Invalid size: 49
+[   86.797197][  T246] type=1400 audit(86.648:36): avc:  denied  { create } for  comm="server_socket" scontext=u:r:su:s0 tcontext=u:r:su:s0 tclass=vsock_socket permissive=1
+[   86.797450][  T246] type=1400 audit(86.648:37): avc:  denied  { create } for  comm="server_socket" scontext=u:r:su:s0 tcontext=u:r:su:s0 tclass=tcp_socket permissive=1
+[   86.797937][  T246] type=1400 audit(86.648:38): avc:  denied  { bind } for  comm="server_socket" scontext=u:r:su:s0 tcontext=u:r:su:s0 tclass=vsock_socket permissive=1
+[   86.798222][  T246] type=1400 audit(86.652:39): avc:  denied  { setopt } for  comm="server_socket" scontext=u:r:su:s0 tcontext=u:r:su:s0 tclass=tcp_socket permissive=1
+[   86.798473][  T246] type=1400 audit(86.652:40): avc:  denied  { write } for  comm="adbd" name="property_service" dev="tmpfs" ino=445 scontext=u:r:su:s0 tcontext=u:object_r:property_socket:s0 tclass=sock_file permissive=1
+[   86.798740][  T246] type=1400 audit(86.656:41): avc:  denied  { bind } for  comm="server_socket" scontext=u:r:su:s0 tcontext=u:r:su:s0 tclass=tcp_socket permissive=1
+[   86.799021][  T246] type=1400 audit(86.656:42): avc:  denied  { name_bind } for  comm="server_socket" src=5555 scontext=u:r:su:s0 tcontext=u:object_r:port:s0 tclass=tcp_socket permissive=1
+[   86.799270][  T246] type=1400 audit(86.656:43): avc:  denied  { node_bind } for  comm="server_socket" src=5555 scontext=u:r:su:s0 tcontext=u:object_r:node:s0 tclass=tcp_socket permissive=1
+[   86.799508][  T246] type=1400 audit(86.660:44): avc:  denied  { listen } for  comm="server_socket" scontext=u:r:su:s0 tcontext=u:r:su:s0 tclass=vsock_socket permissive=1
+[   86.799765][  T246] type=1400 audit(86.660:45): avc:  denied  { accept } for  comm="server_socket" scontext=u:r:su:s0 tcontext=u:r:su:s0 tclass=vsock_socket permissive=1
+[   86.800017][  T246] type=1400 audit(86.660:46): avc:  denied  { listen } for  comm="server_socket" lport=5555 scontext=u:r:su:s0 tcontext=u:r:su:s0 tclass=tcp_socket permissive=1
+[   86.800260][  T246] type=1400 audit(86.664:47): avc:  denied  { accept } for  comm="server_socket" lport=5555 scontext=u:r:su:s0 tcontext=u:r:su:s0 tclass=tcp_socket permissive=1
+[   86.800505][  T246] type=1400 audit(86.668:48): avc:  denied  { connectto } for  comm="adbd" path="/dev/socket/property_service" scontext=u:r:su:s0 tcontext=u:r:init:s0 tclass=unix_stream_socket permissive=1
+[   86.800690][  T246] logd: HexToBytes: Invalid characters: ", /
+[   86.800996][  T246] type=1107 audit(86.672:49): uid=0 auid=4294967295 ses=4294967295 subj=u:r:init:s0 msg='avc:  denied  { set } for property=persist.adb.wifi.guid pid=576 uid=0 gid=0 scontext=u:r:su:s0 tcontext=u:object_r:adbd_prop:s0 tclass=property_service permissive=1'
+[   86.825506][  T235] servicemanager: Caller(pid=545,uid=1041,sid=u:r:hal_audio_default:s0) Found android.hardware.audio.core.IModule/bluetooth in device VINTF manifest.
+[   86.845859][    T1] init: starting service 'mdnsd'...
+[   86.871454][  T246] type=1400 audit(86.756:50): avc:  denied  { open } for  comm="adbd" path="/dev/__properties__/u:object_r:init_service_status_private_prop:s0" dev="tmpfs" ino=232 scontext=u:r:su:s0 tcontext=u:object_r:init_service_status_private_prop:s0 tclass=file permissive=1
+[   86.882387][    T1] init: Created socket '/dev/socket/mdnsd', mode 660, user 1020, group 3003
+[   86.906253][  T246] logd: HexToBytes: Invalid characters: ", /
+[   87.651486][  T246] type=1400 audit(86.756:51): avc:  denied  { getattr } for  comm="adbd" path="/dev/__properties__/u:object_r:init_service_status_private_prop:s0" dev="tmpfs" ino=232 scontext=u:r:su:s0 tcontext=u:object_r:init_service_status_private_prop:s0 tclass=file permissive=1
+[   87.669197][    T1] init: ... started service 'mdnsd' has pid 586
+[   87.689440][  T246] logd: HexToBytes: Invalid characters: ", /
+[   87.703904][    T1] init: Control message: Processed ctl.start for 'mdnsd' from pid: 576 (/apex/com.android.adbd/bin/adbd --root_seclabel=u:r:su:s0 --tim_seclabel=u:r:adbd_tradeinmode:s0)
+[   87.713242][  T246] type=1400 audit(86.756:52): avc:  denied  { map } for  comm="adbd" path="/dev/__properties__/u:object_r:init_service_status_private_prop:s0" dev="tmpfs" ino=232 scontext=u:r:su:s0 tcontext=u:object_r:init_service_status_private_prop:s0 tclass=file permissive=1
+[   87.743288][    T1] init: processing action (security.perf_harden=1 && sys.init.perf_lsm_hooks=) from (/system/etc/init/init-perfetto.rc:13)
+[   87.764776][  T246] logd: HexToBytes: Invalid characters: ", /
+[   87.798118][    T1] init: processing action (security.perf_harden=1) from (/system/etc/init/init-perfetto.rc:23)
+[   87.811926][  T246] type=1400 audit(87.720:53): avc:  denied  { write } for  comm="adbd" name="mdnsd" dev="tmpfs" ino=951 scontext=u:r:su:s0 tcontext=u:object_r:mdnsd_socket:s0 tclass=sock_file permissive=1
+[   87.864517][    T1] init: processing action (init.svc.audioserver=running) from (/system/etc/init/audioserver.rc:43)
+[   87.881803][    T1] init: Command 'start vendor.audio-hal' action=init.svc.audioserver=running (/system/etc/init/audioserver.rc:44) took 0ms and failed: service vendor.audio-hal not found
+[   87.910792][    T1] init: service 'vendor.audio-hal-aidl' requested start, but it is already running (flags: 4, pid: 545, started 4871ms ago)
+[   87.926240][    T1] init: service 'vendor.audio-effect-hal-aidl' requested start, but it is already running (flags: 4, pid: 546, started 4787ms ago)
+[   87.941708][    T1] init: Command 'start vendor.audio-hal-4-0-msd' action=init.svc.audioserver=running (/system/etc/init/audioserver.rc:47) took 0ms and failed: service vendor.audio-hal-4-0-msd not found
+[   87.971987][    T1] init: Command 'start audio_proxy_service' action=init.svc.audioserver=running (/system/etc/init/audioserver.rc:48) took 0ms and failed: service audio_proxy_service not found
+[   88.001129][    T1] init: processing action (ro.persistent_properties.ready=true) from (/system/etc/init/bootstat.rc:57)
+[   88.018987][    T1] init: processing action (ro.persistent_properties.ready=true) from (/system/etc/init/bootstat.rc:61)
+[   88.044213][    T1] init: starting service 'exec 13 (/system/bin/bootstat --set_system_boot_reason)'...
+[   88.088559][  T235] servicemanager: Caller(pid=556,uid=1041,sid=u:r:audioserver:s0) Found android.hardware.audio.core.IModule/default in device VINTF manifest.
+[   88.124999][  T235] servicemanager: Caller(pid=556,uid=1041,sid=u:r:audioserver:s0) Found android.hardware.audio.effect.IFactory/default in device VINTF manifest.
+[   88.158319][    T1] init: ... started service 'exec 13 (/system/bin/bootstat --set_system_boot_reason)' has pid 595
+[   88.174487][    T1] init: Command 'exec_background - system log -- /system/bin/bootstat --set_system_boot_reason' action=ro.persistent_properties.ready=true (/system/etc/init/bootstat.rc:64) took 132ms and succeeded
+[   88.206143][    T1] init: processing action (bootreceiver.enable=1 && ro.product.cpu.abilist64=*) from (/system/etc/init/dmesgd.rc:7)
+[   88.227031][    T1] init: Command 'rm /data/misc/dmesgd/sent_reports.txt' action=bootreceiver.enable=1 && ro.product.cpu.abilist64=* (/system/etc/init/dmesgd.rc:9) took 0ms and failed: unlink() failed: No such file or directory
+[   88.255520][    T1] init: processing action (drm.service.enabled=true) from (/system/etc/init/drmserver.rc:8)
+[   88.285202][    T1] init: starting service 'drm'...
+[   88.400359][    T1] init: ... started service 'drm' has pid 596
+[   88.433708][    T1] init: Command 'start drm' action=drm.service.enabled=true (/system/etc/init/drmserver.rc:9) took 150ms and succeeded
+[   88.470756][    T1] init: processing action (persist.heapprofd.enable= && traced.lazy.heapprofd=) from (/system/etc/init/heapprofd.rc:49)
+[   88.490543][  T235] servicemanager: Caller(pid=556,uid=1041,sid=u:r:audioserver:s0) Found android.hardware.audio.effect.IFactory/default in device VINTF manifest.
+[   88.530754][    T1] init: processing action (security.perf_harden=1 && sys.init.perf_lsm_hooks=) from (/system/etc/init/init-perfetto.rc:13)
+[   88.558598][  T235] servicemanager: Caller(pid=556,uid=1041,sid=u:r:audioserver:s0) Found android.hardware.audio.core.IModule/default in device VINTF manifest.
+[   88.572318][    T1] init: processing action (security.perf_harden=1) from (/system/etc/init/init-perfetto.rc:23)
+[   88.618324][    T1] init: processing action (kcmdline.binder=*) from (/system/etc/init/kcmdlinectrl.rc:20)
+[   88.639799][    T1] init: start_waiting_for_property("kcmdline.loaded", "1"): already set
+[   88.659490][    T1] init: starting service 'exec 14 (/system/bin/kcmdlinectrl store binder c)'...
+[   88.739423][    T1] init: ... started service 'exec 14 (/system/bin/kcmdlinectrl store binder c)' has pid 597
+[   88.758690][    T1] init: SVC_EXEC service 'exec 14 (/system/bin/kcmdlinectrl store binder c)' pid 597 (uid 0 gid 0+0 context default) started; waiting...
+[   88.773971][    T1] init: Command 'exec -- /system/bin/kcmdlinectrl store binder ${kcmdline.binder:-c}' action=kcmdline.binder=* (/system/etc/init/kcmdlinectrl.rc:22) took 115ms and succeeded
+[   88.797523][  T246] type=1400 audit(88.724:54): avc:  denied  { connectto } for  comm="adbd" path="/dev/socket/mdnsd" scontext=u:r:su:s0 tcontext=u:r:mdnsd:s0 tclass=unix_stream_socket permissive=1
+[   88.815169][    T1] init: Service 'exec 13 (/system/bin/bootstat --set_system_boot_reason)' (pid 595) exited with status 0 oneshot service took 0.712000 seconds in background
+[   88.859982][    T1] init: Sending SIGKILL to service 'exec 13 (/system/bin/bootstat --set_system_boot_reason)' (pid 595) process group...
+[   88.874635][    T1] libprocessgroup: Removed cgroup /sys/fs/cgroup/system/uid_1000/pid_595
+[   88.893687][  T246] logd: HexToBytes: Invalid size: 19
+[   89.060221][  T235] servicemanager: Caller(pid=569,uid=1000,sid=u:r:surfaceflinger:s0) Found android.hardware.graphics.allocator.IAllocator/default in device VINTF manifest.
+[   89.092112][  T235] servicemanager: Caller(pid=569,uid=1000,sid=u:r:surfaceflinger:s0) Since 'android.hardware.graphics.allocator.IAllocator/default' could not be found trying to start it as a lazy AIDL service. (if it's not configured to be a lazy service, it may be stuck starting or still starting).
+[   89.105250][    T1] init: Service 'exec 14 (/system/bin/kcmdlinectrl store binder c)' (pid 597) exited with status 0 waiting took 0.415000 seconds
+[   89.118034][    T1] init: Sending SIGKILL to service 'exec 14 (/system/bin/kcmdlinectrl store binder c)' (pid 597) process group...
+[   89.135219][    T1] libprocessgroup: Removed cgroup /sys/fs/cgroup/system/uid_0/pid_597
+[   89.149983][    T1] init: Control message: Could not find 'aidl/android.hardware.graphics.allocator.IAllocator/default' for ctl.interface_start from pid: 235 (/system/bin/servicemanager)
+[   89.180447][    T1] init: processing action (ro.debuggable=*) from (/system/etc/init/llkd.rc:2)
+[   89.190013][  T605] servicemanager: Caller(pid=569,uid=1000,sid=u:r:surfaceflinger:s0) Tried to start aidl service android.hardware.graphics.allocator.IAllocator/default as a lazy service, but was unable to. Usually this happens when a service is not installed, but if the service is intended to be used as a lazy service, then it may be configured incorrectly.
+[   89.196412][    T1] init: processing action (debug.atrace.user_initiated= && persist.traced.enable=1) from (/system/etc/init/perfetto.rc:64)
+[   89.239518][    T1] init: starting service 'traced_probes'...
+[   89.283863][    T1] init: ... started service 'traced_probes' has pid 608
+[   89.297977][    T1] init: Command 'start traced_probes' action=debug.atrace.user_initiated= && persist.traced.enable=1 (/system/etc/init/perfetto.rc:65) took 59ms and succeeded
+[   89.321936][    T1] init: processing action (persist.traced.enable=1) from (/system/etc/init/perfetto.rc:76)
+[   89.358020][    T1] init: starting service 'traced'...
+[   89.367954][    T1] init: Created socket '/dev/socket/traced_consumer', mode 666, user 0, group 0
+[   89.378575][    T1] init: Created socket '/dev/socket/traced_producer', mode 666, user 0, group 0
+[   89.440243][    T1] init: ... started service 'traced' has pid 609
+[   89.455171][    T1] init: Command 'start traced' action=persist.traced.enable=1 (/system/etc/init/perfetto.rc:95) took 98ms and succeeded
+[   89.471473][    T1] init: service 'traced_probes' requested start, but it is already running (flags: 132, pid: 608, started 217ms ago)
+[   89.485940][    T1] init: processing action (ro.persistent_properties.ready=true) from (/system/etc/init/perfetto.rc:129)
+[   89.499966][    T1] init: processing action (persist.debug.perfetto.persistent_sysui_tracing_for_bugreport=) from (/system/etc/init/perfetto.rc:188)
+[   89.520308][    T1] init: processing action (persist.traced_perf.enable= && sys.init.perf_lsm_hooks=) from (/system/etc/init/traced_perf.rc:40)
+[   89.540423][    T1] init: processing action (apex.all.ready=true) from (/apex/com.android.hardware.wpa_supplicant/etc/com.android.hardware.hostapd.rc:9)
+[   89.567642][    T1] init: processing action (nonencrypted) from (/system/etc/init/hw/init.rc:1288)
+[   89.580307][    T1] init: service 'zygote' requested start, but it is already running (flags: 4, pid: 517, started 8032ms ago)
+[   89.596221][    T1] init: starting service 'cameraserver'...
+[   89.678860][    T1] init: ... started service 'cameraserver' has pid 611
+[   89.691304][    T1] init: service 'drm' requested start, but it is already running (flags: 132, pid: 596, started 1367ms ago)
+[   89.708764][    T1] init: starting service 'idmap2d'...
+[   89.766881][    T1] init: ... started service 'idmap2d' has pid 613
+[   89.781557][    T1] init: starting service 'incidentd'...
+[   90.132356][    T1] init: ... started service 'incidentd' has pid 614
+[   90.169215][    T1] init: starting service 'installd'...
+[   90.190937][  T235] servicemanager: Caller(pid=569,uid=1000,sid=u:r:surfaceflinger:s0) Since 'android.hardware.graphics.allocator.IAllocator/default' could not be found trying to start it as a lazy AIDL service. (if it's not configured to be a lazy service, it may be stuck starting or still starting).
+[   90.255881][    T1] init: ... started service 'installd' has pid 617
+[   90.271210][    T1] init: service 'mdnsd' requested start, but it is already running (flags: 134, pid: 586, started 3347ms ago)
+[   90.294391][    T1] init: starting service 'mediaextractor'...
+[   90.397572][    T1] init: ... started service 'mediaextractor' has pid 619
+[   90.412459][    T1] init: starting service 'mediametrics'...
