@@ -90,17 +90,34 @@ if [ "${SCREEN:-off}" = on ]; then
   echo $! > "$OUT/watch.pid"
 fi
 
-# No adb anywhere before the flash. The disk was given a boot-fastboot control block offline
-# (misc-bcb-boot-fastboot), so first-stage init brings the guest up in fastbootd directly:
-# no base Android boot, no adb root, no vendor push over a socket that closes under load.
 # The per-run nonce. It goes into the vendor image we flash, the guest prints it from its own
 # rc, and the boot gate below refuses to accept boot_completed until it has seen this value.
 RUN_NONCE="${GITHUB_RUN_ID:-local}-$(head -c 4 /dev/urandom | od -An -tx1 | tr -d ' \n')"
 export RUN_NONCE
 milestone "$OUT" run-nonce "RUN_NONCE=$RUN_NONCE"
-log "waiting for fastbootd: the disk carries a boot-fastboot control block"
-milestone "$OUT" fastboot-wait "budget ${STAGE_FASTBOOT}s"
-wait_for_fastboot "$STAGE_FASTBOOT" || die "fastbootd never answered within ${STAGE_FASTBOOT}s; the control block in misc did not take (see serial.log)"
+
+# The base boot, then one adb command. The bootloader control block is a dead end on this ROM:
+# first-stage init ignores it (fnb1 booted Android with the block written and no
+# force_normal_boot in its cmdline). The route that reaches the flash is the one the other side
+# uses: boot the base Android, `adb reboot fastboot`, flash. Everything else the base boot used
+# to do over adb - the fstab rewrite, the vndk pin, the harness injection - now happens offline
+# in the fetched vendor image, so adb is needed for exactly one command.
+if [ "$MODE" != probe ]; then
+  wait_for_boot "$OUT" "$STAGE_BASE_BOOT" base-vm || die "the base VM never reached boot_completed within ${STAGE_BASE_BOOT}s (see serial.log)"
+fi
+
+ADB_READY=no
+for _ in $(seq 1 "${STAGE_ADB_TRIES:-18}"); do
+  case "$ADB_SERIAL" in *:*) timeout 10 adb connect "$ADB_SERIAL" >/dev/null 2>&1 || true ;; esac
+  if timeout 15 adb -s "$ADB_SERIAL" shell 'echo ADB-READY' 2>/dev/null | tr -d '\r' | grep -q ADB-READY; then ADB_READY=yes; break; fi
+  sleep 10
+done
+milestone "$OUT" adb-base-ready "$ADB_READY after at most $(( ${STAGE_ADB_TRIES:-18} * 10 ))s of bounded reconnects"
+[ "$ADB_READY" = yes ] || die "adb never answered in the base VM after $(( ${STAGE_ADB_TRIES:-18} * 10 ))s, so fastbootd cannot be asked for; nothing was flashed"
+
+milestone "$OUT" reboot-to-fastbootd "budget ${STAGE_FASTBOOT}s"
+timeout 60 adb -s "$ADB_SERIAL" reboot fastboot || die "adb reboot fastboot failed"
+wait_for_fastboot "$STAGE_FASTBOOT" || die "fastbootd never answered within ${STAGE_FASTBOOT}s after adb reboot fastboot"
 milestone "$OUT" fastbootd-up
 # Prove we are in userspace fastbootd and not the bootloader before flashing anything: a silent
 # miss of the control block can otherwise look like a flash failure three steps later.
