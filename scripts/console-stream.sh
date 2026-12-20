@@ -49,6 +49,15 @@ TS
 )
     printf '%s %s postMessage HTTP %s ts=%s %s\n' "$(date -u +%H:%M:%S)" "$1" "$code" "${ts:-none}" "$(head -c 120 "$STATE/resp" 2>/dev/null)" >> "$LOG"
     echo "console-stream: $1 postMessage HTTP $code ts=${ts:-none}"
+    if [ -z "$ts" ] && [ -n "$HOOK" ]; then
+      # A token Slack refuses (account_inactive, invalid_auth, not_in_channel) must not cost us the
+      # log line: fall back to the webhook, which needs no identity, and say why.
+      printf '%s' "$text" | python3 -c 'import json,sys; print(json.dumps({"text": sys.stdin.read()}))' > "$STATE/p2.json" || true
+      code=$(curl -sS -o "$STATE/resp2" -w '%{http_code}' -H 'Content-Type: application/json' \
+        --data-binary "@$STATE/p2.json" "$HOOK" 2>/dev/null || echo 000)
+      printf '%s %s webhook-fallback HTTP %s (no ts, no wake) %s\n' "$(date -u +%H:%M:%S)" "$1" "$code" "$(head -c 120 "$STATE/resp" 2>/dev/null)" >> "$LOG"
+      echo "console-stream: $1 webhook-fallback HTTP $code"
+    fi
     if [ -n "$ts" ]; then
       link="https://inssherbo.slack.com/archives/$CHANNEL/p${ts//./}"
       if [ "$want_wake" = wake ] && [ -n "$WAKE_KEY" ] && [ "$WAKE_DISABLE" != 1 ]; then

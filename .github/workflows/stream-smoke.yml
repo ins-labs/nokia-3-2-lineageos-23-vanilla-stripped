@@ -53,3 +53,12 @@ jobs:
           cat "$OUT/console-stream.out" || true
           echo "--- console-stream.log (post attempts and HTTP codes)"
           cat "$OUT/console-stream.log" || true
+          if grep -q '"ok":false' "$OUT/console-stream.log" 2>/dev/null; then
+            echo "SMOKE_FAIL slack refused the post: $(grep -o '"error":"[^"]*"' "$OUT/console-stream.log" | tail -1)"
+            exit 1
+          fi
+          if [ "${{ inputs.wake }}" = "on" ] && ! grep -q 'wake HTTP 200' "$OUT/console-stream.log" 2>/dev/null; then
+            echo "SMOKE_FAIL wake=on but no successful wake call: $(grep 'wake HTTP' "$OUT/console-stream.log" | tail -1)"
+            exit 1
+          fi
+          echo "SMOKE_OK"
