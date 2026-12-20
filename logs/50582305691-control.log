@@ -2587,3 +2587,82 @@ EFI stub: Exiting boot services...
 [  363.946410][    T1] init: starting service 'cameraserver'...
 [  364.012855][    T1] init: ... started service 'cameraserver' has pid 1524
 [  364.033994][    T1] init: starting service 'media'...
+[  364.592433][    T1] init: ... started service 'media' has pid 1525
+[  364.621369][    T1] init: starting service 'netd'...
+[  365.583077][    T1] init: Created socket '/dev/socket/dnsproxyd', mode 660, user 0, group 3003
+[  365.606632][    T1] init: Created socket '/dev/socket/mdns', mode 660, user 0, group 1000
+[  365.627261][    T1] init: Created socket '/dev/socket/fwmarkd', mode 660, user 0, group 3003
+[  365.944819][    T1] init: ... started service 'netd' has pid 1526
+[  365.966506][    T1] init: starting service 'wificond'...
+[  366.061195][    T1] init: ... started service 'wificond' has pid 1527
+[  366.080053][    T1] init: starting service 'vendor.audio-hal-aidl'...
+[  366.169399][    T1] init: ... started service 'vendor.audio-hal-aidl' has pid 1528
+[  366.390841][    T1] init: starting service 'vendor.audio-effect-hal-aidl'...
+[  366.465032][    T1] init: ... started service 'vendor.audio-effect-hal-aidl' has pid 1532
+[  366.481004][    T1] init: processing action (init.svc.media=*) from (/system/etc/init/mediaserver.rc:1)
+[  366.498975][    T1] init: processing action (init.svc.audioserver=running) from (/system/etc/init/audioserver.rc:43)
+[  366.510769][    T1] init: Command 'start vendor.audio-hal' action=init.svc.audioserver=running (/system/etc/init/audioserver.rc:44) took 0ms and failed: service vendor.audio-hal not found
+[  366.534614][    T1] init: service 'vendor.audio-hal-aidl' requested start, but it is already running (flags: 4, pid: 1528, started 423ms ago)
+[  366.547041][    T1] init: service 'vendor.audio-effect-hal-aidl' requested start, but it is already running (flags: 4, pid: 1532, started 126ms ago)
+[  366.560274][    T1] init: Command 'start vendor.audio-hal-4-0-msd' action=init.svc.audioserver=running (/system/etc/init/audioserver.rc:47) took 0ms and failed: service vendor.audio-hal-4-0-msd not found
+[  366.584272][  T233] servicemanager: Caller(pid=1523,uid=1041,sid=u:r:audioserver:s0) Found android.hardware.audio.core.IModule/default in device VINTF manifest.
+[  366.593034][    T1] init: Command 'start audio_proxy_service' action=init.svc.audioserver=running (/system/etc/init/audioserver.rc:48) took 0ms and failed: service audio_proxy_service not found
+[  366.847529][    T1] init: processing action (init.svc.media=*) from (/system/etc/init/mediaserver.rc:1)
+[  367.246887][  T233] servicemanager: Caller(pid=1523,uid=1041,sid=u:r:audioserver:s0) Found android.hardware.audio.effect.IFactory/default in device VINTF manifest.
+[  367.498173][  T233] servicemanager: Caller(pid=1527,uid=1010,sid=u:r:wificond:s0) Could not find android.hardware.net.nlinterceptor.IInterceptor/default in the VINTF manifest. No alternative instances declared in VINTF.
+[  368.066046][  T233] servicemanager: Caller(pid=1523,uid=1041,sid=u:r:audioserver:s0) Since 'android.hardware.audio.core.IConfig/default' could not be found trying to start it as a lazy AIDL service. (if it's not configured to be a lazy service, it may be stuck starting or still starting).
+[  368.126929][    T1] init: Control message: Could not find 'aidl/android.hardware.audio.core.IConfig/default' for ctl.interface_start from pid: 233 (/system/bin/servicemanager)
+[  368.150368][ T1537] servicemanager: Caller(pid=1523,uid=1041,sid=u:r:audioserver:s0) Tried to start aidl service android.hardware.audio.core.IConfig/default as a lazy service, but was unable to. Usually this happens when a service is not installed, but if the service is intended to be used as a lazy service, then it may be configured incorrectly.
+[  368.966769][  T233] servicemanager: Caller(pid=1526,uid=0,sid=u:r:netd:s0) Found android.system.net.netd.INetd/default in framework VINTF manifest.
+[  369.144546][  T233] servicemanager: Caller(pid=1523,uid=1041,sid=u:r:audioserver:s0) Since 'android.hardware.audio.core.IConfig/default' could not be found trying to start it as a lazy AIDL service. (if it's not configured to be a lazy service, it may be stuck starting or still starting).
+[  369.180417][    T1] init: Control message: Could not find 'aidl/android.hardware.audio.core.IConfig/default' for ctl.interface_start from pid: 233 (/system/bin/servicemanager)
+[  369.221081][ T1550] servicemanager: Caller(pid=1523,uid=1041,sid=u:r:audioserver:s0) Tried to start aidl service android.hardware.audio.core.IConfig/default as a lazy service, but was unable to. Usually this happens when a service is not installed, but if the service is intended to be used as a lazy service, then it may be configured incorrectly.
+[  369.727144][  T233] servicemanager: Caller(pid=1528,uid=1041,sid=u:r:hal_audio_default:s0) Found android.hardware.audio.core.IConfig/default in device VINTF manifest.
+[  369.765752][  T233] servicemanager: Caller(pid=1528,uid=1041,sid=u:r:hal_audio_default:s0) Found android.hardware.audio.core.IModule/default in device VINTF manifest.
+[  369.794809][  T233] libbinder.BpBinder: onLastStrongRef automatically unlinking death recipients for descriptor: '(not cached)'
+[  369.816450][  T233] servicemanager: Caller(pid=1532,uid=1041,sid=u:r:hal_audio_default:s0) Found android.hardware.audio.effect.IFactory/default in device VINTF manifest.
+[  369.842017][  T233] servicemanager: Caller(pid=1528,uid=1041,sid=u:r:hal_audio_default:s0) Found android.hardware.audio.core.IModule/r_submix in device VINTF manifest.
+[  369.869151][  T233] servicemanager: Caller(pid=1523,uid=1041,sid=u:r:audioserver:s0) Found android.hardware.audio.effect.IFactory/default in device VINTF manifest.
+[  369.916602][  T233] servicemanager: Caller(pid=1528,uid=1041,sid=u:r:hal_audio_default:s0) Found android.hardware.bluetooth.audio.IBluetoothAudioProviderFactory/default in device VINTF manifest.
+[  369.941656][  T233] servicemanager: Caller(pid=1523,uid=1041,sid=u:r:audioserver:s0) Found android.hardware.audio.core.IModule/default in device VINTF manifest.
+[  369.975200][  T233] servicemanager: Caller(pid=1528,uid=1041,sid=u:r:hal_audio_default:s0) Found android.hardware.audio.core.IModule/bluetooth in device VINTF manifest.
+[  371.142894][  T233] servicemanager: Caller(pid=1523,uid=1041,sid=u:r:audioserver:s0) Found android.hardware.audio.effect.IFactory/default in device VINTF manifest.
+[  371.182497][  T233] servicemanager: Caller(pid=1523,uid=1041,sid=u:r:audioserver:s0) Found android.hardware.audio.core.IModule/default in device VINTF manifest.
+[  371.351242][  T233] servicemanager: Caller(pid=1523,uid=1041,sid=u:r:audioserver:s0) Found android.system.suspend.ISystemSuspend/default in framework VINTF manifest.
+[  373.189332][  T233] servicemanager: Caller(pid=1523,uid=1041,sid=u:r:audioserver:s0) Found android.hardware.audio.effect.IFactory/default in device VINTF manifest.
+[  373.243007][  T233] servicemanager: Caller(pid=1523,uid=1041,sid=u:r:audioserver:s0) Found android.hardware.audio.core.IModule/default in device VINTF manifest.
+[  373.649088][  T233] servicemanager: Caller(pid=1523,uid=1041,sid=u:r:audioserver:s0) Since 'activity' could not be found trying to start it as a lazy AIDL service. (if it's not configured to be a lazy service, it may be stuck starting or still starting).
+[  373.682694][    T1] init: Control message: Could not find 'aidl/activity' for ctl.interface_start from pid: 233 (/system/bin/servicemanager)
+[  373.711070][ T1594] servicemanager: Caller(pid=1523,uid=1041,sid=u:r:audioserver:s0) Tried to start aidl service activity as a lazy service, but was unable to. Usually this happens when a service is not installed, but if the service is intended to be used as a lazy service, then it may be configured incorrectly.
+[  374.569973][  T233] servicemanager: Caller(pid=1524,uid=1047,sid=u:r:cameraserver:s0) Found android.frameworks.cameraservice.service.ICameraService/default in framework VINTF manifest.
+[  374.607941][  T233] servicemanager: Caller(pid=1524,uid=1047,sid=u:r:cameraserver:s0) Found android.frameworks.cameraservice.service.ICameraService/default in framework VINTF manifest.
+[  374.681755][  T233] servicemanager: Caller(pid=1523,uid=1041,sid=u:r:audioserver:s0) Since 'activity' could not be found trying to start it as a lazy AIDL service. (if it's not configured to be a lazy service, it may be stuck starting or still starting).
+[  374.747101][    T1] init: Control message: Could not find 'aidl/activity' for ctl.interface_start from pid: 233 (/system/bin/servicemanager)
+[  374.766213][ T1596] servicemanager: Caller(pid=1523,uid=1041,sid=u:r:audioserver:s0) Tried to start aidl service activity as a lazy service, but was unable to. Usually this happens when a service is not installed, but if the service is intended to be used as a lazy service, then it may be configured incorrectly.
+[  375.712369][  T233] servicemanager: Caller(pid=1523,uid=1041,sid=u:r:audioserver:s0) Since 'activity' could not be found trying to start it as a lazy AIDL service. (if it's not configured to be a lazy service, it may be stuck starting or still starting).
+[  375.744579][    T1] init: Control message: Could not find 'aidl/activity' for ctl.interface_start from pid: 233 (/system/bin/servicemanager)
+[  375.767406][ T1598] servicemanager: Caller(pid=1523,uid=1041,sid=u:r:audioserver:s0) Tried to start aidl service activity as a lazy service, but was unable to. Usually this happens when a service is not installed, but if the service is intended to be used as a lazy service, then it may be configured incorrectly.
+[  376.782613][  T233] servicemanager: Caller(pid=1523,uid=1041,sid=u:r:audioserver:s0) Since 'activity' could not be found trying to start it as a lazy AIDL service. (if it's not configured to be a lazy service, it may be stuck starting or still starting).
+[  376.914156][    T1] init: Control message: Could not find 'aidl/activity' for ctl.interface_start from pid: 233 (/system/bin/servicemanager)
+[  376.934778][ T1599] servicemanager: Caller(pid=1523,uid=1041,sid=u:r:audioserver:s0) Tried to start aidl service activity as a lazy service, but was unable to. Usually this happens when a service is not installed, but if the service is intended to be used as a lazy service, then it may be configured incorrectly.
+[  377.825694][  T233] servicemanager: Caller(pid=1523,uid=1041,sid=u:r:audioserver:s0) Since 'activity' could not be found trying to start it as a lazy AIDL service. (if it's not configured to be a lazy service, it may be stuck starting or still starting).
+[  377.859634][    T1] init: Control message: Could not find 'aidl/activity' for ctl.interface_start from pid: 233 (/system/bin/servicemanager)
+[  377.876345][ T1600] servicemanager: Caller(pid=1523,uid=1041,sid=u:r:audioserver:s0) Tried to start aidl service activity as a lazy service, but was unable to. Usually this happens when a service is not installed, but if the service is intended to be used as a lazy service, then it may be configured incorrectly.
+[  379.450739][  T233] servicemanager: Caller(pid=1523,uid=1041,sid=u:r:audioserver:s0) Since 'activity' could not be found trying to start it as a lazy AIDL service. (if it's not configured to be a lazy service, it may be stuck starting or still starting).
+[  379.500602][    T1] init: Control message: Could not find 'aidl/activity' for ctl.interface_start from pid: 233 (/system/bin/servicemanager)
+[  379.514069][ T1603] servicemanager: Caller(pid=1523,uid=1041,sid=u:r:audioserver:s0) Tried to start aidl service activity as a lazy service, but was unable to. Usually this happens when a service is not installed, but if the service is intended to be used as a lazy service, then it may be configured incorrectly.
+[  380.497953][  T233] servicemanager: Caller(pid=1523,uid=1041,sid=u:r:audioserver:s0) Since 'activity' could not be found trying to start it as a lazy AIDL service. (if it's not configured to be a lazy service, it may be stuck starting or still starting).
+[  380.540123][    T1] init: Control message: Could not find 'aidl/activity' for ctl.interface_start from pid: 233 (/system/bin/servicemanager)
+[  380.568314][ T1606] servicemanager: Caller(pid=1523,uid=1041,sid=u:r:audioserver:s0) Tried to start aidl service activity as a lazy service, but was unable to. Usually this happens when a service is not installed, but if the service is intended to be used as a lazy service, then it may be configured incorrectly.
+[  381.534289][  T233] servicemanager: Caller(pid=1523,uid=1041,sid=u:r:audioserver:s0) Since 'activity' could not be found trying to start it as a lazy AIDL service. (if it's not configured to be a lazy service, it may be stuck starting or still starting).
+[  381.657858][    T1] init: Control message: Could not find 'aidl/activity' for ctl.interface_start from pid: 233 (/system/bin/servicemanager)
+[  381.674085][ T1607] servicemanager: Caller(pid=1523,uid=1041,sid=u:r:audioserver:s0) Tried to start aidl service activity as a lazy service, but was unable to. Usually this happens when a service is not installed, but if the service is intended to be used as a lazy service, then it may be configured incorrectly.
+[  382.972994][  T233] servicemanager: Caller(pid=1523,uid=1041,sid=u:r:audioserver:s0) Since 'activity' could not be found trying to start it as a lazy AIDL service. (if it's not configured to be a lazy service, it may be stuck starting or still starting).
+[  383.016948][    T1] init: Control message: Could not find 'aidl/activity' for ctl.interface_start from pid: 233 (/system/bin/servicemanager)
+[  383.037571][ T1608] servicemanager: Caller(pid=1523,uid=1041,sid=u:r:audioserver:s0) Tried to start aidl service activity as a lazy service, but was unable to. Usually this happens when a service is not installed, but if the service is intended to be used as a lazy service, then it may be configured incorrectly.
+[  384.008378][  T233] servicemanager: Caller(pid=1523,uid=1041,sid=u:r:audioserver:s0) Since 'activity' could not be found trying to start it as a lazy AIDL service. (if it's not configured to be a lazy service, it may be stuck starting or still starting).
+[  384.057325][    T1] init: Control message: Could not find 'aidl/activity' for ctl.interface_start from pid: 233 (/system/bin/servicemanager)
+[  384.074612][ T1609] servicemanager: Caller(pid=1523,uid=1041,sid=u:r:audioserver:s0) Tried to start aidl service activity as a lazy service, but was unable to. Usually this happens when a service is not installed, but if the service is intended to be used as a lazy service, then it may be configured incorrectly.
+[  385.049013][  T233] servicemanager: Caller(pid=1523,uid=1041,sid=u:r:audioserver:s0) Since 'activity' could not be found trying to start it as a lazy AIDL service. (if it's not configured to be a lazy service, it may be stuck starting or still starting).
+[  385.141962][    T1] init: Control message: Could not find 'aidl/activity' for ctl.interface_start from pid: 233 (/system/bin/servicemanager)
+[  385.172374][ T1610] servicemanager: Caller(pid=1523,uid=1041,sid=u:r:audioserver:s0) Tried to start aidl service activity as a lazy service, but was unable to. Usually this happens when a service is not installed, but if the service is intended to be used as a lazy service, then it may be configured incorrectly.
