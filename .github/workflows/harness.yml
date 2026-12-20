@@ -15,6 +15,11 @@ on:
         type: choice
         options: ["off", "on"]
         default: "off"
+      inject_mode:
+        description: "copy = put the two statsd libraries in /system/lib64 (the fix); symlink = point /system/lib64 at the APEX instead; off = no injection"
+        type: choice
+        options: [copy, symlink, off]
+        default: copy
       phonehome:
         description: "on = the guest announces itself to a per-run relay topic when it is up, then polls our repo for commands (live channel, no credential in the image); off = none"
         type: choice
@@ -281,6 +286,7 @@ jobs:
           FSTAB_MODE: ${{ inputs.fstab_mode }}
           SHIM: ${{ inputs.shim }}
           PHONEHOME: ${{ inputs.phonehome }}
+          INJECT_MODE: ${{ inputs.inject_mode }}
         run: |
           set -euo pipefail
           if [ "${{ matrix.variant }}" = control ]; then IMG=/mnt/romtest/base.img; else IMG=/mnt/romtest/stripped.img; fi

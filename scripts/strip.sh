@@ -44,6 +44,7 @@ log "debugfs: $DEBUGFS_NOTFOUND 'file not found' lines (directories listed twice
 # in post-fs-data, and zygote never starts. Put both libraries where the namespace already looks,
 # in the image itself.
 STATSD_APEX="/system/apex/com.android.os.statsd.apex"
+INJECT_MODE="${INJECT_MODE:-copy}"   # copy = libraries in the image; symlink = point at the APEX; off = neither
 INJECT_LIBS="libstatspull.so libstatssocket.so"
 INJECTED_PATHS=""
 INJECTED_RELS=""
@@ -52,6 +53,17 @@ rm -rf "$WORK/apexpayload"; mkdir -p "$WORK/apexpayload"
 if debugfs -R "dump $STATSD_APEX $WORK/statsd.apex" "$WORK/stripped.img" >/dev/null 2>&1 && [ -s "$WORK/statsd.apex" ]; then
   unzip -o -q "$WORK/statsd.apex" apex_payload.img -d "$WORK/apexpayload" || die "statsd APEX has no apex_payload.img"
   for lib in $INJECT_LIBS; do
+    if [ "$INJECT_MODE" = off ]; then continue; fi
+    if [ "$INJECT_MODE" = symlink ]; then
+      # Same goal, different mechanism: leave the libraries in the APEX and point the system
+      # namespace at them. The linker follows a link only if the real path is permitted, so this
+      # lane answers whether the namespace problem can be closed by a link alone.
+      debugfs -w -R "symlink /system/lib64/$lib /apex/com.android.os.statsd/lib64/$lib" "$WORK/stripped.img" >> "$WORK/debugfs.log" 2>&1 || die "could not symlink /system/lib64/$lib"
+      log "symlinked /system/lib64/$lib -> /apex/com.android.os.statsd/lib64/$lib"
+      INJECTED_PATHS="$INJECTED_PATHS /system/lib64/$lib"
+      INJECTED_RELS="$INJECTED_RELS ./system/lib64/$lib"
+      continue
+    fi
     rm -f "$WORK/$lib"
     debugfs -R "dump /lib64/$lib $WORK/$lib" "$WORK/apexpayload/apex_payload.img" >/dev/null 2>&1 || die "could not extract $lib from the statsd APEX"
     debugfs -w -R "write $WORK/$lib /system/lib64/$lib" "$WORK/stripped.img" >> "$WORK/debugfs.log" 2>&1 || die "could not write /system/lib64/$lib into the image"
@@ -85,7 +97,9 @@ log "stripped: $NEW_SIZE bytes, $NEW_BLOCKS blocks, $NEW_FREE_BLOCKS free blocks
 
 [ "$NEW_SIZE" = "$GSI_RAW_SIZE" ] || die "image size changed: $NEW_SIZE != $GSI_RAW_SIZE"
 [ "$NEW_BLOCKS" = "$BASE_BLOCKS" ] || die "block count changed: $NEW_BLOCKS != $BASE_BLOCKS"
-if [ -n "${STRIPPED_FREE_BLOCKS:-}" ]; then
+if [ "${INJECT_MODE:-copy}" != copy ] || [ -n "${CMDS_FILE:-}" ]; then
+  log "diagnostic variant: pins skipped (free blocks $NEW_FREE_BLOCKS, free inodes $NEW_FREE_INODES)"
+elif [ -n "${STRIPPED_FREE_BLOCKS:-}" ]; then
   [ "$NEW_FREE_BLOCKS" = "$STRIPPED_FREE_BLOCKS" ] || die "free blocks $NEW_FREE_BLOCKS != expected $STRIPPED_FREE_BLOCKS"
 else
   log "no pinned free-block count; recording $NEW_FREE_BLOCKS"
@@ -106,7 +120,9 @@ REMOVED=$(LC_ALL=C comm -23 "$WORK/base.paths" "$WORK/stripped.paths" | wc -l)
 ADDED=$(LC_ALL=C comm -13 "$WORK/base.paths" "$WORK/stripped.paths" | wc -l)
 log "path diff: $REMOVED removed, $ADDED added"
 LC_ALL=C comm -23 "$WORK/base.paths" "$WORK/stripped.paths" > "$WORK/removed.paths"
-if [ -n "${STRIPPED_PATHS_REMOVED:-}" ]; then
+if [ "${INJECT_MODE:-copy}" != copy ] || [ -n "${CMDS_FILE:-}" ]; then
+  log "diagnostic variant: removed $REMOVED paths, added $ADDED (pins skipped)"
+elif [ -n "${STRIPPED_PATHS_REMOVED:-}" ]; then
   [ "$REMOVED" = "$STRIPPED_PATHS_REMOVED" ] || die "removed $REMOVED paths, expected $STRIPPED_PATHS_REMOVED"
 else
   log "no pinned removed-path count; recording $REMOVED"
@@ -135,7 +151,9 @@ BASE_FILES=$(wc -l < "$WORK/base.sums")
 STRIPPED_FILES=$(wc -l < "$WORK/stripped.sums")
 log "files: source $BASE_FILES, stripped $STRIPPED_FILES, compared $JOINED, differing $DIFFERING"
 [ "$JOINED" = "$STRIPPED_FILES" ] || die "only $JOINED of $STRIPPED_FILES surviving files were compared"
-if [ -n "${STRIPPED_FILES_PIN:-}" ]; then
+if [ "${INJECT_MODE:-copy}" != copy ] || [ -n "${CMDS_FILE:-}" ]; then
+  :
+elif [ -n "${STRIPPED_FILES_PIN:-}" ]; then
   [ "$STRIPPED_FILES" = "$STRIPPED_FILES_PIN" ] || die "surviving files $STRIPPED_FILES != pinned $STRIPPED_FILES_PIN"
 fi
 [ "$DIFFERING" = 0 ] || die "$DIFFERING surviving files differ from the source"
