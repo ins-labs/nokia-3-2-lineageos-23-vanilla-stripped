@@ -19967,3 +19967,130 @@ com.android.neuralnetworks
 34:namespace.default.permitted.paths += /system/${LIB}/extractors
 35:namespace.default.permitted.paths += /system/${LIB}/hw
 36:namespace.default.permitted.paths += /system/system_ext/${LIB}
+statsd-mentions=210
+--- exported env as a service actually sees it
+[  999.095562][  T272] type=1400 audit(1797741147.397:5702): avc:  denied  { read } for  comm="pidof" scontext=u:r:toolbox:s0 tcontext=u:r:kernel:s0 tclass=file permissive=1
+[  999.097806][ T5291] audit: audit_lost=5411 audit_rate_limit=5 audit_backlog_limit=64
+[  999.112222][  T272] type=1400 audit(1797741147.401:5703): avc:  denied  { read } for  comm="pidof" scontext=u:r:toolbox:s0 tcontext=u:r:vendor_init:s0 tclass=file permissive=1
+[  999.119349][ T5291] audit: rate limit exceeded
+[  999.132071][  T272] type=1400 audit(1797741147.401:5704): avc:  denied  { sys_ptrace } for  comm="pidof" capability=19  scontext=u:r:toolbox:s0 tcontext=u:r:toolbox:s0 tclass=capability permissive=1
+[  999.151240][  T272] type=1400 audit(1797741147.401:5705): avc:  denied  { read } for  comm="pidof" scontext=u:r:toolbox:s0 tcontext=u:r:ueventd:s0 tclass=file permissive=1
+[  999.167065][  T272] type=1400 audit(1797741147.401:5706): avc:  denied  { search } for  comm="pidof" name="2" dev="proc" ino=11852 scontext=u:r:toolbox:s0 tcontext=u:r:kernel:s0 tclass=dir permissive=1
+system_server[1709] ldpath_matches=1 ldpath_value=LD_LIBRARY_PATH=/apex/com.android.os.statsd/lib64
+[ 1001.585967][  T272] type=1400 audit(1797741149.889:5948): avc:  denied  { search } for  comm="pidof" name="1531" dev="proc" ino=20396 scontext=u:r:toolbox:s0 tcontext=u:r:mediaextractor:s0 tclass=dir permissive=1
+zygote64[1384] ldpath_matches=1 ldpath_value=LD_LIBRARY_PATH=/apex/com.android.os.statsd/lib64
+--- linkerconfig crash and vndk
+ro.vndk.version=30 ro.vndk.lite=
+com.android.vndk.v28 com.android.vndk.v28@1 com.android.vndk.v29 com.android.vndk.v29@1 com.android.vndk.v30 com.android.vndk.v30@1 com.android.vndk.v31 com.android.vndk.v31@1 com.android.vndk.v32 com.android.vndk.v32@1 com.android.vndk.v33 com.android.vndk.v33@1 com.android.vndk.v34 com.android.vndk.v34@1 
+com.android.vndk.v28.apex com.android.vndk.v29.apex com.android.vndk.v30.apex com.android.vndk.v31.apex com.android.vndk.v32.apex com.android.vndk.v33.apex com.android.vndk.v34.apex 
+[ 1006.677735][  T272] type=1400 audit(1797741154.981:5949): avc:  denied  { read } for  comm="dmesg" name="kmsg" dev="tmpfs" ino=5 scontext=u:r:toolbox:s0 tcontext=u:object_r:kmsg_device:s0 tclass=chr_file permissive=1
+[ 1006.720535][  T272] type=1400 audit(1797741155.001:5950): avc:  denied  { open } for  comm="dmesg" path="/dev/kmsg" dev="tmpfs" ino=5 scontext=u:r:toolbox:s0 tcontext=u:object_r:kmsg_device:s0 tclass=chr_file permissive=1
+[ 1006.755841][  T272] logd: HexToBytes: Invalid size: 11
+[ 1006.769241][  T272] type=1400 audit(1797741155.005:5951): avc:  denied  { syslog_read } for  comm="dmesg" scontext=u:r:toolbox:s0 tcontext=u:r:kernel:s0 tclass=system permissive=1
+[   54.821313] type=1400 audit(54.760:621): avc:  denied  { read } for  comm="ls" name="bootstrap" dev="tmpfs" ino=2 scontext=u:r:toolbox:s0 tcontext=u:object_r:linkerconfig_file:s0 tclass=dir permissive=1
+[   54.836542] type=1400 audit(54.760:622): avc:  denied  { open } for  comm="ls" path="/linkerconfig" dev="tmpfs" ino=2 scontext=u:r:toolbox:s0 tcontext=u:object_r:linkerconfig_file:s0 tclass=dir permissive=1
+[  107.652061] linkerconfig: Failed to open file /system/etc/vndkcorevariant.libraries.txt: No such file or directory
+[  108.020673] init: linkerconfig generated /linkerconfig with mounted APEX modules info
+[  182.048143] type=1400 audit(181.852:1578): avc:  denied  { getattr } for  comm="mount" path="/linkerconfig" dev="tmpfs" ino=3 scontext=u:r:toolbox:s0 tcontext=u:object_r:linkerconfig_file:s0 tclass=dir permissive=1
+[  199.992842] type=1400 audit(198.748:1891): avc:  denied  { getattr } for  comm="ls" path="/linkerconfig" dev="tmpfs" ino=3 scontext=u:r:toolbox:s0 tcontext=u:object_r:linkerconfig_file:s0 tclass=dir permissive=1
+[  200.019641] type=1400 audit(198.748:1892): avc:  denied  { read } for  comm="ls" name="default" dev="tmpfs" ino=3 scontext=u:r:toolbox:s0 tcontext=u:object_r:linkerconfig_file:s0 tclass=dir permissive=1
+[  200.037410] type=1400 audit(198.748:1893): avc:  denied  { open } for  comm="ls" path="/linkerconfig" dev="tmpfs" ino=3 scontext=u:r:toolbox:s0 tcontext=u:object_r:linkerconfig_file:s0 tclass=dir permissive=1
+[  474.449386] type=1400 audit(1797740622.737:3476): avc:  denied  { getattr } for  comm="ls" path="/linkerconfig" dev="tmpfs" ino=3 scontext=u:r:toolbox:s0 tcontext=u:object_r:linkerconfig_file:s0 tclass=dir permissive=1
+[  474.489602] type=1400 audit(1797740622.737:3477): avc:  denied  { read } for  comm="ls" name="default" dev="tmpfs" ino=3 scontext=u:r:toolbox:s0 tcontext=u:object_r:linkerconfig_file:s0 tclass=dir permissive=1
+[  474.518369] type=1400 audit(1797740622.737:3478): avc:  denied  { open } for  comm="ls" path="/linkerconfig" dev="tmpfs" ino=3 scontext=u:r:toolbox:s0 tcontext=u:object_r:linkerconfig_file:s0 tclass=dir permissive=1
+[  989.813945] type=1400 audit(1797741138.009:5666): avc:  denied  { getattr } for  comm="mount" path="/linkerconfig" dev="tmpfs" ino=3 scontext=u:r:toolbox:s0 tcontext=u:object_r:linkerconfig_file:s0 tclass=dir permissive=1
+[  412.816082] init: Command 'start phh_on_boot' action=sys.boot_completed=1 (/system/etc/init/vndk.rc:24) took 0ms and failed: service phh_on_boot not found
+[  412.874246] init: Command 'start power_mode_monitor' action=sys.boot_completed=1 (/system/etc/init/vndk.rc:25) took 0ms and failed: service power_mode_monitor not found
+[  613.406556] init: processing action (persist.bluetooth.system_audio_hal.enabled=*) from (/system/etc/init/vndk.rc:96)
+[  613.600997] init: Command 'exec u:r:phhsu_daemon:s0 root -- /system/bin/phh-prop-handler.sh persist.bluetooth.system_audio_hal.enabled' action=persist.bluetooth.system_audio_hal.enabled=* (/system/etc/init/vndk.rc:97) took 170ms and succeeded
+[  621.830411] init: processing action (persist.sys.phh.xiaomi.dt2w=*) from (/system/etc/init/vndk.rc:59)
+[  622.001512] init: Command 'exec u:r:phhsu_daemon:s0 root -- /system/bin/phh-prop-handler.sh persist.sys.phh.xiaomi.dt2w' action=persist.sys.phh.xiaomi.dt2w=* (/system/etc/init/vndk.rc:60) took 159ms and succeeded
+[  642.990912] init: processing action (persist.sys.phh.xiaomi.dt2w=*) from (/system/etc/init/vndk.rc:59)
+[  643.134486] init: Command 'exec u:r:phhsu_daemon:s0 root -- /system/bin/phh-prop-handler.sh persist.sys.phh.xiaomi.dt2w' action=persist.sys.phh.xiaomi.dt2w=* (/system/etc/init/vndk.rc:60) took 117ms and succeeded
+[ 1010.765962][  T272] type=1400 audit(1797741159.065:5952): avc:  denied  { getattr } for  comm="head" path="/dev/ttyAMA0" dev="tmpfs" ino=856 scontext=u:r:toolbox:s0 tcontext=u:object_r:console_device:s0 tclass=chr_file permissive=1
+[ 1010.795979][  T272] logd: HexToBytes: Invalid characters: ", /
+[ 1010.812319][  T272] type=1400 audit(1797741159.109:5953): avc:  denied  { read } for  comm="ls" name="default" dev="tmpfs" ino=3 scontext=u:r:toolbox:s0 tcontext=u:object_r:linkerconfig_file:s0 tclass=dir permissive=1
+total 280
+-rw-r--r-- 1 root root   1262 1970-01-01 00:01 apex.libraries.config.txt
+drwxr-xr-x 2 root root     60 1970-01-01 00:01 com.android.adbd
+drwxr-xr-x 2 root root     60 1970-01-01 00:01 com.android.art
+drwxr-xr-x 2 root root     60 1970-01-01 00:01 com.android.compos
+drwxr-xr-x 2 root root     60 1970-01-01 00:01 com.android.configinfrastructure
+drwxr-xr-x 2 root root     60 1970-01-01 00:01 com.android.conscrypt
+drwxr-xr-x 2 root root     60 1970-01-01 00:01 com.android.hardware.audio
+[ 1010.840810][  T272] type=1400 audit(1797741159.109:5954): avc:  denied  { open } for  comm="ls" path="/linkerconfig" dev="tmpfs" ino=3 scontext=u:r:toolbox:s0 tcontext=u:object_r:linkerconfig_file:s0 tclass=dir permissive=1
+--- network
+[ 1010.861897][  T272] logd: HexToBytes: Invalid size: 15
+[ 1011.528931][  T272] type=1400 audit(1797741159.833:5955): avc:  denied  { create } for  comm="ip" scontext=u:r:toolbox:s0 tcontext=u:r:toolbox:s0 tclass=netlink_route_socket permissive=1
+[ 1011.547048][ T5321] audit: audit_lost=5652 audit_rate_limit=5 audit_backlog_limit=64
+[ 1011.557022][ T5321] audit: rate limit exceeded
+[ 1011.569931][  T272] type=1400 audit(1797741159.849:5956): avc:  denied  { setopt } for  comm="ip" scontext=u:r:toolbox:s0 tcontext=u:r:toolbox:s0 tclass=netlink_route_socket permissive=1
+[ 1011.596677][  T272] type=1400 audit(1797741159.849:5957): avc:  denied  { bind } for  comm="ip" scontext=u:r:toolbox:s0 tcontext=u:r:toolbox:s0 tclass=netlink_route_socket permissive=1
+1: lo: <LOOPBACK,UP,LOWER_UP> mtu 65536 qdisc noqueue state UNKNOWN group default qlen 1000
+    link/loopback 00:00:00:00:00:00 brd 00:00:00:00:00:00
+    inet 127.0.0.1/8 scope host lo
+       valid_lft forever preferred_lft forever
+    inet6 ::1/128 scope host 
+       valid_lft forever preferred_lft forever
+2: dummy0: <BROADCAST,NOARP,UP,LOWER_UP> mtu 1500 qdisc noqueue state UNKNOWN group default qlen 1000
+    link/ether 2a:37:60:61:5a:50 brd ff:ff:ff:ff:ff:ff
+    inet6 fe80::2837:60ff:fe61:5a50/64 scope link 
+       valid_lft forever preferred_lft forever
+3: ifb0: <BROADCAST,NOARP> mtu 1500 qdisc noop state DOWN group default qlen 32
+    link/ether 66:eb:ca:f1:33:b0 brd ff:ff:ff:ff:ff:ff
+4: ifb1: <BROADCAST,NOARP> mtu 1500 qdisc noop state DOWN group default qlen 32
+    link/ether da:f4:5a:77:bd:21 brd ff:ff:ff:ff:ff:ff
+5: eth0: <BROADCAST,MULTICAST,UP,LOWER_UP> mtu 1500 qdisc pfifo_fast state UP group default qlen 1000
+    link/ether 52:54:00:12:34:56 brd ff:ff:ff:ff:ff:ff
+    inet 10.0.2.15/24 brd 10.0.2.255 scope global eth0
+       valid_lft forever preferred_lft forever
+    inet6 fec0::cb96:d596:377b:97ce/64 scope site temporary dynamic 
+       valid_lft 86287sec preferred_lft 14287sec
+    inet6 fec0::8db4:9cb1:29be:78f1/64 scope site dynamic mngtmpaddr stable-privacy 
+       valid_lft 86287sec preferred_lft 14287sec
+    inet6 fe80::7976:fdf7:d72c:baba/64 scope link stable-privacy 
+       valid_lft forever preferred_lft forever
+[ 1012.300082][  T272] type=1400 audit(1797741160.601:5965): avc:  denied  { create } for  comm="ip" scontext=u:r:toolbox:s0 tcontext=u:r:toolbox:s0 tclass=udp_socket permissive=1
+[ 1012.328985][  T272] type=1400 audit(1797741160.621:5966): avc:  denied  { ioctl } for  comm="ip" path="socket:[50866]" dev="sockfs" ino=50866 ioctlcmd=0x8910 scontext=u:r:toolbox:s0 tcontext=u:r:toolbox:s0 tclass=udp_socket permissive=1
+[ 1012.346174][  T272] logd: HexToBytes: Invalid characters: ", s
+10.0.2.0/24 dev eth0 proto kernel scope link src 10.0.2.15 
+[ 1012.548977][  T272] type=1400 audit(1797741160.853:5967): avc:  denied  { create } for  comm="ping" scontext=u:r:toolbox:s0 tcontext=u:r:toolbox:s0 tclass=icmp_socket permissive=1
+[ 1012.551591][ T5325] audit: audit_lost=5659 audit_rate_limit=5 audit_backlog_limit=64
+[ 1012.575595][ T5325] audit: rate limit exceeded
+[ 1012.576092][  T272] type=1400 audit(1797741160.853:5968): avc:  denied  { getopt } for  comm="ping" scontext=u:r:toolbox:s0 tcontext=u:r:toolbox:s0 tclass=udp_socket permissive=1
+[ 1012.608008][  T272] type=1400 audit(1797741160.853:5969): avc:  denied  { write } for  comm="ping" name="fwmarkd" dev="tmpfs" ino=1367 scontext=u:r:toolbox:s0 tcontext=u:object_r:fwmarkd_socket:s0 tclass=sock_file permissive=1
+--- 10.0.2.2 ping statistics ---
+1 packets transmitted, 1 received, 0% packet loss, time 0ms
+rtt min/avg/max/mdev = 5.111/5.111/5.111/0.000 ms
+--- 8.8.8.8 ping statistics ---
+1 packets transmitted, 0 received, 100% packet loss, time 0ms
+
+[ 1015.855730][  T272] type=1400 audit(1797741164.157:5981): avc:  denied  { write } for  comm="curl" name="dnsproxyd" dev="tmpfs" ino=1365 scontext=u:r:toolbox:s0 tcontext=u:object_r:dnsproxyd_socket:s0 tclass=sock_file permissive=1
+[ 1015.930193][  T272] type=1400 audit(1797741164.233:5982): avc:  denied  { create } for  comm="curl" scontext=u:r:toolbox:s0 tcontext=u:r:toolbox:s0 tclass=tcp_socket permissive=1
+[ 1015.932386][ T1408] audit: audit_lost=5670 audit_rate_limit=5 audit_backlog_limit=64
+[ 1015.948225][  T272] type=1400 audit(1797741164.233:5983): avc:  denied  { setopt } for  comm="curl" scontext=u:r:toolbox:s0 tcontext=u:r:toolbox:s0 tclass=tcp_socket permissive=1
+[ 1015.957911][ T1408] audit: rate limit exceeded
+[ 1015.973122][  T272] type=1400 audit(1797741164.233:5984): avc:  denied  { getopt } for  comm="curl" scontext=u:r:toolbox:s0 tcontext=u:r:toolbox:s0 tclass=tcp_socket permissive=1
+[ 1015.998667][  T272] type=1400 audit(1797741164.233:5985): avc:  denied  { read write } for  comm="binder:1381_2" path="socket:[51499]" dev="sockfs" ino=51499 scontext=u:r:netd:s0 tcontext=u:r:toolbox:s0 tclass=tcp_socket permissive=1
+[ 1016.385068][  T272] logd: HexToBytes: Invalid characters: ", s
+http-204-check=204
+[ 1016.858074][  T272] type=1400 audit(1797741165.161:6564): avc:  denied  { open } for  comm="getprop" path="/dev/__properties__/u:object_r:suspend_debug_prop:s0" dev="tmpfs" ino=343 scontext=u:r:toolbox:s0 tcontext=u:object_r:suspend_debug_prop:s0 tclass=file permissive=1
+[ 1017.228747][ T5334] audit: audit_lost=6324 audit_rate_limit=5 audit_backlog_limit=64
+[ 1017.229798][  T272] logd: HexToBytes: Invalid characters: ", /
+[ 1017.241565][  T272] type=1400 audit(1797741165.161:6565): avc:  denied  { getattr } for  comm="getprop" path="/dev/__properties__/u:object_r:suspend_debug_prop:s0" dev="tmpfs" ino=343 scontext=u:r:toolbox:s0 tcontext=u:object_r:suspend_debug_prop:s0 tclass=file permissive=1
+[ 1017.244042][ T5334] audit: rate limit exceeded
+[ 1017.262068][  T272] logd: HexToBytes: Invalid characters: ", /
+[ 1017.274377][  T272] type=1400 audit(1797741165.161:6566): avc:  denied  { map } for  comm="getprop" path="/dev/__properties__/u:object_r:suspend_debug_prop:s0" dev="tmpfs" ino=343 scontext=u:r:toolbox:s0 tcontext=u:object_r:suspend_debug_prop:s0 tclass=file permissive=1
+[ 1017.291742][  T272] logd: HexToBytes: Invalid characters: ", /
+[ 1017.302579][  T272] type=1400 audit(1797741165.161:6567): avc:  denied  { open } for  comm="getprop" path="/dev/__properties__/u:object_r:suspend_prop:s0" dev="tmpfs" ino=344 scontext=u:r:toolbox:s0 tcontext=u:object_r:suspend_prop:s0 tclass=file permissive=1
+[ 1017.319860][  T272] logd: HexToBytes: Invalid characters: ", /
+[ 1017.329125][  T272] type=1400 audit(1797741165.161:6568): avc:  denied  { getattr } for  comm="getprop" path="/dev/__properties__/u:object_r:suspend_prop:s0" dev="tmpfs" ino=344 scontext=u:r:toolbox:s0 tcontext=u:object_r:suspend_prop:s0 tclass=file permissive=1
+[ 1017.346426][  T272] logd: HexToBytes: Invalid characters: ", /
+[init.svc.mdnsd]: [running]
+[init.svc_debug_pid.mdnsd]: [4409]
+[ro.boottime.mdnsd]: [539324966624]
+--- apexd.status transitions as init logged them
+[ 1018.296635][  T272] type=1400 audit(1797741166.601:6768): avc:  denied  { read } for  comm="dmesg" name="kmsg" dev="tmpfs" ino=5 scontext=u:r:toolbox:s0 tcontext=u:object_r:kmsg_device:s0 tclass=chr_file permissive=1
+[ 1018.312767][  T272] type=1400 audit(1797741166.601:6769): avc:  denied  { open } for  comm="dmesg" path="/dev/kmsg" dev="tmpfs" ino=5 scontext=u:r:toolbox:s0 tcontext=u:object_r:kmsg_device:s0 tclass=chr_file permissive=1
+[ 1018.332155][  T272] logd: HexToBytes: Invalid size: 11
+[ 1018.344185][  T272] type=1400 audit(1797741166.601:6770): avc:  denied  { syslog_read } for  comm="dmesg" scontext=u:r:toolbox:s0 tcontext=u:r:kernel:s0 tclass=system permissive=1
