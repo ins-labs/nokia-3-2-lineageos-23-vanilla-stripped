@@ -401,15 +401,19 @@ if [ "${LIVE_CONTROL:-off}" = on ]; then
     fi
   fi
 fi
-timeout 30 adb_ shell getprop > "$OUT/device-props.txt" 2>/dev/null || true
+if read_image_adb_props "$OUT"; then
+  milestone "$OUT" image-adb-props "read via adb serial=$ADB_SERIAL"
+else
+  milestone "$OUT" image-adb-props-unavailable "no complete getprop snapshot; see adb-image-transport.log"
+fi
 DEV_FINGERPRINT=$(grep -m1 '^\[ro\.system\.build\.fingerprint\]' "$OUT/device-props.txt" | sed 's/.*: \[\(.*\)\]/\1/' || true)
-DEV_RELEASE=$(timeout 30 adb_ shell getprop ro.build.version.release 2>/dev/null | tr -d '\r' || true)
+DEV_RELEASE=$(sed -n 's/^\[ro\.build\.version\.release\]: \[\(.*\)\]$/\1/p' "$OUT/device-props.txt" | head -1 || true)
 log "device says: release=$DEV_RELEASE fingerprint=$DEV_FINGERPRINT"
 # This image never starts adbd, so a booted system is often silent on adb. The boot was already
 # verified from the serial console, and the guest took its own screenshot; a dead adb is a fact
 # to record, not a reason to fail a run that booted.
 if [ -z "$DEV_RELEASE" ]; then
-  log "no adb in the image phase: boot verified from serial, adb-driven checks skipped"
+  log "no image release read over adb; boot evidence=serial, fingerprint check still required"
   echo "adb-unavailable-in-image" > "$OUT/adb-image.txt"
 else
   echo "adb-ok release=$DEV_RELEASE" > "$OUT/adb-image.txt"

@@ -18,6 +18,58 @@ adb_pick_serial() {
   fi
   echo "$ADB_SERIAL"
 }
+# Called after serial boot and capture. Probe only transports owned by this VM, taking a
+# fresh snapshot after any reconnect. Keep the diagnostic output in the pass artifact.
+read_image_adb_props() { # outdir
+  local out=$1 attempt devices usb_state tcp_state state rc
+  local diag="$out/adb-image-transport.log" props="$out/device-props.txt"
+  : > "$diag"
+  : > "$props"
+  for attempt in 1 2 3 4 5 6; do
+    printf '%s attempt=%s\n' "$(date -u +%FT%TZ)" "$attempt" >> "$diag"
+    devices=$(timeout 5 adb devices -l 2>> "$diag") || devices=
+    printf '%s\n' "$devices" >> "$diag"
+    usb_state=$(awk '$1=="emulator-5554" {print $2; exit}' <<< "$devices")
+    tcp_state=$(awk '$1=="127.0.0.1:5555" {print $2; exit}' <<< "$devices")
+    if [ -n "$usb_state" ]; then
+      ADB_SERIAL=emulator-5554
+      state=$usb_state
+    else
+      ADB_SERIAL=127.0.0.1:5555
+      state=$tcp_state
+      if [ -z "$state" ]; then
+        printf 'connect %s\n' "$ADB_SERIAL" >> "$diag"
+        timeout 5 adb connect "$ADB_SERIAL" >> "$diag" 2>&1 || true
+      fi
+    fi
+    if [ "$state" = offline ]; then
+      printf 'reconnect %s (offline)\n' "$ADB_SERIAL" >> "$diag"
+      timeout 5 adb -s "$ADB_SERIAL" reconnect >> "$diag" 2>&1 || true
+    fi
+    if state=$(timeout 5 adb -s "$ADB_SERIAL" get-state 2>> "$diag") && [ "$state" = device ]; then
+      printf 'serial=%s state=device; running adb shell getprop\n' "$ADB_SERIAL" >> "$diag"
+      if timeout 12 adb -s "$ADB_SERIAL" shell getprop > "$props.tmp" 2>> "$diag"; then
+        tr -d '\r' < "$props.tmp" > "$props"
+        if grep -Eq '^\[ro\.system\.build\.fingerprint\]: \[.+\]$' "$props" &&
+           grep -Eq '^\[ro\.build\.version\.release\]: \[.+\]$' "$props"; then
+          printf 'getprop: fingerprint and release present\n' >> "$diag"
+          rm -f "$props.tmp"
+          return 0
+        fi
+        printf 'getprop: fingerprint or release missing\n' >> "$diag"
+      else
+        rc=$?
+        printf 'getprop: rc=%s\n' "$rc" >> "$diag"
+      fi
+    else
+      printf 'serial=%s state=%s\n' "$ADB_SERIAL" "${state:-unavailable}" >> "$diag"
+    fi
+    [ "$attempt" = 6 ] || sleep 4
+  done
+  rm -f "$props.tmp"
+  return 1
+}
+
 FB_PORT="127.0.0.1:5554"
 
 aavmf_code() {
