@@ -427,27 +427,16 @@ if [ "${LIVE_CONTROL:-off}" = on ]; then
   echo $! > "$OUT/console-live.pid"
   sleep 2
   if ! kill -0 "$(cat "$OUT/console-live.pid")" 2>/dev/null; then
-    echo "===LIVE-CONTROL-FAILED local server did not start: $(tail -3 "$OUT/console-live.log" | tr '\n' ' ')===" >> "$OUT/serial.log"
+    echo "===LIVE-CONTROL-FAILED local console server did not start: $(tail -3 "$OUT/console-live.log" | tr '\n' ' ')===" >> "$OUT/serial.log"
   else
     echo "===LIVE-CONTROL-LOCAL http://127.0.0.1:${LIVE_PORT:-8098}/$LIVE_TOKEN/ ===" >> "$OUT/serial.log"
-    if curl -fsSL -o /tmp/cloudflared https://github.com/cloudflare/cloudflared/releases/latest/download/cloudflared-linux-amd64 2>"$OUT/cloudflared-dl.log"; then
-      chmod +x /tmp/cloudflared
-      nohup /tmp/cloudflared tunnel --url "http://127.0.0.1:${LIVE_PORT:-8098}" --no-autoupdate > "$OUT/cloudflared.log" 2>&1 &
-      echo $! > "$OUT/cloudflared.pid"
-      LIVE_URL=""
-      for _ in $(seq 1 40); do
-        LIVE_URL=$(grep -o 'https://[a-z0-9-]*\.trycloudflare\.com' "$OUT/cloudflared.log" 2>/dev/null | head -1 || true)
-        [ -n "$LIVE_URL" ] && break
-        sleep 2
-      done
-      if [ -n "$LIVE_URL" ]; then
-        echo "===LIVE-CONTROL-URL $LIVE_URL/$LIVE_TOKEN/ ===" >> "$OUT/serial.log"
-        log "live control: $LIVE_URL/$LIVE_TOKEN/"
-      else
-        echo "===LIVE-CONTROL-FAILED tunnel gave no url: $(tail -4 "$OUT/cloudflared.log" 2>/dev/null | tr '\n' ' ')===" >> "$OUT/serial.log"
-      fi
+    ./scripts/screen-expose.sh "$OUT" console "${LIVE_PORT:-8098}" "guest hvc1 console" || true
+    LIVE_URL=$(grep -Eo 'https://[a-z0-9-]+\.trycloudflare\.com' "$OUT/cloudflared.log" 2>/dev/null | head -1 || true)
+    if [ -n "$LIVE_URL" ]; then
+      echo "===LIVE-CONTROL-URL $LIVE_URL/$LIVE_TOKEN/ ===" >> "$OUT/serial.log"
+      log "live control: $LIVE_URL/$LIVE_TOKEN/"
     else
-      echo "===LIVE-CONTROL-FAILED could not download cloudflared: $(tail -2 "$OUT/cloudflared-dl.log" 2>/dev/null | tr '\n' ' ')===" >> "$OUT/serial.log"
+      echo "===LIVE-CONTROL-FAILED tunnel gave no url: $(tail -4 "$OUT/cloudflared.log" 2>/dev/null | tr '\n' ' ')===" >> "$OUT/serial.log"
     fi
   fi
 fi
