@@ -164,19 +164,29 @@ if [ "${FSTAB_MODE:-patch}" = patch ] && [ "$MODE" != probe ]; then
   # "connect failed: closed" and the guest runs with no harness rc at all. Wait for the device
   # back and prove it answers before pushing anything.
   adb_ root >/dev/null 2>&1 || true
-  for attempt in 1 2 3 4 5 6; do
+  # A TCP device does not come back on its own after adbd restarts: wait-for-device just waits
+  # forever on a serial that is no longer connected. Re-issue connect every attempt, and only
+  # stop once the guest actually answers.
+  for attempt in 1 2 3 4 5 6 7 8; do
+    case "$ADB_SERIAL" in *:*) adb connect "$ADB_SERIAL" >/dev/null 2>&1 || true ;; esac
     adb_ wait-for-device >/dev/null 2>&1 || true
     if adb_ shell 'echo ADB-READY' 2>/dev/null | tr -d '\r' | grep -q ADB-READY; then
-      milestone "$OUT" adb-ready-after-root "attempt $attempt"
+      milestone "$OUT" adb-ready-after-root "attempt $attempt id=$(adb_ shell id 2>/dev/null | tr -d '\r' | cut -c1-40)"
       break
     fi
-    sleep 5
+    sleep 6
   done
   for f in zz-harness-serial.rc harness-evidence.sh harness-dump.sh harness-console.sh apexd-watch.sh harness-phonehome.sh harness-regen.sh harness-win.sh; do
     # init parses /vendor/etc/init/*.rc, not /vendor/etc itself: the rc goes in the init
     # directory, the two scripts it calls stay one level up.
     case "$f" in *.rc) dest=/vendor/etc/init/ ;; *) dest=/vendor/etc/ ;; esac
-    if adb_ push "./harness-vendor/$f" "$dest" >>"$OUT/harness-push.log" 2>&1; then
+    pushed=no
+    for try in 1 2 3; do
+      if adb_ push "./harness-vendor/$f" "$dest" >>"$OUT/harness-push.log" 2>&1; then pushed=yes; break; fi
+      case "$ADB_SERIAL" in *:*) adb connect "$ADB_SERIAL" >/dev/null 2>&1 || true ;; esac
+      sleep 4
+    done
+    if [ "$pushed" = yes ]; then
       log "pushed /vendor/etc/$f"
     else
       milestone "$OUT" harness-push-failed "$f: $(tail -2 "$OUT/harness-push.log" 2>/dev/null | tr '\n' ' ' | cut -c1-200)"
