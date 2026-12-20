@@ -517,6 +517,11 @@ vendor_inject_harness() { # outdir
   debugfs -w -R "rm /etc/harness-win.on" "$img" >/dev/null 2>&1 || true
   debugfs -w -R "write $out/harness-win.on /etc/harness-win.on" "$img" >/dev/null 2>&1 || true
   debugfs -w -R "set_inode_field /etc/harness-win.on mode 0100644" "$img" >/dev/null 2>&1 || true
+  debugfs -w -R 'rm /etc/harness-input-observe.on' "$img" >/dev/null 2>&1 || true
+  if [ "${QMP_PROOF_TAP:-off}" != off ]; then
+    printf 'on\n' > "$out/harness-input-observe.on"
+    debugfs -w -R "write $out/harness-input-observe.on /etc/harness-input-observe.on" "$img" >> "$out/harness-inject-input-observe.log" 2>&1
+  fi
   e2fsck -fy "$img" >"$out/harness-inject-fsck.log" 2>&1 || true
   milestone "$out" harness-injected-image "$(debugfs -R 'ls -l /etc/init' "$img" 2>/dev/null | grep -E 'harness' | tr -s ' ' | tr '\n' '|' | cut -c1-400)"
 }

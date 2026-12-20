@@ -33,6 +33,39 @@ def main(out, coords):
             text=True, timeout=35,
         ).strip()
 
+    def guest_snapshot(phase):
+        token = "QMP_INPUT_" + phase.upper()
+        log = out / "hvc-console.log"
+        begin = ("===" + token + "_BEGIN===").encode()
+        end = ("===" + token + "_END===").encode()
+        offset = log.stat().st_size if log.exists() else 0
+        body = b""
+        try:
+            fd = os.open(out / "console-in.fifo", os.O_WRONLY | os.O_NONBLOCK)
+            try:
+                os.write(fd, (token + "\n").encode())
+            finally:
+                os.close(fd)
+            deadline = time.monotonic() + 16
+            while time.monotonic() < deadline:
+                if log.exists():
+                    with log.open("rb") as transcript:
+                        transcript.seek(offset)
+                        recent = transcript.read(512 * 1024)
+                    _, marker, candidate = recent.partition(begin)
+                    if marker:
+                        body, complete, _ = candidate.partition(end)
+                        if complete:
+                            (evidence / f"guest-input-{phase}.txt").write_bytes(body.strip() + b"\n")
+                            say(f"Guest input snapshot {phase}: complete")
+                            return
+                time.sleep(0.25)
+            say(f"Guest input snapshot {phase}: timed out waiting for framed hvc1 response")
+        except OSError as exc:
+            say(f"Guest input snapshot {phase}: {exc}")
+        if body:
+            (evidence / f"guest-input-{phase}-partial.txt").write_bytes(body.strip() + b"\n")
+
     def shot(step):
         stamp = dt.datetime.now(dt.timezone.utc).strftime("%Y%m%dT%H%M%S%fZ")
         stem = f"{step}-{stamp}"
@@ -92,10 +125,12 @@ def main(out, coords):
         moved_match = header_similarity(moved)
         try:
             say("03 pre-tap input route: " + qmp("route", x, y, w, h))
+            guest_snapshot("before")
             say("03 actual tap input route: " + qmp("tap", x, y, w, h))
         except (OSError, ValueError, subprocess.SubprocessError) as exc:
             transport_ok = False
             say(f"03 tap command error: {exc}")
+        guest_snapshot("after")
         time.sleep(2)
         after, name = shot("03-after-tap")
         diff = differing_pixels(moved, after)

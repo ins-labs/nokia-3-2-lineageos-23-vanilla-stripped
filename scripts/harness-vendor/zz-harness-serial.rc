@@ -55,3 +55,14 @@ on boot
 
 on late-init
     start harness-win
+
+# Read-only console responder; its script exits unless the QMP lane opted in.
+service harness-input-observe /system/bin/sh /vendor/etc/harness-input-observe.sh
+    class late_start
+    user root
+    group root system
+    disabled
+    oneshot
+
+on property:sys.boot_completed=1
+    start harness-input-observe
