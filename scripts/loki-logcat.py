@@ -18,7 +18,12 @@ import time
 from urllib import request, parse, error
 
 out = Path(sys.argv[1]); run = sys.argv[2]; variant = sys.argv[3]
-source = out / 'guest-logcat-private' / 'hvc-console.log'; stop = out / 'live-state' / 'stop-guest-logcat'
+# vm.sh keeps the console log in a private directory only when the Loki push is on, because the
+# push reads logcat out of it; without the push the same file sits at the run root. Follow the
+# same rule here or the collector watches a path nothing writes.
+private = os.environ.get('GUEST_LOGCAT_LOKI') == 'on'
+source = (out / 'guest-logcat-private' if private else out) / 'hvc-console.log'
+stop = out / 'live-state' / 'stop-guest-logcat'
 status = out / 'guest-logcat-status.txt'; summary = out / 'guest-logcat-counts.txt'
 verbatim = out / 'guest-logcat.txt'
 incidents = out / 'guest-logcat-incidents.jsonl'

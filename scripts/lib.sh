@@ -3,7 +3,7 @@
 set -euo pipefail
 
 log() { printf '%s %s\n' "$(date -u '+%Y-%m-%dT%H:%M:%SZ')" "$*" >&2; }
-die() { log "FAIL: $*"; exit 1; }
+die() { DIE_REASON="$*"; log "FAIL: $*"; exit 1; }
 
 WORK="${ROM_WORK:-${RUNNER_TEMP:-/tmp}/romtest}"
 mkdir -p "$WORK"
@@ -654,6 +654,7 @@ live_publish() { # outdir
   [ -n "${GITHUB_RUN_ID:-}" ] && [ -n "${GITHUB_REPOSITORY:-}" ] && [ -n "$tok" ] || return 0
   local state="$out/live-state" dir="$out/live-state/repo" variant br repo off size rel
   local lcoff lcsize lcrel lc="$out/guest-logcat.txt"
+  local ho hsize hrel hf="$out/qemu-host.log"
   variant=$(basename "$out"); variant=${variant#out-}
   br="run-logs/$GITHUB_RUN_ID"
   rel="logs/$GITHUB_RUN_ID-$variant.log"
@@ -701,12 +702,21 @@ live_publish() { # outdir
     echo "$lcsize" > "$state/offset-logcat" 2>/dev/null || true
     grew=1
   fi
+  hrel="logs/$GITHUB_RUN_ID-$variant-host.log"
+  ho=$(cat "$state/offset-host" 2>/dev/null || echo 0)
+  hsize=$(stat -c %s "$hf" 2>/dev/null || echo 0)
+  if [ "${hsize:-0}" -gt "${ho:-0}" ] 2>/dev/null; then
+    [ -f "$dir/$hrel" ] || echo "# host stream: QEMU argv, version and host, then QEMU stderr, run $GITHUB_RUN_ID, variant $variant" > "$dir/$hrel"
+    tail -c +$((ho + 1)) "$hf" >> "$dir/$hrel" 2>/dev/null || return 0
+    echo "$hsize" > "$state/offset-host" 2>/dev/null || true
+    grew=1
+  fi
   [ "$grew" = 1 ] || return 0
   git -C "$dir" add -A >/dev/null 2>&1 || true
   git -C "$dir" -c user.name=live-log -c user.email=live-log@users.noreply.github.com \
     commit -qm "console $(date -u '+%H:%M:%SZ')" >/dev/null 2>&1 || true
   if timeout 45 git -C "$dir" push -q origin "HEAD:refs/heads/$br" >/dev/null 2>>"$out/live-push.log"; then
-    echo "$(date -u '+%Y-%m-%dT%H:%M:%SZ') pushed console=$(wc -c < "$dir/$rel" 2>/dev/null) logcat=$(wc -c < "$dir/$lcrel" 2>/dev/null || echo 0) bytes" >> "$out/live-push.log"
+    echo "$(date -u '+%Y-%m-%dT%H:%M:%SZ') pushed console=$(wc -c < "$dir/$rel" 2>/dev/null) logcat=$(wc -c < "$dir/$lcrel" 2>/dev/null || echo 0) host=$(wc -c < "$dir/$hrel" 2>/dev/null || echo 0) bytes" >> "$out/live-push.log"
   else
     echo "$(date -u '+%Y-%m-%dT%H:%M:%SZ') HARNESS-LIVELOG-FAILED $GITHUB_RUN_ID push rejected or timed out" >> "$out/live-push.log"
   fi

@@ -17,6 +17,10 @@ MODE=${3:-full}
 OUT="$WORK/out-$VARIANT"
 rm -rf "$OUT"; mkdir -p "$OUT"
 printf 'host_utc\tmilestone\tphase\tguest_uptime_s\n' > "$OUT/phase-clocks.tsv"
+# The pass has to say why it stopped, not only that it did: a reader who sees rc=1 should not
+# have to reconstruct the reason from the tail of a log.
+DIE_REASON=""
+trap 'rc=$?; { echo "rc=$rc"; echo "reason=${DIE_REASON:-completed without die}"; echo "at=$(date -u +%Y-%m-%dT%H:%M:%SZ)"; } > "$OUT/exit-code.txt"' EXIT
 
 [ -f "$IMG" ] || die "no image at $IMG"
 

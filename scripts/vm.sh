@@ -144,7 +144,11 @@ qemu_start() { # outdir
     install -d -m 0700 "$out/guest-logcat-private" || return 1
     hvc_log="$out/guest-logcat-private/hvc-console.log"
   fi
-  qemu-system-aarch64 \
+  # The host stream: what QEMU itself says, in the run's own artifact and feed. -daemonize used
+  # to throw this away, because it closes stdio, so a QEMU warning or a refused device was
+  # visible nowhere. The exact argv, the QEMU version and the host are written before the boot
+  # so a run can be reproduced from its own files.
+  local qemu=(qemu-system-aarch64
     -machine "$machine" -cpu "$cpu" -accel tcg,tb-size=1024,thread=multi \
     -m "$mem" -smp "$smp" \
     "${bootargs[@]}" \
@@ -166,8 +170,33 @@ qemu_start() { # outdir
     -device virtconsole,chardev=harnessconsole \
     "${qmp_args[@]}" \
     -monitor unix:"$out/monitor.sock",server,nowait \
-    -pidfile "$out/qemu.pid" \
-    -daemonize
+    -pidfile "$out/qemu.pid")
+  printf '%s\n' "${qemu[@]}" > "$out/qemu-cmdline.txt"
+  { printf 'joined:'; printf ' %q' "${qemu[@]}"; printf '\n'; } >> "$out/qemu-cmdline.txt"
+  qemu-system-aarch64 --version > "$out/qemu-version.txt" 2>&1 || true
+  {
+    echo "host: $(uname -srmo 2>/dev/null || uname -a)"
+    echo "nproc: $(nproc 2>/dev/null || echo unknown)"
+    echo "memory: $(awk '/^MemTotal:/{print $2" kB"}' /proc/meminfo 2>/dev/null)"
+    echo "python: $(python3 --version 2>&1)"
+    echo "qemu: $(head -1 "$out/qemu-version.txt" 2>/dev/null)"
+    echo "kernel file: $(file -b "${KERNEL_PATH:-none}" 2>/dev/null || echo 'booted through UEFI/GRUB from the ESP')"
+    echo "run: ${GITHUB_RUN_ID:-local} variant=$(basename "$out")"
+  } > "$out/host-env.txt"
+  { echo "# host stream, run ${GITHUB_RUN_ID:-local}, variant $(basename "$out")"
+    echo "# $(head -1 "$out/qemu-version.txt" 2>/dev/null)"
+    echo "# $(sed -n 's/^host: //p' "$out/host-env.txt")"
+    sed 's/^/# argv: /' "$out/qemu-cmdline.txt"; } > "$out/qemu-host.log"
+  nohup "${qemu[@]}" > "$out/qemu-stdout.log" 2>> "$out/qemu-host.log" &
+  echo $! > "$out/qemu.pid"
+  sleep 1
+  # Without -daemonize a refused device or a bad option shows up as a dead process and a line
+  # in qemu-host.log, instead of a silent pass that waits 15 minutes for a console that will
+  # never print. Fail here, with QEMU's own words.
+  if ! kill -0 "$(cat "$out/qemu.pid")" 2>/dev/null; then
+    milestone "$out" qemu-exited-early "$(tail -3 "$out/qemu-host.log" 2>/dev/null | tr '\n' ' ' | cut -c1-300)"
+    die "qemu exited immediately: $(tail -3 "$out/qemu-host.log" 2>/dev/null | tr '\n' ' ' | cut -c1-300)"
+  fi
   log "qemu started, pid $(cat "$out/qemu.pid" 2>/dev/null || echo '?')"
   if [ "${QMP_INPUT:-off}" != off ]; then
     [ -S "$qmp_dir/control.sock" ] || die "QMP socket not created: $qmp_dir/control.sock"
