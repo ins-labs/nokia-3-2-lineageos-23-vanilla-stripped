@@ -163,7 +163,12 @@ if [ "${FSTAB_MODE:-patch}" = patch ] && [ "$MODE" != probe ]; then
   # `adb root` restarts adbd and drops the connection; every push then fails with
   # "connect failed: closed" and the guest runs with no harness rc at all. Wait for the device
   # back and prove it answers before pushing anything.
-  adb_ root >/dev/null 2>&1 || true
+  # Only ask for root if the shell is not root already: on this VM `adb root` closes the
+  # connection and adbd does not always come back, which is what turned every vendor push into
+  # "connect failed: closed".
+  if ! adb_ shell id 2>/dev/null | tr -d '\r' | grep -q 'uid=0'; then
+    adb_ root >/dev/null 2>&1 || true
+  fi
   # A TCP device does not come back on its own after adbd restarts: wait-for-device just waits
   # forever on a serial that is no longer connected. Re-issue connect every attempt, and only
   # stop once the guest actually answers.
