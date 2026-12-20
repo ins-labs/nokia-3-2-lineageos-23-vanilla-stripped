@@ -364,7 +364,10 @@ verify_win_capture "$OUT"
 # What init said about our own services, and why an exec failed when it did. init prints
 # `failed (2)` for ENOENT on the binary and `failed (13)` for EACCES, so the next run names the
 # cause instead of us guessing at it.
-SVC_SIG=$(grep -aE "harness-(win|probe|ident).*(failed \([0-9]+\)|not found|Permission denied)|init: (cannot execve|Skipping)" "$OUT/serial.log" 2>/dev/null | head -5 | tr '\n' '|' | cut -c1-400)
+# pipefail makes this pipeline return grep's 1 when there is nothing to report, and set -e then
+# ends the pass with no message: this is the line that killed 50668199570 0.4s after win-png-host,
+# with every capture check passed. The absence of a match is the good case here, so say so.
+SVC_SIG=$(grep -aE "harness-(win|probe|ident).*(failed \([0-9]+\)|not found|Permission denied)|init: (cannot execve|Skipping)" "$OUT/serial.log" 2>/dev/null | head -5 | tr '\n' '|' | cut -c1-400 || true)
 milestone "$OUT" harness-exec "$( [ -n "$SVC_SIG" ] && printf '%s' "$SVC_SIG" || echo 'no exec failure naming a harness service' )"
 grep -aE 'HARNESS-(SCRIPT|PROBE|BOOT-IDENT|MISC)' "$OUT/serial.log" 2>/dev/null | head -8 > "$OUT/harness-console-markers.txt" || true
 [ -s "$OUT/harness-console-markers.txt" ] && milestone "$OUT" harness-markers "$(tr '\n' '|' < "$OUT/harness-console-markers.txt" | cut -c1-400)"
