@@ -38,23 +38,30 @@ DEBUGFS_NOTFOUND=$(grep -c 'File not found' "$WORK/debugfs.log" || true)
 log "debugfs: $DEBUGFS_NOTFOUND 'file not found' lines (directories listed twice by the generator; harmless)"
 
 # --- the fix that makes the image bootable -------------------------------------------------
-# /system/bin/odsign DT_NEEDEDs libstatspull.so. The source image ships that library only inside
-# com.android.os.statsd.apex, and the linker's [system] namespace searches /system/lib64 and
-# /system/system_ext/lib64 and nothing else, so odsign cannot link, init blocks in post-fs-data,
-# and zygote never starts. Put the library where the namespace already looks, in the image itself.
-INJECTED_PATH="/system/lib64/libstatspull.so"
-INJECTED_REL="./system/lib64/libstatspull.so"   # the tree dump lists paths relative to the root
+# /system/bin/odsign DT_NEEDEDs libstatspull.so and libstatssocket.so. The source image ships
+# both only inside com.android.os.statsd.apex, and the linker's [system] namespace searches
+# /system/lib64 and /system/system_ext/lib64 and nothing else, so odsign cannot link, init blocks
+# in post-fs-data, and zygote never starts. Put both libraries where the namespace already looks,
+# in the image itself.
 STATSD_APEX="/system/apex/com.android.os.statsd.apex"
-rm -f "$WORK/statsd.apex" "$WORK/libstatspull.so"
+INJECT_LIBS="libstatspull.so libstatssocket.so"
+INJECTED_PATHS=""
+INJECTED_RELS=""
+rm -f "$WORK/statsd.apex"
 rm -rf "$WORK/apexpayload"; mkdir -p "$WORK/apexpayload"
 if debugfs -R "dump $STATSD_APEX $WORK/statsd.apex" "$WORK/stripped.img" >/dev/null 2>&1 && [ -s "$WORK/statsd.apex" ]; then
   unzip -o -q "$WORK/statsd.apex" apex_payload.img -d "$WORK/apexpayload" || die "statsd APEX has no apex_payload.img"
-  debugfs -R "dump /lib64/libstatspull.so $WORK/libstatspull.so" "$WORK/apexpayload/apex_payload.img" >/dev/null 2>&1 || die "could not extract libstatspull.so from the statsd APEX"
-  debugfs -w -R "write $WORK/libstatspull.so $INJECTED_PATH" "$WORK/stripped.img" >> "$WORK/debugfs.log" 2>&1 || die "could not write $INJECTED_PATH into the image"
-  debugfs -w -R "sif $INJECTED_PATH mode 0100644" "$WORK/stripped.img" >> "$WORK/debugfs.log" 2>&1 || true
-  debugfs -w -R "sif $INJECTED_PATH uid 1000" "$WORK/stripped.img" >> "$WORK/debugfs.log" 2>&1 || true
-  debugfs -w -R "sif $INJECTED_PATH gid 1000" "$WORK/stripped.img" >> "$WORK/debugfs.log" 2>&1 || true
-  log "injected libstatspull.so ($(stat -c %s "$WORK/libstatspull.so") bytes) at $INJECTED_PATH"
+  for lib in $INJECT_LIBS; do
+    rm -f "$WORK/$lib"
+    debugfs -R "dump /lib64/$lib $WORK/$lib" "$WORK/apexpayload/apex_payload.img" >/dev/null 2>&1 || die "could not extract $lib from the statsd APEX"
+    debugfs -w -R "write $WORK/$lib /system/lib64/$lib" "$WORK/stripped.img" >> "$WORK/debugfs.log" 2>&1 || die "could not write /system/lib64/$lib into the image"
+    debugfs -w -R "sif /system/lib64/$lib mode 0100644" "$WORK/stripped.img" >> "$WORK/debugfs.log" 2>&1 || true
+    debugfs -w -R "sif /system/lib64/$lib uid 1000" "$WORK/stripped.img" >> "$WORK/debugfs.log" 2>&1 || true
+    debugfs -w -R "sif /system/lib64/$lib gid 1000" "$WORK/stripped.img" >> "$WORK/debugfs.log" 2>&1 || true
+    log "injected $lib ($(stat -c %s "$WORK/$lib") bytes) at /system/lib64/$lib"
+    INJECTED_PATHS="$INJECTED_PATHS /system/lib64/$lib"
+    INJECTED_RELS="$INJECTED_RELS ./system/lib64/$lib"
+  done
 else
   die "the statsd APEX is not where this fix expects it ($STATSD_APEX)"
 fi
@@ -106,19 +113,22 @@ else
 fi
 # The injected library is the one expected addition; anything else is still a failure.
 ADDED_PATHS=$(LC_ALL=C comm -13 <(LC_ALL=C sort "$WORK/base.paths") <(LC_ALL=C sort "$WORK/stripped.paths") || true)
-UNEXPECTED_ADDED=$(printf '%s\n' "$ADDED_PATHS" | grep -v -x "$INJECTED_REL" | grep -v -x "$INJECTED_PATH" | grep -c . || true)
-log "added paths: $(printf '%s' "$ADDED_PATHS" | tr '\n' ' ') (expected addition: $INJECTED_PATH)"
-[ "$UNEXPECTED_ADDED" = "0" ] || die "added $UNEXPECTED_ADDED unexpected paths beyond $INJECTED_PATH"
+printf '%s\n' "$ADDED_PATHS" > "$WORK/added.paths"
+for p in $INJECTED_RELS $INJECTED_PATHS; do grep -v -x "$p" "$WORK/added.paths" > "$WORK/tmp.paths" || true; mv "$WORK/tmp.paths" "$WORK/added.paths"; done
+UNEXPECTED_ADDED=$(grep -c . "$WORK/added.paths" || true)
+log "added paths: $(printf '%s' "$ADDED_PATHS" | tr '\n' ' ') (expected additions:$INJECTED_PATHS)"
+[ "$UNEXPECTED_ADDED" = "0" ] || die "added $UNEXPECTED_ADDED unexpected paths beyond the injected libraries"
 
 log "comparing the content of every surviving file"
 tree_file_hashes "$WORK/tree-base" > "$WORK/base.sums"
 tree_file_hashes "$WORK/tree-stripped" > "$WORK/stripped.sums"
 # The injected library is not in the source, so it has nothing to compare against: drop it from
 # the surviving-file comparison and check it on its own instead.
-INJECTED_SHA=$(grep -F " $INJECTED_REL" "$WORK/stripped.sums" | awk '{print $1}' | head -1 || true)
-grep -v -F " $INJECTED_REL" "$WORK/stripped.sums" > "$WORK/stripped.sums.cmp" || true
-mv "$WORK/stripped.sums.cmp" "$WORK/stripped.sums"
-log "injected file sha256: ${INJECTED_SHA:-missing}"
+for rel in $INJECTED_RELS; do
+  log "injected file sha256: $(grep -F " $rel" "$WORK/stripped.sums" | awk '{print $1}' | head -1) $rel"
+  grep -v -F " $rel" "$WORK/stripped.sums" > "$WORK/stripped.sums.cmp" || true
+  mv "$WORK/stripped.sums.cmp" "$WORK/stripped.sums"
+done
 JOINED=$(join -j2 <(LC_ALL=C sort -k2 "$WORK/base.sums") <(LC_ALL=C sort -k2 "$WORK/stripped.sums") | wc -l)
 DIFFERING=$(join -j2 <(LC_ALL=C sort -k2 "$WORK/base.sums") <(LC_ALL=C sort -k2 "$WORK/stripped.sums") | awk '{ if ($2 != $3) print }' | wc -l)
 BASE_FILES=$(wc -l < "$WORK/base.sums")
