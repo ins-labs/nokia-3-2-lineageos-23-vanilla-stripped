@@ -274,7 +274,7 @@ kill "$LOGCAT_IMAGE_PID" 2>/dev/null || true
 # counts that say what is in it. Every run so far has argued about which boot a serial.log line
 # belonged to; this makes the image stage's own console impossible to mistake.
 cp -f "$OUT/serial.log" "$OUT/serial-image-stage.log" 2>/dev/null || true
-milestone "$OUT" serial-image "bytes=$(stat -c %s "$OUT/serial.log" 2>/dev/null || echo 0) boots=$(grep -ac 'Booting Linux' "$OUT/serial.log" 2>/dev/null || echo 0) atrace-parse=$(grep -ac 'Parsing file /system/etc/init/atrace.rc' "$OUT/serial.log" 2>/dev/null || echo 0) harness-lines=$(grep -aic harness "$OUT/serial.log" 2>/dev/null || echo 0) win-lines=$(grep -ac 'HARNESS-WIN' "$OUT/serial.log" 2>/dev/null || echo 0) guest-t=$(grep -aoE '^\[ *[0-9]+\.[0-9]+\]' "$OUT/serial.log" 2>/dev/null | tail -1 | tr -d '[] ' || echo 0)"
+milestone "$OUT" serial-image "bytes=$(stat -c %s "$OUT/serial.log" 2>/dev/null || echo 0) boots=$(grep -ac 'Booting Linux' "$OUT/serial.log" 2>/dev/null || echo 0) vendor-rc-parse=$(grep -ac 'Parsing file /vendor/etc/init/zz-harness-serial.rc' "$OUT/serial.log" 2>/dev/null || echo 0) harness-lines=$(grep -aic harness "$OUT/serial.log" 2>/dev/null || echo 0) win-lines=$(grep -ac 'HARNESS-WIN' "$OUT/serial.log" 2>/dev/null || echo 0) guest-t=$(grep -aoE '^\[ *[0-9]+\.[0-9]+\]' "$OUT/serial.log" 2>/dev/null | tail -1 | tr -d '[] ' || echo 0)"
 
 verify_win_capture "$OUT"
 
