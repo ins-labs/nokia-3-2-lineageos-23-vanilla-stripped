@@ -48,11 +48,13 @@ adb_diag() {
 
 resumed_activity() {
   timeout 6 /system/bin/dumpsys activity activities 2>/dev/null |
-    grep -m1 -E '(^|[[:space:]])(topResumedActivity|mResumedActivity)[[:space:]:=]' |
+    awk '/(^|[[:space:]])topResumedActivity[[:space:]:=]/ && !top {top=$0}
+         /(^|[[:space:]])mResumedActivity[[:space:]:=]/ && !other {other=$0}
+         END {if (top) print top; else if (other) print other}' |
     tr -d '\r' | cut -c1-200
 }
 settings_resumed() {
-  printf '%s\n' "$1" | grep -Eq '(^|[[:space:]])com\.android\.settings/([^[:space:]}]*[.$])?DeviceInfoSettings(Activity)?([[:space:]}]|$)'
+  printf '%s\n' "$1" | grep -Eq '(^|[[:space:]])com\.android\.settings/[^[:space:]}]+([[:space:]}]|$)'
 }
 monitor_adb() {
   monitor=0

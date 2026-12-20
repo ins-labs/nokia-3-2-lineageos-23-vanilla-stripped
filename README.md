@@ -158,8 +158,9 @@ QMP command only confirms delivery to QEMU, not a visible guest change.
 
 For the smallest in-job proof, set `qmp_input: on` and `qmp_proof_tap: 52,32`.
 This tests the known Back button of Settings > About device at 1280x800, not
-first-run setup. It checks the framebuffer for that header before sending any
-input; on a different screen it keeps the initial frame and skips the tap. The
+first-run setup. It records whether the expected header is present and still
+saves the frame sequence around the fixed-coordinate probe if the header differs.
+A tap with no verified target is not recorded as Settings navigation. The
 job stores each captured step as a timestamped PNG in `qmp-frames-*`, and lists
 observed pixel changes in the job summary. Re-run with an adjusted coordinate
 only after inspecting the frame; coordinates are constrained to the same button.

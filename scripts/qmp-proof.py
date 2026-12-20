@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Capture a guarded, single QMP tap on the known Settings About device Back button."""
+"""Collect frames around one fixed-coordinate QMP input probe on the disposable guest."""
 import datetime as dt
 import re
 import subprocess
@@ -61,26 +61,36 @@ def main(out, coords):
         before, name = shot("01-before")
         match = header_similarity(before)
         say(f"01 {name}: Settings About device header match={match:.3f}; no input yet")
-        if match < 0.88 or not (30 <= x <= 73 and 10 <= y <= 54):
-            say("02 no tap: verified Settings Back target not found at the configured coordinate")
-            return 1
         w, h = before.size
-        qmp("move", x, y, w, h)
+        # Always preserve the visual sequence around the requested coordinate. A header
+        # mismatch changes the interpretation, not whether a coordinate probe is sent.
+        # The configured probe remains confined to the small Back-button test region.
+        if not (30 <= x <= 73 and 10 <= y <= 54 and x < w and y < h):
+            say("Coordinate outside the permitted proof region; no input was requested at this location")
+            return 1
+        transport_ok = True
+        try:
+            qmp("move", x, y, w, h)
+        except (OSError, ValueError, subprocess.SubprocessError) as exc:
+            transport_ok = False
+            say(f"02 move command error: {exc}")
         time.sleep(0.8)
         moved, name = shot("02-pointer")
-        say(f"02 {name}: moved to ({x},{y}); {differing_pixels(before, moved)} changed pixels at luma delta >=16")
-        if header_similarity(moved) < 0.80:
-            say("03 no tap: the expected Settings screen changed before the tap")
-            return 1
-        qmp("tap", x, y, w, h)
+        say(f"02 {name}: pointer probe ({x},{y}); {differing_pixels(before, moved)} changed pixels at luma delta >=16")
+        moved_match = header_similarity(moved)
+        try:
+            qmp("tap", x, y, w, h)
+        except (OSError, ValueError, subprocess.SubprocessError) as exc:
+            transport_ok = False
+            say(f"03 tap command error: {exc}")
         time.sleep(2)
         after, name = shot("03-after-tap")
         diff = differing_pixels(moved, after)
         still_about = header_similarity(after)
-        say(f"03 {name}: tapped Settings Back at ({x},{y}); {diff} changed pixels; About device header match={still_about:.3f}")
-        # A cursor-only/small animation difference does not count as navigation. The frames
-        # still need visual review to name the resulting Android page.
-        return 0 if diff >= 5000 and still_about < 0.50 else 1
+        target = "Settings Back" if moved_match >= 0.80 else "unidentified control at proof coordinate"
+        say(f"03 {name}: tap probe ({x},{y}) target={target}; {diff} changed pixels; About device header match={still_about:.3f}")
+        # The frame sequence must still be inspected to name the resulting page.
+        return 0 if transport_ok and match >= 0.88 and moved_match >= 0.80 and diff >= 5000 and still_about < 0.50 else 1
     except (OSError, ValueError, subprocess.SubprocessError) as exc:
         say(f"QMP proof incomplete: {type(exc).__name__}: {exc}")
         return 1
