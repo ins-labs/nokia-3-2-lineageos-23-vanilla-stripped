@@ -5839,3 +5839,276 @@ EFI stub: Exiting boot services...
 [   14.309271][   T50] audit: type=1400 audit(14.252:5): avc:  denied  { write } for  pid=256 comm="id" path="pipe:[4164]" dev="pipefs" ino=4164 scontext=u:r:toolbox:s0 tcontext=u:r:init:s0 tclass=fifo_file permissive=1
 [   14.378847][    T1] init: Command 'write /dev/blkio/blkio.weight 1000' action=init (/system/etc/init/hw/init.rc:257) took 0ms and failed: Unable to write to file '/dev/blkio/blkio.weight': open() failed: Permission denied
 [   14.391894][    T1] init: Command 'write /dev/blkio/background/blkio.weight 200' action=init (/system/etc/init/hw/init.rc:258) took 1ms and failed: Unable to write to file '/dev/blkio/background/blkio.weight': open() failed: Permission denied
+[   14.411803][    T1] init: Command 'write /dev/blkio/blkio.group_idle 0' action=init (/system/etc/init/hw/init.rc:260) took 1ms and failed: Unable to write to file '/dev/blkio/blkio.group_idle': open() failed: Permission denied
+[   14.427128][    T1] init: Command 'write /dev/blkio/background/blkio.group_idle 0' action=init (/system/etc/init/hw/init.rc:261) took 1ms and failed: Unable to write to file '/dev/blkio/background/blkio.group_idle': open() failed: Permission denied
+[   14.464065][    T1] binder: Using C Binder even though binder.impl=rust is set.
+[   14.474642][   T50] audit: type=1400 audit(14.416:6): avc:  denied  { getattr } for  pid=256 comm="id" path="pipe:[4164]" dev="pipefs" ino=4164 scontext=u:r:toolbox:s0 tcontext=u:r:init:s0 tclass=fifo_file permissive=1
+[   14.613917][    T1] init: Command 'write /dev/cpu_variant:${ro.bionic.2nd_arch} ${ro.bionic.2nd_cpu_variant}' action=init (/system/etc/init/hw/init.rc:479) took 0ms and failed: property 'ro.bionic.2nd_arch' doesn't exist while expanding '/dev/cpu_variant:${ro.bionic.2nd_arch}'
+[   14.625198][    T1] init: Command 'chmod 0444 /dev/cpu_variant:${ro.bionic.2nd_arch}' action=init (/system/etc/init/hw/init.rc:480) took 0ms and failed: property 'ro.bionic.2nd_arch' doesn't exist while expanding '/dev/cpu_variant:${ro.bionic.2nd_arch}'
+[   14.642399][    T1] init: starting service 'logd'...
+[   14.649715][    T1] init: Created socket '/dev/socket/logd', mode 666, user 1036, group 1036
+[   14.650709][   T50] audit: type=1400 audit(14.592:7): avc:  denied  { read } for  pid=257 comm="cut" name="uptime" dev="proc" ino=4026531992 scontext=u:r:toolbox:s0 tcontext=u:object_r:proc_uptime:s0 tclass=file permissive=1
+HARNESS-SCRIPT name=harness-ident pid=255 uid=0 uptime=14
+[   14.660890][    T1] init: Created socket '/dev/socket/logdr', mode 666, user 1036, group 1036
+[   14.676265][   T50] audit: type=1400 audit(14.592:8): avc:  denied  { open } for  pid=257 comm="cut" path="/proc/uptime" dev="proc" ino=4026531992 scontext=u:r:toolbox:s0 tcontext=u:object_r:proc_uptime:s0 tclass=file permissive=1
+[   14.688292][    T1] init: Created socket '/dev/socket/logdw', mode 222, user 1036, group 1036
+[   14.695402][   T50] audit: type=1400 audit(14.596:9): avc:  denied  { getattr } for  pid=257 comm="cut" path="/proc/uptime" dev="proc" ino=4026531992 scontext=u:r:toolbox:s0 tcontext=u:object_r:proc_uptime:s0 tclass=file permissive=1
+[   14.764583][    T1] init: ... started service 'logd' has pid 259
+[   14.770706][    T1] init: Command 'start logd' action=init (/system/etc/init/hw/init.rc:493) took 129ms and succeeded
+[   14.785639][    T1] init: starting service 'lmkd'...
+[   14.797639][    T1] init: Created socket '/dev/socket/lmkd', mode 660, user 1000, group 1000
+[   14.851293][    T1] init: ... started service 'lmkd' has pid 260
+[   14.861144][    T1] init: Command 'start lmkd' action=init (/system/etc/init/hw/init.rc:500) took 77ms and succeeded
+[   14.875075][    T1] init: starting service 'servicemanager'...
+[   14.899555][   T50] audit: type=1400 audit(14.840:10): avc:  denied  { read } for  pid=258 comm="cat" name="harness-nonce" dev="dm-4" ino=497 scontext=u:r:toolbox:s0 tcontext=u:object_r:unlabeled:s0 tclass=file permissive=1
+[   14.916743][   T50] audit: type=1400 audit(14.844:11): avc:  denied  { open } for  pid=258 comm="cat" path="/vendor/etc/harness-nonce" dev="dm-4" ino=497 scontext=u:r:toolbox:s0 tcontext=u:object_r:unlabeled:s0 tclass=file permissive=1
+[   14.923290][    T1] init: ... started service 'servicemanager' has pid 261
+[   14.945811][    T1] init: Command 'start servicemanager' action=init (/system/etc/init/hw/init.rc:503) took 72ms and succeeded
+[   14.958907][    T1] init: starting service 'hwservicemanager'...
+[   15.022029][    T1] init: ... started service 'hwservicemanager' has pid 263
+[   15.040293][    T1] init: Command 'start hwservicemanager' action=init (/system/etc/init/hw/init.rc:504) took 82ms and succeeded
+[   15.064955][    T1] init: Command 'start vndservicemanager' action=init (/system/etc/init/hw/init.rc:505) took 0ms and failed: service vndservicemanager not found
+[   15.126841][    T1] init: processing action (init) from (/system/etc/init/hw/init.usb.rc:28)
+[   15.127311][  T105] init: Unable to set property 'ro.logd.kernel' from uid:1036 gid:1036 pid:259: Read-only property was already set
+[   15.152569][    T1] init: processing action (ro.vendor.graphics.gpu=virtio_gpu && init) from (/vendor/etc/init/hw/init.virtio.rc:44)
+[   15.189542][    T1] init: processing action (ro.product.cpu.abilist64=* && init) from (/system/etc/init/hw/init.boringssl.zygote64.rc:1)
+[   15.201376][    T1] init: starting service 'boringssl_self_test64'...
+[   15.225689][   T50] audit: type=1400 audit(15.168:12): avc:  denied  { read } for  pid=262 comm="cut" name="uptime" dev="proc" ino=4026531992 scontext=u:r:toolbox:s0 tcontext=u:object_r:proc_uptime:s0 tclass=file permissive=1
+HARNESS-BOOT-IDENT nonce=50679546440-1782ab2a uptime=15
+[   15.260271][   T50] audit: type=1400 audit(15.168:13): avc:  denied  { open } for  pid=262 comm="cut" path="/proc/uptime" dev="proc" ino=4026531992 scontext=u:r:toolbox:s0 tcontext=u:object_r:proc_uptime:s0 tclass=file permissive=1
+[   15.265085][  T259] logd: libprocessgroup: A JoinCgroup action in the SystemMemoryProcess profile is used for controller memory in the cgroup v2 hierarchy and will be ignored
+[   15.269819][    T1] init: ... started service 'boringssl_self_test64' has pid 268
+[   15.270116][    T1] init: SVC_EXEC service 'boringssl_self_test64' pid 268 (uid 9999 gid 0+0 context default) started; waiting...
+[   15.270295][    T1] init: Command 'exec_start boringssl_self_test64' action=ro.product.cpu.abilist64=* && init (/system/etc/init/hw/init.boringssl.zygote64.rc:2) took 70ms and succeeded
+[   15.286909][    T1] init: Service 'harness-ident' (pid 255) exited with status 0 oneshot service took 1.164000 seconds in background
+[   15.324797][  T261] servicemanager: Starting sm instance on /dev/binder
+[   15.330409][    T1] init: Sending SIGKILL to service 'harness-ident' (pid 255) process group...
+[   15.358752][    T1] libprocessgroup: Removed cgroup /sys/fs/cgroup/system/uid_0/pid_255
+[   15.374099][  T261] SELinux: Multiple same specifications for mapper/minigbm.
+[   15.397657][  T259] logd.auditd: start
+[   15.398516][  T261] SELinux: SELinux: Loaded service context from:
+[   15.421546][  T259] logd.klogd: 15365800592
+[   15.424251][  T261] SELinux: 		/system/etc/selinux/plat_service_contexts
+[   15.450896][  T261] SELinux: 		/system_ext/etc/selinux/system_ext_service_contexts
+[   15.460099][  T261] SELinux: 		/product/etc/selinux/product_service_contexts
+[   15.470032][  T261] SELinux: 		/vendor/etc/selinux/vendor_service_contexts
+[   15.480402][  T261] SELinux: 		/odm/etc/selinux/odm_service_contexts
+[   15.523441][  T259] logd: Loaded bug_map file: /system_ext/etc/selinux/bug_map
+[   15.531465][  T259] logd: Loaded bug_map file: /vendor/etc/selinux/selinux_denial_metadata
+[   15.543127][  T259] logd: Loaded bug_map file: /system/etc/selinux/bug_map
+[   15.561892][    T1] init: Service 'boringssl_self_test64' (pid 268) exited with status 0 waiting took 0.338000 seconds
+[   15.567275][    T1] init: Sending SIGKILL to service 'boringssl_self_test64' (pid 268) process group...
+[   15.574183][    T1] libprocessgroup: Removed cgroup /sys/fs/cgroup/system/uid_9999/pid_268
+[   15.583129][    T1] init: processing action (init) from (/system/etc/init/audioserver.rc:66)
+[   15.591040][    T1] init: processing action (init) from (/system/etc/init/perfetto.rc:163)
+[   15.604848][    T1] init: processing action (init) from (/system_ext/etc/init/init.lineage-system_ext.rc:2)
+[   15.611129][    T1] init: processing action (init) from (/vendor/etc/init/dlkm_loader_mainline.rc:13)
+[   15.615909][  T259] logd: HexToBytes: Invalid characters: ", /
+[   15.631468][  T259] logd: HexToBytes: Invalid size: 13
+[   15.635918][    T1] init: starting service 'vendor.dlkm_loader_mainline'...
+[   15.640909][  T259] logd: HexToBytes: Invalid size: 13
+[   15.654119][  T259] logd: HexToBytes: Invalid characters: ", /
+[   15.659899][  T259] logd: HexToBytes: Invalid characters: ", /
+[   15.665685][  T259] logd: HexToBytes: Invalid size: 27
+[   15.672056][  T259] logd: HexToBytes: Invalid characters: ", /
+[   15.678789][    T1] init: ... started service 'vendor.dlkm_loader_mainline' has pid 273
+[   15.684535][    T1] init: processing action (init) from (/vendor/etc/init/zram.rc:10)
+[   15.689355][  T275] type=1400 audit(15.576:15): avc:  denied  { write } for  comm="init" name="force_sysfs_fallback" dev="proc" ino=1407 scontext=u:r:vendor_init:s0 tcontext=u:object_r:proc:s0 tclass=file permissive=1
+[   15.692873][    T1] init: processing action (init) from (/vendor/etc/init/zz-harness-serial.rc:22)
+[   15.712658][    T1] init: processing action (CopyRollbackLogs) from (<Builtin Action>:0)
+[   15.720731][    T1] init: processing action (late-init) from (/system/etc/init/hw/init.rc:557)
+[   15.727007][    T1] init: processing action (late-init) from (/system/etc/init/atrace.rc:3)
+[   15.820198][    T1] init: Command 'copy /system/etc/ftrace_synthetic_events.conf /sys/kernel/debug/tracing/synthetic_events' action=late-init (/system/etc/init/atrace.rc:293) took 1ms and failed: Could not write to output file '/sys/kernel/debug/tracing/synthetic_events': open() failed: No such file or directory
+[   15.831370][    T1] init: processing action (ro.boot.fastboot.boottrace= && late-init) from (/system/etc/init/atrace.rc:311)
+[   15.839016][    T1] init: processing action (ro.boot.hypervisor.vm.supported=1 && late-init) from (/system/etc/init/atrace.rc:318)
+[   15.853923][  T273] dlkm_loader_mainline: dlkm loader successfully initialized
+[   15.874953][    T1] init: processing action (late-init) from (/vendor/etc/init/zz-harness-serial.rc:56)
+[   15.883395][    T1] init: File /system/bin/sh (labeled "u:object_r:shell_exec:s0") has incorrect label or no domain transition from u:r:init:s0 to another SELinux domain defined. Have you configured your service correctly? https://source.android.com/security/selinux/device-policy#label_new_services_and_address_denials
+[   15.897141][    T1] init: starting service 'harness-win'...
+[   15.906107][  T273] dlkm_loader_mainline: Loading module /vendor_dlkm/lib/modules/rfkill.ko with args ''
+[   15.921206][  T273] dlkm_loader_mainline: Loaded kernel module /vendor_dlkm/lib/modules/rfkill.ko
+[   15.931014][  T273] dlkm_loader_mainline: Loading module /vendor_dlkm/lib/modules/bluetooth.ko with args ''
+[   15.932453][  T275] type=1400 audit(15.872:16): avc:  denied  { execute_no_trans } for  comm="init" path="/system/bin/sh" dev="dm-2" ino=604 scontext=u:r:init:s0 tcontext=u:object_r:shell_exec:s0 tclass=file permissive=1
+[   15.933449][    T1] init: ... started service 'harness-win' has pid 276
+[   15.933735][    T1] init: Command 'start harness-win' action=late-init (/vendor/etc/init/zz-harness-serial.rc:57) took 52ms and succeeded
+[   15.934198][    T1] init: processing action (queue_property_triggers) from (<Builtin Action>:0)
+[   15.935169][    T1] init: processing action (early-fs) from (/system/etc/init/hw/init.rc:591)
+[   15.938091][    T1] init: starting service 'vold'...
+[   15.962338][  T275] logd: HexToBytes: Invalid characters: ", /
+[   15.995343][  T273] Bluetooth: Core ver 2.22
+[   15.997687][    T1] init: ... started service 'vold' has pid 277
+[   15.997920][    T1] init: Command 'start vold' action=early-fs (/system/etc/init/hw/init.rc:593) took 62ms and succeeded
+[   15.998233][    T1] init: processing action (early-fs) from (/vendor/etc/init/hw/init.virtio.rc:3)
+[   16.017574][    T1] init: Command 'symlink /dev/block/vda1 /dev/block/by-name/EFI' action=early-fs (/vendor/etc/init/hw/init.virtio.rc:4) took 18ms and failed: symlink() failed: File exists
+[   16.021169][  T273] NET: Registered PF_BLUETOOTH protocol family
+[   16.030824][    T1] init: Command 'symlink /dev/block/vda3 /dev/block/by-name/misc' action=early-fs (/vendor/etc/init/hw/init.virtio.rc:5) took 2ms and failed: symlink() failed: File exists
+[   16.044870][  T273] Bluetooth: HCI device and connection manager initialized
+[   16.048560][    T1] init: processing action (ro.build.ab_update=false && early-fs) from (/vendor/etc/init/hw/init.virtio.rc:7)
+[   16.060144][  T273] Bluetooth: HCI socket layer initialized
+[   16.072584][    T1] init: Command 'symlink /dev/block/vda4 /dev/block/by-name/metadata' action=ro.build.ab_update=false && early-fs (/vendor/etc/init/hw/init.virtio.rc:8) took 2ms and failed: symlink() failed: File exists
+[   16.078146][  T273] Bluetooth: L2CAP socket layer initialized
+[   16.089277][    T1] init: Command 'symlink /dev/block/vda5 /dev/block/by-name/cache' action=ro.build.ab_update=false && early-fs (/vendor/etc/init/hw/init.virtio.rc:9) took 2ms and failed: symlink() failed: File exists
+[   16.100303][  T273] Bluetooth: SCO socket layer initialized
+[   16.109279][    T1] init: Command 'symlink /dev/block/vda6 /dev/block/by-name/boot' action=ro.build.ab_update=false && early-fs (/vendor/etc/init/hw/init.virtio.rc:10) took 2ms and failed: symlink() failed: File exists
+[   16.130048][  T273] dlkm_loader_mainline: Loaded kernel module /vendor_dlkm/lib/modules/bluetooth.ko
+[   16.136523][    T1] init: Command 'symlink /dev/block/vda7 /dev/block/by-name/recovery' action=ro.build.ab_update=false && early-fs (/vendor/etc/init/hw/init.virtio.rc:11) took 3ms and failed: symlink() failed: File exists
+[   16.147965][  T273] dlkm_loader_mainline: Loading module /vendor_dlkm/lib/modules/btintel.ko with args ''
+[   16.157980][    T1] init: Command 'symlink /dev/block/vda8 /dev/block/by-name/firmware' action=ro.build.ab_update=false && early-fs (/vendor/etc/init/hw/init.virtio.rc:12) took 2ms and failed: symlink() failed: File exists
+[   16.181454][  T275] type=1400 audit(16.120:17): avc:  denied  { write } for  comm="dd" path="pipe:[5568]" dev="pipefs" ino=5568 scontext=u:r:toolbox:s0 tcontext=u:r:init:s0 tclass=fifo_file permissive=1
+[   16.198578][    T1] init: Command 'symlink /dev/block/vda9 /dev/block/by-name/persist' action=ro.build.ab_update=false && early-fs (/vendor/etc/init/hw/init.virtio.rc:13) took 3ms and failed: symlink() failed: File exists
+[   16.226722][    T1] init: processing action (early-fs) from (/vendor/etc/init/hw/init.virt.rc:5)
+[   16.237650][  T275] logd: HexToBytes: Invalid size: 13
+[   16.260489][    T1] init: processing action (fs) from (/vendor/etc/init/hw/init.virtio.rc:24)
+[   16.268789][  T273] dlkm_loader_mainline: Loaded kernel module /vendor_dlkm/lib/modules/btintel.ko
+[   16.290727][  T275] type=1400 audit(16.120:18): avc:  denied  { read } for  comm="tr" path="pipe:[5568]" dev="pipefs" ino=5568 scontext=u:r:toolbox:s0 tcontext=u:r:init:s0 tclass=fifo_file permissive=1
+[   16.313104][  T273] dlkm_loader_mainline: Loading module /vendor_dlkm/lib/modules/btbcm.ko with args ''
+[   16.324713][  T275] logd: HexToBytes: Invalid size: 13
+[   16.337181][    T1] init: [libfs_mgr] __mount(source=/dev/block/by-name/EFI,target=/mnt/vendor/EFI,type=vfat)=0: Success
+[   16.352312][  T273] dlkm_loader_mainline: Loaded kernel module /vendor_dlkm/lib/modules/btbcm.ko
+[   16.363971][  T273] dlkm_loader_mainline: Loading module /vendor_dlkm/lib/modules/btrtl.ko with args ''
+[   16.372025][    T1] FAT-fs (vda9): Volume was not properly unmounted. Some data may be corrupt. Please run fsck.
+[   16.390471][    T1] init: [libfs_mgr] __mount(source=/dev/block/by-name/persist,target=/mnt/vendor/persist,type=vfat)=0: Success
+[   16.406121][  T275] type=1400 audit(16.348:19): avc:  denied  { getattr } for  comm="dd" path="pipe:[5568]" dev="pipefs" ino=5568 scontext=u:r:toolbox:s0 tcontext=u:r:init:s0 tclass=fifo_file permissive=1
+[   16.410072][  T273] dlkm_loader_mainline: Loaded kernel module /vendor_dlkm/lib/modules/btrtl.ko
+[   16.413535][    T1] virtio-fs: tag <share> not found
+[   16.413881][    T1] init: [libfs_mgr] __mount(source=share,target=/mnt/vendor/shared,type=virtiofs)=-1: Invalid argument
+[   16.429841][    T1] init: [libfs_mgr] fsck on /mnt/vendor/shared took 14ms
+[   16.435917][  T273] dlkm_loader_mainline: Loading module /vendor_dlkm/lib/modules/btusb.ko with args ''
+[   16.440191][  T275] logd: HexToBytes: Invalid size: 13
+[   16.440568][  T275] type=1400 audit(16.372:20): avc:  denied  { read } for  comm="dd" name="vda3" dev="tmpfs" ino=1009 scontext=u:r:toolbox:s0 tcontext=u:object_r:misc_block_device:s0 tclass=blk_file permissive=1
+[   16.440851][  T275] type=1400 audit(16.372:21): avc:  denied  { open } for  comm="dd" path="/dev/block/vda3" dev="tmpfs" ino=1009 scontext=u:r:toolbox:s0 tcontext=u:object_r:misc_block_device:s0 tclass=blk_file permissive=1
+[   16.441015][  T275] logd: HexToBytes: Invalid size: 17
+[   16.444466][    T1] virtio-fs: tag <share> not found
+[   16.468724][  T273] usbcore: registered new interface driver btusb
+HARNESS-MISC cmd=[.............]
+[   16.475068][    T1] init: [libfs_mgr] __mount(source=share,target=/mnt/vendor/shared,type=virtiofs)=-1: Invalid argument
+[   16.500860][  T273] dlkm_loader_mainline: Loaded kernel module /vendor_dlkm/lib/modules/btusb.ko
+[   16.528360][    T1] 9pnet_virtio: no channels available for device share
+[   16.555895][  T273] dlkm_loader_mainline: Loading module /vendor_dlkm/lib/modules/cfg80211.ko with args ''
+[   16.564430][    T1] init: [libfs_mgr] __mount(source=share(missing),target=/mnt/vendor/shared,type=9p)=-1: No such file or directory
+[   16.614340][  T105] init: Unable to set property 'ro.boottime.init.fsck.shared' from uid:0 gid:0 pid:1: Read-only property was already set
+[   16.621711][    T1] init: [libfs_mgr] fsck on /mnt/vendor/shared took 8ms
+[   16.631101][    T1] 9pnet_virtio: no channels available for device share
+[   16.638241][    T1] init: [libfs_mgr] __mount(source=share(missing),target=/mnt/vendor/shared,type=9p)=-1: No such file or directory
+[   16.649928][    T1] init: [libfs_mgr] Ignoring failure to mount an un-encryptable, interrupted, or wiped partition on share at /mnt/vendor/shared options: : No such file or directory
+[   16.679420][    T1] init: [libfs_mgr] superblock s_max_mnt_count:65535,/dev/block/by-name/cache
+[   16.693580][  T273] cfg80211: Loading compiled-in X.509 certificates for regulatory database
+[   16.706863][  T273] Loaded X.509 cert 'sforshee: 00b28ddf47aef9cea7'
+[   16.716880][    T1] EXT4-fs (vda5): mounted filesystem 22b74bf8-ed3e-5458-bc6a-53779012d742 r/w with ordered data mode. Quota mode: none.
+[   16.717315][  T273] Loaded X.509 cert 'wens: 61c038651aabdcf94bd0ac7ff06c7248db18c600'
+[   16.718295][    T1] init: [libfs_mgr] check_fs(): mount(/dev/block/by-name/cache,/cache,ext4)=0: Success
+[   16.732367][    T9] platform regulatory.0: Direct firmware load for regulatory.db failed with error -2
+[   16.751986][    T9] platform regulatory.0: Falling back to sysfs fallback for: regulatory.db
+[   16.767736][  T273] dlkm_loader_mainline: Loaded kernel module /vendor_dlkm/lib/modules/cfg80211.ko
+[   16.775200][    T1] EXT4-fs (vda5): unmounting filesystem 22b74bf8-ed3e-5458-bc6a-53779012d742.
+[   16.777768][  T273] dlkm_loader_mainline: Loading module /vendor_dlkm/lib/modules/virt_wifi.ko with args ''
+[   16.795178][  T285] ueventd: firmware: loading 'regulatory.db' for '/devices/platform/regulatory.0/firmware/regulatory.db'
+[   16.800649][  T277] hw-ProcessState: HwBinder is not supported on this device but this process is calling setThreadPoolConfiguration
+[   16.821628][    T1] init: [libfs_mgr] umount_retry(): unmount(/cache) succeeded
+[   16.824717][  T285] ueventd: found /vendor/firmware/regulatory.db for /devices/platform/regulatory.0/firmware/regulatory.db
+[   16.836873][    T1] init: [libfs_mgr] Running /system/bin/e2fsck on /dev/block/vda5
+[   16.862908][  T285] ueventd: loading /devices/platform/regulatory.0/firmware/regulatory.db took 68ms
+[   16.864983][    T9] platform regulatory.0: Direct firmware load for regulatory.db.p7s failed with error -2
+[   16.873758][  T273] dlkm_loader_mainline: Loaded kernel module /vendor_dlkm/lib/modules/virt_wifi.ko
+[   16.884677][  T277] libbinder.BackendUnifiedServiceManager: Thread Pool max thread count is 0. Cannot cache binder as linkToDeath cannot be implemented. serviceName: vold
+[   16.899759][    T9] platform regulatory.0: Falling back to sysfs fallback for: regulatory.db.p7s
+[   16.905821][  T273] dlkm_loader_mainline: Loading module /system_dlkm/lib/modules/zsmalloc.ko with args ''
+[   16.919025][  T261] servicemanager: getDeviceHalManifest: Reading VINTF information.
+[   16.924523][  T273] dlkm_loader_mainline: Loading module /system_dlkm/lib/modules/zram.ko with args ''
+[   16.947283][  T273] dlkm_loader_mainline: module load count is 8
+[   16.947451][  T290] ueventd: firmware: loading 'regulatory.db.p7s' for '/devices/platform/regulatory.0/firmware/regulatory.db.p7s'
+[   16.969733][  T290] ueventd: found /vendor/firmware/regulatory.db.p7s for /devices/platform/regulatory.0/firmware/regulatory.db.p7s
+[   16.974949][  T261] servicemanager: Loaded APEX Infos from /bootstrap-apex/apex-info-list.xml
+[   16.980793][  T290] ueventd: loading /devices/platform/regulatory.0/firmware/regulatory.db.p7s took 34ms
+[   17.010139][  T261] servicemanager: Loaded APEX Infos from /bootstrap-apex/apex-info-list.xml
+[   17.016626][  T261] servicemanager: getDeviceHalManifest: Successfully processed VINTF information
+[   17.024925][  T261] servicemanager: getFrameworkHalManifest: Reading VINTF information.
+[   17.064880][  T261] servicemanager: Loaded APEX Infos from /bootstrap-apex/apex-info-list.xml
+[   17.077077][  T261] servicemanager: getFrameworkHalManifest: Successfully processed VINTF information
+[   17.089956][  T261] servicemanager: Caller(pid=277,uid=0,sid=u:r:vold:s0) Found android.system.vold.IVold/default in framework VINTF manifest.
+[   17.102706][  T261] servicemanager: Caller(pid=277,uid=0,sid=u:r:vold:s0) Found android.system.vold.IVold/default in framework VINTF manifest.
+HARNESS-SCRIPT name=harness-win pid=276 uid=0 uptime=17
+[   17.126383][    T1] e2fsck: cache: clean, 14/12800 files, 1838/12800 blocks
+[   17.144667][    T1] init: [libfs_mgr] fsck on /cache took 455ms
+[   17.165024][    T1] EXT4-fs (vda5): mounted filesystem 22b74bf8-ed3e-5458-bc6a-53779012d742 r/w with ordered data mode. Quota mode: none.
+[   17.174293][    T1] init: [libfs_mgr] __mount(source=/dev/block/by-name/cache,target=/cache,type=ext4)=0: Success
+[   17.187000][    T1] init: [libfs_mgr] mount_with_alternatives(): skipping fstab dup mountpoint=/cache rec[23].fs_type=f2fs already mounted as ext4
+[   17.205184][    T1] init: Command 'mount_all --early' action=fs (/vendor/etc/init/hw/init.virtio.rc:30) took 905ms and succeeded
+[   17.213744][    T1] init: Service 'vendor.dlkm_loader_mainline' (pid 273) exited with status 0 oneshot service took 1.555000 seconds in background
+[   17.221754][    T1] init: Sending SIGKILL to service 'vendor.dlkm_loader_mainline' (pid 273) process group...
+[   17.231453][    T1] libprocessgroup: Removed cgroup /sys/fs/cgroup/system/uid_0/pid_273
+[   17.289718][  T275] type=1400 audit(17.232:22): avc:  denied  { write } for  comm="binder:277_2" name="uevent" dev="sysfs" ino=11924 scontext=u:r:vold:s0 tcontext=u:object_r:sysfs_gpu:s0 tclass=file permissive=1
+[   17.306529][    T1] init: processing action (fs) from (/system/etc/init/logd.rc:29)
+[   17.318817][    T1] init: processing action (fs) from (/system/etc/init/wifi.rc:25)
+[   17.329168][    T1] init: processing action (post-fs) from (/system/etc/init/hw/init.rc:595)
+[   17.338556][    T1] init: starting service 'exec 3 (/system/bin/vdc checkpoint markBootAttempt)'...
+HARNESS-WIN-ENTER uptime=17 flag=yes
+[   17.376578][    T1] init: ... started service 'exec 3 (/system/bin/vdc checkpoint markBootAttempt)' has pid 296
+[   17.387182][    T1] init: SVC_EXEC service 'exec 3 (/system/bin/vdc checkpoint markBootAttempt)' pid 296 (uid 1000 gid 1000+0 context default) started; waiting...
+[   17.402470][    T1] init: Command 'exec - system system -- /system/bin/vdc checkpoint markBootAttempt' action=post-fs (/system/etc/init/hw/init.rc:596) took 65ms and succeeded
+[   17.686186][    T1] init: Service 'exec 3 (/system/bin/vdc checkpoint markBootAttempt)' (pid 296) exited with status 0 waiting took 0.329000 seconds
+[   17.695094][    T1] init: Sending SIGKILL to service 'exec 3 (/system/bin/vdc checkpoint markBootAttempt)' (pid 296) process group...
+[   17.706181][    T1] libprocessgroup: Removed cgroup /sys/fs/cgroup/system/uid_1000/pid_296
+[   17.775112][    T1] selinux: SELinux: Skipping restorecon on directory(/cache/lost+found)
+[   17.797541][    T1] selinux: SELinux: Skipping restorecon on directory(/metadata)
+[   17.809546][    T1] selinux: SELinux: Skipping restorecon on directory(/metadata/apex)
+[   17.815179][    T1] init: processing action (post-fs) from (/system/etc/init/aconfigd.rc:33)
+[   17.822136][    T1] init: starting service 'system_aconfigd_platform_init'...
+[   17.857736][    T1] init: ... started service 'system_aconfigd_platform_init' has pid 299
+[   17.866446][    T1] init: SVC_EXEC service 'system_aconfigd_platform_init' pid 299 (uid 1000 gid 1000+0 context default) started; waiting...
+[   17.875378][    T1] init: Command 'exec_start system_aconfigd_platform_init' action=post-fs (/system/etc/init/aconfigd.rc:38) took 53ms and succeeded
+[   18.306730][    T1] init: Service 'system_aconfigd_platform_init' (pid 299) exited with status 0 waiting took 0.467000 seconds
+[   18.312847][    T1] init: Sending SIGKILL to service 'system_aconfigd_platform_init' (pid 299) process group...
+[   18.321812][    T1] libprocessgroup: Removed cgroup /sys/fs/cgroup/system/uid_1000/pid_299
+[   18.333581][    T1] init: processing action (post-fs) from (/system/etc/init/atrace_userdebug.rc:7)
+[   18.347052][    T1] init: processing action (post-fs) from (/system/etc/init/gsid.rc:8)
+[   18.357874][    T1] init: processing action (post-fs) from (/system/etc/init/recovery-refresh.rc:1)
+[   18.367210][    T1] init: starting service 'exec 4 (/system/bin/recovery-refresh)'...
+[   18.398894][    T1] init: ... started service 'exec 4 (/system/bin/recovery-refresh)' has pid 300
+[   18.407186][    T1] init: processing action (post-fs) from (/system/etc/init/twrp.rc:1)
+[   18.416901][    T1] init: starting service 'exec 5 (/system/bin/vndk-detect)'...
+[   18.443317][    T1] init: ... started service 'exec 5 (/system/bin/vndk-detect)' has pid 301
+[   18.450643][    T1] init: SVC_EXEC service 'exec 5 (/system/bin/vndk-detect)' pid 301 (uid 0 gid 0+0 context default) started; waiting...
+[   18.557096][    T1] init: Service 'exec 4 (/system/bin/recovery-refresh)' (pid 300) exited with status 254 oneshot service took 0.174000 seconds in background
+[   18.568718][    T1] init: Sending SIGKILL to service 'exec 4 (/system/bin/recovery-refresh)' (pid 300) process group...
+[   18.575363][    T1] libprocessgroup: Removed cgroup /sys/fs/cgroup/system/uid_1000/pid_300
+[   19.266048][  T275] type=1400 audit(19.208:23): avc:  denied  { read } for  comm="grep" name="build.prop" dev="dm-4" ino=240 scontext=u:r:vndk_detect:s0 tcontext=u:object_r:unlabeled:s0 tclass=file permissive=1
+[   19.280747][  T275] type=1400 audit(19.208:24): avc:  denied  { open } for  comm="grep" path="/vendor/build.prop" dev="dm-4" ino=240 scontext=u:r:vndk_detect:s0 tcontext=u:object_r:unlabeled:s0 tclass=file permissive=1
+[   19.293778][  T275] logd: HexToBytes: Invalid characters: ", /
+[   19.302382][  T275] type=1400 audit(19.208:25): avc:  denied  { getattr } for  comm="grep" path="/vendor/build.prop" dev="dm-4" ino=240 scontext=u:r:vndk_detect:s0 tcontext=u:object_r:unlabeled:s0 tclass=file permissive=1
+[   19.312916][  T275] logd: HexToBytes: Invalid characters: ", /
+[   19.978751][    T1] init: Service 'exec 5 (/system/bin/vndk-detect)' (pid 301) exited with status 0 waiting took 1.548000 seconds
+[   19.988435][    T1] init: Sending SIGKILL to service 'exec 5 (/system/bin/vndk-detect)' (pid 301) process group...
+[   19.999301][    T1] libprocessgroup: Removed cgroup /sys/fs/cgroup/system/uid_0/pid_301
+[   20.009995][    T1] init: starting service 'exec 6 (/system/bin/twrp.sh)'...
+[   20.039370][    T1] init: ... started service 'exec 6 (/system/bin/twrp.sh)' has pid 320
+[   20.046444][    T1] init: SVC_EXEC service 'exec 6 (/system/bin/twrp.sh)' pid 320 (uid 0 gid 0+0 context u:r:phhsu_daemon:s0) started; waiting...
+[   20.199360][    T1] init: Service 'exec 6 (/system/bin/twrp.sh)' (pid 320) exited with status 0 waiting took 0.173000 seconds
+[   20.205234][    T1] init: Sending SIGKILL to service 'exec 6 (/system/bin/twrp.sh)' (pid 320) process group...
+[   20.212547][    T1] libprocessgroup: Removed cgroup /sys/fs/cgroup/system/uid_0/pid_320
+[   20.218400][    T1] init: processing action (post-fs) from (/system/etc/init/vndk.rc:1)
+[   20.225367][    T1] init: starting service 'exec 7 (/system/bin/vndk-detect)'...
+[   20.246994][    T1] init: ... started service 'exec 7 (/system/bin/vndk-detect)' has pid 321
+[   20.252582][    T1] init: SVC_EXEC service 'exec 7 (/system/bin/vndk-detect)' pid 321 (uid 0 gid 0+0 context default) started; waiting...
+[   21.380203][    T1] init: Service 'exec 7 (/system/bin/vndk-detect)' (pid 321) exited with status 0 waiting took 1.142000 seconds
+[   21.386111][    T1] init: Sending SIGKILL to service 'exec 7 (/system/bin/vndk-detect)' (pid 321) process group...
+[   21.393343][    T1] libprocessgroup: Removed cgroup /sys/fs/cgroup/system/uid_0/pid_321
+[   21.401295][    T1] init: starting service 'exec 8 (/system/bin/rw-system.sh)'...
+[   21.422783][    T1] init: ... started service 'exec 8 (/system/bin/rw-system.sh)' has pid 335
+[   21.428617][    T1] init: SVC_EXEC service 'exec 8 (/system/bin/rw-system.sh)' pid 335 (uid 0 gid 0+0 context default) started; waiting...
+[   22.173034][  T275] type=1400 audit(22.112:26): avc:  denied  { write } for  comm="getprop" path="pipe:[6497]" dev="pipefs" ino=6497 scontext=u:r:toolbox:s0 tcontext=u:r:init:s0 tclass=fifo_file permissive=1
+[   22.191099][  T275] logd: HexToBytes: Invalid size: 13
+[   22.308535][  T275] type=1400 audit(22.248:27): avc:  denied  { getattr } for  comm="getprop" path="pipe:[6497]" dev="pipefs" ino=6497 scontext=u:r:toolbox:s0 tcontext=u:r:init:s0 tclass=fifo_file permissive=1
+[   22.321652][  T275] logd: HexToBytes: Invalid size: 13
+[   22.870353][  T275] type=1400 audit(22.812:28): avc:  denied  { getattr } for  comm="mount" name="/" dev="vda1" ino=1 scontext=u:r:phhsu_daemon:s0 tcontext=u:object_r:efi_file:s0 tclass=filesystem permissive=1
+[   22.881432][  T275] type=1400 audit(22.824:29): avc:  denied  { getattr } for  comm="mount" name="/" dev="vda9" ino=1 scontext=u:r:phhsu_daemon:s0 tcontext=u:object_r:persist_file:s0 tclass=filesystem permissive=1
+[   23.077057][  T349] EXT4-fs (dm-2): re-mounted 91a1c064-d3f3-55eb-8c0e-d12bb3eaea2c r/w.
+[   23.687986][  T275] type=1400 audit(23.628:30): avc:  denied  { ioctl } for  comm="blockdev" path="/dev/tmp-phh" dev="tmpfs" ino=1358 ioctlcmd=0x125d scontext=u:r:phhsu_daemon:s0 tcontext=u:object_r:device:s0 tclass=blk_file permissive=1
+[   23.703024][  T275] logd: HexToBytes: Invalid characters: ", /
+[   23.952988][  T275] type=1400 audit(23.896:31): avc:  denied  { ioctl } for  comm="resize2fs" path="/dev/tmp-phh" dev="tmpfs" ino=1358 ioctlcmd=0x127c scontext=u:r:phhsu_daemon:s0 tcontext=u:object_r:device:s0 tclass=blk_file permissive=1
+[   23.965308][  T358] EXT4-fs (dm-2): resizing filesystem from 656750 to 667300 blocks
+[   23.982746][  T275] logd: HexToBytes: Invalid characters: ", /
+[   23.983514][  T358] EXT4-fs (dm-2): resized filesystem to 667300
+[   23.993774][  T275] type=1400 audit(23.908:32): avc:  denied  { ioctl } for  comm="resize2fs" path="/" dev="dm-2" ino=2 ioctlcmd=0x6610 scontext=u:r:phhsu_daemon:s0 tcontext=u:object_r:rootfs:s0 tclass=dir permissive=1
+[   24.012778][  T275] logd: HexToBytes: Invalid size: 3
+[   24.310413][  T360] EXT4-fs (dm-2): re-mounted 91a1c064-d3f3-55eb-8c0e-d12bb3eaea2c ro.
