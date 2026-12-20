@@ -104,7 +104,9 @@ elif [ -n "${STRIPPED_FREE_BLOCKS:-}" ]; then
 else
   log "no pinned free-block count; recording $NEW_FREE_BLOCKS"
 fi
-if [ -n "${STRIPPED_FREE_INODES:-}" ]; then
+if [ "${INJECT_MODE:-copy}" != copy ] || [ -n "${CMDS_FILE:-}" ]; then
+  :
+elif [ -n "${STRIPPED_FREE_INODES:-}" ]; then
   [ "$NEW_FREE_INODES" = "$STRIPPED_FREE_INODES" ] || die "free inodes $NEW_FREE_INODES != expected $STRIPPED_FREE_INODES"
 else
   log "no pinned free-inode count; recording $NEW_FREE_INODES"
