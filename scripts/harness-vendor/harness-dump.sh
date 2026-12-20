@@ -82,6 +82,16 @@ dump() { # label
   grep -n 'namespace.default.permitted.paths' /linkerconfig/ld.config.txt 2>&1 | head -4
   grep -o '/apex/[a-zA-Z0-9._]*/lib64' /linkerconfig/ld.config.txt 2>&1 | sort -u | head -20
   echo "statsd-mentions=$(grep -c 'com.android.os.statsd' /linkerconfig/ld.config.txt 2>&1)"
+  # Does the guest actually reach the internet? QEMU user-mode NAT provides 10.0.2.x with
+  # gateway 10.0.2.2 and DNS 10.0.2.3, but that is the host side; Android's stack has to bring
+  # the interface up itself, and in a broken boot netd never starts. Measure, do not assume.
+  echo "--- network"
+  ip addr 2>&1 | head -24
+  ip route 2>&1 | head -12
+  ping -c 1 -W 2 10.0.2.2 2>&1 | tail -3
+  ping -c 1 -W 2 8.8.8.8 2>&1 | tail -3
+  curl -sS -m 5 -o /dev/null -w 'http-204-check=%{http_code}\n' http://connectivitycheck.gstatic.com/generate_204 2>&1
+  getprop 2>/dev/null | grep -i -E 'dns|net\.eth0|net\.dns' | head -10
   echo "--- apexd.status transitions as init logged them"
   dmesg 2>&1 | grep -a 'property:apexd\.status' | head -10
   logcat -d -b all -v threadtime 2>&1 | grep -a 'property:apexd\.status' | head -10
