@@ -20,6 +20,11 @@ on:
         type: choice
         options: ["copy", "all", "symlink", "off"]
         default: copy
+      instrument:
+        description: "image = write the harness rc and scripts into /system/etc of the built image, so the guest runs them with no adb push; off = build the image clean"
+        type: choice
+        options: ["image", "off"]
+        default: "image"
       vndk:
         description: "off = leave the vendor VNDK as shipped; a version the image ships (30 or 34 both boot) = pin ro.vndk.version in /vendor/build.prop, which is what lets linkerconfig finish instead of dying on the missing v36 APEX. Default 30: the vendor's own declared version."
         type: string
@@ -142,7 +147,7 @@ jobs:
           STAGE_IMAGE_BOOT: ${{ inputs.image_boot_seconds }}
           CMDS_FILE: ${{ inputs.cmds_path }}
           INJECT_MODE: ${{ inputs.inject_mode }}
-          INSTRUMENT: image
+          INSTRUMENT: ${{ inputs.instrument }}
         run: ./scripts/strip.sh
 
       - name: Nothing to strip in a probe
