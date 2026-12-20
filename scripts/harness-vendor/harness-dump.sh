@@ -82,6 +82,12 @@ dump() { # label
   grep -n 'namespace.default.permitted.paths' /linkerconfig/ld.config.txt 2>&1 | head -4
   grep -o '/apex/[a-zA-Z0-9._]*/lib64' /linkerconfig/ld.config.txt 2>&1 | sort -u | head -20
   echo "statsd-mentions=$(grep -c 'com.android.os.statsd' /linkerconfig/ld.config.txt 2>&1)"
+  echo "--- exported env as a service actually sees it"
+  for n in odsign system_server zygote64 zygote; do
+    for p in $(pidof $n 2>/dev/null); do
+      echo "$n[$p] ldpath_matches=$(tr '\0' '\n' < /proc/$p/environ 2>/dev/null | grep -c 'LD_LIBRARY_PATH=/apex/com.android.os.statsd/lib64') ldpath_value=$(tr '\0' '\n' < /proc/$p/environ 2>/dev/null | grep '^LD_LIBRARY_PATH=' | head -1)"
+    done
+  done
   echo "--- linkerconfig crash and vndk"
   echo "ro.vndk.version=$(getprop ro.vndk.version) ro.vndk.lite=$(getprop ro.vndk.lite)"
   ls /apex 2>/dev/null | grep -i vndk | tr '\n' ' '; echo
