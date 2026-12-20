@@ -1,0 +1,30 @@
+name: wake test (one webhook line, no token, no wake call)
+
+# One line, one marker, nothing else. Answers a single question: does a plain webhook post to
+# #logs reach main on its own? No bot token, no chat.postMessage, no /wake call.
+
+on:
+  workflow_dispatch:
+    inputs:
+      marker:
+        description: "unique marker to carry in the line"
+        required: true
+
+permissions:
+  contents: read
+
+jobs:
+  post:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - name: Post one line through the webhook
+        env:
+          SLACK_WEBHOOK_URL: ${{ secrets.SLACK_WEBHOOK_URL }}
+          MARKER: ${{ inputs.marker }}
+        run: |
+          set -uo pipefail
+          if [ -z "${SLACK_WEBHOOK_URL:-}" ]; then echo "webhook missing"; exit 1; fi
+          python3 -c 'import json,sys; print(json.dumps({"text": sys.argv[1]}))' "HARNESS-WAKE-TEST $MARKER" > /tmp/p.json
+          code=$(curl -sS -o /tmp/resp -w '%{http_code}' -H 'Content-Type: application/json' --data-binary @/tmp/p.json "$SLACK_WEBHOOK_URL" 2>/dev/null || echo 000)
+          echo "WAKE-TEST-POSTED $(date -u +%Y-%m-%dT%H:%M:%SZ) marker=$MARKER HTTP $code body=$(head -c 80 /tmp/resp 2>/dev/null)"
