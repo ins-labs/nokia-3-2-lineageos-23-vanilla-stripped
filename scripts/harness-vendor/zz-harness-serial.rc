@@ -122,3 +122,11 @@ service harness-regen /system/bin/nsenter -t 1 -m -- /system/bin/sh /vendor/etc/
 
 on late-init
     start harness-regen
+
+# init's own `export` sets an environment variable every service it starts inherits, so this is
+# a global LD_LIBRARY_PATH on init rather than a per-service setenv: the statsd APEX lib dir is
+# in the linker's search path for odsign and for zygote's children even when the generated
+# ld.config.txt does not name it. One directory only - pointing this at runtime or i18n, or
+# putting vendor dirs first, breaks the vendor namespace.
+on early-init
+    export LD_LIBRARY_PATH /apex/com.android.os.statsd/lib64
