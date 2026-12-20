@@ -30,7 +30,12 @@ PATTERN='Rebooting into recovery|init_user0_failed|Encryption failed|WATCHDOG KI
 # the pass was eleven minutes from the image. 'adb: device offline' is a command hitting a
 # device mid-restart (adb root does exactly that), not a stage that cannot finish - the boot
 # gates already treat a missing adb as a fact to record, not a reason to die.
-NOTE_PATTERN='comm="adbd"|adb: device offline|name: (adbd)|FATAL EXCEPTION|SIGABRT'
+# Two more that must never end a pass, both seen on the route that boots repeatedly:
+#   - the ROM's own shutdown SIGABRT at reboot-to-fastbootd (the app crash above, at the moment
+#     the guest is going down anyway),
+#   - `binder: BR_FAILED_REPLY` / error -28 after boot, which is a dead binder client, not a boot.
+# They are recorded as noteworthy and nothing more. Do not move them into PATTERN.
+NOTE_PATTERN='comm="adbd"|adb: device offline|name: (adbd)|FATAL EXCEPTION|SIGABRT|BR_FAILED_REPLY|binder.*error -28'
 [ -n "$EXTRA" ] && PATTERN="$PATTERN|$EXTRA"
 
 mkdir -p "$OUT/live-state"

@@ -85,8 +85,8 @@ on:
         options: ["enforcing", "permissive"]
         default: "enforcing"
       image_boot_seconds:
-        description: "how long the flashed image gets to reach boot_completed (empty = 900); lower it to capture a crash loop's logcat quickly"
-        default: "900"
+        description: "how long the flashed image gets to reach boot_completed (empty = 1800); a TCG boot of this image measures 392-954s, so 900 can kill a lane that was about to boot. Lower it to capture a crash loop's logcat quickly."
+        default: "1800"
       base_boot_seconds:
         description: "how long the base VM gets to reach boot_completed (empty = 600). A TCG boot of this VM takes 8-10 minutes of host time; 900 is a realistic floor for a full pass."
         default: "900"

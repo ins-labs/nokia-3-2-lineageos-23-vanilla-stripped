@@ -9,6 +9,15 @@
 # as soon as it can and then wait for boot_completed itself. late-init fires in every boot seen
 # so far, so start there, explicitly.
 
+# init's own `export` sets an environment variable every service it starts inherits, so this is
+# a global LD_LIBRARY_PATH on init rather than a per-service setenv: the statsd APEX lib dir is
+# in the linker's search path even when the generated ld.config.txt does not name it. One
+# directory only - statsd, nothing else: pointing this at runtime or i18n, or putting vendor
+# dirs first, breaks the vendor namespace. The route this comes from is the one that boots
+# repeatedly on the other side, so it stays until a run proves it unnecessary.
+on init
+    export LD_LIBRARY_PATH /apex/com.android.os.statsd/lib64
+
 service harness-win /system/bin/sh /vendor/etc/harness-win.sh
     class late_start
     user root
