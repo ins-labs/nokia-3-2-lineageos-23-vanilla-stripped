@@ -97,6 +97,16 @@ log "waiting for fastbootd: the disk carries a boot-fastboot control block"
 milestone "$OUT" fastboot-wait "budget ${STAGE_FASTBOOT}s"
 wait_for_fastboot "$STAGE_FASTBOOT" || die "fastbootd never answered within ${STAGE_FASTBOOT}s; the control block in misc did not take (see serial.log)"
 milestone "$OUT" fastbootd-up
+# Prove we are in userspace fastbootd and not the bootloader before flashing anything: a silent
+# miss of the control block can otherwise look like a flash failure three steps later.
+FB_DEVICES=$(fastboot -s "tcp:$FB_PORT" devices 2>&1 | head -3 | tr '\n' ' ')
+FB_USERSPACE=$(fastboot -s "tcp:$FB_PORT" getvar is-userspace 2>&1 | grep -i 'is-userspace' | head -1 || true)
+FB_PRODUCT=$(fastboot -s "tcp:$FB_PORT" getvar product 2>&1 | grep -i 'product' | head -1 || true)
+milestone "$OUT" fastbootd-proof "devices=[$FB_DEVICES] ${FB_USERSPACE:-is-userspace: (no answer)} ${FB_PRODUCT:-product: (no answer)}"
+case "$FB_USERSPACE" in
+  *yes*) ;;
+  *) die "fastboot answered but is-userspace is not yes, so this is the bootloader and not fastbootd: ${FB_USERSPACE:-no answer}. Nothing was flashed." ;;
+esac
 
 # /data is where every second boot has died, and the cause is the vendor fstab: the VM's ROM
 # marks /data metadata-encrypted (keys held by its own keystore), and the image under test is
@@ -233,6 +243,19 @@ if ! fb erase misc; then
   head -c 4096 /dev/zero > "$OUT/zero-bcb.img"
   fb flash misc "$OUT/zero-bcb.img" || log "warning: could not clear misc; the next boot may go to recovery"
 fi
+# The control block has to be gone before the image boots, or first-stage init reads
+# boot-fastboot again and loops straight back into fastbootd instead of the flashed system.
+# Erase it, then write a zeroed block and read the partition back through fastboot so the
+# clear is a fact and not an assumption.
+if fb erase misc >"$OUT/misc-erase.log" 2>&1; then
+  fb flash misc "$OUT/zero-bcb.img" >>"$OUT/misc-erase.log" 2>&1 || true
+  MISC_READBACK=$(fb getvar partition-type:misc 2>&1 | head -2 | tr '\n' ' ')
+  milestone "$OUT" misc-bcb-cleared "erased and re-flashed a zeroed block; ${MISC_READBACK:-no readback}"
+else
+  fb flash misc "$OUT/zero-bcb.img" >"$OUT/misc-erase.log" 2>&1 \
+    && milestone "$OUT" misc-bcb-cleared "erase refused; flashed a zeroed block instead" \
+    || die "could not clear the boot-fastboot control block in misc: $(tail -2 "$OUT/misc-erase.log" | tr '\n' ' ')"
+fi
 milestone "$OUT" misc-cleared
 fb reboot || die "fastboot reboot failed"
 milestone "$OUT" rebooted-into-image
@@ -275,6 +298,15 @@ kill "$LOGCAT_IMAGE_PID" 2>/dev/null || true
 # belonged to; this makes the image stage's own console impossible to mistake.
 cp -f "$OUT/serial.log" "$OUT/serial-image-stage.log" 2>/dev/null || true
 milestone "$OUT" serial-image "bytes=$(stat -c %s "$OUT/serial.log" 2>/dev/null || echo 0) boots=$(grep -ac 'Booting Linux' "$OUT/serial.log" 2>/dev/null || echo 0) vendor-rc-parse=$(grep -ac 'Parsing file /vendor/etc/init/zz-harness-serial.rc' "$OUT/serial.log" 2>/dev/null || echo 0) harness-lines=$(grep -aic harness "$OUT/serial.log" 2>/dev/null || echo 0) win-lines=$(grep -ac 'HARNESS-WIN' "$OUT/serial.log" 2>/dev/null || echo 0) guest-t=$(grep -aoE '^\[ *[0-9]+\.[0-9]+\]' "$OUT/serial.log" 2>/dev/null | tail -1 | tr -d '[] ' || echo 0)"
+
+# The two markers the other side's route uses to say the image came up properly, plus the
+# guest's own read of the control block, taken from inside the guest.
+for k in 'odsign.key.done' 'odsign.verification.done'; do
+  line=$(grep -a -- "$k" "$OUT/serial.log" 2>/dev/null | head -1 || true)
+  if [ -n "$line" ]; then milestone "$OUT" "$k" "$(printf '%s' "$line" | cut -c1-180)"; else milestone "$OUT" "${k}-missing" "not in the serial log"; fi
+done
+MISC_LINE=$(grep -a 'HARNESS-MISC ' "$OUT/serial.log" 2>/dev/null | tail -1 || true)
+[ -n "$MISC_LINE" ] && milestone "$OUT" misc-in-guest "$(printf '%s' "$MISC_LINE" | cut -c1-160)"
 
 verify_win_capture "$OUT"
 

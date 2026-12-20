@@ -16,9 +16,8 @@ on:
         options: ["copy", "all", "symlink", "off"]
         default: copy
       vndk:
-        description: "off = leave the vendor VNDK as shipped; a version the image ships (30 or 34 both boot) = pin ro.vndk.version in /vendor/build.prop, which is what lets linkerconfig finish instead of dying on the missing v36 APEX. Default 30: the vendor's own declared version."
-        type: string
-        default: "30"
+        description: "34 = pin ro.vndk.version=34 in the vendor image. The image ships the v34 APEX and 34 is the value proven on the other side's lanes; 30 was an unproven deviation. off = leave the vendor VNDK as shipped."
+        default: "34"
       live_control:
         description: "on = expose the guest's hvc1 console through a tokenised page and a cloudflared quick tunnel, printing the URL into the serial log the moment the image boots"
         type: choice

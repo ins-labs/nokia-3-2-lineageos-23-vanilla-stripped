@@ -6,6 +6,10 @@
 # no fold applet, so base64 wraps itself with -w 76.
 OUT=/dev/ttyAMA0
 say() { echo "$*" > $OUT; }
+# What the bootloader control block holds now: if it still says boot-fastboot the guest will
+# come back to fastbootd instead of the system, and this line is the proof either way.
+MISC=/dev/block/by-name/misc
+say "HARNESS-MISC cmd=[$(dd if=$MISC bs=1 count=13 2>/dev/null | tr -c '[:print:]' '.')]"
 say "HARNESS-WIN-ENTER uptime=$(cut -d. -f1 /proc/uptime) flag=$([ -f /vendor/etc/harness-win.on ] && echo yes || echo no)"
 [ -f /vendor/etc/harness-win.on ] || { say "HARNESS-WIN-OFF"; exit 0; }
 
