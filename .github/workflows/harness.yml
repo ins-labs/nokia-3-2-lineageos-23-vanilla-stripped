@@ -322,8 +322,26 @@ jobs:
           if [ "${{ matrix.variant }}" = control ]; then IMG=/mnt/romtest/base.img; else IMG=/mnt/romtest/stripped.img; fi
           # A hard ceiling on the pass: a booted image with no adbd has nothing left to do, and a
           # pass that hangs there must not swallow the job or the artifacts.
-          timeout --signal=TERM --kill-after=60 1500 ./scripts/run-pass.sh "${{ matrix.variant }}" "$IMG" "${{ inputs.stage == 'probe' && 'probe' || 'full' }}" || true
-          echo "pass finished with rc=$?"
+          # The pass's stdout goes to a file, not the step's pipe. Every helper it starts in the
+          # background (live log, console probe, win capture, log reader, fail-fast) inherits that
+          # file, so none of them can hold the step open after the ceiling fires. That is what
+          # stalled final14, final15, final16 and final17: the script had long exited, and the job
+          # sat in_progress with its artifacts never uploaded.
+          set +e
+          timeout --signal=TERM --kill-after=60 1500 ./scripts/run-pass.sh "${{ matrix.variant }}" "$IMG" "${{ inputs.stage == 'probe' && 'probe' || 'full' }}" > "/mnt/romtest/pass-${{ matrix.variant }}.out" 2>&1
+          rc=$?
+          echo "pass finished with rc=$rc"
+          tail -300 "/mnt/romtest/pass-${{ matrix.variant }}.out" || true
+          pkill -9 -f 'live-log.sh' || true
+          pkill -9 -f 'live-post.sh' || true
+          pkill -9 -f 'console-tap' || true
+          pkill -9 -f 'console_probe' || true
+          pkill -9 -f 'win-capture' || true
+          pkill -9 -f 'log-reader.py' || true
+          pkill -9 -f 'fail-fast.sh' || true
+          pkill -9 -f 'cloudflared' || true
+          cp -f "/mnt/romtest/pass-${{ matrix.variant }}.out" "/mnt/romtest/out-${{ matrix.variant }}/pass-stdout.txt" 2>/dev/null || true
+          exit 0
 
       - name: Stop the live log publisher
         if: always()
