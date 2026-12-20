@@ -15,6 +15,13 @@ while [ "$i" -lt 1200 ]; do
   sleep 2
   i=$((i + 2))
 done
+# The control transcript: commands with their real output, so the artifact itself proves the
+# guest can be driven, not just observed.
+ctl() { say "CTL$ $*"; "$@" 2>&1 | head -6 | sed 's/^/CTL> /' > $OUT; }
+ctl getprop ro.build.version.release
+ctl getprop ro.lineage.build.version
+ctl ls /system/system_ext/priv-app/Settings
+ctl /system/bin/am start -a android.settings.DEVICE_INFO_SETTINGS
 say "HARNESS-WIN-BOOTED boot_completed=$(getprop sys.boot_completed) waited=${i}s uptime=$(cut -d. -f1 /proc/uptime)"
 # Do not stake the picture on one moment: this image's system_server can still be settling, and a
 # frame taken too early is the boot animation. Try the page a few times, keep the first frame that

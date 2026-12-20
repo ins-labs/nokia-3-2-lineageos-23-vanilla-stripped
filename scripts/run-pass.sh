@@ -403,6 +403,40 @@ if ! wait_for_boot "$OUT" "$STAGE_IMAGE_BOOT" image; then
 fi
 kill "$LOGCAT_IMAGE_PID" 2>/dev/null || true
 
+# Live control, started the moment the image answers: a tokenised page that shows the guest's
+# hvc1 console and writes what is typed into the fifo console-tap already forwards. adb is not
+# coming back in this phase, so this is the control channel. The URL goes into the serial log
+# itself so it reaches the live-published log, not just the job log.
+if [ "${LIVE_CONTROL:-off}" = on ]; then
+  LIVE_TOKEN=$(head -c 18 /dev/urandom | base64 | tr -dc 'a-zA-Z0-9' | head -c 24)
+  nohup python3 ./console-live.py "$OUT" "${LIVE_PORT:-8098}" "$LIVE_TOKEN" > "$OUT/console-live.log" 2>&1 &
+  echo $! > "$OUT/console-live.pid"
+  sleep 2
+  if ! kill -0 "$(cat "$OUT/console-live.pid")" 2>/dev/null; then
+    echo "===LIVE-CONTROL-FAILED local server did not start: $(tail -3 "$OUT/console-live.log" | tr '\n' ' ')===" >> "$OUT/serial.log"
+  else
+    echo "===LIVE-CONTROL-LOCAL http://127.0.0.1:${LIVE_PORT:-8098}/$LIVE_TOKEN/ ===" >> "$OUT/serial.log"
+    if curl -fsSL -o /tmp/cloudflared https://github.com/cloudflare/cloudflared/releases/latest/download/cloudflared-linux-amd64 2>"$OUT/cloudflared-dl.log"; then
+      chmod +x /tmp/cloudflared
+      nohup /tmp/cloudflared tunnel --url "http://127.0.0.1:${LIVE_PORT:-8098}" --no-autoupdate > "$OUT/cloudflared.log" 2>&1 &
+      echo $! > "$OUT/cloudflared.pid"
+      LIVE_URL=""
+      for _ in $(seq 1 40); do
+        LIVE_URL=$(grep -o 'https://[a-z0-9-]*\.trycloudflare\.com' "$OUT/cloudflared.log" 2>/dev/null | head -1 || true)
+        [ -n "$LIVE_URL" ] && break
+        sleep 2
+      done
+      if [ -n "$LIVE_URL" ]; then
+        echo "===LIVE-CONTROL-URL $LIVE_URL/$LIVE_TOKEN/ ===" >> "$OUT/serial.log"
+        log "live control: $LIVE_URL/$LIVE_TOKEN/"
+      else
+        echo "===LIVE-CONTROL-FAILED tunnel gave no url: $(tail -4 "$OUT/cloudflared.log" 2>/dev/null | tr '\n' ' ')===" >> "$OUT/serial.log"
+      fi
+    else
+      echo "===LIVE-CONTROL-FAILED could not download cloudflared: $(tail -2 "$OUT/cloudflared-dl.log" 2>/dev/null | tr '\n' ' ')===" >> "$OUT/serial.log"
+    fi
+  fi
+fi
 adb_ shell getprop > "$OUT/device-props.txt" 2>/dev/null || true
 DEV_FINGERPRINT=$(grep -m1 '^\[ro\.system\.build\.fingerprint\]' "$OUT/device-props.txt" | sed 's/.*: \[\(.*\)\]/\1/' || true)
 DEV_RELEASE=$(adb_ shell getprop ro.build.version.release | tr -d '\r')
