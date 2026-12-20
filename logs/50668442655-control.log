@@ -6121,3 +6121,81 @@ HARNESS-WIN-ENTER uptime=14 flag=yes
 [   14.234383][    T1] init: [libfs_mgr] fsck on /cache took 324ms
 [   14.249797][    T1] EXT4-fs (vda5): mounted filesystem 22b74bf8-ed3e-5458-bc6a-53779012d742 r/w with ordered data mode. Quota mode: none.
 [   14.258301][    T1] init: [libfs_mgr] __mount(source=/dev/block/by-name/cache,target=/cache,type=ext4)=0: Success
+[   14.258301][    T1] init: [libfs_mgr] __mount(source=/dev/block/by-name/cache,target=/cache,type=ext4)=0: Success
+[   14.267093][    T1] init: [libfs_mgr] mount_with_alternatives(): skipping fstab dup mountpoint=/cache rec[23].fs_type=f2fs already mounted as ext4
+[   14.283792][    T1] init: Command 'mount_all --early' action=fs (/vendor/etc/init/hw/init.virtio.rc:30) took 684ms and succeeded
+[   14.291501][    T1] init: Service 'vendor.dlkm_loader_mainline' (pid 275) exited with status 0 oneshot service took 1.223000 seconds in background
+[   14.297646][    T1] init: Sending SIGKILL to service 'vendor.dlkm_loader_mainline' (pid 275) process group...
+[   14.306334][    T1] libprocessgroup: Removed cgroup /sys/fs/cgroup/system/uid_0/pid_275
+[   14.351675][    T1] init: processing action (fs) from (/system/etc/init/logd.rc:29)
+[   14.359863][    T1] init: processing action (fs) from (/system/etc/init/wifi.rc:25)
+[   14.367089][    T1] init: processing action (post-fs) from (/system/etc/init/hw/init.rc:595)
+[   14.373824][    T1] init: starting service 'exec 3 (/system/bin/vdc checkpoint markBootAttempt)'...
+[   14.394238][    T1] init: ... started service 'exec 3 (/system/bin/vdc checkpoint markBootAttempt)' has pid 300
+[   14.400663][    T1] init: SVC_EXEC service 'exec 3 (/system/bin/vdc checkpoint markBootAttempt)' pid 300 (uid 1000 gid 1000+0 context default) started; waiting...
+[   14.531634][    T1] init: Service 'exec 3 (/system/bin/vdc checkpoint markBootAttempt)' (pid 300) exited with status 0 waiting took 0.145000 seconds
+[   14.537808][    T1] init: Sending SIGKILL to service 'exec 3 (/system/bin/vdc checkpoint markBootAttempt)' (pid 300) process group...
+[   14.545329][    T1] libprocessgroup: Removed cgroup /sys/fs/cgroup/system/uid_1000/pid_300
+[   14.584000][    T1] selinux: SELinux: Skipping restorecon on directory(/cache/lost+found)
+[   14.603196][    T1] selinux: SELinux: Skipping restorecon on directory(/metadata)
+[   14.614159][    T1] selinux: SELinux: Skipping restorecon on directory(/metadata/apex)
+[   14.620526][    T1] init: processing action (post-fs) from (/system/etc/init/aconfigd.rc:33)
+[   14.627867][    T1] init: starting service 'system_aconfigd_platform_init'...
+[   14.651682][    T1] init: ... started service 'system_aconfigd_platform_init' has pid 301
+[   14.658004][    T1] init: SVC_EXEC service 'system_aconfigd_platform_init' pid 301 (uid 1000 gid 1000+0 context default) started; waiting...
+[   14.970961][    T1] init: Service 'system_aconfigd_platform_init' (pid 301) exited with status 0 waiting took 0.330000 seconds
+[   14.976877][    T1] init: Sending SIGKILL to service 'system_aconfigd_platform_init' (pid 301) process group...
+[   14.984058][    T1] libprocessgroup: Removed cgroup /sys/fs/cgroup/system/uid_1000/pid_301
+[   14.992673][    T1] init: processing action (post-fs) from (/system/etc/init/atrace_userdebug.rc:7)
+[   15.001729][    T1] init: processing action (post-fs) from (/system/etc/init/gsid.rc:8)
+[   15.008226][    T1] init: processing action (post-fs) from (/system/etc/init/recovery-refresh.rc:1)
+[   15.015353][    T1] init: starting service 'exec 4 (/system/bin/recovery-refresh)'...
+[   15.034810][    T1] init: ... started service 'exec 4 (/system/bin/recovery-refresh)' has pid 302
+[   15.040855][    T1] init: processing action (post-fs) from (/system/etc/init/twrp.rc:1)
+[   15.047854][    T1] init: starting service 'exec 5 (/system/bin/vndk-detect)'...
+[   15.067186][    T1] init: ... started service 'exec 5 (/system/bin/vndk-detect)' has pid 303
+[   15.073035][    T1] init: SVC_EXEC service 'exec 5 (/system/bin/vndk-detect)' pid 303 (uid 0 gid 0+0 context default) started; waiting...
+[   15.133149][    T1] init: Service 'exec 4 (/system/bin/recovery-refresh)' (pid 302) exited with status 254 oneshot service took 0.106000 seconds in background
+[   15.143251][    T1] init: Sending SIGKILL to service 'exec 4 (/system/bin/recovery-refresh)' (pid 302) process group...
+[   15.150745][    T1] libprocessgroup: Removed cgroup /sys/fs/cgroup/system/uid_1000/pid_302
+[   15.649128][  T274] type=1400 audit(15.612:23): avc:  denied  { read } for  comm="grep" name="build.prop" dev="dm-4" ino=240 scontext=u:r:vndk_detect:s0 tcontext=u:object_r:unlabeled:s0 tclass=file permissive=1
+[   15.660763][  T274] type=1400 audit(15.612:24): avc:  denied  { open } for  comm="grep" path="/vendor/build.prop" dev="dm-4" ino=240 scontext=u:r:vndk_detect:s0 tcontext=u:object_r:unlabeled:s0 tclass=file permissive=1
+[   15.673006][  T274] logd: HexToBytes: Invalid characters: ", /
+[   15.679262][  T274] type=1400 audit(15.612:25): avc:  denied  { getattr } for  comm="grep" path="/vendor/build.prop" dev="dm-4" ino=240 scontext=u:r:vndk_detect:s0 tcontext=u:object_r:unlabeled:s0 tclass=file permissive=1
+[   15.689737][  T274] logd: HexToBytes: Invalid characters: ", /
+[   16.123450][    T1] init: Service 'exec 5 (/system/bin/vndk-detect)' (pid 303) exited with status 0 waiting took 1.063000 seconds
+[   16.129368][    T1] init: Sending SIGKILL to service 'exec 5 (/system/bin/vndk-detect)' (pid 303) process group...
+[   16.136152][    T1] libprocessgroup: Removed cgroup /sys/fs/cgroup/system/uid_0/pid_303
+[   16.142748][    T1] init: starting service 'exec 6 (/system/bin/twrp.sh)'...
+[   16.162008][    T1] init: ... started service 'exec 6 (/system/bin/twrp.sh)' has pid 320
+[   16.167766][    T1] init: SVC_EXEC service 'exec 6 (/system/bin/twrp.sh)' pid 320 (uid 0 gid 0+0 context u:r:phhsu_daemon:s0) started; waiting...
+[   16.269749][    T1] init: Service 'exec 6 (/system/bin/twrp.sh)' (pid 320) exited with status 0 waiting took 0.115000 seconds
+[   16.275384][    T1] init: Sending SIGKILL to service 'exec 6 (/system/bin/twrp.sh)' (pid 320) process group...
+[   16.281882][    T1] libprocessgroup: Removed cgroup /sys/fs/cgroup/system/uid_0/pid_320
+[   16.287956][    T1] init: processing action (post-fs) from (/system/etc/init/vndk.rc:1)
+[   16.294233][    T1] init: starting service 'exec 7 (/system/bin/vndk-detect)'...
+[   16.313637][    T1] init: ... started service 'exec 7 (/system/bin/vndk-detect)' has pid 321
+[   16.319252][    T1] init: SVC_EXEC service 'exec 7 (/system/bin/vndk-detect)' pid 321 (uid 0 gid 0+0 context default) started; waiting...
+[   16.481502][  T274] type=1400 audit(16.440:26): avc:  denied  { getattr } for  comm="getprop" path="pipe:[1561]" dev="pipefs" ino=1561 scontext=u:r:toolbox:s0 tcontext=u:r:init:s0 tclass=fifo_file permissive=1
+[   16.515471][  T274] logd: HexToBytes: Invalid size: 13
+[   16.527175][  T274] type=1400 audit(16.440:27): avc:  denied  { write } for  comm="getprop" path="pipe:[1561]" dev="pipefs" ino=1561 scontext=u:r:toolbox:s0 tcontext=u:r:init:s0 tclass=fifo_file permissive=1
+[   16.551371][  T274] logd: HexToBytes: Invalid size: 13
+[   17.152540][    T1] init: Service 'exec 7 (/system/bin/vndk-detect)' (pid 321) exited with status 0 waiting took 0.847000 seconds
+[   17.158359][    T1] init: Sending SIGKILL to service 'exec 7 (/system/bin/vndk-detect)' (pid 321) process group...
+[   17.165437][    T1] libprocessgroup: Removed cgroup /sys/fs/cgroup/system/uid_0/pid_321
+[   17.172933][    T1] init: starting service 'exec 8 (/system/bin/rw-system.sh)'...
+[   17.192987][    T1] init: ... started service 'exec 8 (/system/bin/rw-system.sh)' has pid 337
+[   17.199094][    T1] init: SVC_EXEC service 'exec 8 (/system/bin/rw-system.sh)' pid 337 (uid 0 gid 0+0 context default) started; waiting...
+[   18.240952][  T274] type=1400 audit(18.204:28): avc:  denied  { getattr } for  comm="mount" name="/" dev="vda1" ino=1 scontext=u:r:phhsu_daemon:s0 tcontext=u:object_r:efi_file:s0 tclass=filesystem permissive=1
+[   18.252520][  T274] type=1400 audit(18.216:29): avc:  denied  { getattr } for  comm="mount" name="/" dev="vda9" ino=1 scontext=u:r:phhsu_daemon:s0 tcontext=u:object_r:persist_file:s0 tclass=filesystem permissive=1
+[   18.380699][  T349] EXT4-fs (dm-2): re-mounted 91a1c064-d3f3-55eb-8c0e-d12bb3eaea2c r/w.
+[   18.874047][  T274] type=1400 audit(18.836:30): avc:  denied  { ioctl } for  comm="blockdev" path="/dev/tmp-phh" dev="tmpfs" ino=1358 ioctlcmd=0x125d scontext=u:r:phhsu_daemon:s0 tcontext=u:object_r:device:s0 tclass=blk_file permissive=1
+[   18.889060][  T274] logd: HexToBytes: Invalid characters: ", /
+[   19.090779][  T274] type=1400 audit(19.052:31): avc:  denied  { ioctl } for  comm="resize2fs" path="/dev/tmp-phh" dev="tmpfs" ino=1358 ioctlcmd=0x127c scontext=u:r:phhsu_daemon:s0 tcontext=u:object_r:device:s0 tclass=blk_file permissive=1
+[   19.097724][  T360] EXT4-fs (dm-2): resizing filesystem from 656750 to 667300 blocks
+[   19.105325][  T274] logd: HexToBytes: Invalid characters: ", /
+[   19.111864][  T360] EXT4-fs (dm-2): resized filesystem to 667300
+[   19.120371][  T274] type=1400 audit(19.056:32): avc:  denied  { ioctl } for  comm="resize2fs" path="/" dev="dm-2" ino=2 ioctlcmd=0x6610 scontext=u:r:phhsu_daemon:s0 tcontext=u:object_r:rootfs:s0 tclass=dir permissive=1
+[   19.137291][  T274] logd: HexToBytes: Invalid size: 3
+[   19.356956][  T362] EXT4-fs (dm-2): re-mounted 91a1c064-d3f3-55eb-8c0e-d12bb3eaea2c ro.
+[   33.037796][    T1] init: Control message: Processed ctl.stop for 'console' from pid: 552 (setprop ctl.stop console)
