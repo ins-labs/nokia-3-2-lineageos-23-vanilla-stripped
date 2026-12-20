@@ -35,6 +35,7 @@ post() { # stream body
   code=$(curl -sS -o "$STATE/resp" -w '%{http_code}' -H 'Content-Type: application/json' \
     --data-binary "@$STATE/payload.json" "$HOOK" 2>/dev/null || echo 000)
   printf '%s %s HTTP %s %s\n' "$(date -u +%H:%M:%S)" "$stream" "$code" "$(head -c 160 "$STATE/resp" 2>/dev/null)" >> "$LOG"
+  echo "slack-ship: $stream post HTTP $code"
 }
 
 stage_from_milestone() { # last milestone line -> short stage label
@@ -47,7 +48,7 @@ stage_from_milestone() { # last milestone line -> short stage label
     *image-boot_completed*)   echo "image boot done" ;;
     *FAIL*)                   echo "FAILED" ;;
     "")                       echo "$STAGE" ;;
-    *)                        echo "${1:0:60}" ;;
+    *)                        echo "$(printf '%s' "$1" | sed -E 's/^[0-9T:-]+Z //; s/[^A-Za-z0-9_.-].*$//' | cut -c1-40)" ;;
   esac
 }
 
