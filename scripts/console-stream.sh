@@ -143,6 +143,16 @@ while [ ! -f "$OUT/live-state/stop-console-stream" ]; do
       if [ "$odsign" = 0 ] && printf '%s' "$chunk" | grep -qa 'odsign.*keystore key\|odsign.*Boot stage key absent'; then
         odsign=1; post "odsign | first keystore error | $(printf '%s' "$chunk" | grep -a 'odsign' | grep -a 'keystore key\|Boot stage key' | head -1 | cut -c1-140)" wake
       fi
+      # Every HARNESS-WIN-* line is the guest reporting on the capture itself: those wake. Read
+      # them out of the whole file by count so a line split across two reads is posted once, and
+      # hold back a trailing partial line until its newline lands.
+      wintotal=$(grep -ac 'HARNESS-WIN-' "$SER" 2>/dev/null || echo 0)
+      [ "$(tail -c 1 "$SER" 2>/dev/null | od -An -c | tr -d ' \n')" = '\n' ] || wintotal=$((wintotal - 1))
+      if [ "${wintotal:-0}" -gt "${winseen:-0}" ]; then
+        grep -a 'HARNESS-WIN-' "$SER" 2>/dev/null | sed -n "$((winseen + 1)),${wintotal}p" | tr -d '\r' | cut -c1-200 \
+          | while IFS= read -r wl; do post "guest | $wl" wake; done
+        winseen=$wintotal
+      fi
       if [ "$booted" = 0 ] && printf '%s' "$chunk" | grep -qa 'processing action (sys.boot_completed=1)'; then
         booted=1; post "boot_completed | $(printf '%s' "$chunk" | grep -a 'sys.boot_completed=1' | tail -1 | cut -c1-140)" wake
       fi

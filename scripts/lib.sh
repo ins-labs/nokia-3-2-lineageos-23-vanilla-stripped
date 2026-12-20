@@ -547,7 +547,10 @@ verify_win_capture() { # outdir
   bytes=$(printf '%s' "$line" | sed -n 's/.*bytes=\([0-9]*\).*/\1/p')
   w=$(printf '%s' "$line" | sed -n 's/.* w=\([0-9]*\).*/\1/p')
   h=$(printf '%s' "$line" | sed -n 's/.* h=\([0-9]*\).*/\1/p')
-  hash=$(printf '%s' "$line" | sed -n 's/.*hash=\([^ ]*\).*/\1/p')
+  # The guest writes its console lines CRLF, so the field ends in \r: strip it and take the
+  # 64 hex characters, or the comparison below fails on two hashes that print identically.
+  hash=$(printf '%s' "$line" | tr -d '\r' | sed -n 's/.*hash=\([0-9a-fA-F]\{64\}\).*/\1/p')
+  [ -n "$hash" ] || hash=$(printf '%s' "$line" | tr -d '\r' | sed -n 's/.*hash=\(cksum[^ ]*\).*/\1/p')
   milestone "$out" win-png "$(printf '%s' "$line" | cut -c1-200)"
   [ "${w:-0}" -ge 100 ] && [ "${h:-0}" -ge 100 ] \
     || die "the guest's capture is ${w:-0}x${h:-0}: that is not a screen, so the PNG is truncated or empty"
