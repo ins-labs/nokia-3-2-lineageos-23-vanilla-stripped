@@ -251,7 +251,10 @@ if [ "${FSTAB_MODE:-patch}" = patch ] && [ "$MODE" != probe ]; then
   adb_ shell 'chmod 0644 /vendor/etc/init/zz-harness-serial.rc 2>/dev/null; chmod 0755 /vendor/etc/harness-evidence.sh /vendor/etc/harness-dump.sh /vendor/etc/harness-console.sh /vendor/etc/apexd-watch.sh /vendor/etc/harness-phonehome.sh /vendor/etc/harness-regen.sh /vendor/etc/harness-win.sh 2>/dev/null; ls -l /vendor/etc/init/zz-harness-serial.rc /vendor/etc/harness-*.sh /vendor/etc/harness-shim.on 2>/dev/null' \
     | tr -d '\r' > "$OUT/harness-injected.txt" 2>/dev/null || true
   milestone "$OUT" harness-injected "$(tr '\n' '|' < "$OUT/harness-injected.txt" | tr -s ' ' | cut -c1-400)"
-  sync || true
+  # Bounded: this runs on a runner that has just written a 2.7 GB image and is holding two
+  # qcow2 disks, and an unbounded sync there has eaten minutes of a pass (final19 stalled here
+  # for seven minutes and never reached the flash).
+  timeout 120 sync || true
   milestone "$OUT" vendor-fstab-adb-attempt-done
 fi
 
@@ -262,7 +265,7 @@ fi
 if [ "${SCREEN:-on}" = on ]; then
   nohup python3 ./screen-server.py 8099 "$ADB_SERIAL" > "$OUT/screen-server.log" 2>&1 &
   echo $! > "$OUT/screen-server.pid"
-  nohup ./screen-expose.sh "$OUT" "$VARIANT" 8099 "$VARIANT QEMU guest ($ADB_SERIAL)" || true
+  nohup timeout 90 ./screen-expose.sh "$OUT" "$VARIANT" 8099 "$VARIANT QEMU guest ($ADB_SERIAL)" || true
   nohup ./watch-device.sh "$OUT" "$ADB_SERIAL" 10 "$$" > "$OUT/watch.log" 2>&1 &
   echo $! > "$OUT/watch.pid"
 fi
