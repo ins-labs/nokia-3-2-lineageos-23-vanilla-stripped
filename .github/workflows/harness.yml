@@ -33,6 +33,11 @@ on:
         type: choice
         options: ["off", "on", "virtio-tablet"]
         default: "off"
+      guest_logcat_loki:
+        description: "opt in to shipping full flashed-guest logcat to the configured Grafana Cloud Loki tenant"
+        type: choice
+        options: ["off", "on"]
+        default: "off"
       qmp_proof_tap:
         description: "off or X,Y for a QMP tap in the Legal information or Back proof region; requires local QMP"
         default: "off"
@@ -305,6 +310,10 @@ jobs:
           WINCAP: ${{ inputs.wincap }}
           LIVE_CONTROL: ${{ inputs.live_control }}
           QMP_INPUT: ${{ inputs.qmp_input }}
+          GUEST_LOGCAT_LOKI: ${{ inputs.guest_logcat_loki }}
+          LOKI_URL: ${{ secrets.LOKI_URL }}
+          LOKI_USER: ${{ secrets.LOKI_USER }}
+          LOKI_TOKEN: ${{ secrets.LOKI_TOKEN }}
           QMP_PROOF_TAP: ${{ inputs.qmp_proof_tap }}
           VNDK_VERSION: ${{ inputs.vndk }}
           INJECT_MODE: ${{ inputs.inject_mode }}
@@ -467,6 +476,8 @@ jobs:
             /mnt/romtest/out-${{ matrix.variant }}/live-push.log
             /mnt/romtest/out-${{ matrix.variant }}/milestones.txt
             /mnt/romtest/out-${{ matrix.variant }}/stability-summary.txt
+            /mnt/romtest/out-${{ matrix.variant }}/guest-logcat-counts.txt
+            /mnt/romtest/out-${{ matrix.variant }}/guest-logcat-status.txt
             /mnt/romtest/out-${{ matrix.variant }}/image-serial-offset.txt
             /mnt/romtest/out-${{ matrix.variant }}/image-boot-verdict.txt
             /mnt/romtest/out-${{ matrix.variant }}/vendor_boot.orig.img

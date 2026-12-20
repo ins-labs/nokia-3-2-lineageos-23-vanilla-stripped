@@ -522,6 +522,11 @@ vendor_inject_harness() { # outdir
     printf 'on\n' > "$out/harness-input-observe.on"
     debugfs -w -R "write $out/harness-input-observe.on /etc/harness-input-observe.on" "$img" >> "$out/harness-inject-input-observe.log" 2>&1
   fi
+  debugfs -w -R 'rm /etc/harness-live-logcat.on' "$img" >/dev/null 2>&1 || true
+  if [ "${GUEST_LOGCAT_LOKI:-off}" = on ]; then
+    printf 'on\n' > "$out/harness-live-logcat.on"
+    debugfs -w -R "write $out/harness-live-logcat.on /etc/harness-live-logcat.on" "$img" >> "$out/harness-inject-live-logcat.log" 2>&1
+  fi
   e2fsck -fy "$img" >"$out/harness-inject-fsck.log" 2>&1 || true
   milestone "$out" harness-injected-image "$(debugfs -R 'ls -l /etc/init' "$img" 2>/dev/null | grep -E 'harness' | tr -s ' ' | tr '\n' '|' | cut -c1-400)"
 }

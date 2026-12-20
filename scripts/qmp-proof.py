@@ -35,7 +35,7 @@ def main(out, coords):
 
     def guest_snapshot(phase):
         token = "QMP_INPUT_" + phase.upper()
-        log = out / "hvc-console.log"
+        log = out / ("guest-logcat-private/hvc-console.log" if os.environ.get("GUEST_LOGCAT_LOKI") == "on" else "hvc-console.log")
         begin = ("===" + token + "_BEGIN===").encode()
         end = ("===" + token + "_END===").encode()
         offset = log.stat().st_size if log.exists() else 0
@@ -56,7 +56,7 @@ def main(out, coords):
                     if marker:
                         body, complete, _ = candidate.partition(end)
                         if complete:
-                            (evidence / f"guest-input-{phase}.txt").write_bytes(body.strip() + b"\n")
+                            (evidence / f"guest-input-{phase}.txt").write_bytes(b"\n".join(line for line in body.splitlines() if b"HARNESS-LIVE-LOGCAT" not in line) + b"\n")
                             say(f"Guest input snapshot {phase}: complete")
                             return
                 time.sleep(0.25)
@@ -64,7 +64,7 @@ def main(out, coords):
         except OSError as exc:
             say(f"Guest input snapshot {phase}: {exc}")
         if body:
-            (evidence / f"guest-input-{phase}-partial.txt").write_bytes(body.strip() + b"\n")
+            (evidence / f"guest-input-{phase}-partial.txt").write_bytes(b"\n".join(line for line in body.splitlines() if b"HARNESS-LIVE-LOGCAT" not in line) + b"\n")
 
     def shot(step):
         stamp = dt.datetime.now(dt.timezone.utc).strftime("%Y%m%dT%H%M%S%fZ")

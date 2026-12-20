@@ -171,3 +171,13 @@ QEMU's current pointer and both pixel and wire coordinates; 0..32767 is the
 QMP protocol range, not a guest input-device measurement. `qmp_input:
 virtio-tablet` substitutes one VirtIO absolute tablet for the USB tablet; the
 keyboard, guest image, ADB and SELinux settings are unchanged.
+
+`guest_logcat_loki: on` opts a disposable image lane into continuous all-buffer
+logcat over the second local virtio console to the configured Grafana Cloud Loki
+push endpoint. It uses the repo's Loki write credential; do not enable it until
+a synthetic push is accepted. Find it under `{job="rom-harness", source="guest-logcat",
+run_id="<run id>", variant="control", stage="image"}`. The raw console spool is
+local and is not in the Actions artifact. The artifact reports captured/sent
+counts plus Android event-based ANRs and crashes, process starts after prior
+starts, and E/F lines. Unmapped PIDs remain unknown; these are observation counts,
+not unique faults. No developer-options or USB-debugging settings are changed.

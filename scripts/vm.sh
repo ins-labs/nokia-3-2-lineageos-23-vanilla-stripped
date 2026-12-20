@@ -139,6 +139,11 @@ qemu_start() { # outdir
   # A host share the guest can write to: the picture the guest takes of itself should not have to
   # survive a 115200-baud console as base64, which drops lines. Mounted at /mnt/host in the guest.
   mkdir -p "$out/hostshare"
+  local hvc_log="$out/hvc-console.log"
+  if [ "${GUEST_LOGCAT_LOKI:-off}" = on ]; then
+    install -d -m 0700 "$out/guest-logcat-private" || return 1
+    hvc_log="$out/guest-logcat-private/hvc-console.log"
+  fi
   qemu-system-aarch64 \
     -machine "$machine" -cpu "$cpu" -accel tcg,tb-size=1024,thread=multi \
     -m "$mem" -smp "$smp" \
@@ -157,7 +162,7 @@ qemu_start() { # outdir
     -serial file:"$out/serial.log" \
     -chardev file,id=guestconsole,path="$out/guest-console.log" \
     -device virtconsole,chardev=guestconsole \
-    -chardev socket,id=harnessconsole,path="$out/hvc1.sock",server=on,wait=off,logfile="$out/hvc-console.log" \
+    -chardev socket,id=harnessconsole,path="$out/hvc1.sock",server=on,wait=off,logfile="$hvc_log" \
     -device virtconsole,chardev=harnessconsole \
     "${qmp_args[@]}" \
     -monitor unix:"$out/monitor.sock",server,nowait \

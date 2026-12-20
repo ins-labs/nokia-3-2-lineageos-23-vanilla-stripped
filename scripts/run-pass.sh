@@ -60,6 +60,18 @@ patch_vm_cmdline "$OUT/vda.qcow2" "$OUT"
 
 cleanup() {
   touch "$OUT/live-state/stop-console-stream" 2>/dev/null || true
+  if [ -n "${GUEST_LOKI_PID:-}" ]; then
+    # Stop the VM first so the shipper drains a finite backlog before cleanup.
+    qemu_stop "$OUT" || true
+    touch "$OUT/live-state/stop-guest-logcat"
+    for _ in 1 2 3 4 5 6 7 8; do
+      kill -0 "$GUEST_LOKI_PID" 2>/dev/null || break
+      sleep 1
+    done
+    if kill -0 "$GUEST_LOKI_PID" 2>/dev/null; then
+      printf 'Loki shipper did not finish its final drain; counts may be partial\n' >> "$OUT/guest-logcat-status.txt"
+    fi
+  fi
   # Background helpers (fail-fast, log-reader, console-tap, screen-server, win-capture, adb
   # logcat, cloudflared) inherit this step's stdout. A step does not end until that pipe closes,
   # so one alive helper hangs the job after the pass has already finished its work.
@@ -310,6 +322,11 @@ milestone "$OUT" misc-cleared
 stat -c %s "$OUT/serial.log" > "$OUT/image-serial-offset.txt"
 fb reboot || die "fastboot reboot failed"
 milestone "$OUT" rebooted-into-image
+if [ "${GUEST_LOGCAT_LOKI:-off}" = on ]; then
+  nohup python3 ./loki-logcat.py "$OUT" "${GITHUB_RUN_ID:-local}" "$VARIANT" > "$OUT/guest-logcat-shipper.log" 2>&1 &
+  GUEST_LOKI_PID=$!
+  milestone "$OUT" guest-logcat-shipper-started "job=rom-harness run_id=${GITHUB_RUN_ID:-local} variant=$VARIANT source=guest-logcat stage=image"
+fi
 
 # The guest's root shell on hvc1 comes from the vendor side, so it exists whether or not
 # zygote ever starts. Type into it in the background; it is a bonus channel, and the
@@ -389,7 +406,7 @@ fi
 # hvc1 console and writes what is typed into the fifo console-tap already forwards. adb is not
 # coming back in this phase, so this is the control channel. The URL goes into the serial log
 # itself so it reaches the live-published log, not just the job log.
-if [ "${LIVE_CONTROL:-off}" = on ]; then
+if [ "${LIVE_CONTROL:-off}" = on ] && [ "${GUEST_LOGCAT_LOKI:-off}" != on ]; then
   LIVE_TOKEN=$(head -c 18 /dev/urandom | base64 | tr -dc 'a-zA-Z0-9' | head -c 24)
   nohup python3 ./console-live.py "$OUT" "${LIVE_PORT:-8098}" "$LIVE_TOKEN" > "$OUT/console-live.log" 2>&1 &
   echo $! > "$OUT/console-live.pid"
