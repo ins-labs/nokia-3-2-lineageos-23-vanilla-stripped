@@ -214,6 +214,45 @@ patch_vm_cmdline() { # path/to/vda.qcow2 outdir
   fi
   loop=$(sudo losetup -Pf --show "$raw") || { log "warning: could not loop-mount $raw"; return 0; }
   log "raw disk $raw on $loop"
+pin_vendor_vndk() { # raw out - write ro.vndk.version=34 into the disk's vendor build.prop
+  # The base boot does not show /vendor/build.prop even though the vendor partition on this disk
+  # carries it, so the pin cannot depend on adb or on /vendor. This writes the same file Moos
+  # writes through adb, on our own disk, before the VM boots.
+  local raw=$1 out=$2 off="" size="" vloop="" before="" after="" tmp
+  read -r off size < <(python3 ./lp-vendor.py "$raw" 2>/dev/null || true)
+  if [ -z "${off:-}" ] || [ -z "${size:-}" ]; then
+    milestone "$out" vendor-vndk-offline "no vendor extent found in super"
+    return 0
+  fi
+  vloop=$(sudo losetup --show --offset "$off" --sizelimit "$size" "$raw" 2>/dev/null) || {
+    milestone "$out" vendor-vndk-offline "losetup failed at $off+$size"; return 0; }
+  sudo mkdir -p /mnt/vendorpin
+  if ! sudo mount -o rw "$vloop" /mnt/vendorpin 2>/dev/null; then
+    sudo losetup -d "$vloop" 2>/dev/null || true
+    milestone "$out" vendor-vndk-offline "mount failed on $vloop at $off+$size"
+    return 0
+  fi
+  before=$(sudo grep -m1 '^ro.vndk.version=' /mnt/vendorpin/build.prop 2>/dev/null || echo none)
+  tmp=$(mktemp)
+  sudo cat /mnt/vendorpin/build.prop > "$tmp" 2>/dev/null || true
+  if [ -s "$tmp" ]; then
+    if grep -q '^ro.vndk.version=' "$tmp"; then
+      sed -i 's|^ro.vndk.version=.*|ro.vndk.version=34|' "$tmp"
+    else
+      printf 'ro.vndk.version=34\n' >> "$tmp"
+    fi
+    # cat back into the same path: same inode, so mode, owner and the SELinux label survive
+    sudo sh -c "cat '$tmp' > /mnt/vendorpin/build.prop"
+    sync
+  fi
+  after=$(sudo grep -m1 '^ro.vndk.version=' /mnt/vendorpin/build.prop 2>/dev/null || echo none)
+  rm -f "$tmp"
+  sudo umount /mnt/vendorpin 2>/dev/null || true
+  sudo losetup -d "$vloop" 2>/dev/null || true
+  milestone "$out" vendor-vndk-offline "vendor@${off}+${size} before=${before} after=${after}"
+}
+
+  pin_vendor_vndk "$raw" "$out"
   espdev="${loop}p1"
   for p in "${loop}"p*; do
     [ -b "$p" ] || continue

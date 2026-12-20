@@ -60,22 +60,26 @@ done
 milestone "$OUT" adb-base-ready "$ADB_READY after at most 180s of bounded reconnects"
 [ "$ADB_READY" = yes ] || die "adb never answered in the base VM"
 
-# 2. probe the vendor path before writing anything. In replica2 the pin silently did nothing
-# (`replica-vndk` came out empty) and both pushes went nowhere, so the mount state is the
-# evidence here, not the write.
-# build.prop first: the 900-char milestone cut ate that section last time, and it is the part
-# that decides whether the pin can land at all.
-timeout 90 adb -s "$ADB_SERIAL" shell 'echo "== build.prop"; for f in /vendor/build.prop /vendor/etc/build.prop /system/vendor/build.prop; do if [ -f "$f" ]; then echo "FOUND $f"; else echo "missing $f"; fi; done; echo "== props"; getprop ro.vndk.version; getprop ro.boot.dynamic_partitions; echo "== mounts"; mount | grep -iE "vendor|system|super" | head -20; echo "== /vendor"; ls -la /vendor 2>&1 | head -12; echo "== by-name"; ls -l /dev/block/by-name 2>&1 | head -12; echo "== mapper"; ls -l /dev/block/mapper 2>&1 | head -12' > "$OUT/replica-probe.txt" 2>&1 || true
+# 2. probe first, before anything is written. replica2's pin silently did nothing and replica3
+# died here, so the mount state, the file and the property are recorded before any write.
+timeout 90 adb -s "$ADB_SERIAL" shell 'echo "== build.prop"; for f in /vendor/build.prop /vendor/etc/build.prop /system/vendor/build.prop; do if [ -f "$f" ]; then echo "FOUND $f"; else echo "missing $f"; fi; done; echo "== stat"; stat /vendor/build.prop 2>&1 | head -6; echo "== props"; getprop ro.vndk.version; getprop ro.vndk.lite; getprop ro.boot.dynamic_partitions; echo "== ls"; ls -la /vendor 2>&1 | head -20; echo "== mounts"; mount | grep -iE "vendor|system|super" | head -10; echo "== mapper"; ls -l /dev/block/mapper 2>&1 | head -20; echo "== dm"; for d in /sys/block/dm-*; do echo "$d name=$(cat $d/dm/name 2>/dev/null) size=$(cat $d/size 2>/dev/null)"; done' > "$OUT/replica-probe.txt" 2>&1 || true
 milestone "$OUT" replica-vendor-probe "$(tr -d '\r' < "$OUT/replica-probe.txt" | tr '\n' '|' | cut -c1-900)"
-tr -d '\r' < "$OUT/replica-probe.txt" | grep -q '^FOUND /vendor/build.prop' || die "no /vendor/build.prop in the base boot; probe: $(tr -d '\r' < "$OUT/replica-probe.txt" | tr '\n' '|' | cut -c1-700)"
 
-# 3. ro.vndk.version=34 in the live vendor build.prop
-timeout 60 adb -s "$ADB_SERIAL" root >/dev/null 2>&1 || true
-sleep 5
-timeout 60 adb -s "$ADB_SERIAL" remount >/dev/null 2>&1 || timeout 60 adb -s "$ADB_SERIAL" shell 'mount -o rw,remount /vendor' >/dev/null 2>&1 || true
-timeout 60 adb -s "$ADB_SERIAL" shell 'f=/vendor/build.prop; if grep -q "^ro.vndk.version=" "$f"; then sed -i "s|^ro.vndk.version=.*|ro.vndk.version=34|" "$f"; else echo "ro.vndk.version=34" >> "$f"; fi; grep -n "^ro.vndk.version=" "$f"' > "$OUT/replica-vndk.txt" 2>&1 || true
-milestone "$OUT" replica-vndk "$(tr -d '\r' < "$OUT/replica-vndk.txt" | tr '\n' ' ' | cut -c1-160)"
-tr -d '\r' < "$OUT/replica-vndk.txt" | grep -q 'ro.vndk.version=34' || die "the vndk pin did not land: $(tr -d '\r' < "$OUT/replica-vndk.txt" | tr '\n' '|' | cut -c1-300)"
+# 3. the pin. The disk prep already wrote ro.vndk.version=34 into the disk's vendor build.prop,
+# so the property should read 34 here. If it does not, fall back to the live edit, and fail
+# loudly with both the probe and the edit output rather than continuing without the pin.
+VNDK_NOW=$(tr -d '\r' < "$OUT/replica-probe.txt" | sed -n '/^== props$/,/^== ls$/p' | sed -n '2p')
+if [ "$VNDK_NOW" = 34 ]; then
+  milestone "$OUT" replica-vndk "already 34 from the offline pin"
+else
+  timeout 60 adb -s "$ADB_SERIAL" root >/dev/null 2>&1 || true
+  sleep 5
+  timeout 60 adb -s "$ADB_SERIAL" remount >/dev/null 2>&1 || timeout 60 adb -s "$ADB_SERIAL" shell 'mount -o rw,remount /vendor' >/dev/null 2>&1 || true
+  timeout 60 adb -s "$ADB_SERIAL" shell 'f=/vendor/build.prop; if grep -q "^ro.vndk.version=" "$f"; then sed -i "s|^ro.vndk.version=.*|ro.vndk.version=34|" "$f"; else echo "ro.vndk.version=34" >> "$f"; fi; grep -n "^ro.vndk.version=" "$f"; getprop ro.vndk.version' > "$OUT/replica-vndk.txt" 2>&1 || true
+  milestone "$OUT" replica-vndk "live edit: $(tr -d '\r' < "$OUT/replica-vndk.txt" | tr '\n' '|' | cut -c1-200)"
+  VNDK_AFTER=$(timeout 30 adb -s "$ADB_SERIAL" shell getprop ro.vndk.version 2>/dev/null | tr -d '\r')
+  [ "$VNDK_AFTER" = 34 ] || die "ro.vndk.version is not 34 in the base boot (probe said '${VNDK_NOW:-empty}', after the live edit '${VNDK_AFTER:-empty}'); probe: $(tr -d '\r' < "$OUT/replica-probe.txt" | tr '\n' '|' | cut -c1-700)"
+fi
 
 # 4. the vendor rc and the capture script, and a check that both landed as files
 timeout 60 adb -s "$ADB_SERIAL" push scripts/replica/zz-harness-serial.rc /vendor/etc/init/zz-harness-serial.rc > "$OUT/replica-push.log" 2>&1 || true
