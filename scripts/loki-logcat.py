@@ -30,7 +30,7 @@ class NoRedirect(request.HTTPRedirectHandler):
 opener = request.build_opener(NoRedirect)
 auth = 'Basic ' + base64.b64encode(f'{user}:{secret}'.encode()).decode()
 counts = collections.Counter(); processes = {}; seen_processes = set()
-offset = 0; last_ts = 0; pending = []; sent = 0; captured = 0; status_code = None
+offset = 0; last_ts = 0; pending = []; sent = 0; captured = 0; status_code = None; disabled = False
 line_re = re.compile(r'^\d\d-\d\d\s+\S+\s+(\d+)\s+\d+\s+([VDIWEFS])\s+([^:]+):\s*(.*)$')
 name_re = r'[A-Za-z0-9._:$@/-]+'
 
@@ -65,6 +65,7 @@ def write_summary():
 
 last_report = 0
 while True:
+    at_end = not source.exists()
     if source.exists() and len(pending) < 2000:
         with source.open('rb') as stream:
             if source.stat().st_size < offset:
@@ -73,13 +74,16 @@ while True:
             for _ in range(1200):
                 raw = stream.readline()
                 if not raw.endswith(b'\n'):
+                    at_end = True
                     break
                 offset = stream.tell()
                 if not raw.startswith(b'HARNESS-LIVE-LOGCAT '):
                     continue
                 line = raw[len(b'HARNESS-LIVE-LOGCAT '):].decode(errors='replace').rstrip('\r\n')
                 last_ts = max(last_ts + 1, time.time_ns())
-                pending.append((str(last_ts), line)); captured += 1; count(line)
+                if not disabled:
+                    pending.append((str(last_ts), line))
+                captured += 1; count(line)
     if pending:
         batch = pending[:200]
         body = json.dumps({'streams':[{'stream':labels,'values':batch}]}).encode()
@@ -91,12 +95,14 @@ while True:
         except error.HTTPError as exc:
             status_code = exc.code
             if exc.code in (301, 302, 303, 307, 308, 400, 401, 403, 404, 413):
-                write_summary(); status.write_text(f'Loki push stopped: HTTP {exc.code}; see per-run counts for the accepted prefix\n'); sys.exit(1)
+                disabled = True
+                pending.clear()
+                status.write_text(f'Loki push disabled: HTTP {exc.code}; local counting continues\n')
         except (OSError, error.URLError):
             status_code = 'unreachable'
     if time.monotonic() - last_report >= 5 or stop.exists():
         write_summary(); last_report = time.monotonic()
-    if stop.exists() and (not pending or status_code not in (200, 204)):
-        status.write_text(f'Loki stopped: captured={captured} sent={sent} unsent={len(pending)} last_push={status_code}\n')
+    if stop.exists() and ((at_end and not pending) or (pending and status_code not in (200, 204))):
+        status.write_text(f'Loki stopped: captured={captured} sent={sent} captured_not_sent={captured - sent} last_push={status_code}\n')
         break
     time.sleep(0.2 if pending and status_code in (200, 204) else 2)
