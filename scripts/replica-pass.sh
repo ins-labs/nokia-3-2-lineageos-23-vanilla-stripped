@@ -63,7 +63,9 @@ milestone "$OUT" adb-base-ready "$ADB_READY after at most 180s of bounded reconn
 # 2. probe the vendor path before writing anything. In replica2 the pin silently did nothing
 # (`replica-vndk` came out empty) and both pushes went nowhere, so the mount state is the
 # evidence here, not the write.
-timeout 90 adb -s "$ADB_SERIAL" shell 'echo "== mounts"; mount | grep -iE "vendor|system|super" | head -20; echo "== /vendor"; ls -la /vendor 2>&1 | head -15; echo "== build.prop"; for f in /vendor/build.prop /vendor/etc/build.prop /system/vendor/build.prop; do if [ -f "$f" ]; then echo "FOUND $f"; else echo "missing $f"; fi; done; echo "== props"; getprop ro.vndk.version; getprop ro.boot.dynamic_partitions; echo "== by-name"; ls -l /dev/block/by-name 2>&1 | head -20; echo "== mapper"; ls -l /dev/block/mapper 2>&1 | head -20' > "$OUT/replica-probe.txt" 2>&1 || true
+# build.prop first: the 900-char milestone cut ate that section last time, and it is the part
+# that decides whether the pin can land at all.
+timeout 90 adb -s "$ADB_SERIAL" shell 'echo "== build.prop"; for f in /vendor/build.prop /vendor/etc/build.prop /system/vendor/build.prop; do if [ -f "$f" ]; then echo "FOUND $f"; else echo "missing $f"; fi; done; echo "== props"; getprop ro.vndk.version; getprop ro.boot.dynamic_partitions; echo "== mounts"; mount | grep -iE "vendor|system|super" | head -20; echo "== /vendor"; ls -la /vendor 2>&1 | head -12; echo "== by-name"; ls -l /dev/block/by-name 2>&1 | head -12; echo "== mapper"; ls -l /dev/block/mapper 2>&1 | head -12' > "$OUT/replica-probe.txt" 2>&1 || true
 milestone "$OUT" replica-vendor-probe "$(tr -d '\r' < "$OUT/replica-probe.txt" | tr '\n' '|' | cut -c1-900)"
 tr -d '\r' < "$OUT/replica-probe.txt" | grep -q '^FOUND /vendor/build.prop' || die "no /vendor/build.prop in the base boot; probe: $(tr -d '\r' < "$OUT/replica-probe.txt" | tr '\n' '|' | cut -c1-700)"
 
