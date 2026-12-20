@@ -31,10 +31,6 @@ off=0; moff=0
 seen_first_image=0; crash=unknown; odsign=0; flashed=0; booted=0; timedout=0; winseen=0
 last_hb=0; last_hb_state=""
 
-# post <text> [wake]
-# With a bot token the post goes through chat.postMessage, which returns a ts, so the message has a
-# permalink and the wake endpoint can be called with it. With only a webhook it still posts, but
-# there is no ts and therefore no wake.
 webhook_post() { # text
   local text=$1 code
   printf '%s' "$text" | python3 -c 'import json,sys; print(json.dumps({"text": sys.stdin.read()}))' > "$STATE/w.json" || return 1
@@ -90,13 +86,22 @@ V
   return 1
 }
 
-# post <text> [wake]
-# Qualifying events go to /log, which posts and wakes in one call. Everything else, heartbeats
-# included, goes to the webhook: it lands the line and wakes nobody. If /log refuses for any
-# reason other than bad_text, the webhook is tried once, so a dead endpoint costs the wake and
-# never the line.
-post() { # text [wake]
-  local text="run $RUN | $1" want_wake=${2:-no}
+# Classify the emitted event, not incidental words in heartbeat samples or retry diagnostics.
+error_re='(^|[^[:alnum:]_])(FAIL(ED|URE)?|ERROR)([^[:alnum:]_]|$)'
+should_wake() {
+  case "$1" in
+    'heartbeat | '*|'guest | HARNESS-WIN-ENTER'*|'guest | HARNESS-WIN-AM '*|\
+    'guest | HARNESS-WIN-SCREENCAP '*|'guest | HARNESS-WIN-SIZE '*) return 1 ;;
+    'boot_completed | '*|'flash-done | '*|'first image console line | '*|'stream closed | '*|\
+    'guest | HARNESS-WIN-BOOTED '*|'guest | HARNESS-WIN-PNG '*|'guest | HARNESS-WIN-HOSTSHARE '*|\
+    'guest | HARNESS-WIN-END'|'FAIL | '*|'ERROR | '*) return 0 ;;
+  esac
+  [[ $1 =~ $error_re ]]
+}
+
+post() { # text
+  local text="run $RUN | $1" want_wake=no
+  if should_wake "$1"; then want_wake=wake; fi
   if [ "$want_wake" = wake ] && [ -n "$WAKE_KEY" ] && [ -n "$LOG_URL" ] && [ "$WAKE_DISABLE" != 1 ]; then
     if log_post "$text"; then sleep 1; return 0; fi
     echo "console-stream: /log refused, falling back to the webhook once"
@@ -117,11 +122,14 @@ while [ ! -f "$OUT/live-state/stop-console-stream" ]; do
     if [ "$total" -gt "$moff" ]; then
       newmil=$(tail -c +$((moff + 1)) "$MIL" 2>/dev/null | tr -d '\r')
       moff=$total
+      while IFS= read -r el; do
+        [ -n "$el" ] && post "ERROR | milestone | $el"
+      done < <(printf '%s\n' "$newmil" | grep -aE "$error_re" | grep -avE 'HARNESS-WIN-|image-timeout|boot timeout|^[^ ]+ digest ')
       if printf '%s' "$newmil" | grep -qa 'flash-done'; then
-        flashed=1; post "flash-done | $(printf '%s' "$newmil" | grep -a 'flash-done' | head -1 | cut -c1-120)" wake
+        flashed=1; post "flash-done | $(printf '%s' "$newmil" | grep -a 'flash-done' | head -1 | cut -c1-120)"
       fi
       if printf '%s' "$newmil" | grep -qaE 'image-timeout|boot timeout'; then
-        timedout=1; post "TIMEOUT | $(printf '%s' "$newmil" | grep -aE 'image-timeout|boot timeout' | head -1 | cut -c1-120)" wake
+        timedout=1; post "FAIL | TIMEOUT | $(printf '%s' "$newmil" | grep -aE 'image-timeout|boot timeout' | head -1 | cut -c1-120)"
       fi
     fi
   fi
@@ -131,19 +139,22 @@ while [ ! -f "$OUT/live-state/stop-console-stream" ]; do
     if [ "$total" -gt "$off" ]; then
       chunk=$(tail -c +$((off + 1)) "$SER" 2>/dev/null | tr -d '\r')
       off=$total
+      while IFS= read -r el; do
+        [ -n "$el" ] && post "ERROR | serial | $el"
+      done < <(printf '%s\n' "$chunk" | grep -aE "$error_re" | grep -av 'HARNESS-WIN-')
       if [ "$flashed" = 1 ] && [ "$seen_first_image" = 0 ]; then
         fl=$(printf '%s\n' "$chunk" | grep -av '^[[:space:]]*$' | head -1 | cut -c1-140)
-        if [ -n "$fl" ]; then seen_first_image=1; post "first image console line | $fl" wake; fi
+        if [ -n "$fl" ]; then seen_first_image=1; post "first image console line | $fl"; fi
       fi
       if [ "$crash" != on ] && printf '%s' "$chunk" | grep -qa 'sys.init.updatable_crashing=1'; then
-        crash=on; post "boot state | updatable_crashing ON | $(printf '%s' "$chunk" | grep -a 'updatable_crashing' | tail -1 | cut -c1-120)" wake
+        crash=on; post "boot state | updatable_crashing ON | $(printf '%s' "$chunk" | grep -a 'updatable_crashing' | tail -1 | cut -c1-120)"
       elif [ "$crash" = on ] && printf '%s' "$chunk" | grep -qa 'sys.init.updatable_crashing=0'; then
-        crash=off; post "boot state | updatable_crashing OFF" wake
+        crash=off; post "boot state | updatable_crashing OFF"
       fi
       if [ "$odsign" = 0 ] && printf '%s' "$chunk" | grep -qa 'odsign.*keystore key\|odsign.*Boot stage key absent'; then
-        odsign=1; post "odsign | first keystore error | $(printf '%s' "$chunk" | grep -a 'odsign' | grep -a 'keystore key\|Boot stage key' | head -1 | cut -c1-140)" wake
+        odsign=1; post "odsign | first keystore error | $(printf '%s' "$chunk" | grep -a 'odsign' | grep -a 'keystore key\|Boot stage key' | head -1 | cut -c1-140)"
       fi
-      # Every HARNESS-WIN-* line is the guest reporting on the capture itself: those wake. Read
+      # Route each capture marker through the classifier. Read
       # them out of the whole file by count so a line split across two reads is posted once, and
       # hold back a trailing partial line until its newline lands.
       # grep -c prints 0 AND exits 1 when nothing matches, so `|| echo 0` yields two lines and
@@ -156,11 +167,11 @@ while [ ! -f "$OUT/live-state/stop-console-stream" ]; do
       fi
       if [ "${wintotal:-0}" -gt "${winseen:-0}" ]; then
         grep -a 'HARNESS-WIN-' "$SER" 2>/dev/null | sed -n "$((winseen + 1)),${wintotal}p" | tr -d '\r' | cut -c1-200 \
-          | while IFS= read -r wl; do post "guest | $wl" wake; done
+          | while IFS= read -r wl; do post "guest | $wl"; done
         winseen=$wintotal
       fi
       if [ "$booted" = 0 ] && printf '%s' "$chunk" | grep -qa 'processing action (sys.boot_completed=1)'; then
-        booted=1; post "boot_completed | $(printf '%s' "$chunk" | grep -a 'sys.boot_completed=1' | tail -1 | cut -c1-140)" wake
+        booted=1; post "boot_completed | $(printf '%s' "$chunk" | grep -a 'sys.boot_completed=1' | tail -1 | cut -c1-140)"
       fi
     fi
   fi
@@ -175,4 +186,4 @@ while [ ! -f "$OUT/live-state/stop-console-stream" ]; do
   fi
   sleep 5
 done
-post "stream closed | $( [ "$booted" = 1 ] && echo boot_completed || ( [ "$timedout" = 1 ] && echo timeout || echo ended-without-boot ) )" wake
+post "stream closed | $( [ "$booted" = 1 ] && echo boot_completed || ( [ "$timedout" = 1 ] && echo timeout || echo ended-without-boot ) )"
