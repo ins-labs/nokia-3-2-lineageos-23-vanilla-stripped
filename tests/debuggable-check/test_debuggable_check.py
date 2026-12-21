@@ -22,6 +22,10 @@ def extract(text):
         b0 = text.index("boot_props() {")
         b1 = text.index("\n}\n", b0) + 3
         out += "\n" + text[b0:b1]
+    if "kernel_cmdline() {" in text:
+        k0 = text.index("kernel_cmdline() {")
+        k1 = text.index("\n}\n", k0) + 3
+        out += "\n" + text[k0:k1]
     return out
 
 
@@ -115,10 +119,9 @@ def main():
     props_cases = [
         ("guest reachable reports its own answers", cmdline,
          {"d": "0"}, "guest=reachable guest-cmdline=console=ttyAMA0 androidboot.debuggable=1 "
-         "ro.debuggable=0 ro.build.type=user ro.secure=1 "
-         "host-append-debuggable=androidboot.debuggable=1,androidboot.selinux=permissive,"),
-        ("guest unreachable still reports the host append", cmdline, None,
-         "guest=unreachable host-append-debuggable=androidboot.debuggable=1,androidboot.selinux=permissive,"),
+         "ro.debuggable=0 ro.build.type=user ro.secure=1"),
+        ("guest unreachable says so and nothing more", cmdline, None,
+         "guest=unreachable"),
     ]
     for name, cmd, guest, want in props_cases:
         got = run_props(cmd, guest)
@@ -128,9 +131,42 @@ def main():
         if not ok:
             failures.append(name)
 
+    def run_cmdline(serial_text):
+        tmp = pathlib.Path(tempfile.mkdtemp())
+        (tmp / "func.sh").write_text(extract(SCRIPT.read_text()))
+        (tmp / "serial.log").write_text(serial_text)
+        out = subprocess.run(["sh", "-c", '. "$1"; kernel_cmdline "$2"', "sh",
+                              str(tmp / "func.sh"), str(tmp)], capture_output=True, text=True)
+        return out.stdout.strip()
+
+    healthy_cmd = ("[    0.000000][    T0] Kernel command line: console=ttynull bootconfig "
+                   "androidboot.insecure_adb=1 androidboot.selinux=permissive console=ttyAMA0\n")
+    bare_cmd = ("[    0.000000][    T0] Kernel command line: console=ttynull bootconfig "
+                "androidboot.theme=0 console=ttyAMA0\n")
+    cmd_cases = [
+        ("healthy cmdline carries the flags", healthy_cmd,
+         "console=ttynull bootconfig androidboot.insecure_adb=1 androidboot.selinux=permissive console=ttyAMA0"),
+        ("bare cmdline does not", bare_cmd,
+         "console=ttynull bootconfig androidboot.theme=0 console=ttyAMA0"),
+    ]
+    for name, serial, want in cmd_cases:
+        got = run_cmdline(serial)
+        ok = got == want
+        print(("PASS " if ok else "FAIL ") + f"{name}: got={got!r}")
+        passed += ok
+        if not ok:
+            failures.append(name)
+
+    if "booted without androidboot.insecure_adb=1" not in text:
+        failures.append("the stage does not name a missing insecure_adb as a dispatch error")
+    if "base-cmdline" not in text:
+        failures.append("the base-cmdline milestone is missing")
+    if "dispatch-flags" not in text:
+        failures.append("the dispatch-flags milestone is missing")
+
     for f in failures:
         print(f"FAIL {f}")
-    print(f"{passed}/{len(cases) + len(gate_cases) + len(props_cases)} cases pass")
+    print(f"{passed}/{len(cases) + len(gate_cases) + len(props_cases) + len(cmd_cases)} cases pass")
     return 1 if failures else 0
 
 
