@@ -3466,3 +3466,94 @@
 01-01 00:00:55.913     1     1 I init    : ... started service 'exec 9 (/system/bin/vdc checkpoint prepareCheckpoint)' has pid 865
 01-01 00:00:55.918     1     1 I init    : SVC_EXEC service 'exec 9 (/system/bin/vdc checkpoint prepareCheckpoint)' pid 865 (uid 1000 gid 1000+0 context default) started; waiting...
 01-01 00:00:56.033     1     1 I init    : Service 'exec 9 (/system/bin/vdc checkpoint prepareCheckpoint)' (pid 865) exited with status 0 waiting took 0.141000 seconds
+01-01 00:00:56.039     1     1 I init    : Sending SIGKILL to service 'exec 9 (/system/bin/vdc checkpoint prepareCheckpoint)' (pid 865) process group...
+01-01 00:00:56.047     1     1 I libprocessgroup: Removed cgroup /sys/fs/cgroup/system/uid_1000/pid_865
+01-01 00:00:56.078     1     1 I init    : starting service 'exec 10 (/system/bin/vdc --wait cryptfs enablefilecrypto)'...
+01-01 00:00:56.117     1     1 I init    : ... started service 'exec 10 (/system/bin/vdc --wait cryptfs enablefilecrypto)' has pid 866
+01-01 00:00:56.123     1     1 I init    : SVC_EXEC service 'exec 10 (/system/bin/vdc --wait cryptfs enablefilecrypto)' pid 866 (uid 0 gid 0+0 context default) started; waiting...
+01-01 00:00:56.133     1     1 I init    : Command 'installkey /data' action=post-fs-data (/system/etc/init/hw/init.rc:719) took 69ms and succeeded
+01-01 00:00:56.228   866   866 W libbinder.BackendUnifiedServiceManager: Thread Pool max thread count is 0. Cannot cache binder as linkToDeath cannot be implemented. serviceName: vold
+01-01 00:00:56.238   866   866 D vdc     : Waited 0ms for vold
+01-01 00:00:56.247   836   836 I auditd  : SELinux: Loaded keystore2 context from:
+01-01 00:00:56.247   836   836 I auditd  : 		/system/etc/selinux/plat_keystore2_key_contexts
+01-01 00:00:56.247   836   836 I auditd  : 		/system_ext/etc/selinux/system_ext_keystore2_key_contexts
+01-01 00:00:56.247   836   836 I auditd  : 		/product/etc/selinux/product_keystore2_key_contexts
+01-01 00:00:56.248   836   836 I auditd  : 		/vendor/etc/selinux/vendor_keystore2_key_contexts
+01-01 00:00:56.302   283   283 E vold    : keystore2 Keystore generateKey returned service specific error: -67
+01-01 00:00:56.307   283   283 W vold    : Failed to generate rollback-resistant key.  This is expected if keystore doesn't support rollback resistance.  Falling back to non-rollback-resistant key.
+01-01 00:00:56.385     1     1 I init    : Service 'exec 10 (/system/bin/vdc --wait cryptfs enablefilecrypto)' (pid 866) exited with status 0 waiting took 0.295000 seconds
+01-01 00:00:56.391     1     1 I init    : Sending SIGKILL to service 'exec 10 (/system/bin/vdc --wait cryptfs enablefilecrypto)' (pid 866) process group...
+01-01 00:00:56.397     1     1 I libprocessgroup: Removed cgroup /sys/fs/cgroup/system/uid_0/pid_866
+01-01 00:00:56.411     1     1 I init    : Encryption policy of /data/bootchart set to 9478544094413b73d011019a571fd5f9 v2 modes 1/4 flags 0x2
+01-01 00:00:56.418     1     1 I fscrypt : AES-256-CBC-CTS using implementation "cts-cbc-aes-ce"
+01-01 00:00:56.426     1     1 I init    : Command 'copy /data/system/entropy.dat /dev/urandom' action=post-fs-data (/system/etc/init/hw/init.rc:727) took 0ms and failed: Could not read input file '/data/system/entropy.dat': open() failed: No such file or directory
+01-01 00:00:56.438     1     1 I init    : Encryption policy of /data/vendor set to 9478544094413b73d011019a571fd5f9 v2 modes 1/4 flags 0x2
+01-01 00:00:56.449     1     1 I init    : Encryption policy of /data/anr set to 9478544094413b73d011019a571fd5f9 v2 modes 1/4 flags 0x2
+01-01 00:00:56.457     1     1 I init    : Encryption policy of /data/tombstones set to 9478544094413b73d011019a571fd5f9 v2 modes 1/4 flags 0x2
+01-01 00:00:56.467     1     1 I init    : starting service 'tombstoned'...
+01-01 00:00:56.476     1     1 I init    : Created socket '/dev/socket/tombstoned_crash', mode 666, user 1000, group 1000
+01-01 00:00:56.483     1     1 I init    : Created socket '/dev/socket/tombstoned_intercept', mode 666, user 1000, group 1000
+01-01 00:00:56.490     1     1 I init    : Created socket '/dev/socket/tombstoned_java_trace', mode 666, user 1000, group 1000
+01-01 00:00:56.525     1     1 I init    : ... started service 'tombstoned' has pid 869
+01-01 00:00:56.532     1     1 I init    : Command 'start tombstoned' action=post-fs-data (/system/etc/init/hw/init.rc:737) took 64ms and succeeded
+01-01 00:00:56.539     1     1 I init    : Switched to default mount namespace
+01-01 00:00:56.549     1     1 I init    : Encryption policy of /data/misc set to 9478544094413b73d011019a571fd5f9 v2 modes 1/4 flags 0x2
+01-01 00:00:56.561     1     1 I init    : starting service 'exec 11 (/system/bin/vdc keymaster earlyBootEnded)'...
+01-01 00:00:56.532   310   310 I auditd  : type=1400 audit(0.0:454): avc:  denied  { read } for  comm="grep" path="pipe:[2553]" dev="pipefs" ino=2553 scontext=u:r:toolbox:s0 tcontext=u:r:init:s0 tclass=fifo_file permissive=1
+01-01 00:00:56.585   276   276 E logd    : HexToBytes: Invalid size: 13
+01-01 00:00:56.591     1     1 I init    : ... started service 'exec 11 (/system/bin/vdc keymaster earlyBootEnded)' has pid 870
+01-01 00:00:56.599     1     1 I init    : SVC_EXEC service 'exec 11 (/system/bin/vdc keymaster earlyBootEnded)' pid 870 (uid 1000 gid 1000+0 context default) started; waiting...
+01-01 00:00:56.614     1     1 I init    : Command 'exec - system system -- /system/bin/vdc keymaster earlyBootEnded' action=post-fs-data (/system/etc/init/hw/init.rc:759) took 53ms and succeeded
+01-01 00:00:56.771   871   871 I fscrypt : AES-256-XTS using implementation "xts-aes-ce"
+01-01 00:00:56.882     1     1 I init    : Service 'exec 11 (/system/bin/vdc keymaster earlyBootEnded)' (pid 870) exited with status 0 waiting took 0.309000 seconds
+01-01 00:00:56.889     1     1 I init    : Sending SIGKILL to service 'exec 11 (/system/bin/vdc keymaster earlyBootEnded)' (pid 870) process group...
+01-01 00:00:56.897     1     1 I libprocessgroup: Removed cgroup /sys/fs/cgroup/system/uid_1000/pid_870
+01-01 00:00:56.906     1     1 I init    : Encryption policy of /data/property set to 9478544094413b73d011019a571fd5f9 v2 modes 1/4 flags 0x2
+01-01 00:00:56.915   103   103 E init    : Could not load single persistent property file, trying legacy directory: Unable to read persistent property file: open() failed: No such file or directory
+01-01 00:00:56.936   103   103 I init    : Wait for property 'ro.persistent_properties.ready=true' took 22ms
+01-01 00:00:56.943     1     1 I init    : starting service 'logd-reinit'...
+01-01 00:00:56.975     1     1 I init    : ... started service 'logd-reinit' has pid 873
+01-01 00:00:56.982     1     1 I init    : Not setting encryption policy on: /data/apex
+01-01 00:00:56.996     1     1 I init    : Encryption policy of /data/apex/decompressed set to 9478544094413b73d011019a571fd5f9 v2 modes 1/4 flags 0x2
+01-01 00:00:57.007     1     1 I init    : Encryption policy of /data/app-staging set to 9478544094413b73d011019a571fd5f9 v2 modes 1/4 flags 0x2
+01-01 00:00:57.016     1     1 I init    : Encryption policy of /data/apex/ota_reserved set to 9478544094413b73d011019a571fd5f9 v2 modes 1/4 flags 0x2
+01-01 00:00:57.026     1     1 I init    : starting service 'apexd'...
+01-01 00:00:57.059     1     1 I init    : ... started service 'apexd' has pid 874
+01-01 00:00:57.071     1     1 I init    : Command 'copy /data/misc/recovery/ro.build.fingerprint /data/misc/recovery/ro.build.fingerprint.1' action=post-fs-data (/system/etc/init/hw/init.rc:799) took 0ms and failed: Could not read input file '/data/misc/recovery/ro.build.fingerprint': open() failed: No such file or directory
+01-01 00:00:57.090     1     1 I init    : Command 'copy /data/misc/recovery/proc/version /data/misc/recovery/proc/version.1' action=post-fs-data (/system/etc/init/hw/init.rc:806) took 0ms and failed: Could not read input file '/data/misc/recovery/proc/version': open() failed: No such file or directory
+01-01 00:00:57.091   273   273 I logd    : logd reinit
+01-01 00:00:57.117   273   273 E logd    : FrameworkListener: read() failed (Connection reset by peer)
+01-01 00:00:57.119     1     1 I init    : Service 'logd-reinit' (pid 873) exited with status 0 oneshot service took 0.163000 seconds in background
+01-01 00:00:57.130     1     1 I init    : Sending SIGKILL to service 'logd-reinit' (pid 873) process group...
+01-01 00:00:57.138     1     1 I libprocessgroup: Removed cgroup /sys/fs/cgroup/system/uid_1036/pid_873
+01-01 00:00:57.188     1     1 I init    : Encryption policy of /data/local set to 9478544094413b73d011019a571fd5f9 v2 modes 1/4 flags 0x2
+01-01 00:00:57.213   874   874 I apexd   : Started. subcommand = (null)
+01-01 00:00:57.231   874   874 W libbinder.BackendUnifiedServiceManager: Thread Pool max thread count is 0. Cannot cache binder as linkToDeath cannot be implemented. serviceName: vold
+01-01 00:00:57.238     1     1 I init    : starting service 'exec 12 (/bin/rm -rf /data/misc/virtualizationservice)'...
+01-01 00:00:57.245   874   874 I apexd   : Scanning /system/apex for pre-installed ApexFiles
+01-01 00:00:57.258   874   874 I apexd   : Found pre-installed APEX /system/apex/com.android.cellbroadcast.capex
+01-01 00:00:57.265   874   874 I apexd   : Found pre-installed APEX /system/apex/com.android.os.statsd.apex
+01-01 00:00:57.271   874   874 I apexd   : Found pre-installed APEX /system/apex/com.android.wifi.capex
+01-01 00:00:57.240   876   876 I auditd  : type=1400 audit(0.0:455): avc:  denied  { write } for  comm="getprop" path="pipe:[9179]" dev="pipefs" ino=9179 scontext=u:r:toolbox:s0 tcontext=u:r:init:s0 tclass=fifo_file permissive=1
+01-01 00:00:57.277   874   874 I apexd   : Found pre-installed APEX /system/apex/com.android.adbd.capex
+01-01 00:00:57.284   874   874 I apexd   : Found pre-installed APEX /system/apex/com.android.conscrypt.capex
+01-01 00:00:57.284   276   276 E logd    : HexToBytes: Invalid size: 13
+01-01 00:00:57.286     1     1 I init    : ... started service 'exec 12 (/bin/rm -rf /data/misc/virtualizationservice)' has pid 875
+01-01 00:00:57.286     1     1 I init    : SVC_EXEC service 'exec 12 (/bin/rm -rf /data/misc/virtualizationservice)' pid 875 (uid 1081 gid 1000+0 context default) started; waiting...
+01-01 00:00:57.296   874   874 I apexd   : Found pre-installed APEX /system/apex/com.android.extservices.capex
+01-01 00:00:57.330   874   874 I apexd   : Found pre-installed APEX /system/apex/com.android.uprobestats.capex
+01-01 00:00:57.336   874   874 I apexd   : Found pre-installed APEX /system/apex/com.android.bt.capex
+01-01 00:00:57.343   874   874 I apexd   : Found pre-installed APEX /system/apex/com.android.runtime.apex
+01-01 00:00:57.349   874   874 I apexd   : Found pre-installed APEX /system/apex/com.android.crashrecovery.capex
+01-01 00:00:57.354   874   874 I apexd   : Found pre-installed APEX /system/apex/com.android.apex.cts.shim.apex
+01-01 00:00:57.362   874   874 I apexd   : Found pre-installed APEX /system/apex/com.android.virt.apex
+01-01 00:00:57.328   876   876 I auditd  : type=1400 audit(0.0:456): avc:  denied  { getattr } for  comm="getprop" path="pipe:[9179]" dev="pipefs" ino=9179 scontext=u:r:toolbox:s0 tcontext=u:r:init:s0 tclass=fifo_file permissive=1
+01-01 00:00:57.368   874   874 I apexd   : Found pre-installed APEX /system/apex/com.android.healthfitness.apex
+01-01 00:00:57.372   276   276 E logd    : HexToBytes: Invalid size: 13
+01-01 00:00:57.380   874   874 I apexd   : Found pre-installed APEX /system/apex/com.android.ondevicepersonalization.capex
+01-01 00:00:57.399   874   874 I apexd   : Found pre-installed APEX /system/apex/com.android.devicelock.apex
+01-01 00:00:57.405   874   874 I apexd   : Found pre-installed APEX /system/apex/com.android.media.swcodec.capex
+01-01 00:00:57.410   874   874 I apexd   : Found pre-installed APEX /system/apex/com.android.art.capex
+01-01 00:00:57.415   874   874 I apexd   : Found pre-installed APEX /system/apex/com.android.scheduling.capex
+01-01 00:00:57.417     1     1 I init    : Service 'exec 12 (/bin/rm -rf /data/misc/virtualizationservice)' (pid 875) exited with status 0 waiting took 0.160000 seconds
+01-01 00:00:57.421   874   874 I apexd   : Found pre-installed APEX /system/apex/com.android.neuralnetworks.capex
