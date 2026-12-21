@@ -712,11 +712,26 @@ extract_serial_evidence() { # outdir
     | while IFS= read -r l; do milestone "$out" evidence-key-line "$(printf '%s' "$l" | cut -c1-220)"; done
 }
 
+# Nothing published from here may carry a credential. Every push below builds its remote as
+# https://x-access-token:$TOKEN@github.com/..., so a single line that quotes a git error, a
+# `set -x` trace or `git remote -v` would put that token on a branch anyone can read. Every text
+# feed below goes through this filter on its way to the branch: each shape a GitHub credential
+# takes becomes a placeholder that names the pattern, never the value.
+redact() { # stdin -> stdout
+  sed -E \
+    -e 's#(https://)[^@[:space:]]*@github\.com#\1[REDACTED:url-credentials]@github.com#g' \
+    -e 's#(x-access-token:)[^@[:space:]]*@#\1[REDACTED:x-access-token]@#g' \
+    -e 's#github_pat_[A-Za-z0-9_]+#github_pat_[REDACTED:github_pat]#g' \
+    -e 's#ghp_[A-Za-z0-9]+#ghp_[REDACTED:ghp]#g' \
+    -e 's#ghs_[A-Za-z0-9]+#ghs_[REDACTED:ghs]#g'
+}
+
 # Publish the raw guest console to this run's branch, from inside the pass.
 #
 # A detached background publisher died within seconds in four separate lanes, whatever its loop
 # looked like, so this runs in the process that lives for the whole pass: there is nothing to
 # outlive. It is called from the boot wait, which is already running every 20 seconds.
+
 live_publish() { # outdir
   local out=$1 tok=${GH_TOKEN:-${GITHUB_TOKEN:-}}
   [ -n "${GITHUB_RUN_ID:-}" ] && [ -n "${GITHUB_REPOSITORY:-}" ] && [ -n "$tok" ] || return 0
@@ -753,7 +768,7 @@ live_publish() { # outdir
   lcsize=$(stat -c %s "$lc" 2>/dev/null || echo 0)
   local grew=0
   if [ "${size:-0}" -gt "${off:-0}" ] 2>/dev/null; then
-    tail -c +$((off + 1)) "$out/serial.log" >> "$dir/$rel" 2>/dev/null || return 0
+    tail -c +$((off + 1)) "$out/serial.log" 2>/dev/null | redact >> "$dir/$rel" 2>/dev/null || return 0
     echo "$size" > "$state/offset" 2>/dev/null || true
     grew=1
   fi
@@ -768,7 +783,7 @@ live_publish() { # outdir
     local cap=$((16 * 1024 * 1024)) published
     published=$(stat -c %s "$dir/$lcrel" 2>/dev/null || echo 0)
     if [ "${published:-0}" -lt "$cap" ]; then
-      tail -c +$((lcoff + 1)) "$lc" >> "$dir/$lcrel" 2>/dev/null || return 0
+      tail -c +$((lcoff + 1)) "$lc" 2>/dev/null | redact >> "$dir/$lcrel" 2>/dev/null || return 0
     elif ! grep -q 'HARNESS-LOGCAT-FEED-TRUNCATED' "$dir/$lcrel" 2>/dev/null; then
       echo "# HARNESS-LOGCAT-FEED-TRUNCATED at ${published} bytes; the full logcat is in the run artifact as guest-logcat.txt" >> "$dir/$lcrel"
     fi
@@ -780,7 +795,7 @@ live_publish() { # outdir
   hsize=$(stat -c %s "$hf" 2>/dev/null || echo 0)
   if [ "${hsize:-0}" -gt "${ho:-0}" ] 2>/dev/null; then
     [ -f "$dir/$hrel" ] || echo "# host stream: QEMU argv, version and host, then QEMU stderr, run $GITHUB_RUN_ID, variant $variant" > "$dir/$hrel" 2>/dev/null || true
-    tail -c +$((ho + 1)) "$hf" >> "$dir/$hrel" 2>/dev/null || return 0
+    tail -c +$((ho + 1)) "$hf" 2>/dev/null | redact >> "$dir/$hrel" 2>/dev/null || return 0
     echo "$hsize" > "$state/offset-host" 2>/dev/null || true
     grew=1
   fi
@@ -792,14 +807,44 @@ live_publish() { # outdir
   gsize=$(stat -c %s "$out/stream-gate.log" 2>/dev/null || echo 0)
   if [ "${gsize:-0}" -gt "${go:-0}" ] 2>/dev/null; then
     [ -f "$dir/$grel" ] || echo "# stream gate: host and guest log-stream proofs, run $GITHUB_RUN_ID, variant $variant" > "$dir/$grel" 2>/dev/null || true
-    tail -c +$((go + 1)) "$out/stream-gate.log" >> "$dir/$grel" 2>/dev/null || return 0
+    tail -c +$((go + 1)) "$out/stream-gate.log" 2>/dev/null | redact >> "$dir/$grel" 2>/dev/null || return 0
     echo "$gsize" > "$state/offset-gate" 2>/dev/null || true
     grew=1
   fi
   if [ -f "$out/stream-gate.state" ]; then
-    local gstate="$dir/logs/$GITHUB_RUN_ID-$variant-gate-state.txt"
-    cmp -s "$out/stream-gate.state" "$gstate" 2>/dev/null || { cp -f "$out/stream-gate.state" "$gstate" 2>/dev/null && grew=1; }
+    local gstate="$dir/logs/$GITHUB_RUN_ID-$variant-gate-state.txt" gtmp="$state/gate-state.tmp"
+    redact < "$out/stream-gate.state" > "$gtmp" 2>/dev/null || true
+    cmp -s "$gtmp" "$gstate" 2>/dev/null || { cp -f "$gtmp" "$gstate" 2>/dev/null && grew=1; }
   fi
+  # Two files a reader of a lane needs and could reach only through the artifact: the pass
+  # log's tail (why the pass stopped) and the publisher's own push record (the pushed sizes a
+  # feed-size change is proven by, which nothing else carries). Both are filtered: the pass log
+  # is host output and can quote the remote it pushes to.
+  #
+  # The whole pass log is deliberately NOT published. A public branch is not the place for a
+  # file that is mostly unrelated host output, and reachability is not worth the exposure; it
+  # stays in the run artifact (pass-<variant>), which is where it was all along.
+  #
+  # PASS_LOG names the pass log; without it the name beside the out dir is used, which is a
+  # guess at this run's file and not a check of it (the harness truncates that file at the start
+  # of a pass, so the guess is right there, but a stale file beside an out dir would publish).
+  local plog preg lpr lprreg
+  plog=${PASS_LOG:-$(dirname "$out")/pass-$variant.out}
+  preg="logs/$GITHUB_RUN_ID-$variant-pass-tail.txt"
+  if [ -s "$plog" ] && tail -n 300 "$plog" 2>/dev/null | redact > "$state/pass-tail.tmp" 2>/dev/null; then
+    if ! cmp -s "$state/pass-tail.tmp" "$dir/$preg" 2>/dev/null; then
+      cp -f "$state/pass-tail.tmp" "$dir/$preg" 2>/dev/null && grew=1
+    fi
+  fi
+  lpr="$out/live-push.log"
+  lprreg="logs/$GITHUB_RUN_ID-$variant-live-push.log"
+  if [ -s "$lpr" ]; then
+    redact < "$lpr" > "$state/live-push.tmp" 2>/dev/null || true
+    if ! cmp -s "$state/live-push.tmp" "$dir/$lprreg" 2>/dev/null; then
+      cp -f "$state/live-push.tmp" "$dir/$lprreg" 2>/dev/null && grew=1
+    fi
+  fi
+
   # The frame itself, the moment it lands. The artifact only exists once the job ends, so a lane
   # held open for hours cannot hand over its own evidence: run 50714475017 satisfied all four
   # capture conditions at 02:58 and its PNG was unreachable until the job was cancelled. Publishing
