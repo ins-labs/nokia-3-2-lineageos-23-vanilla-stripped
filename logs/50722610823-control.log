@@ -16756,3 +16756,129 @@ HARNESS-ADB-TCP after port=5555 adbd=running
 [  673.261355][  T275] logd: HexToBytes: Invalid characters: ", p
 [  673.280132][ T4801] audit: rate limit exceeded
 HARNESS-ADB-KEY installed bytes=721 sha256=0f43c227405641d6 owner=1000:1000 mode=-rw-r----- adbd=running
+[  674.616823][  T275] type=1400 audit(1797825906.905:6543): avc:  denied  { read } for  comm="netstat" name="tcp" dev="proc" ino=4026532016 scontext=u:r:toolbox:s0 tcontext=u:object_r:proc_net_tcp_udp:s0 tclass=file permissive=1
+[  674.657368][  T275] type=1400 audit(1797825906.905:6544): avc:  denied  { open } for  comm="netstat" path="/proc/4815/net/tcp" dev="proc" ino=4026532016 scontext=u:r:toolbox:s0 tcontext=u:object_r:proc_net_tcp_udp:s0 tclass=file permissive=1
+[  674.693564][  T275] logd: HexToBytes: Invalid characters: ", /
+[  674.722044][  T275] type=1400 audit(1797825906.909:6545): avc:  denied  { getattr } for  comm="netstat" path="/proc/4815/net/tcp" dev="proc" ino=4026532016 scontext=u:r:toolbox:s0 tcontext=u:object_r:proc_net_tcp_udp:s0 tclass=file permissive=1
+HARNESS-ADB-LISTEN tcp6       0      0 [::]:5555               [::]:*                  LISTEN     
+HARNESS-ADB-LISTEN tcp6       0      0 ::ffff:10.0.2.15:5555   ::ffff:10.0.2.2:40640   ESTABLISHED
+HARNESS-ADB-LISTEN tcp6       0      0 ::ffff:10.0.2.15:5555   ::ffff:10.0.2.2:52796   TIME_WAIT  
+[  674.750162][  T275] logd: HexToBytes: Invalid characters: ", /
+HARNESS-ADB-TCP done
+CTL$ getprop ro.build.version.release
+CTL> 16
+CTL$ getprop ro.lineage.build.version
+[  675.723909][  T275] type=1400 audit(1797825908.013:6546): avc:  denied  { read } for  comm="getprop" name="u:object_r:custom_version_prop:s0" dev="tmpfs" ino=134 scontext=u:r:toolbox:s0 tcontext=u:object_r:custom_version_prop:s0 tclass=file permissive=1
+[  675.784232][  T275] type=1400 audit(1797825908.013:6547): avc:  denied  { open } for  comm="getprop" path="/dev/__properties__/u:object_r:custom_version_prop:s0" dev="tmpfs" ino=134 scontext=u:r:toolbox:s0 tcontext=u:object_r:custom_version_prop:s0 tclass=file permissive=1
+[  675.816795][  T275] logd: HexToBytes: Invalid size: 55
+[  675.833683][  T275] type=1400 audit(1797825908.013:6548): avc:  denied  { getattr } for  comm="getprop" path="/dev/__properties__/u:object_r:custom_version_prop:s0" dev="tmpfs" ino=134 scontext=u:r:toolbox:s0 tcontext=u:object_r:custom_version_prop:s0 tclass=file permissive=1
+CTL> 23.2
+[  675.871484][  T275] logd: HexToBytes: Invalid size: 55
+CTL$ ls /system/system_ext/priv-app/Settings
+[  675.885949][  T275] type=1400 audit(1797825908.013:6549): avc:  denied  { map } for  comm="getprop" path="/dev/__properties__/u:object_r:custom_version_prop:s0" dev="tmpfs" ino=134 scontext=u:r:toolbox:s0 tcontext=u:object_r:custom_version_prop:s0 tclass=file permissive=1
+[  675.917737][  T275] logd: HexToBytes: Invalid size: 55
+[  676.371374][  T275] type=1400 audit(1797825908.661:6550): avc:  denied  { read } for  comm="printf" path="pipe:[2448]" dev="pipefs" ino=2448 scontext=u:r:toolbox:s0 tcontext=u:r:init:s0 tclass=fifo_file permissive=1
+[  676.444481][  T275] logd: HexToBytes: Invalid size: 13
+[  676.467513][  T275] type=1400 audit(1797825908.685:6551): avc:  denied  { getattr } for  comm="head" path="pipe:[54133]" dev="pipefs" ino=54133 scontext=u:r:toolbox:s0 tcontext=u:r:init:s0 tclass=fifo_file permissive=1
+[  676.489537][ T4834] audit: audit_lost=6313 audit_rate_limit=5 audit_backlog_limit=64
+[  676.505142][ T4834] audit: rate limit exceeded
+[  676.518227][  T275] logd: HexToBytes: Invalid characters: ", p
+[  676.527096][  T270] logd: Skipping entries from slow reader, pid 310, fd 14, from LogBuffer::Prune()
+[  676.528486][  T275] type=1400 audit(1797825908.749:6552): avc:  denied  { ioctl } for  comm="ls" path="pipe:[54132]" dev="pipefs" ino=54132 ioctlcmd=0x5401 scontext=u:r:toolbox:s0 tcontext=u:r:init:s0 tclass=fifo_file permissive=1
+[  676.558947][  T270] logd: Skipping entries from slow reader, pid 310, fd 14, from LogBuffer::Prune()
+CTL> Settings.apk
+CTL> oat
+[  676.594482][  T275] logd: HexToBytes: Invalid characters: ", p
+CTL$ /system/bin/am start -a android.settings.DEVICE_INFO_SETTINGS
+[  677.249278][  T275] type=1400 audit(1797825909.537:6555): avc:  denied  { getattr } for  comm="printf" path="/dev/hvc1" dev="tmpfs" ino=1080 scontext=u:r:toolbox:s0 tcontext=u:object_r:console_device:s0 tclass=chr_file permissive=1
+[  677.276779][  T275] logd: HexToBytes: Invalid size: 11
+[  677.300726][  T275] type=1400 audit(1797825909.541:6556): avc:  denied  { write } for  comm="printf" path="/dev/hvc1" dev="tmpfs" ino=1080 scontext=u:r:toolbox:s0 tcontext=u:object_r:console_device:s0 tclass=chr_file permissive=1
+[  677.325408][  T275] logd: HexToBytes: Invalid size: 11
+[  677.566100][  T275] type=1400 audit(1797825909.857:6557): avc:  denied  { call } for  comm="cmd" scontext=u:r:init:s0 tcontext=u:r:servicemanager:s0 tclass=binder permissive=1
+[  677.592687][  T261] SELinux: avc:  denied  { find } for pid=4850 uid=0 name=activity scontext=u:r:init:s0 tcontext=u:object_r:activity_service:s0 tclass=service_manager permissive=1
+[  677.636663][  T275] type=1400 audit(1797825909.925:6558): avc:  denied  { transfer } for  comm="servicemanager" scontext=u:r:servicemanager:s0 tcontext=u:r:init:s0 tclass=binder permissive=1
+[  677.660840][ T4850] audit: audit_lost=6315 audit_rate_limit=5 audit_backlog_limit=64
+[  677.673976][  T275] type=1400 audit(1797825909.945:6559): avc:  denied  { call } for  comm="cmd" scontext=u:r:init:s0 tcontext=u:r:system_server:s0 tclass=binder permissive=1
+[  677.680196][ T4850] audit: rate limit exceeded
+[  678.240856][  T270] logd: Skipping entries from slow reader, pid 310, fd 14, from LogBuffer::Prune()
+[  679.858722][  T275] type=1400 audit(1797825912.149:6563): avc:  denied  { call } for  comm="binder:3258_A" scontext=u:r:system_server:s0 tcontext=u:r:init:s0 tclass=binder permissive=1
+CTL> Starting: Intent { act=android.settings.DEVICE_INFO_SETTINGS }
+[  680.079991][  T275] type=1400 audit(1797825912.369:6564): avc:  denied  { write } for  comm="logcat" path="pipe:[54189]" dev="pipefs" ino=54189 scontext=u:r:logpersist:s0 tcontext=u:r:init:s0 tclass=fifo_file permissive=1
+[  680.138622][  T275] logd: HexToBytes: Invalid characters: ", p
+[  681.123470][  T269] logd: logdr: UID=0 GID=0 PID=4878 n tail=0 logMask=bf pid=0 start=0ns deadline=0ns
+[  681.170128][ T4886] audit: audit_lost=6318 audit_rate_limit=5 audit_backlog_limit=64
+[  681.171342][  T275] type=1400 audit(1797825913.449:6565): avc:  denied  { read } for  comm="pidof" scontext=u:r:toolbox:s0 tcontext=u:r:init:s0 tclass=file permissive=1
+[  681.180261][ T4886] audit: rate limit exceeded
+[  681.242504][  T275] type=1400 audit(1797825913.453:6566): avc:  denied  { read } for  comm="pidof" scontext=u:r:toolbox:s0 tcontext=u:r:kernel:s0 tclass=file permissive=1
+[  681.281657][  T275] type=1400 audit(1797825913.457:6567): avc:  denied  { read } for  comm="pidof" scontext=u:r:toolbox:s0 tcontext=u:r:vendor_init:s0 tclass=file permissive=1
+[  681.318742][  T275] type=1400 audit(1797825913.457:6568): avc:  denied  { sys_ptrace } for  comm="pidof" capability=19  scontext=u:r:toolbox:s0 tcontext=u:r:toolbox:s0 tclass=capability permissive=1
+[  681.397115][  T275] type=1400 audit(1797825913.457:6569): avc:  denied  { read } for  comm="pidof" scontext=u:r:toolbox:s0 tcontext=u:r:ueventd:s0 tclass=file permissive=1
+[  681.446687][  T275] type=1400 audit(1797825913.457:6570): avc:  denied  { search } for  comm="pidof" name="1" dev="proc" ino=904 scontext=u:r:toolbox:s0 tcontext=u:r:init:s0 tclass=dir permissive=1
+[  681.490543][  T275] type=1400 audit(1797825913.457:6571): avc:  denied  { open } for  comm="pidof" path="/proc/1/cmdline" dev="proc" ino=931 scontext=u:r:toolbox:s0 tcontext=u:r:init:s0 tclass=file permissive=1
+[  681.532496][  T275] logd: HexToBytes: Invalid size: 17
+[  681.575262][  T275] type=1400 audit(1797825913.461:6572): avc:  denied  { search } for  comm="pidof" name="2" dev="proc" ino=6675 scontext=u:r:toolbox:s0 tcontext=u:r:kernel:s0 tclass=dir permissive=1
+[  681.641923][  T261] servicemanager: Caller(pid=4475,uid=10132,sid=u:r:priv_app:s0:c512,c768) Found android.hardware.graphics.allocator.IAllocator/default in device VINTF manifest.
+[  682.010746][  T261] servicemanager: Caller(pid=4475,uid=10132,sid=u:r:priv_app:s0:c512,c768) Found android.hardware.graphics.allocator.IAllocator/default in device VINTF manifest.
+[  682.122364][  T261] servicemanager: Caller(pid=4475,uid=10132,sid=u:r:priv_app:s0:c512,c768) Found mapper/minigbm_upstream in device VINTF manifest.
+[  682.999355][    T1] init: starting service 'idmap2d'...
+[  683.269199][    T1] init: ... started service 'idmap2d' has pid 4902
+[  683.289393][    T1] init: Control message: Processed ctl.start for 'idmap2d' from pid: 3258 (system_server)
+[  683.474579][    T1] init: Service 'dmesgd' (pid 4621) exited with status 0 oneshot service took 26.377001 seconds in background
+[  683.488730][    T1] init: Sending SIGKILL to service 'dmesgd' (pid 4621) process group...
+[  683.513977][    T1] libprocessgroup: Removed cgroup /sys/fs/cgroup/system/uid_1086/pid_4621
+[  683.823697][  T275] type=1400 audit(1797825916.113:6737): avc:  denied  { write } for  comm="logcat" path="pipe:[54189]" dev="pipefs" ino=54189 scontext=u:r:logpersist:s0 tcontext=u:r:init:s0 tclass=fifo_file permissive=1
+[  683.865726][  T275] logd: HexToBytes: Invalid characters: ", p
+HARNESS-ODSIGN 01-01 00:03:03.178   105   105 I init    : Wait for property 'odsign.key.done=1' took 4910ms|01-01 00:03:15.447     1     1 I init    : start_waiting_for_property("odsign.verification.done", "1"): already set|
+[  685.279598][  T275] type=1400 audit(1797825917.569:6738): avc:  denied  { getattr } for  comm="getprop" path="pipe:[58396]" dev="pipefs" ino=58396 scontext=u:r:toolbox:s0 tcontext=u:r:init:s0 tclass=fifo_file permissive=1
+[  685.326569][  T275] logd: HexToBytes: Invalid characters: ", p
+[  685.353325][  T275] type=1400 audit(1797825917.573:6739): avc:  denied  { write } for  comm="getprop" path="pipe:[58396]" dev="pipefs" ino=58396 scontext=u:r:toolbox:s0 tcontext=u:r:init:s0 tclass=fifo_file permissive=1
+[  685.382738][  T275] logd: HexToBytes: Invalid characters: ", p
+[  685.397108][  T275] type=1400 audit(1797825917.637:6740): avc:  denied  { read } for  comm="printf" path="pipe:[2448]" dev="pipefs" ino=2448 scontext=u:r:toolbox:s0 tcontext=u:r:init:s0 tclass=fifo_file permissive=1
+[  685.418285][  T275] logd: HexToBytes: Invalid size: 13
+[  685.559349][  T275] type=1400 audit(1797825917.849:6741): avc:  denied  { read } for  comm="cut" name="uptime" dev="proc" ino=4026531992 scontext=u:r:toolbox:s0 tcontext=u:object_r:proc_uptime:s0 tclass=file permissive=1
+HARNESS-WIN-BOOTED boot_completed=1 hw_timeout= waited=540s uptime=685
+[  685.598424][  T275] type=1400 audit(1797825917.849:6742): avc:  denied  { open } for  comm="cut" path="/proc/uptime" dev="proc" ino=4026531992 scontext=u:r:toolbox:s0 tcontext=u:object_r:proc_uptime:s0 tclass=file permissive=1
+[  685.622605][  T275] logd: HexToBytes: Invalid characters: ", /
+[  685.638078][  T275] type=1400 audit(1797825917.853:6743): avc:  denied  { getattr } for  comm="cut" path="/proc/uptime" dev="proc" ino=4026531992 scontext=u:r:toolbox:s0 tcontext=u:object_r:proc_uptime:s0 tclass=file permissive=1
+[  685.670308][  T275] logd: HexToBytes: Invalid characters: ", /
+[  687.323406][  T275] type=1400 audit(1797825919.613:6744): avc:  denied  { read } for  comm="cut" name="uptime" dev="proc" ino=4026531992 scontext=u:r:toolbox:s0 tcontext=u:object_r:proc_uptime:s0 tclass=file permissive=1
+HARNESS-IMAGE-PROPS fingerprint=VirtIO/lineage_virtio_arm64only/virtio_arm64only:16/BP4A.251205.006/eng.root:user/test-keys id=BP4A.251205.006 release=16 buildprop_sha256=a84de5aa57503072aac70e446aab709b9c424acb47d15e1c756c6ec34ee6a9c0 uptime=687
+[  687.364520][  T275] type=1400 audit(1797825919.613:6745): avc:  denied  { open } for  comm="cut" path="/proc/uptime" dev="proc" ino=4026531992 scontext=u:r:toolbox:s0 tcontext=u:object_r:proc_uptime:s0 tclass=file permissive=1
+[  687.393212][  T275] logd: HexToBytes: Invalid characters: ", /
+[  687.408558][  T275] type=1400 audit(1797825919.617:6746): avc:  denied  { getattr } for  comm="cut" path="/proc/uptime" dev="proc" ino=4026531992 scontext=u:r:toolbox:s0 tcontext=u:object_r:proc_uptime:s0 tclass=file permissive=1
+[  687.428473][  T275] logd: HexToBytes: Invalid characters: ", /
+[  687.587207][  T275] type=1400 audit(1797825919.877:6747): avc:  denied  { getattr } for  comm="printf" path="/dev/hvc1" dev="tmpfs" ino=1080 scontext=u:r:toolbox:s0 tcontext=u:object_r:console_device:s0 tclass=chr_file permissive=1
+[  687.606408][ T4945] audit: audit_lost=6482 audit_rate_limit=5 audit_backlog_limit=64
+[  687.617835][ T4945] audit: rate limit exceeded
+[  687.625417][  T275] logd: HexToBytes: Invalid size: 11
+[  687.645036][  T275] type=1400 audit(1797825919.877:6748): avc:  denied  { write } for  comm="printf" path="/dev/hvc1" dev="tmpfs" ino=1080 scontext=u:r:toolbox:s0 tcontext=u:object_r:console_device:s0 tclass=chr_file permissive=1
+[  687.684761][  T275] logd: HexToBytes: Invalid size: 11
+[  687.701255][  T275] type=1400 audit(1797825919.897:6749): avc:  denied  { read } for  comm="getprop" name="u:object_r:bootanim_system_prop:s0" dev="tmpfs" ino=81 scontext=u:r:toolbox:s0 tcontext=u:object_r:bootanim_system_prop:s0 tclass=file permissive=1
+[  687.729232][  T275] type=1400 audit(1797825919.897:6750): avc:  denied  { open } for  comm="getprop" path="/dev/__properties__/u:object_r:bootanim_system_prop:s0" dev="tmpfs" ino=81 scontext=u:r:toolbox:s0 tcontext=u:object_r:bootanim_system_prop:s0 tclass=file permissive=1
+[  687.749098][  T275] logd: HexToBytes: Invalid characters: ", /
+[  687.768921][  T275] type=1400 audit(1797825919.897:6751): avc:  denied  { getattr } for  comm="getprop" path="/dev/__properties__/u:object_r:bootanim_system_prop:s0" dev="tmpfs" ino=81 scontext=u:r:toolbox:s0 tcontext=u:object_r:bootanim_system_prop:s0 tclass=file permissive=1
+[  687.796837][  T275] logd: HexToBytes: Invalid characters: ", /
+HARNESS-WIN-BOOTANIM exit=1 uptime=687
+HARNESS-WIN-BOOTANIM-DONE waited=0s uptime=688
+[  689.037164][  T275] type=1400 audit(1797825921.325:6753): avc:  denied  { execute_no_trans } for  comm="sh" path="/system/bin/dumpsys" dev="dm-2" ino=331 scontext=u:r:init:s0 tcontext=u:object_r:system_file:s0 tclass=file permissive=1
+[  689.085082][  T275] logd: HexToBytes: Invalid size: 21
+[  689.438100][  T275] type=1400 audit(1797825921.729:6754): avc:  denied  { call } for  comm="dumpsys" scontext=u:r:init:s0 tcontext=u:r:servicemanager:s0 tclass=binder permissive=1
+[  689.480664][  T261] SELinux: avc:  denied  { find } for pid=4957 uid=0 name=window scontext=u:r:init:s0 tcontext=u:object_r:window_service:s0 tclass=service_manager permissive=1
+[  689.516119][  T275] type=1400 audit(1797825921.801:6755): avc:  denied  { transfer } for  comm="servicemanager" scontext=u:r:servicemanager:s0 tcontext=u:r:init:s0 tclass=binder permissive=1
+[  689.545139][  T275] type=1400 audit(1797825921.833:6756): avc:  denied  { call } for  comm="dumpsys" scontext=u:r:init:s0 tcontext=u:r:system_server:s0 tclass=binder permissive=1
+[  689.564572][  T275] type=1400 audit(1797825921.833:6757): avc:  denied  { write } for  comm="dumpsys" path="pipe:[58495]" dev="pipefs" ino=58495 scontext=u:r:system_server:s0 tcontext=u:r:init:s0 tclass=fifo_file permissive=1
+[  689.589518][  T275] logd: HexToBytes: Invalid characters: ", p
+[  689.624301][ T3258] binder_alloc: 4475: binder_alloc_buf, no vma
+[  689.630835][   T38] binder: undelivered transaction 78431, process died.
+[  689.655242][   T38] binder: undelivered transaction 78539, process died.
+[  689.673421][ T3258] binder: cannot allocate buffer: vma cleared, target dead or dying
+[  689.673924][ T3258] binder: 3258:3258 transaction async to 4475:0 failed 78545/29189/-3, code 4 size 136-0 line 3612
+[  689.764582][ T4966] audit: audit_lost=6483 audit_rate_limit=5 audit_backlog_limit=64
+[  689.774316][ T4966] audit: rate limit exceeded
+[  690.243406][  T275] type=1400 audit(1797825922.533:6759): avc:  denied  { write } for  comm="pidof" path="pipe:[57498]" dev="pipefs" ino=57498 scontext=u:r:toolbox:s0 tcontext=u:r:init:s0 tclass=fifo_file permissive=1
+[  690.276663][  T275] logd: HexToBytes: Invalid characters: ", p
+[  690.549054][  T275] type=1400 audit(1797825922.833:6760): avc:  denied  { getattr } for  comm="pidof" path="pipe:[57498]" dev="pipefs" ino=57498 scontext=u:r:toolbox:s0 tcontext=u:r:init:s0 tclass=fifo_file permissive=1
+[  690.588670][  T275] logd: HexToBytes: Invalid characters: ", p
+[  690.612915][  T275] type=1400 audit(1797825922.837:6761): avc:  denied  { read } for  comm="pidof" scontext=u:r:toolbox:s0 tcontext=u:r:init:s0 tclass=file permissive=1
+[  690.641547][  T275] type=1400 audit(1797825922.837:6762): avc:  denied  { read } for  comm="pidof" scontext=u:r:toolbox:s0 tcontext=u:r:kernel:s0 tclass=file permissive=1
+[  690.666892][  T275] type=1400 audit(1797825922.837:6763): avc:  denied  { read } for  comm="pidof" scontext=u:r:toolbox:s0 tcontext=u:r:vendor_init:s0 tclass=file permissive=1
