@@ -302,6 +302,8 @@ jobs:
           STAGE_IMAGE_BOOT: ${{ inputs.image_boot_seconds }}
           CMDS_FILE: ${{ inputs.cmds_path }}
           MARKER_PATH: ${{ inputs.marker_path }}
+          # The publisher inside the pass reads this instead of guessing the name beside the out dir.
+          PASS_LOG: /mnt/romtest/pass-${{ matrix.variant }}.out
           QEMU_MACHINE: ${{ inputs.qemu_machine }}
           QEMU_CPU: ${{ inputs.qemu_cpu }}
           QEMU_MEM: ${{ inputs.qemu_mem }}
