@@ -4970,3 +4970,32 @@ If you have enabled significant logging, look into using the -G option to increa
 01-01 00:00:23.028     1     1 I libprocessgroup: Removed cgroup /sys/fs/cgroup/system/uid_0/pid_280
 01-01 00:00:23.050     1     1 I init    : Command 'symlink /dev/block/vda6 /dev/block/by-name/boot' action=ro.build.ab_update=false && early-fs (/vendor/etc/init/hw/init.virtio.rc:10) took 3ms and failed: symlink() failed: File exists
 01-01 00:00:23.072     1     1 I init    : Service 'vendor.dlkm_loader_mainline' (pid 273) exited with status 0 oneshot service took 1.486000 seconds in background
+01-01 00:00:23.085     1     1 I init    : Sending SIGKILL to service 'vendor.dlkm_loader_mainline' (pid 273) process group...
+01-01 00:00:23.098     1     1 I libprocessgroup: Removed cgroup /sys/fs/cgroup/system/uid_0/pid_273
+01-01 00:00:23.125     1     1 I init    : Command 'symlink /dev/block/vda7 /dev/block/by-name/recovery' action=ro.build.ab_update=false && early-fs (/vendor/etc/init/hw/init.virtio.rc:11) took 3ms and failed: symlink() failed: File exists
+01-01 00:00:23.152     1     1 I init    : Command 'symlink /dev/block/vda8 /dev/block/by-name/firmware' action=ro.build.ab_update=false && early-fs (/vendor/etc/init/hw/init.virtio.rc:12) took 3ms and failed: symlink() failed: File exists
+01-01 00:00:23.185     1     1 I init    : Command 'symlink /dev/block/vda9 /dev/block/by-name/persist' action=ro.build.ab_update=false && early-fs (/vendor/etc/init/hw/init.virtio.rc:13) took 3ms and failed: symlink() failed: File exists
+01-01 00:00:23.205     1     1 I init    : processing action (early-fs) from (/vendor/etc/init/hw/init.virt.rc:5)
+01-01 00:00:23.271     1     1 I init    : processing action (fs) from (/vendor/etc/init/hw/init.virtio.rc:24)
+01-01 00:00:23.271   275   275 E logd    : HexToBytes: Invalid characters: ", /
+01-01 00:00:23.325   275   275 E logd    : HexToBytes: Invalid characters: ", /
+01-01 00:00:23.333     1     1 I init    : [libfs_mgr] __mount(source=/dev/block/by-name/EFI,target=/mnt/vendor/EFI,type=vfat)=0: Success
+01-01 00:00:23.376     1     1 W FAT-fs (vda9): Volume was not properly unmounted. Some data may be corrupt. Please run fsck.
+01-01 00:00:23.389     1     1 I init    : [libfs_mgr] __mount(source=/dev/block/by-name/persist,target=/mnt/vendor/persist,type=vfat)=0: Success
+01-01 00:00:23.406     1     1 I virtio-fs: tag <share> not found
+01-01 00:00:23.419     1     1 I init    : [libfs_mgr] __mount(source=share,target=/mnt/vendor/shared,type=virtiofs)=-1: Invalid argument
+01-01 00:00:23.433     1     1 I init    : [libfs_mgr] fsck on /mnt/vendor/shared took 2ms
+01-01 00:00:23.446     1     1 I virtio-fs: tag <share> not found
+01-01 00:00:23.458     1     1 I init    : [libfs_mgr] __mount(source=share,target=/mnt/vendor/shared,type=virtiofs)=-1: Invalid argument
+01-01 00:00:23.470     1     1 E 9pnet_virtio: no channels available for device share
+01-01 00:00:23.481     1     1 I init    : [libfs_mgr] __mount(source=share(missing),target=/mnt/vendor/shared,type=9p)=-1: No such file or directory
+01-01 00:00:23.494   105   105 E init    : Unable to set property 'ro.boottime.init.fsck.shared' from uid:0 gid:0 pid:1: Read-only property was already set
+01-01 00:00:23.511     1     1 I init    : [libfs_mgr] fsck on /mnt/vendor/shared took 18ms
+01-01 00:00:23.523     1     1 E 9pnet_virtio: no channels available for device share
+01-01 00:00:23.534     1     1 I init    : [libfs_mgr] __mount(source=share(missing),target=/mnt/vendor/shared,type=9p)=-1: No such file or directory
+01-01 00:00:23.549     1     1 E init    : [libfs_mgr] Ignoring failure to mount an un-encryptable, interrupted, or wiped partition on share at /mnt/vendor/shared options: : No such file or directory
+01-01 00:00:23.572     1     1 I init    : [libfs_mgr] superblock s_max_mnt_count:65535,/dev/block/by-name/cache
+01-01 00:00:23.592   281   281 W hw-ProcessState: HwBinder is not supported on this device but this process is calling setThreadPoolConfiguration
+01-01 00:00:23.606     1     1 I EXT4-fs (vda5): mounted filesystem 22b74bf8-ed3e-5458-bc6a-53779012d742 r/w with ordered data mode. Quota mode: none.
+01-01 00:00:23.618     1     1 I init    : [libfs_mgr] check_fs(): mount(/dev/block/by-name/cache,/cache,ext4)=0: Success
+01-01 00:00:23.640     1     1 I EXT4-fs (vda5): unmounting filesystem 22b74bf8-ed3e-5458-bc6a-53779012d742.
