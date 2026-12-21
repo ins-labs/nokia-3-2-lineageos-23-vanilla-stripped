@@ -589,8 +589,34 @@ win_frame_gate() { # png bytes resumed_settings(yes|no)
   [ "$rc" -eq 0 ]
 }
 
+# How many times the framework came back on this lane, counted from the console rather than from
+# what the harness happened to be watching. A lane that restarts every few minutes cannot answer a
+# question about a capture gate: the gate measures the restarts. One line, at the end, with the
+# window it covers, so the number is comparable between lanes.
+restart_census() { # outdir
+  local out=$1 start census
+  start=$(grep -an 'Booting Linux on physical CPU' "$out/serial.log" 2>/dev/null | tail -1 | cut -d: -f1)
+  [ -n "$start" ] || start=1
+  census=$(awk -v start="$start" '
+    NR <= start { next }
+    /started service .zygote./ { zs++ }
+    /Service .zygote. \(pid [0-9]+\) received SIG/ { zd++ }
+    /started service .apexd./ { ap++ }
+    /Could not find .aidl\/activity./ { am++ }
+    /HARNESS-STABILITY system_server=[0-9]/ { split($0, a, "="); split(a[2], b, " "); ss[b[1]] = 1 }
+    /HARNESS-STABILITY system_server=none/ { sn++ }
+    END {
+      n = 0; for (p in ss) n++
+      printf "HARNESS-RESTARTS window=after-image-boot-line-%d zygote_starts=%d zygote_kills=%d system_server_pids=%d system_server_none=%d apexd_starts=%d activity_missing=%d\n", start, zs + 0, zd + 0, n, sn + 0, ap + 0, am + 0
+    }' "$out/serial.log" 2>/dev/null)
+  [ -n "$census" ] || return 0
+  printf '%s\n' "$census" >> "$out/serial.log"
+  milestone "$out" restart-census "$census"
+}
+
 verify_win_capture() { # outdir
   local out=$1 line bytes w h hash host hosthash hw hh pixels waited=0
+  restart_census "$out"
   host="$out/hostshare/guest-settings.png"
   line=$(grep -a 'HARNESS-WIN-PNG ' "$out/serial.log" 2>/dev/null | tail -1 || true)
   # The guest's capture sleeps 30s after `am start`, then screencaps, and retries up to six times,
