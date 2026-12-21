@@ -475,6 +475,13 @@ fi
 ;;
 esac
 
+# The boot animation's own switch decides whether a frame can be evidence at all. Record what the
+# guest said about it, verbatim, next to the capture verdict.
+for marker in HARNESS-WIN-BOOTANIM-DONE HARNESS-WIN-BOOTANIM-STUCK HARNESS-WIN-WINDOW HARNESS-WIN-ACTIVITY; do
+  line=$(grep -a "$marker" "$OUT/serial.log" 2>/dev/null | tail -1 || true)
+  [ -n "$line" ] && milestone "$OUT" "bootanim-$(printf '%s' "$marker" | sed 's/HARNESS-WIN-//' | tr 'A-Z' 'a-z')" "$(printf '%s' "$line" | cut -c1-400)"
+done
+
 CAPTURE_RC=0
 if [ "${WINCAP:-on}" = on ]; then
   # The capture check runs in a subshell so the ADB diagnostics still run if the PNG fails.
@@ -540,6 +547,28 @@ else
 fi
 DEV_FINGERPRINT=$(grep -m1 '^\[ro\.system\.build\.fingerprint\]' "$OUT/device-props.txt" | sed 's/.*: \[\(.*\)\]/\1/' || true)
 DEV_RELEASE=$(sed -n 's/^\[ro\.build\.version\.release\]: \[\(.*\)\]$/\1/p' "$OUT/device-props.txt" | head -1 || true)
+# The guest prints its own identity to the console because adb is refused in Trade-In Mode. That
+# marker, not adb, is the source of the value the gate compares, so a lane is not failed for a
+# transport the image never offers.
+IMAGE_PROPS_LINE=$(grep -a 'HARNESS-IMAGE-PROPS ' "$OUT/serial.log" 2>/dev/null | tail -1 || true)
+if [ -n "$IMAGE_PROPS_LINE" ]; then
+  GUEST_FINGERPRINT=$(printf '%s' "$IMAGE_PROPS_LINE" | sed -n 's/.*fingerprint=\([^ ]*\).*/\1/p')
+  GUEST_RELEASE=$(printf '%s' "$IMAGE_PROPS_LINE" | sed -n 's/.* release=\([^ ]*\).*/\1/p')
+  GUEST_BUILDPROP_SHA=$(printf '%s' "$IMAGE_PROPS_LINE" | sed -n 's/.*buildprop_sha256=\([^ ]*\).*/\1/p')
+  milestone "$OUT" image-props-guest "fingerprint=$GUEST_FINGERPRINT release=$GUEST_RELEASE buildprop_sha256=$GUEST_BUILDPROP_SHA"
+  [ -z "$DEV_FINGERPRINT" ] && DEV_FINGERPRINT=$GUEST_FINGERPRINT
+  [ -z "$DEV_RELEASE" ] && DEV_RELEASE=$GUEST_RELEASE
+  HOST_BUILDPROP_SHA=$(sha256sum "$OUT/image-build.prop" 2>/dev/null | cut -d' ' -f1 || true)
+  if [ -n "$HOST_BUILDPROP_SHA" ] && [ -n "$GUEST_BUILDPROP_SHA" ] && [ "$GUEST_BUILDPROP_SHA" != unreadable ]; then
+    if [ "$GUEST_BUILDPROP_SHA" = "$HOST_BUILDPROP_SHA" ]; then
+      milestone "$OUT" image-props-buildprop "guest /system/build.prop sha256 matches the flashed copy: $HOST_BUILDPROP_SHA"
+    else
+      milestone "$OUT" image-props-buildprop-mismatch "guest $GUEST_BUILDPROP_SHA != flashed $HOST_BUILDPROP_SHA"
+    fi
+  fi
+else
+  milestone "$OUT" image-props-guest-missing "no HARNESS-IMAGE-PROPS marker in serial.log; falling back to adb values"
+fi
 log "device says: release=$DEV_RELEASE fingerprint=$DEV_FINGERPRINT"
 # This image never starts adbd, so a booted system is often silent on adb. The boot was already
 # verified from the serial console, and the guest took its own screenshot; a dead adb is a fact

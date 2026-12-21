@@ -66,6 +66,34 @@ ctl /system/bin/am start -a android.settings.DEVICE_INFO_SETTINGS
 # serial.log. Ask the guest for them and print them here, which puts them where the host reads.
 say "HARNESS-ODSIGN $(/system/bin/logcat -b all -d 2>/dev/null | grep -aE 'odsign\.(key|verification)\.done' | head -4 | tr '\n' '|' | cut -c1-400)"
 say "HARNESS-WIN-BOOTED boot_completed=$(getprop sys.boot_completed) waited=${i}s uptime=$(cut -d. -f1 /proc/uptime)"
+# The image's own identity, read inside the guest. adb is refused in Trade-In Mode, so the
+# fingerprint gate cannot depend on it; this marker is the guest's word about what it runs.
+bp_hash=$(sha256sum /system/build.prop 2>/dev/null | cut -d' ' -f1)
+say "HARNESS-IMAGE-PROPS fingerprint=$(getprop ro.build.fingerprint) id=$(getprop ro.build.id) release=$(getprop ro.build.version.release) buildprop_sha256=${bp_hash:-unreadable} uptime=$(cut -d. -f1 /proc/uptime)"
+# The picture is only evidence once the boot animation has exited: a frame taken before that is
+# the animation, whatever the activity record says. Wait on the guest's own switch, say what it
+# reads while waiting, and say plainly if it never flips.
+ba=0
+prev_ba=unset
+while [ "$ba" -lt 420 ]; do
+  exit_now=$(getprop service.bootanim.exit)
+  if [ "$exit_now" != "$prev_ba" ]; then
+    say "HARNESS-WIN-BOOTANIM exit=${exit_now:-unset} uptime=$(cut -d. -f1 /proc/uptime)"
+    prev_ba=$exit_now
+  fi
+  [ "$exit_now" = "1" ] && break
+  sleep 5
+  ba=$((ba + 5))
+done
+if [ "$(getprop service.bootanim.exit)" = "1" ]; then
+  say "HARNESS-WIN-BOOTANIM-DONE waited=${ba}s uptime=$(cut -d. -f1 /proc/uptime)"
+else
+  say "HARNESS-WIN-BOOTANIM-STUCK value=$(getprop service.bootanim.exit) waited=${ba}s uptime=$(cut -d. -f1 /proc/uptime)"
+fi
+# A resumed activity is not a drawn window. Ask the window manager for the Settings window and
+# print the lines that carry visibility and surface state, verbatim, before the capture.
+say "HARNESS-WIN-WINDOW $(dumpsys window windows 2>/dev/null | grep -aA7 'Window{.*Settings' | grep -aE 'Window\{|mHasSurface|isVisible|mDrawState|mViewVisibility' | head -6 | tr '\n' '|' | cut -c1-600)"
+say "HARNESS-WIN-ACTIVITY $(dumpsys activity activities 2>/dev/null | grep -aE 'mResumedActivity|topResumedActivity|visible=true' | head -3 | tr '\n' '|' | cut -c1-400)"
 # Do not stake the picture on one moment: this image's system_server can still be settling, and a
 # frame taken too early is the boot animation. Try the page a few times, keep the first frame that
 # is big enough to be a real screen, and say which attempt produced it.
