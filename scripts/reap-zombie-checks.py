@@ -47,6 +47,7 @@ from datetime import datetime, timedelta, timezone
 API = "https://api.github.com"
 STAMP = "%Y-%m-%dT%H:%M:%SZ"
 ISO = re.compile(r"(\d{4}-\d\d-\d\dT\d\d:\d\d:\d\dZ)")
+NEVER_STARTED_WINDOW = timedelta(minutes=int((os.environ.get("NEVER_STARTED_MINUTES") or "180").strip() or 180))
 BUDGET = re.compile(r"(?:budget|waiting up to) (\d+)s")
 
 
@@ -185,6 +186,57 @@ def classify(job, run, read_a, read_b, now):
         budget["at"], budget["seconds"], expires.strftime(STAMP), read_b.get("last_ts"))
 
 
+def finished_run_in_window(run, now):
+    """A run that has finished inside the window where a never-started job is still worth closing."""
+    if (run.get("status") or "").lower() != "completed":
+        return False
+    finished = parse_time(run.get("updated_at")) or parse_time(run.get("completed_at"))
+    return bool(finished) and (now - finished) <= NEVER_STARTED_WINDOW
+
+
+def classify_never_started(job, run, now=None):
+    """A job the run left behind: the run finished and this job never started.
+
+    A different class from an abandoned runner, and the reason the budget rule cannot see it:
+    nothing ever picked this job up, so there is no runner, no steps, no log and no budget to
+    read. It is decidable from the run and the job alone, needs no wait and no second read.
+    Run 50886316042 is the proof: its run completed at 20:08:14Z with the job
+    "live pass (control fastfail)" still in_progress, steps=0, runner=None, and the reaper as
+    built spared it twice over - candidates() never enumerated a finished run, and classify()
+    rejected it for having no steps.
+    """
+    status = (job.get("status") or "").lower()
+    if status != "in_progress":
+        return False, "status is %s, not in_progress" % (status or "missing")
+    run_status = (run.get("status") or "").lower()
+    if run_status != "completed":
+        return False, "its run %s is still %s" % (run.get("id"), run_status or "unknown")
+    steps = job.get("steps") or []
+    if steps:
+        return False, ("the job has %d step(s) recorded, so it was picked up: that is the "
+                       "abandoned-runner class, not this one" % len(steps))
+    return True, ("never started: run %s is completed (%s) and job %s %r has no steps and no "
+                  "runner" % (run.get("id"), run.get("conclusion"), job.get("id"), job.get("name")))
+
+
+def never_started_body(check, job, run, now):
+    name = job.get("name") or check.get("name") or "check run"
+    return "\n".join([
+        "This job never started and its run has finished, so nothing was left that could "
+        "complete it. It was closed by hand to record the abandonment.",
+        "",
+        "- job: %s %r" % (job.get("id") or check.get("id"), name),
+        "- owning run: %s %r - %s/%s" % (
+            run.get("id"), run.get("name"), run.get("status"), run.get("conclusion")),
+        "- steps recorded: %d, runner: %s" % (len(job.get("steps") or []),
+                                              job.get("runner_name") or "none"),
+        "- closed at %s" % now.strftime(STAMP),
+        "",
+        "This is the never-started class, not the abandoned-runner class: it carries no budget "
+        "and no log, and it is selected by the run and the job alone.",
+    ])
+
+
 def closing_body(check, job, run, read_a, read_b, now):
     name = job.get("name") or check.get("name") or "check run"
     budget = read_b.get("budget") or {}
@@ -218,10 +270,12 @@ def describe(check):
     return "status=%s conclusion=%s" % (check.get("status"), check.get("conclusion"))
 
 
-def close_one(repo, token, check_id, job, run, read_a, read_b, dry_run, now):
+def close_one(repo, token, check_id, job, run, read_a, read_b, dry_run, now,
+              body_fn=closing_body):
     before = api_json("GET", "/repos/%s/check-runs/%s" % (repo, check_id), token)
     print("  before: %s" % describe(before))
-    body = closing_body(before, job, run, read_a, read_b, now)
+    body = body_fn(before, job, run, read_a, read_b, now) if body_fn is closing_body \
+        else body_fn(before, job, run, now)
     if dry_run:
         print("  dry run: would PATCH completed/failure, title %r" % body["output"]["title"])
         return
@@ -236,7 +290,14 @@ def candidates(repo, token):
     for path in ("/repos/%s/actions/runs?status=in_progress&per_page=100" % repo,
                  "/repos/%s/actions/runs?per_page=100" % repo):
         for run in api_json("GET", path, token).get("workflow_runs", []):
-            if (run.get("status") or "").lower() != "completed":
+            status = (run.get("status") or "").lower()
+            if status != "completed":
+                runs[run["id"]] = run
+                continue
+            # A finished run can still carry an in_progress job it never started, and that is
+            # exactly the shape run 50886316042 left behind. Only runs that finished inside the
+            # window are enumerated, so a long-finished run is not rescanned forever.
+            if finished_run_in_window(run, datetime.now(timezone.utc)):
                 runs[run["id"]] = run
     found = []
     for run_id in sorted(runs, reverse=True):
@@ -255,6 +316,22 @@ def scan(repo, token, wait_seconds, dry_run):
     if not found:
         print("nothing in progress: no check run to test")
         return 0
+    # A finished run's in_progress job is the never-started class: no budget to read, no log to
+    # watch, nothing to wait for. Decide and close those first, then run the two-read path on the
+    # jobs that were actually picked up.
+    never, rest = [], []
+    for run, job in found:
+        selected, reason = classify_never_started(job, run, datetime.now(timezone.utc))
+        (never if selected else rest).append((run, job, reason))
+    closed_never = 0
+    for run, job, reason in never:
+        print("  never started %s %r: %s" % (job.get("id"), job.get("name"), reason))
+        now = datetime.now(timezone.utc)
+        close_one(repo, token, str(job.get("id")), job, run,
+                  {"seen_at": now.strftime(STAMP)}, {"seen_at": now.strftime(STAMP)},
+                  dry_run, now, body_fn=never_started_body)
+        closed_never += 0 if dry_run else 1
+    found = [(run, job) for run, job, _ in rest]
     print("")
     print("read A")
     for run, job in found:
@@ -289,8 +366,9 @@ def scan(repo, token, wait_seconds, dry_run):
                   datetime.now(timezone.utc))
         closed += 0 if dry_run else 1
     print("")
-    print("tally: %d job(s) in_progress, %d left alone with a reason, %d abandoned, %d closed%s"
-          % (len(found), alive, len(zombies), closed,
+    print("tally: %d job(s) in_progress, %d left alone with a reason, %d abandoned, %d closed, "
+          "%d never started and closed%s"
+          % (len(found), alive, len(zombies), closed, closed_never,
              " (dry run: nothing was closed)" if dry_run else ""))
     if zombies:
         print("abandoned check runs: %s" % " ".join(zombies))
@@ -317,6 +395,14 @@ def single(repo, token, check_id, wait_seconds, dry_run):
                "steps": [], "started_at": check.get("started_at")}
     print("  owning run: %s %r - %s/%s" % (run.get("id"), run.get("name"),
                                            run.get("status"), run.get("conclusion")))
+    selected, reason = classify_never_started(job, run, datetime.now(timezone.utc))
+    if selected:
+        print("  never started: %s" % reason)
+        now = datetime.now(timezone.utc)
+        close_one(repo, token, str(check_id), job, run,
+                  {"seen_at": now.strftime(STAMP)}, {"seen_at": now.strftime(STAMP)},
+                  dry_run, now, body_fn=never_started_body)
+        return 0
     read_a = read_log(repo, token, run.get("id"), job) if run else {"error": "no run to read"}
     read_a["seen_at"] = datetime.now(timezone.utc).strftime(STAMP)
     print("  read A: last %s budget %s%s" % (read_a.get("last_ts"),
