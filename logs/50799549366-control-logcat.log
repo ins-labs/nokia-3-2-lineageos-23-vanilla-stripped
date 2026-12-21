@@ -2488,3 +2488,36 @@
 01-01 00:00:24.066     1     1 I init    : Command 'symlink /dev/block/vda4 /dev/block/by-name/metadata' action=ro.build.ab_update=false && early-fs (/vendor/etc/init/hw/init.virtio.rc:8) took 4ms and failed: symlink() failed: File exists
 01-01 00:00:24.092     1     1 I init    : Command 'symlink /dev/block/vda5 /dev/block/by-name/cache' action=ro.build.ab_update=false && early-fs (/vendor/etc/init/hw/init.virtio.rc:9) took 3ms and failed: symlink() failed: File exists
 01-01 00:00:24.117     1     1 I init    : Command 'symlink /dev/block/vda6 /dev/block/by-name/boot' action=ro.build.ab_update=false && early-fs (/vendor/etc/init/hw/init.virtio.rc:10) took 3ms and failed: symlink() failed: File exists
+01-01 00:00:24.141     1     1 I init    : Command 'symlink /dev/block/vda7 /dev/block/by-name/recovery' action=ro.build.ab_update=false && early-fs (/vendor/etc/init/hw/init.virtio.rc:11) took 2ms and failed: symlink() failed: File exists
+01-01 00:00:24.173     1     1 I init    : Command 'symlink /dev/block/vda8 /dev/block/by-name/firmware' action=ro.build.ab_update=false && early-fs (/vendor/etc/init/hw/init.virtio.rc:12) took 3ms and failed: symlink() failed: File exists
+01-01 00:00:24.201     1     1 I init    : Command 'symlink /dev/block/vda9 /dev/block/by-name/persist' action=ro.build.ab_update=false && early-fs (/vendor/etc/init/hw/init.virtio.rc:13) took 3ms and failed: symlink() failed: File exists
+01-01 00:00:24.220     1     1 I init    : processing action (early-fs) from (/vendor/etc/init/hw/init.virt.rc:5)
+01-01 00:00:24.249     1     1 I init    : processing action (fs) from (/vendor/etc/init/hw/init.virtio.rc:24)
+01-01 00:00:24.385     1     1 I init    : [libfs_mgr] __mount(source=/dev/block/by-name/EFI,target=/mnt/vendor/EFI,type=vfat)=0: Success
+01-01 00:00:24.456     1     1 W FAT-fs (vda9): Volume was not properly unmounted. Some data may be corrupt. Please run fsck.
+01-01 00:00:24.471     1     1 I init    : [libfs_mgr] __mount(source=/dev/block/by-name/persist,target=/mnt/vendor/persist,type=vfat)=0: Success
+01-01 00:00:24.502     1     1 I virtio-fs: tag <share> not found
+01-01 00:00:24.516     1     1 I init    : [libfs_mgr] __mount(source=share,target=/mnt/vendor/shared,type=virtiofs)=-1: Invalid argument
+01-01 00:00:24.545     1     1 I init    : [libfs_mgr] fsck on /mnt/vendor/shared took 6ms
+01-01 00:00:24.558   276   276 E logd    : HexToBytes: Invalid size: 11
+01-01 00:00:24.567     1     1 I virtio-fs: tag <share> not found
+01-01 00:00:24.588     1     1 I init    : [libfs_mgr] __mount(source=share,target=/mnt/vendor/shared,type=virtiofs)=-1: Invalid argument
+01-01 00:00:24.603     1     1 E 9pnet_virtio: no channels available for device share
+01-01 00:00:24.613     1     1 I init    : [libfs_mgr] __mount(source=share(missing),target=/mnt/vendor/shared,type=9p)=-1: No such file or directory
+01-01 00:00:24.628   104   104 E init    : Unable to set property 'ro.boottime.init.fsck.shared' from uid:0 gid:0 pid:1: Read-only property was already set
+01-01 00:00:24.641     1     1 I init    : [libfs_mgr] fsck on /mnt/vendor/shared took 15ms
+01-01 00:00:24.651     1     1 E 9pnet_virtio: no channels available for device share
+01-01 00:00:24.663     1     1 I init    : [libfs_mgr] __mount(source=share(missing),target=/mnt/vendor/shared,type=9p)=-1: No such file or directory
+01-01 00:00:24.676   287   287 W hw-ProcessState: HwBinder is not supported on this device but this process is calling setThreadPoolConfiguration
+01-01 00:00:24.679     1     1 E init    : [libfs_mgr] Ignoring failure to mount an un-encryptable, interrupted, or wiped partition on share at /mnt/vendor/shared options: : No such file or directory
+01-01 00:00:24.708     1     1 I init    : [libfs_mgr] superblock s_max_mnt_count:65535,/dev/block/by-name/cache
+01-01 00:00:24.730   287   287 W libbinder.BackendUnifiedServiceManager: Thread Pool max thread count is 0. Cannot cache binder as linkToDeath cannot be implemented. serviceName: vold
+01-01 00:00:24.746     1     1 I EXT4-fs (vda5): mounted filesystem 22b74bf8-ed3e-5458-bc6a-53779012d742 r/w with ordered data mode. Quota mode: none.
+01-01 00:00:24.760     1     1 I init    : [libfs_mgr] check_fs(): mount(/dev/block/by-name/cache,/cache,ext4)=0: Success
+01-01 00:00:24.763   264   264 I servicemanager: getDeviceHalManifest: Reading VINTF information.
+01-01 00:00:24.777   264   264 I servicemanager: Loaded APEX Infos from /bootstrap-apex/apex-info-list.xml
+01-01 00:00:24.799   276   276 E logd    : HexToBytes: Invalid size: 11
+01-01 00:00:24.828     1     1 I EXT4-fs (vda5): unmounting filesystem 22b74bf8-ed3e-5458-bc6a-53779012d742.
+01-01 00:00:24.838   264   264 I servicemanager: Loaded APEX Infos from /bootstrap-apex/apex-info-list.xml
+01-01 00:00:24.852   264   264 I servicemanager: getDeviceHalManifest: Successfully processed VINTF information
+01-01 00:00:24.865   264   264 I servicemanager: getFrameworkHalManifest: Reading VINTF information.
