@@ -17481,3 +17481,96 @@ HARNESS-ADB-KEY installed bytes=721 sha256=6ae622a95faa3f1d owner=1000:1000 mode
 [  741.544028][  T264] servicemanager: Caller(pid=3268,uid=1000,sid=u:r:system_server:s0) Since 'apexservice' could not be found trying to start it as a lazy AIDL service. (if it's not configured to be a lazy service, it may be stuck starting or still starting).
 [  741.637101][    T1] init: service 'apexd' requested start, but it is already running (flags: 134, pid: 4634, started 9238ms ago)
 [  741.684258][    T1] init: Control message: Processed ctl.interface_start for 'aidl/apexservice' from pid: 264 (/system/bin/servicemanager)
+[  742.198916][  T276] type=1400 audit(1797833253.263:6219): avc:  denied  { read } for  comm="netstat" name="tcp" dev="proc" ino=4026532016 scontext=u:r:toolbox:s0 tcontext=u:object_r:proc_net_tcp_udp:s0 tclass=file permissive=1
+[  742.244625][  T276] type=1400 audit(1797833253.263:6220): avc:  denied  { open } for  comm="netstat" path="/proc/4766/net/tcp" dev="proc" ino=4026532016 scontext=u:r:toolbox:s0 tcontext=u:object_r:proc_net_tcp_udp:s0 tclass=file permissive=1
+[  742.292427][  T276] logd: HexToBytes: Invalid characters: ", /
+HARNESS-ADB-LISTEN tcp6       0      0 [::]:5555               [::]:*                  LISTEN     
+HARNESS-ADB-LISTEN tcp6       0      0 ::ffff:10.0.2.15:5555   ::ffff:10.0.2.2:37080   TIME_WAIT  
+HARNESS-ADB-LISTEN tcp6       0      0 ::ffff:10.0.2.15:5555   ::ffff:10.0.2.2:42454   ESTABLISHED
+HARNESS-ADB-LISTEN tcp6       0      0 ::ffff:10.0.2.15:5555   ::ffff:10.0.2.2:49337   TIME_WAIT  
+[  742.314336][  T276] type=1400 audit(1797833253.295:6221): avc:  denied  { getattr } for  comm="netstat" path="/proc/4766/net/tcp" dev="proc" ino=4026532016 scontext=u:r:toolbox:s0 tcontext=u:object_r:proc_net_tcp_udp:s0 tclass=file permissive=1
+HARNESS-ADB-LISTEN tcp6       0      0 ::ffff:10.0.2.15:5555   ::ffff:10.0.2.2:52843   ESTABLISHED
+HARNESS-ADB-TCP done
+[  742.348031][  T276] logd: HexToBytes: Invalid characters: ", /
+CTL$ getprop ro.build.version.release
+[  742.662922][  T264] servicemanager: Caller(pid=3268,uid=1000,sid=u:r:system_server:s0) Since 'apexservice' could not be found trying to start it as a lazy AIDL service. (if it's not configured to be a lazy service, it may be stuck starting or still starting).
+[  742.742626][    T1] init: service 'apexd' requested start, but it is already running (flags: 134, pid: 4634, started 10343ms ago)
+[  742.787863][    T1] init: Control message: Processed ctl.interface_start for 'aidl/apexservice' from pid: 264 (/system/bin/servicemanager)
+[  742.820254][  T276] type=1400 audit(1797833253.883:6222): avc:  denied  { getattr } for  comm="getprop" path="pipe:[55600]" dev="pipefs" ino=55600 scontext=u:r:toolbox:s0 tcontext=u:r:init:s0 tclass=fifo_file permissive=1
+[  742.842310][ T4775] audit: audit_lost=6146 audit_rate_limit=5 audit_backlog_limit=64
+[  742.870053][ T4775] audit: rate limit exceeded
+[  742.872635][  T276] logd: HexToBytes: Invalid characters: ", p
+CTL> 16
+[  742.924028][  T276] type=1400 audit(1797833253.887:6223): avc:  denied  { write } for  comm="getprop" path="pipe:[55600]" dev="pipefs" ino=55600 scontext=u:r:toolbox:s0 tcontext=u:r:init:s0 tclass=fifo_file permissive=1
+CTL$ getprop ro.lineage.build.version
+[  742.964628][  T276] logd: HexToBytes: Invalid characters: ", p
+[  743.394620][  T276] type=1400 audit(1797833254.455:6225): avc:  denied  { read } for  comm="getprop" name="u:object_r:custom_version_prop:s0" dev="tmpfs" ino=134 scontext=u:r:toolbox:s0 tcontext=u:object_r:custom_version_prop:s0 tclass=file permissive=1
+[  743.457339][  T276] type=1400 audit(1797833254.455:6226): avc:  denied  { open } for  comm="getprop" path="/dev/__properties__/u:object_r:custom_version_prop:s0" dev="tmpfs" ino=134 scontext=u:r:toolbox:s0 tcontext=u:object_r:custom_version_prop:s0 tclass=file permissive=1
+[  743.488220][  T276] logd: HexToBytes: Invalid size: 55
+[  743.508639][  T276] type=1400 audit(1797833254.455:6227): avc:  denied  { getattr } for  comm="getprop" path="/dev/__properties__/u:object_r:custom_version_prop:s0" dev="tmpfs" ino=134 scontext=u:r:toolbox:s0 tcontext=u:object_r:custom_version_prop:s0 tclass=file permissive=1
+CTL> 23.2
+[  743.540222][  T276] logd: HexToBytes: Invalid size: 55
+CTL$ ls /system/system_ext/priv-app/Settings
+[  743.560795][  T276] type=1400 audit(1797833254.463:6228): avc:  denied  { map } for  comm="getprop" path="/dev/__properties__/u:object_r:custom_version_prop:s0" dev="tmpfs" ino=134 scontext=u:r:toolbox:s0 tcontext=u:object_r:custom_version_prop:s0 tclass=file permissive=1
+[  743.604132][  T276] logd: HexToBytes: Invalid size: 55
+[  743.818296][  T264] servicemanager: Caller(pid=3268,uid=1000,sid=u:r:system_server:s0) Since 'apexservice' could not be found trying to start it as a lazy AIDL service. (if it's not configured to be a lazy service, it may be stuck starting or still starting).
+[  743.896901][    T1] init: service 'apexd' requested start, but it is already running (flags: 134, pid: 4634, started 11498ms ago)
+[  743.919908][    T1] init: Control message: Processed ctl.interface_start for 'aidl/apexservice' from pid: 264 (/system/bin/servicemanager)
+[  744.151998][  T276] type=1400 audit(1797833255.211:6229): avc:  denied  { ioctl } for  comm="ls" path="pipe:[56429]" dev="pipefs" ino=56429 ioctlcmd=0x5401 scontext=u:r:toolbox:s0 tcontext=u:r:init:s0 tclass=fifo_file permissive=1
+CTL> Settings.apk
+CTL> oat
+CTL$ /system/bin/am start -a android.settings.DEVICE_INFO_SETTINGS
+[  744.220305][  T276] logd: HexToBytes: Invalid characters: ", p
+[  744.224617][ T4802] audit: audit_lost=6147 audit_rate_limit=5 audit_backlog_limit=64
+[  744.272642][ T4802] audit: rate limit exceeded
+[  744.990728][  T264] servicemanager: Caller(pid=3268,uid=1000,sid=u:r:system_server:s0) Since 'apexservice' could not be found trying to start it as a lazy AIDL service. (if it's not configured to be a lazy service, it may be stuck starting or still starting).
+[  745.064934][    T1] init: service 'apexd' requested start, but it is already running (flags: 134, pid: 4634, started 12666ms ago)
+[  745.077200][    T1] init: Control message: Processed ctl.interface_start for 'aidl/apexservice' from pid: 264 (/system/bin/servicemanager)
+[  745.157095][  T276] type=1400 audit(1797833256.223:6231): avc:  denied  { call } for  comm="cmd" scontext=u:r:init:s0 tcontext=u:r:servicemanager:s0 tclass=binder permissive=1
+[  745.170913][  T264] SELinux: avc:  denied  { find } for pid=4806 uid=0 name=activity scontext=u:r:init:s0 tcontext=u:object_r:activity_service:s0 tclass=service_manager permissive=1
+[  745.210991][  T276] type=1400 audit(1797833256.275:6232): avc:  denied  { transfer } for  comm="servicemanager" scontext=u:r:servicemanager:s0 tcontext=u:r:init:s0 tclass=binder permissive=1
+[  745.236394][  T276] type=1400 audit(1797833256.279:6233): avc:  denied  { call } for  comm="cmd" scontext=u:r:init:s0 tcontext=u:r:system_server:s0 tclass=binder permissive=1
+[  745.265291][  T276] type=1400 audit(1797833256.279:6234): avc:  denied  { write } for  comm="cmd" path="pipe:[56445]" dev="pipefs" ino=56445 scontext=u:r:system_server:s0 tcontext=u:r:init:s0 tclass=fifo_file permissive=1
+[  745.296828][  T276] logd: HexToBytes: Invalid characters: ", p
+[  745.312136][  T276] type=1400 audit(1797833256.279:6235): avc:  denied  { transfer } for  comm="cmd" scontext=u:r:init:s0 tcontext=u:r:system_server:s0 tclass=binder permissive=1
+[  745.493243][ T4809] audit: audit_lost=6148 audit_rate_limit=5 audit_backlog_limit=64
+[  745.502947][ T4809] audit: rate limit exceeded
+[  746.094081][  T264] servicemanager: Caller(pid=3268,uid=1000,sid=u:r:system_server:s0) Since 'apexservice' could not be found trying to start it as a lazy AIDL service. (if it's not configured to be a lazy service, it may be stuck starting or still starting).
+[  746.141869][    T1] init: service 'apexd' requested start, but it is already running (flags: 134, pid: 4634, started 13743ms ago)
+[  746.164167][    T1] init: Control message: Processed ctl.interface_start for 'aidl/apexservice' from pid: 264 (/system/bin/servicemanager)
+[  747.264256][  T264] servicemanager: Caller(pid=3268,uid=1000,sid=u:r:system_server:s0) Since 'apexservice' could not be found trying to start it as a lazy AIDL service. (if it's not configured to be a lazy service, it may be stuck starting or still starting).
+[  747.374429][    T1] init: service 'apexd' requested start, but it is already running (flags: 134, pid: 4634, started 14972ms ago)
+[  747.412907][    T1] init: Control message: Processed ctl.interface_start for 'aidl/apexservice' from pid: 264 (/system/bin/servicemanager)
+[  748.401914][  T264] servicemanager: Caller(pid=3268,uid=1000,sid=u:r:system_server:s0) Since 'apexservice' could not be found trying to start it as a lazy AIDL service. (if it's not configured to be a lazy service, it may be stuck starting or still starting).
+[  748.437004][  T276] type=1400 audit(1797833259.495:6238): avc:  denied  { call } for  comm="binder:3268_D" scontext=u:r:system_server:s0 tcontext=u:r:init:s0 tclass=binder permissive=1
+[  748.458405][    T1] init: service 'apexd' requested start, but it is already running (flags: 134, pid: 4634, started 16059ms ago)
+[  748.487893][    T1] init: Control message: Processed ctl.interface_start for 'aidl/apexservice' from pid: 264 (/system/bin/servicemanager)
+CTL> Starting: Intent { act=android.settings.DEVICE_INFO_SETTINGS }
+[  748.590614][  T276] type=1400 audit(1797833259.655:6239): avc:  denied  { write } for  comm="logcat" path="pipe:[56506]" dev="pipefs" ino=56506 scontext=u:r:logpersist:s0 tcontext=u:r:init:s0 tclass=fifo_file permissive=1
+[  748.638103][  T276] logd: HexToBytes: Invalid characters: ", p
+[  749.298218][  T267] logd: logdr: UID=0 GID=0 PID=4831 n tail=0 logMask=bf pid=0 start=0ns deadline=0ns
+[  749.388060][  T276] type=1400 audit(1797833260.443:6240): avc:  denied  { getattr } for  comm="logcat" path="pipe:[56506]" dev="pipefs" ino=56506 scontext=u:r:logpersist:s0 tcontext=u:r:init:s0 tclass=fifo_file permissive=1
+[  749.444080][  T276] logd: HexToBytes: Invalid characters: ", p
+[  749.510132][  T264] servicemanager: Caller(pid=3268,uid=1000,sid=u:r:system_server:s0) Since 'apexservice' could not be found trying to start it as a lazy AIDL service. (if it's not configured to be a lazy service, it may be stuck starting or still starting).
+[  749.565285][    T1] init: service 'apexd' requested start, but it is already running (flags: 134, pid: 4634, started 17166ms ago)
+[  749.597704][    T1] init: Control message: Processed ctl.interface_start for 'aidl/apexservice' from pid: 264 (/system/bin/servicemanager)
+[  750.797990][ T4842] audit: audit_lost=6150 audit_rate_limit=5 audit_backlog_limit=64
+[  750.804489][  T276] type=1400 audit(1797833261.851:6241): avc:  denied  { read } for  comm="pidof" scontext=u:r:toolbox:s0 tcontext=u:r:init:s0 tclass=file permissive=1
+[  750.815576][ T4842] audit: rate limit exceeded
+[  750.865111][  T264] servicemanager: Caller(pid=3268,uid=1000,sid=u:r:system_server:s0) Since 'apexservice' could not be found trying to start it as a lazy AIDL service. (if it's not configured to be a lazy service, it may be stuck starting or still starting).
+[  750.876342][  T276] type=1400 audit(1797833261.859:6242): avc:  denied  { read } for  comm="pidof" scontext=u:r:toolbox:s0 tcontext=u:r:kernel:s0 tclass=file permissive=1
+[  750.934650][  T276] type=1400 audit(1797833261.863:6243): avc:  denied  { read } for  comm="pidof" scontext=u:r:toolbox:s0 tcontext=u:r:vendor_init:s0 tclass=file permissive=1
+[  750.943939][    T1] init: service 'apexd' requested start, but it is already running (flags: 134, pid: 4634, started 18545ms ago)
+[  750.980242][    T1] init: Control message: Processed ctl.interface_start for 'aidl/apexservice' from pid: 264 (/system/bin/servicemanager)
+[  751.013154][  T276] type=1400 audit(1797833261.863:6244): avc:  denied  { sys_ptrace } for  comm="pidof" capability=19  scontext=u:r:toolbox:s0 tcontext=u:r:toolbox:s0 tclass=capability permissive=1
+[  751.065077][  T276] type=1400 audit(1797833261.863:6245): avc:  denied  { read } for  comm="pidof" scontext=u:r:toolbox:s0 tcontext=u:r:ueventd:s0 tclass=file permissive=1
+[  751.132686][  T276] type=1400 audit(1797833261.863:6246): avc:  denied  { search } for  comm="pidof" name="1" dev="proc" ino=4136 scontext=u:r:toolbox:s0 tcontext=u:r:init:s0 tclass=dir permissive=1
+[  751.184418][  T276] type=1400 audit(1797833261.863:6247): avc:  denied  { open } for  comm="pidof" path="/proc/1/cmdline" dev="proc" ino=4148 scontext=u:r:toolbox:s0 tcontext=u:r:init:s0 tclass=file permissive=1
+[  751.225545][  T276] logd: HexToBytes: Invalid size: 17
+[  751.986031][  T264] servicemanager: Caller(pid=3268,uid=1000,sid=u:r:system_server:s0) Since 'apexservice' could not be found trying to start it as a lazy AIDL service. (if it's not configured to be a lazy service, it may be stuck starting or still starting).
+[  752.052594][    T1] init: service 'apexd' requested start, but it is already running (flags: 134, pid: 4634, started 19653ms ago)
+[  752.072139][  T276] type=1400 audit(1797833263.135:6426): avc:  denied  { getattr } for  comm="printf" path="/dev/hvc1" dev="tmpfs" ino=1093 scontext=u:r:toolbox:s0 tcontext=u:object_r:console_device:s0 tclass=chr_file permissive=1
+[  752.092218][    T1] init: Control message: Processed ctl.interface_start for 'aidl/apexservice' from pid: 264 (/system/bin/servicemanager)
+[  752.122034][  T276] logd: HexToBytes: Invalid size: 11
+[  752.134209][  T276] type=1400 audit(1797833263.139:6427): avc:  denied  { write } for  comm="printf" path="/dev/hvc1" dev="tmpfs" ino=1093 scontext=u:r:toolbox:s0 tcontext=u:object_r:console_device:s0 tclass=chr_file permissive=1
+[  752.175995][  T276] logd: HexToBytes: Invalid size: 11
