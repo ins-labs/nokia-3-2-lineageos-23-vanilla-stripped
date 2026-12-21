@@ -1140,3 +1140,22 @@
 01-01 00:00:23.674   274   274 I dlkm_loader_mainline: module load count is 8
 01-01 00:00:23.732     1     1 I init    : [libfs_mgr] __mount(source=/dev/block/by-name/EFI,target=/mnt/vendor/EFI,type=vfat)=0: Success
 01-01 00:00:23.813   270   270 I logd    : logdr: UID=0 GID=0 PID=283 b tail=0 logMask=bf pid=0 start=0ns deadline=0ns
+01-01 00:00:23.848     1     1 W FAT-fs (vda9): Volume was not properly unmounted. Some data may be corrupt. Please run fsck.
+01-01 00:00:23.886     1     1 I init    : [libfs_mgr] __mount(source=/dev/block/by-name/persist,target=/mnt/vendor/persist,type=vfat)=0: Success
+01-01 00:00:23.780   283   283 I auditd  : type=1400 audit(0.0:23): avc:  denied  { getattr } for  comm="logcat" path="pipe:[5370]" dev="pipefs" ino=5370 scontext=u:r:logpersist:s0 tcontext=u:r:init:s0 tclass=fifo_file permissive=1
+01-01 00:00:23.780   283   283 I logcat  : type=1400 audit(0.0:23): avc:  denied  { getattr } for  path="pipe:[5370]" dev="pipefs" ino=5370 scontext=u:r:logpersist:s0 tcontext=u:r:init:s0 tclass=fifo_file permissive=1
+01-01 00:00:23.918   276   276 E logd    : HexToBytes: Invalid size: 13
+01-01 00:00:23.938     1     1 I virtio-fs: tag <share> not found
+01-01 00:00:23.979     1     1 I init    : [libfs_mgr] __mount(source=share,target=/mnt/vendor/shared,type=virtiofs)=-1: Invalid argument
+01-01 00:00:23.996     1     1 I init    : [libfs_mgr] fsck on /mnt/vendor/shared took 3ms
+01-01 00:00:24.032     1     1 I virtio-fs: tag <share> not found
+01-01 00:00:23.840   290   290 I auditd  : type=1400 audit(0.0:24): avc:  denied  { write } for  comm="printf" path="/dev/hvc1" dev="tmpfs" ino=1095 scontext=u:r:toolbox:s0 tcontext=u:object_r:console_device:s0 tclass=chr_file permissive=1
+01-01 00:00:23.840   290   290 I printf  : type=1400 audit(0.0:24): avc:  denied  { write } for  path="/dev/hvc1" dev="tmpfs" ino=1095 scontext=u:r:toolbox:s0 tcontext=u:object_r:console_device:s0 tclass=chr_file permissive=1
+01-01 00:00:24.042   276   276 E logd    : HexToBytes: Invalid size: 11
+01-01 00:00:24.047     1     1 I init    : [libfs_mgr] __mount(source=share,target=/mnt/vendor/shared,type=virtiofs)=-1: Invalid argument
+01-01 00:00:24.075     1     1 E 9pnet_virtio: no channels available for device share
+01-01 00:00:24.088     1     1 I init    : [libfs_mgr] __mount(source=share(missing),target=/mnt/vendor/shared,type=9p)=-1: No such file or directory
+01-01 00:00:24.104   104   104 E init    : Unable to set property 'ro.boottime.init.fsck.shared' from uid:0 gid:0 pid:1: Read-only property was already set
+01-01 00:00:24.023     1     1 W libc    : Unable to set property "ro.boottime.init.fsck.shared" to "0": PROP_ERROR_READ_ONLY_PROPERTY (0xb)
+01-01 00:00:24.122     1     1 I init    : [libfs_mgr] fsck on /mnt/vendor/shared took 20ms
+01-01 00:00:24.137     1     1 E 9pnet_virtio: no channels available for device share
