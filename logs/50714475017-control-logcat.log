@@ -1850,3 +1850,34 @@
 01-01 00:00:02.766     1     1 I init    : [libfstab] Using Android DT directory /proc/device-tree/firmware/android/
 01-01 00:00:02.773     1     1 I init    : [libfstab] ReadFstabFromDt(): failed to read fstab from dt
 01-01 00:00:02.804     1     1 E init    : Failed to read vbmeta partitions.
+01-01 00:00:02.889     1     1 I init    : AVB is not enabled, skip verity setup for '/metadata'
+01-01 00:00:02.900     1     1 I init    : [libfs_mgr] superblock s_max_mnt_count:65535,/dev/block/by-name/metadata
+01-01 00:00:02.942     1     1 I EXT4-fs (vda4): mounted filesystem d25cfbeb-03a3-4396-8d48-36537417bad2 r/w with ordered data mode. Quota mode: none.
+01-01 00:00:02.950     1     1 I init    : [libfs_mgr] check_fs(): mount(/dev/block/by-name/metadata,/metadata,ext4)=0: Success
+01-01 00:00:02.964     1     1 I EXT4-fs (vda4): unmounting filesystem d25cfbeb-03a3-4396-8d48-36537417bad2.
+01-01 00:00:02.982     1     1 I init    : [libfs_mgr] umount_retry(): unmount(/metadata) succeeded
+01-01 00:00:02.989     1     1 I init    : [libfs_mgr] Not running /system/bin/e2fsck on /dev/block/vda4 (executable not in system image)
+01-01 00:00:03.002     1     1 I init    : [libfs_mgr] fsck on /metadata took 92ms
+01-01 00:00:03.010     1     1 I init    : [libfs_mgr] superblock s_max_mnt_count:65535,/dev/block/by-name/metadata
+01-01 00:00:03.020     1     1 W EXT4-fs : Warning: mounting with data=journal disables delayed allocation, dioread_nolock, O_DIRECT and fast_commit support!
+01-01 00:00:03.036     1     1 I EXT4-fs (vda4): mounted filesystem d25cfbeb-03a3-4396-8d48-36537417bad2 r/w with journalled data mode. Quota mode: none.
+01-01 00:00:03.044     1     1 I init    : [libfs_mgr] __mount(source=/dev/block/by-name/metadata,target=/metadata,type=ext4)=0: Success
+01-01 00:00:03.060     1     1 E init    : Failed to copy /avb into /metadata/gsi/dsu/avb/: No such file or directory
+01-01 00:00:03.110     1     1 I init    : [libfs_mgr] Created logical partition system_dlkm on device /dev/block/dm-0
+01-01 00:00:03.123     1     1 I init    : [libfs_mgr] Created logical partition vendor_dlkm on device /dev/block/dm-1
+01-01 00:00:03.137     1     1 I init    : [libfs_mgr] Created logical partition system on device /dev/block/dm-2
+01-01 00:00:03.151     1     1 I init    : [libfs_mgr] Created logical partition odm on device /dev/block/dm-3
+01-01 00:00:03.163     1     1 I init    : [libfs_mgr] Created logical partition vendor on device /dev/block/dm-4
+01-01 00:00:03.171     1     1 I init    : DSU not detected, proceeding with normal boot
+01-01 00:00:03.182     1     1 I init    : AVB is not enabled, skip verity setup for '/system'
+01-01 00:00:03.192     1     1 I init    : [libfs_mgr] superblock s_max_mnt_count:65535,/dev/block/dm-2
+01-01 00:00:03.208     1     1 I EXT4-fs (dm-2): mounted filesystem 91a1c064-d3f3-55eb-8c0e-d12bb3eaea2c ro without journal. Quota mode: none.
+01-01 00:00:03.216     1     1 I init    : [libfs_mgr] __mount(source=/dev/block/dm-2,target=/system,type=ext4)=0: Success
+01-01 00:00:03.230     1     1 I init    : Switching root to '/system'
+01-01 00:00:03.252     1     1 I init    : [libfstab] Skip mounting mountpoint: /product
+01-01 00:00:03.259     1     1 I init    : [libfstab] Skip mounting mountpoint: /product
+01-01 00:00:03.266     1     1 I init    : [libfstab] Skip mounting mountpoint: /system_ext
+01-01 00:00:03.272     1     1 I init    : [libfstab] Skip mounting mountpoint: /system_ext
+01-01 00:00:03.283     1     1 I init    : AVB is not enabled, skip verity setup for '/odm'
+01-01 00:00:03.290     1     1 I init    : [libfs_mgr] superblock s_max_mnt_count:65535,/dev/block/dm-3
+01-01 00:00:03.304     1     1 I EXT4-fs (dm-3): mounted filesystem 4bd71fa4-60a6-5216-9ef1-00258e0f0150 ro without journal. Quota mode: none.
