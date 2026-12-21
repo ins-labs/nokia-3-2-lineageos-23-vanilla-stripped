@@ -570,6 +570,33 @@ vendor_inject_harness() { # outdir
   milestone "$out" harness-injected-image "$(debugfs -R 'ls -l /etc/init' "$img" 2>/dev/null | grep -E 'harness' | tr -s ' ' | tr '\n' '|' | cut -c1-400)"
 }
 
+# The frame checker, resolved once from this file's own directory. The pass runs with
+# cwd=scripts/ (run-pass.sh does `cd "$(dirname "$0")"`), so the literal
+# ./scripts/check-frame.py resolved to scripts/scripts/check-frame.py: python3 exited 2 with
+# "can't open file" on stderr, the caller kept only its `verdict=` line, found none, and printed a
+# bare `frame_exit=2` with no reason. Two is also check-frame.py's own "no page" code, so a checker
+# that never ran was indistinguishable from a page that was not drawn, in every lane. One
+# resolution, used by both call sites, and a code of its own for "the checker is not there".
+FRAME_CHECK_PY="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)/check-frame.py"
+PYTHON_BIN="${PYTHON_BIN:-/usr/bin/python3}"
+
+frame_check() { # png: prints the checker's own lines; returns its exit code, 4 missing, 5 no verdict
+  local png=$1 out rc
+  if [ ! -f "$FRAME_CHECK_PY" ]; then
+    printf 'frame-check-missing path=%s' "$FRAME_CHECK_PY"
+    return 4
+  fi
+  out=$("$PYTHON_BIN" "$FRAME_CHECK_PY" "$png" 2>&1); rc=$?
+  # A run that produced no verdict line did not measure pixels. Say so with a code the gate
+  # cannot confuse with check-frame.py's 0/1/2/3, and carry the checker's own first line.
+  if ! printf '%s\n' "$out" | grep -q '^verdict='; then
+    printf 'frame-check-no-verdict rc=%s output=%s' "$rc" "$(printf '%s' "$out" | head -1 | cut -c1-200)"
+    return 5
+  fi
+  printf '%s' "$out"
+  return "$rc"
+}
+
 # In this state the guest cannot answer over adb, so what it wrote to the kernel console is
 # the only record. Pull it out of serial.log by its markers, and put the lines the question
 # is actually about into the milestones so they survive in the job summary too.
@@ -577,20 +604,25 @@ vendor_inject_harness() { # outdir
 # guard. A size floor measures PNG compressibility: run 50792793873 attempt 5 was a Settings
 # activity resumed at 18038 bytes and a blank surface on the same image is about 7 KB.
 win_frame_gate() { # png bytes resumed_settings(yes|no)
-  local png=$1 bytes=$2 resumed=$3 out rc
+  local png=$1 bytes=$2 resumed=$3 out rc verdict
   if [ "${bytes:-0}" -lt "${WIN_MIN_PNG_BYTES:-5000}" ]; then
     printf 'reject reason=crash-guard bytes=%s min=%s' "$bytes" "${WIN_MIN_PNG_BYTES:-5000}"; return 1
   fi
   if [ "$resumed" != yes ]; then
     printf 'reject reason=settings-not-resumed'; return 1
   fi
-  out=$(/usr/bin/python3 ./scripts/check-frame.py "$png" 2>&1); rc=$?
-  printf '%s frame_exit=%s' "$(printf '%s\n' "$out" | grep '^verdict=' | tail -1)" "$rc"
+  out=$(frame_check "$png") || rc=$?
+  rc=${rc:-0}
+  # When there is no verdict line, print what the checker did say instead of an empty field: the
+  # bare `frame_exit=2` is what hid this defect for every lane.
+  verdict=$(printf '%s\n' "$out" | grep '^verdict=' | tail -1 || true)
+  [ -n "$verdict" ] || verdict=$(printf '%s' "$out" | head -1 | cut -c1-200)
+  printf '%s frame_exit=%s' "$verdict" "$rc"
   [ "$rc" -eq 0 ]
 }
 
 verify_win_capture() { # outdir
-  local out=$1 line bytes w h hash host hosthash hw hh pixels waited=0
+  local out=$1 line bytes w h hash host hosthash hw hh pixels prc waited=0
   host="$out/hostshare/guest-settings.png"
   line=$(grep -a 'HARNESS-WIN-PNG ' "$out/serial.log" 2>/dev/null | tail -1 || true)
   # The guest's capture sleeps 30s after `am start`, then screencaps, and retries up to six times,
@@ -668,7 +700,12 @@ verify_win_capture() { # outdir
     case "$cand" in
       *attempt-*) n=$(basename "$cand" | sed 's/.*attempt-\([0-9]*\)\.png/\1/')
                   grep -qa "HARNESS-WIN-SIZE attempt=$n bytes=[0-9]* resumed_settings=yes" "$out/serial.log" 2>/dev/null || cresumed=no ;;
-      *)          n=final ;;
+      *)          n=final
+                  # The final file is graded on the guest's own word about the attempt it came
+                  # from - resumed_settings=yes at these exact bytes - not on a default. It used
+                  # to default to yes, which graded whatever the guest left behind as a resumed
+                  # Settings page, a launcher wallpaper included.
+                  grep -qa "HARNESS-WIN-SIZE attempt=[0-9]* bytes=$cbytes resumed_settings=yes" "$out/serial.log" 2>/dev/null || cresumed=no ;;
     esac
     if gate=$(win_frame_gate "$cand" "$cbytes" "$cresumed"); then
       printf 'HARNESS-WIN-FRAME attempt=%s bytes=%s %s\n' "$n" "$cbytes" "$gate" >> "$out/serial.log"
@@ -688,8 +725,12 @@ verify_win_capture() { # outdir
     cp -f "$best" "$host"
     milestone "$out" win-png-chosen "attempt=$best_n copied over hostshare/guest-settings.png from the kept attempts"
   fi
-  pixels=$(/usr/bin/python3 ./scripts/check-frame.py "$host" 2>&1) || true
-  milestone "$out" win-png-pixels "$(printf '%s' "$pixels" | grep '^verdict=' | tail -1)"
+  # The same resolved checker, and the exit code carried into the milestone: win-evidence.txt
+  # reads this line to decide pixel_check=pass, so a checker that did not run must not read as a
+  # pass here either.
+  prc=0
+  pixels=$(frame_check "$host") || prc=$?
+  milestone "$out" win-png-pixels "rc=$prc $(printf '%s\n' "$pixels" | grep '^verdict=' | tail -1 || printf '%s' "$pixels" | head -1 | cut -c1-200)"
 
 }
 
