@@ -613,6 +613,23 @@ verify_win_capture() { # outdir
         break
       fi
       case $((waited % 60)) in 0) milestone "$out" win-png-waiting "${waited}s, win-lines=$(grep -ac 'HARNESS-WIN-' "$out/serial.log" 2>/dev/null || echo 0), guest-t=$(tail -c 2000 "$out/serial.log" 2>/dev/null | grep -ao '\[ *[0-9]*\.[0-9]*\]' | tail -1 | tr -d '[] ')" ;; esac
+      # Content gate while the guest is still capturing. A resumed Settings activity with a surface
+      # is not a page: run 50827258708 attempt 1 was 351246 bytes, sha256 1d5552fc..., and grades
+      # "no-page: nothing drawn behind the box" (scripts/check-frame.py, exit 2). So each new attempt
+      # frame is graded here as it lands, and the first page stops the guest's capture loop through
+      # the share. The wait then ends on a verdict, not on an attempt count or a file size.
+      if [ "${page_seen:-no}" != yes ]; then
+        for cand in "$out"/hostshare/guest-settings-attempt-*.png; do
+          [ -s "$cand" ] || continue
+          cbytes=$(wc -c < "$cand" | tr -d ' ')
+          if win_frame_gate "$cand" "$cbytes" yes; then
+            : > "$out/hostshare/.win-capture-stop" 2>/dev/null || true
+            page_seen=yes
+            milestone "$out" win-content-wait "page graded at ${waited}s from $(basename "$cand"); the guest is told to stop capturing"
+            break
+          fi
+        done
+      fi
     done
   fi
   if [ -z "$line" ]; then
@@ -682,7 +699,8 @@ verify_win_capture() { # outdir
   done
   if [ -z "$best" ]; then
     milestone "$out" win-png-pixels-rejected "$verdicts"
-    die "no capture attempt is a drawn Settings page: $verdicts"
+    sw=$(grep -a 'HARNESS-WIN-SURFACE-WAIT' "$out/serial.log" 2>/dev/null | tail -1 | tr -d '\r' | cut -c1-300 || true)
+    die "no capture attempt is a drawn Settings page after the content wait: $verdicts; last surface-wait line: ${sw:-none}"
   fi
   if [ "$best" != "$host" ]; then
     cp -f "$best" "$host"
