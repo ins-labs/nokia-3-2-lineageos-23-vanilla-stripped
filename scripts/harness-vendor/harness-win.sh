@@ -174,13 +174,24 @@ window_component() {
 # moving. Whatever answers first is now used for the list, the count and the window tests in the
 # same attempt, every line carries via=<source>, and a source that answered nothing prints
 # unavailable rather than 0, because 0 reads as a real zero.
-window_dump() {  # sets WIN_DUMP and WIN_SOURCE; returns 1 when neither form answered
-  WIN_SOURCE=windows
-  WIN_DUMP=$(dumpsys window windows 2>/dev/null)
-  [ -n "$WIN_DUMP" ] && return 0
-  WIN_SOURCE=visible-apps
-  WIN_DUMP=$(dumpsys window visible-apps 2>/dev/null)
-  [ -n "$WIN_DUMP" ] && return 0
+window_dump() {  # sets WIN_DUMP, WIN_SOURCE, WIN_ERR; returns 1 when neither form answered
+  # Both forms are asked twice before the source is called dead. Run 50792793873 attempts 6-8 read
+  # via=unavailable while system_server was being replaced (none at uptime 887, new pid at 924), so
+  # the dump had nothing to answer with for about 37s; one retry rides out a restart instead of
+  # spending attempts blind. stderr is kept, because "printed nothing" with no error text is the
+  # shape that made this unreadable: the failed line now carries its first line.
+  WIN_ERR=
+  : "${TMPWINERR:=/data/local/tmp/harness-winerr.txt}"
+  for _try in 1 2; do
+    WIN_SOURCE=windows
+    WIN_DUMP=$(dumpsys window windows 2>"$TMPWINERR")
+    [ -n "$WIN_DUMP" ] && return 0
+    WIN_SOURCE=visible-apps
+    WIN_DUMP=$(dumpsys window visible-apps 2>"$TMPWINERR")
+    [ -n "$WIN_DUMP" ] && return 0
+    WIN_ERR=$(head -1 "$TMPWINERR" 2>/dev/null | tr -d '\r' | cut -c1-120)
+    [ "$_try" = 1 ] && sleep 5
+  done
   WIN_SOURCE=unavailable
   WIN_DUMP=
   return 1
@@ -204,13 +215,14 @@ clear_setup_wizard() {
   settings put global device_provisioned 1 2>/dev/null
   pm disable-user --user 0 org.lineageos.setupwizard >/dev/null 2>&1
   am force-stop org.lineageos.setupwizard >/dev/null 2>&1
-  say "HARNESS-WIN-WIZARD after setup_complete=$(settings get secure user_setup_complete 2>/dev/null) provisioned=$(settings get global device_provisioned 2>/dev/null) wizard_enabled=$(pm list packages -d 2>/dev/null | grep -ac org.lineageos.setupwizard) uptime=$(cut -d. -f1 /proc/uptime)"
+  say "HARNESS-WIN-WIZARD after setup_complete=$(settings get secure user_setup_complete 2>/dev/null) provisioned=$(settings get global device_provisioned 2>/dev/null) wizard_in_disabled_list=$(pm list packages -d 2>/dev/null | grep -ac org.lineageos.setupwizard) uptime=$(cut -d. -f1 /proc/uptime)"
   say "HARNESS-WIN-AM attempt=pre-window $(/system/bin/am start -a android.settings.DEVICE_INFO_SETTINGS 2>&1 | head -2 | tr '\n' ' ')"
 }
 clear_setup_wizard
 win_state=missing
 attempt=0
-WIN_DUMP=; WIN_SOURCE=unavailable
+WIN_DUMP=; WIN_SOURCE=unavailable; WIN_ERR=
+TMPWINERR=/data/local/tmp/harness-winerr.txt
 while [ "$attempt" -lt 18 ]; do
   attempt=$((attempt + 1))
   anim=$(getprop init.svc.bootanim)
@@ -224,7 +236,7 @@ while [ "$attempt" -lt 18 ]; do
   fi
   surface=$(printf '%s\n' "$WIN_DUMP" | real_settings_window)
   fallback=$(printf '%s\n' "$WIN_DUMP" | fallback_home_window)
-  say "HARNESS-WIN-WINDOW-TRY attempt=$attempt via=$WIN_SOURCE hw_timeout=$(getprop ro.hw_timeout_multiplier) bootanim_svc=${anim:-unset} settings_window=$([ -n "$surface" ] && echo yes || echo no) fallback_home=$([ -n "$fallback" ] && echo yes || echo no) component=$(window_component "$surface") windows=[${titles:-none}] uptime=$(cut -d. -f1 /proc/uptime)"
+  say "HARNESS-WIN-WINDOW-TRY attempt=$attempt via=$WIN_SOURCE ss=$(pidof -s system_server 2>/dev/null || echo none) winerr=${WIN_ERR:-none} hw_timeout=$(getprop ro.hw_timeout_multiplier) bootanim_svc=${anim:-unset} settings_window=$([ -n "$surface" ] && echo yes || echo no) fallback_home=$([ -n "$fallback" ] && echo yes || echo no) component=$(window_component "$surface") windows=[${titles:-none}] uptime=$(cut -d. -f1 /proc/uptime)"
   say "HARNESS-WIN-WINDOWS-COUNT attempt=$attempt settings=$wc_n uptime=$(cut -d. -f1 /proc/uptime) via=$WIN_SOURCE"
   if [ -n "$surface" ] && [ "${anim:-}" != running ]; then
     win_state=found
@@ -309,12 +321,30 @@ while [ "$n" -lt 6 ]; do
   fi
   say "HARNESS-WIN-SETTINGS-ACTIVITY $activity_after"
   fbytes=$(wc -c < /data/local/tmp/harness-win.png 2>/dev/null || echo 0)
-  say "HARNESS-WIN-SIZE attempt=$n bytes=$fbytes"
+  # Keep every attempt before any decision. Run 50792793873 attempt 5 had the Settings activity
+  # resumed and 18038 bytes and was thrown away as FRAME-EMPTY on size alone; the guest then
+  # overwrote it, so the one frame that might have been the page was lost. A rejected frame is
+  # still evidence and the host decides on its pixels, not on this line.
+  mount -t 9p -o trans=virtio,version=9p2000.L hostshare /mnt/host 2>/dev/null
+  if cp /data/local/tmp/harness-win.png "/mnt/host/guest-settings-attempt-$n.png" 2>/dev/null; then
+    say "HARNESS-WIN-KEPT attempt=$n path=guest-settings-attempt-$n.png bytes=$fbytes"
+  else
+    say "HARNESS-WIN-KEPT attempt=$n path=none bytes=$fbytes reason=host-share-unwritable"
+  fi
+  case "$activity_after" in
+    *com.android.settings/.Settings\$*) resumed_settings=yes ;;
+    *) resumed_settings=no ;;
+  esac
+  say "HARNESS-WIN-SIZE attempt=$n bytes=$fbytes resumed_settings=$resumed_settings"
   # Window state is not content. Run 50718849032 met all four window conditions and screencapped a
   # blank surface: 7297 bytes against 42072 and 42921 for the two drawn pages on the same image.
   # A PNG that small is an empty frame, not a capture, so it does not end the loop.
-  if [ "${fbytes:-0}" -lt "${WIN_MIN_PNG_BYTES:-20000}" ] 2>/dev/null; then
-    say "HARNESS-WIN-FRAME-EMPTY attempt=$n bytes=$fbytes min=${WIN_MIN_PNG_BYTES:-20000} resumed=[$(resumed_activity)] - retrying, this frame is not a capture"
+  # A size floor measures PNG compressibility, not content: a dark drawn page with a dialog is
+  # about 18 KB on this image and a blank surface about 7 KB, so 20000 rejected real pages. This
+  # is a crash guard only, low enough that no truncated or empty file passes and low enough to
+  # keep a real dark page; the pixel verdict is the host's job (scripts/check-frame.py).
+  if [ "${fbytes:-0}" -lt "${WIN_MIN_PNG_BYTES:-5000}" ] 2>/dev/null; then
+    say "HARNESS-WIN-FRAME-EMPTY attempt=$n bytes=$fbytes min=${WIN_MIN_PNG_BYTES:-5000} resumed=[$(resumed_activity)] - retrying, this frame cannot be a screen"
     continue
   fi
   captured=yes
