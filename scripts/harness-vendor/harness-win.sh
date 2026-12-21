@@ -183,6 +183,37 @@ fallback_home_window() {  # reads the attempt's dump on stdin
 window_component() {
   printf '%s' "$1" | grep -aoE 'com\.android\.settings/[^ }]*' | head -1
 }
+# Moos's three questions - which activity has focus, which app owns it, and whether the user is
+# unlocked - were unanswerable from every artifact we hold, because nothing in this script asked
+# them. Run 50810873822's HARNESS-WIN-ACTIVITY dump held three Task lines and nothing else: the
+# mResumedActivity line, if the guest printed one, was dropped by `head -3 | cut -c1-400` before it
+# reached the console. These print the answers beside the attempt they belong to, at the same
+# uptime, with nothing inferred.
+probe_field() {  # $1=value ; prints the value, or none when it is empty
+  case "${1:-}" in
+    '') printf 'none' ;;
+    *) printf '%s' "$1" ;;
+  esac
+}
+focus_line() {  # reads a window dump on stdin ; prints its mCurrentFocus or mFocusedApp line, or nothing
+  grep -a "$1" | head -1 | tr -d '\r' | cut -c1-160
+}
+
+# The unlock state, or the word unavailable. `cmd user is-user-unlocked` does not exist on this
+# image - run 50829786045 printed "Unknown command: is-user-unlocked" on all 18 attempts, and by
+# attempt=18 "cmd: Can't find service: user" - and a field that reads like a measurement must never
+# carry an error string. `dumpsys user` reports the state per user as "State: RUNNING_UNLOCKED".
+# Anything else, including silence, is unavailable: a missing measurement is honest, a wrong one is
+# not.
+user_unlock_state() {  # prints unlocked, locked, or unavailable
+  local state
+  state=$(dumpsys user 2>/dev/null | grep -a -m1 -E 'State: RUNNING_' | sed -E 's/.*State: RUNNING_//' | tr -d '\r' | cut -c1-40)
+  case "$state" in
+    UNLOCKED) printf 'unlocked' ;;
+    LOCKED*) printf 'locked' ;;
+    *) printf 'unavailable' ;;
+  esac
+}
 
 # One dump per attempt, and one source for everything read from it. The list and the count used to
 # be taken from different calls: the list from `dumpsys window windows`, the count from whichever
@@ -255,6 +286,21 @@ while [ "$attempt" -lt 18 ]; do
   fallback=$(printf '%s\n' "$WIN_DUMP" | fallback_home_window)
   say "HARNESS-WIN-WINDOW-TRY attempt=$attempt via=$WIN_SOURCE ss=$(pidof -s system_server 2>/dev/null || echo none) winerr=${WIN_ERR:-none} hw_timeout=$(getprop ro.hw_timeout_multiplier) bootanim_svc=${anim:-unset} settings_window=$([ -n "$surface" ] && echo yes || echo no) fallback_home=$([ -n "$fallback" ] && echo yes || echo no) component=$(window_component "$surface") windows=[${titles:-none}] uptime=$(cut -d. -f1 /proc/uptime)"
   say "HARNESS-WIN-WINDOWS-COUNT attempt=$attempt settings=$wc_n uptime=$(cut -d. -f1 /proc/uptime) via=$WIN_SOURCE"
+  # The window dump carries the focus lines when the guest prints them; when it does not, take one
+  # `dumpsys window` and read them there, and say which source answered so the line cannot be read
+  # as more than it is.
+  probe_focus=$(printf '%s\n' "$WIN_DUMP" | focus_line mCurrentFocus)
+  probe_app=$(printf '%s\n' "$WIN_DUMP" | focus_line mFocusedApp)
+  probe_src=win_dump
+  if [ -z "$probe_focus" ] && [ -z "$probe_app" ]; then
+    probe_policy=$(dumpsys window 2>/dev/null | grep -aE 'mCurrentFocus|mFocusedApp' | head -2)
+    probe_focus=$(printf '%s\n' "$probe_policy" | focus_line mCurrentFocus)
+    probe_app=$(printf '%s\n' "$probe_policy" | focus_line mFocusedApp)
+    probe_src=dumpsys_window
+  fi
+  probe_unlock=$(user_unlock_state)
+  probe_settings=$(pidof com.android.settings 2>/dev/null | tr ' ' ',')
+  say "HARNESS-WIN-PROBE attempt=$attempt focus=$(probe_field "$probe_focus") focused_app=$(probe_field "$probe_app") user_unlocked=$(probe_field "$probe_unlock") settings_pid=$(probe_field "$probe_settings") source=$probe_src uptime=$(cut -d. -f1 /proc/uptime)"
   if [ -n "$surface" ] && [ "${anim:-}" != running ]; then
     win_state=found
     WIN_COMPONENT=$(window_component "$surface")
