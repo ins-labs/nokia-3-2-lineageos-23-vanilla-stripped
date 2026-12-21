@@ -16621,3 +16621,20 @@ HARNESS-STABILITY system_server=3258 uptime=527
 [  656.402186][    T1] init: processing action (sys.boot_completed=1 && sys.wifitracing.started=0) from (/system/etc/init/wifi.rc:28)
 [  656.616278][    T1] init: processing action (sys.boot_completed=1) from (/vendor/etc/init/zz-harness-serial.rc:67)
 [  656.657326][    T1] init: File /system/bin/sh (labeled "u:object_r:shell_exec:s0") has incorrect label or no domain transition from u:r:init:s0 to another SELinux domain defined. Have you configured your service correctly? https://source.android.com/security/selinux/device-policy#label_new_services_and_address_denials
+[  656.712810][    T1] init: starting service 'harness-input-observe'...
+[  656.903197][  T275] type=1400 audit(1797825889.193:6133): avc:  denied  { execute_no_trans } for  comm="init" path="/system/bin/sh" dev="dm-2" ino=604 scontext=u:r:init:s0 tcontext=u:object_r:shell_exec:s0 tclass=file permissive=1
+[  656.910103][    T1] init: ... started service 'harness-input-observe' has pid 4618
+[  656.952891][    T1] init: Command 'start harness-input-observe' action=sys.boot_completed=1 (/vendor/etc/init/zz-harness-serial.rc:68) took 312ms and succeeded
+[  656.959245][  T275] logd: HexToBytes: Invalid characters: ", /
+[  657.001222][    T1] init: processing action (bootreceiver.enable=1 && dmesgd.start=1 && ro.product.cpu.abilist64=*) from (/system/etc/init/dmesgd.rc:12)
+[  657.033001][    T1] init: starting service 'dmesgd'...
+[  657.189887][    T1] init: ... started service 'dmesgd' has pid 4621
+[  657.216836][    T1] init: Command 'start dmesgd' action=bootreceiver.enable=1 && dmesgd.start=1 && ro.product.cpu.abilist64=* (/system/etc/init/dmesgd.rc:13) took 186ms and succeeded
+[  657.267609][    T1] init: Service 'profcollectctl_set_property' (pid 4605) exited with status 0 oneshot service took 1.955000 seconds in background
+[  657.292562][    T1] init: Sending SIGKILL to service 'profcollectctl_set_property' (pid 4605) process group...
+[  657.325129][    T1] libprocessgroup: Removed cgroup /sys/fs/cgroup/system/uid_0/pid_4605
+[  657.354863][    T1] init: processing action (sys.user.0.ce_available=true) from (/system/etc/init/wifi.rc:21)
+[  657.828573][    T1] init: Service 'harness-input-observe' (pid 4618) exited with status 0 oneshot service took 1.038000 seconds in background
+[  657.866969][    T1] init: Sending SIGKILL to service 'harness-input-observe' (pid 4618) process group...
+[  657.925407][    T1] libprocessgroup: Removed cgroup /sys/fs/cgroup/system/uid_0/pid_4618
+[  657.999610][  T261] servicemanager: Caller(pid=4534,uid=10107,sid=u:r:untrusted_app:s0:c107,c256,c512,c768) Found android.hardware.graphics.allocator.IAllocator/default in device VINTF manifest.
