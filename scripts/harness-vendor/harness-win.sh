@@ -249,6 +249,32 @@ while [ "$attempt" -lt 18 ]; do
   fi
   sleep 10
 done
+# The loop above ends on attempt count, not on the condition. Run 50827258708 read attempt 18 at
+# guest uptime 1093 with no surface, the loop stopped there, and the surface was present by 1145 -
+# 52s later - so "missing" was reported while the thing being waited for was still on its way. That
+# is the same defect as giving up early with a bigger number, so the count is no longer the end of
+# the wait: when the loop exhausts its attempts with the surface condition unmet, keep asking at the
+# same cadence until the surface appears or a stated deadline passes, and print which of the two
+# happened with the guest times either way.
+if [ "$win_state" != found ]; then
+  WAIT_START=$(cut -d. -f1 /proc/uptime)
+  WAIT_DEADLINE=$((WAIT_START + ${SURFACE_WAIT_SECONDS:-180}))
+  say "HARNESS-WIN-SURFACE-WAIT start attempt=$attempt state=$win_state uptime=$WAIT_START deadline=$WAIT_DEADLINE poll=${SURFACE_WAIT_POLL:-10}s"
+  while [ "$(cut -d. -f1 /proc/uptime)" -lt "$WAIT_DEADLINE" ]; do
+    sleep "${SURFACE_WAIT_POLL:-10}"
+    window_dump || true
+    surface=$(printf '%s\n' "$WIN_DUMP" | real_settings_window)
+    if [ -n "$surface" ] && [ "$(getprop init.svc.bootanim)" != running ]; then
+      win_state=found
+      WIN_COMPONENT=$(window_component "$surface")
+      say "HARNESS-WIN-SURFACE-WAIT found attempt=$attempt waited=$(( $(cut -d. -f1 /proc/uptime) - WAIT_START ))s uptime=$(cut -d. -f1 /proc/uptime) component=$WIN_COMPONENT"
+      break
+    fi
+  done
+  if [ "$win_state" != found ]; then
+    say "HARNESS-WIN-SURFACE-WAIT deadline-reached attempt=$attempt waited=$(( $(cut -d. -f1 /proc/uptime) - WAIT_START ))s uptime=$(cut -d. -f1 /proc/uptime) deadline=$WAIT_DEADLINE; the surface condition was never met inside the wait either"
+  fi
+fi
 say "HARNESS-WIN-WINDOW attempt=$attempt state=$win_state component=${WIN_COMPONENT:-none} via=$WIN_SOURCE hw_timeout=$(getprop ro.hw_timeout_multiplier) bootanim_svc=$(getprop init.svc.bootanim) $(printf '%s\n' "$WIN_DUMP" | real_settings_window | tr '\n' '|' | cut -c1-500)"
 say "HARNESS-WIN-ACTIVITY $(dumpsys activity activities 2>/dev/null | grep -aE 'mResumedActivity|topResumedActivity|visible=true' | head -3 | tr '\n' '|' | cut -c1-400)"
 say "HARNESS-WIN-FOCUS $(focus_line "$attempt")"
@@ -283,6 +309,11 @@ resumed_activity() {
          END {if (top) print top; else if (other) print other}' |
     tr -d '\r' | cut -c1-200
 }
+resumed_activity_full() { # every resumed/top-resumed line, untruncated, joined with |
+  timeout 6 /system/bin/dumpsys activity activities 2>/dev/null |
+    grep -aE 'topResumedActivity|mResumedActivity' |
+    tr -d '\r' | tr '\n' '|' | sed 's/|$//'
+}
 settings_resumed() {
   printf '%s\n' "$1" | grep -Eq '(^|[[:space:]])com\.android\.settings/[^[:space:]}]+([[:space:]}]|$)'
 }
@@ -297,7 +328,13 @@ monitor_adb() {
 
 n=0
 captured=no
-while [ "$n" -lt 6 ]; do
+# The capture loop ends on the host's content verdict and on a deadline, not on attempt count and not
+# on file size. Run 50827258708 stopped after attempt 1 because 351246 bytes looked like a screen,
+# and the frame was the wallpaper: the suite grades it "no-page: nothing drawn behind the box". Size
+# cannot separate a gradient from a drawn page, so the guest keeps capturing and the host stops it the
+# moment it has a page - or the deadline passes and the pass says the wait ended without one.
+WIN_WAIT_END=$(( $(cut -d. -f1 /proc/uptime) + ${SURFACE_WAIT_SECONDS:-180} ))
+while [ "$n" -lt "${SURFACE_WAIT_MAX_ATTEMPTS:-8}" ] && [ "$(cut -d. -f1 /proc/uptime)" -lt "$WIN_WAIT_END" ]; do
   n=$((n + 1))
   adb_diag "attempt-$n"
   say "HARNESS-WIN-AM attempt=$n $(/system/bin/am start -a android.settings.DEVICE_INFO_SETTINGS 2>&1 | head -2 | tr '\n' ' ')"
@@ -326,17 +363,35 @@ while [ "$n" -lt 6 ]; do
     say "HARNESS-WIN-capture-failed attempt=$n could-not-move-png"
     continue
   fi
-  say "HARNESS-WIN-SETTINGS-ACTIVITY $activity_after"
+  # Its own line, and not the ACTIVITY line's 400-char cut: run 50827258708 printed
+  # "HARNESS-WIN-SETTINGS-ACTIVITY " with nothing after it, which reads as "no activity" when it
+  # meant "the helper above matched nothing". The full resumed lines are printed here, and when there
+  # are none the line says none and why instead of ending at the field name.
+  sa_full=$(resumed_activity_full)
+  say "HARNESS-WIN-SETTINGS-ACTIVITY attempt=$n value=[${sa_full:-none}] resumed_settings=$([ -n "$sa_full" ] && settings_resumed "$sa_full" && echo yes || echo no) source=dumpsys-activity-activities uncut=yes uptime=$(cut -d. -f1 /proc/uptime)"
   fbytes=$(wc -c < /data/local/tmp/harness-win.png 2>/dev/null || echo 0)
   # Keep every attempt before any decision. Run 50792793873 attempt 5 had the Settings activity
   # resumed and 18038 bytes and was thrown away as FRAME-EMPTY on size alone; the guest then
   # overwrote it, so the one frame that might have been the page was lost. A rejected frame is
   # still evidence and the host decides on its pixels, not on this line.
-  mount -t 9p -o trans=virtio,version=9p2000.L hostshare /mnt/host 2>/dev/null
-  if cp /data/local/tmp/harness-win.png "/mnt/host/guest-settings-attempt-$n.png" 2>/dev/null; then
-    say "HARNESS-WIN-KEPT attempt=$n path=guest-settings-attempt-$n.png bytes=$fbytes"
+  # The share is mounted here and the copy is retried once before it is called a failure. Run
+  # 50827258708 printed "path=none reason=host-share-unwritable" at attempt 1 and the share copy
+  # landed seconds later anyway: a false negative in the record, written by a first mount that had
+  # not settled. So: mount, retry the mount, copy, retry the copy, and report what is actually on the
+  # share rather than what the first attempt returned.
+  keep_err=
+  mkdir -p /mnt/host 2>/dev/null
+  mount -t 9p -o trans=virtio,version=9p2000.L hostshare /mnt/host 2>/dev/null || mount -t 9p -o trans=virtio,version=9p2000.L hostshare /mnt/host 2>/dev/null
+  cp /data/local/tmp/harness-win.png "/mnt/host/guest-settings-attempt-$n.png" 2>"$TMPWINERR" || keep_err=$(head -1 "$TMPWINERR" 2>/dev/null | tr -d '\r' | cut -c1-120)
+  if [ ! -s "/mnt/host/guest-settings-attempt-$n.png" ]; then
+    sleep 2
+    cp /data/local/tmp/harness-win.png "/mnt/host/guest-settings-attempt-$n.png" 2>"$TMPWINERR" || keep_err=$(head -1 "$TMPWINERR" 2>/dev/null | tr -d '\r' | cut -c1-120)
+  fi
+  kept=$(wc -c < "/mnt/host/guest-settings-attempt-$n.png" 2>/dev/null | tr -d ' ')
+  if [ -n "${kept:-}" ] && [ "${kept:-0}" -gt 0 ] 2>/dev/null; then
+    say "HARNESS-WIN-KEPT attempt=$n path=guest-settings-attempt-$n.png bytes=$fbytes share_bytes=$kept"
   else
-    say "HARNESS-WIN-KEPT attempt=$n path=none bytes=$fbytes reason=host-share-unwritable"
+    say "HARNESS-WIN-KEPT attempt=$n path=none bytes=$fbytes reason=host-share-unwritable err=${keep_err:-cp left no file and printed no error} share_bytes=${kept:-0}"
   fi
   case "$activity_after" in
     *com.android.settings/.Settings\$*) resumed_settings=yes ;;
@@ -355,7 +410,11 @@ while [ "$n" -lt 6 ]; do
     continue
   fi
   captured=yes
-  break
+  if [ -f /mnt/host/.win-capture-stop ]; then
+    say "HARNESS-WIN-SURFACE-WAIT stop attempt=$n uptime=$(cut -d. -f1 /proc/uptime) reason=host-graded-a-page bytes=$fbytes"
+    break
+  fi
+  say "HARNESS-WIN-SURFACE-WAIT continue attempt=$n uptime=$(cut -d. -f1 /proc/uptime) bytes=$fbytes deadline=$WIN_WAIT_END reason=no-host-page-verdict-yet"
 done
 if [ "$captured" != yes ]; then
   say "HARNESS-WIN-FAIL settings-not-resumed-or-capture-failed attempts=$n"
