@@ -2479,3 +2479,37 @@
 01-01 00:00:34.980     1     1 I init    : Service 'exec 7 (/system/bin/vndk-detect)' (pid 351) exited with status 0 waiting took 1.538000 seconds
 01-01 00:00:34.989     1     1 I init    : Sending SIGKILL to service 'exec 7 (/system/bin/vndk-detect)' (pid 351) process group...
 01-01 00:00:35.001     1     1 I libprocessgroup: Removed cgroup /sys/fs/cgroup/system/uid_0/pid_351
+01-01 00:00:35.015     1     1 I init    : starting service 'exec 8 (/system/bin/rw-system.sh)'...
+01-01 00:00:35.067     1     1 I init    : ... started service 'exec 8 (/system/bin/rw-system.sh)' has pid 367
+01-01 00:00:35.079     1     1 I init    : SVC_EXEC service 'exec 8 (/system/bin/rw-system.sh)' pid 367 (uid 0 gid 0+0 context default) started; waiting...
+01-01 00:00:35.092     1     1 I init    : Command 'exec - root -- /system/bin/rw-system.sh' action=post-fs (/system/etc/init/vndk.rc:3) took 79ms and succeeded
+01-01 00:00:36.864   378   378 I auditd  : type=1400 audit(0.0:74): avc:  denied  { getattr } for  comm="mount" name="/" dev="vda1" ino=1 scontext=u:r:phhsu_daemon:s0 tcontext=u:object_r:efi_file:s0 tclass=filesystem permissive=1
+01-01 00:00:36.884   378   378 I auditd  : type=1400 audit(0.0:75): avc:  denied  { getattr } for  comm="mount" name="/" dev="vda9" ino=1 scontext=u:r:phhsu_daemon:s0 tcontext=u:object_r:persist_file:s0 tclass=filesystem permissive=1
+01-01 00:00:37.199   379   379 I EXT4-fs (dm-2): re-mounted 91a1c064-d3f3-55eb-8c0e-d12bb3eaea2c r/w.
+01-01 00:00:38.016   386   386 I auditd  : type=1400 audit(0.0:76): avc:  denied  { ioctl } for  comm="blockdev" path="/dev/tmp-phh" dev="tmpfs" ino=1358 ioctlcmd=0x125d scontext=u:r:phhsu_daemon:s0 tcontext=u:object_r:device:s0 tclass=blk_file permissive=1
+01-01 00:00:38.104   274   274 E logd    : HexToBytes: Invalid characters: ", /
+01-01 00:00:38.384   388   388 I auditd  : type=1400 audit(0.0:77): avc:  denied  { ioctl } for  comm="resize2fs" path="/dev/tmp-phh" dev="tmpfs" ino=1358 ioctlcmd=0x127c scontext=u:r:phhsu_daemon:s0 tcontext=u:object_r:device:s0 tclass=blk_file permissive=1
+01-01 00:00:38.467   388   388 I EXT4-fs (dm-2): resizing filesystem from 656750 to 667300 blocks
+01-01 00:00:38.488   274   274 E logd    : HexToBytes: Invalid characters: ", /
+01-01 00:00:38.490   388   388 I EXT4-fs (dm-2): resized filesystem to 667300
+01-01 00:00:38.396   388   388 I auditd  : type=1400 audit(0.0:78): avc:  denied  { ioctl } for  comm="resize2fs" path="/" dev="dm-2" ino=2 ioctlcmd=0x6610 scontext=u:r:phhsu_daemon:s0 tcontext=u:object_r:rootfs:s0 tclass=dir permissive=1
+01-01 00:00:38.524   274   274 E logd    : HexToBytes: Invalid size: 3
+01-01 00:00:38.940   390   390 I EXT4-fs (dm-2): re-mounted 91a1c064-d3f3-55eb-8c0e-d12bb3eaea2c ro.
+01-01 00:00:59.716   544   544 I auditd  : type=1400 audit(0.0:79): avc:  denied  { read } for  comm="pidof" scontext=u:r:toolbox:s0 tcontext=u:r:init:s0 tclass=file permissive=1
+01-01 00:00:59.720   544   544 I auditd  : type=1400 audit(0.0:80): avc:  denied  { read } for  comm="pidof" scontext=u:r:toolbox:s0 tcontext=u:r:kernel:s0 tclass=file permissive=1
+01-01 00:00:59.720   544   544 I auditd  : type=1400 audit(0.0:81): avc:  denied  { sys_ptrace } for  comm="pidof" capability=19  scontext=u:r:toolbox:s0 tcontext=u:r:toolbox:s0 tclass=capability permissive=1
+01-01 00:00:59.720   544   544 I auditd  : type=1400 audit(0.0:82): avc:  denied  { read } for  comm="pidof" scontext=u:r:toolbox:s0 tcontext=u:r:ueventd:s0 tclass=file permissive=1
+01-01 00:00:59.724   544   544 I auditd  : type=1400 audit(0.0:83): avc:  denied  { search } for  comm="pidof" name="1" dev="proc" ino=3094 scontext=u:r:toolbox:s0 tcontext=u:r:init:s0 tclass=dir permissive=1
+01-01 00:00:59.724   544   544 I auditd  : type=1400 audit(0.0:84): avc:  denied  { open } for  comm="pidof" path="/proc/1/cmdline" dev="proc" ino=251 scontext=u:r:toolbox:s0 tcontext=u:r:init:s0 tclass=file permissive=1
+01-01 00:00:59.949   274   274 E logd    : HexToBytes: Invalid size: 17
+01-01 00:00:59.724   544   544 I auditd  : type=1400 audit(0.0:85): avc:  denied  { open } for  comm="pidof" path="/proc/2/cmdline" dev="proc" ino=7172 scontext=u:r:toolbox:s0 tcontext=u:r:kernel:s0 tclass=file permissive=1
+01-01 00:00:59.982   274   274 E logd    : HexToBytes: Invalid size: 17
+01-01 00:00:59.736   544   544 I auditd  : type=1400 audit(0.0:86): avc:  denied  { search } for  comm="pidof" name="105" dev="proc" ino=287 scontext=u:r:toolbox:s0 tcontext=u:r:vendor_init:s0 tclass=dir permissive=1
+01-01 00:00:59.736   544   544 I auditd  : type=1400 audit(0.0:87): avc:  denied  { read } for  comm="pidof" scontext=u:r:toolbox:s0 tcontext=u:r:logd:s0 tclass=file permissive=1
+01-01 00:00:59.736   544   544 I auditd  : type=1400 audit(0.0:88): avc:  denied  { read } for  comm="pidof" scontext=u:r:toolbox:s0 tcontext=u:r:lmkd:s0 tclass=file permissive=1
+01-01 00:00:59.736   544   544 I auditd  : type=1400 audit(0.0:89): avc:  denied  { read } for  comm="pidof" scontext=u:r:toolbox:s0 tcontext=u:r:servicemanager:s0 tclass=file permissive=1
+01-01 00:00:59.736   544   544 I auditd  : type=1400 audit(0.0:90): avc:  denied  { read } for  comm="pidof" scontext=u:r:toolbox:s0 tcontext=u:r:hwservicemanager:s0 tclass=file permissive=1
+01-01 00:00:59.736   544   544 I auditd  : type=1400 audit(0.0:91): avc:  denied  { read } for  comm="pidof" scontext=u:r:toolbox:s0 tcontext=u:r:vold:s0 tclass=file permissive=1
+01-01 00:00:59.736   544   544 I auditd  : type=1400 audit(0.0:92): avc:  denied  { read } for  comm="pidof" scontext=u:r:toolbox:s0 tcontext=u:r:logpersist:s0 tclass=file permissive=1
+01-01 00:00:59.736   544   544 I auditd  : type=1400 audit(0.0:93): avc:  denied  { read } for  comm="pidof" scontext=u:r:toolbox:s0 tcontext=u:r:phhsu_daemon:s0 tclass=file permissive=1
+01-01 00:00:59.736   544   544 I auditd  : type=1400 audit(0.0:94): avc:  denied  { search } for  comm="pidof" name="106" dev="proc" ino=1185 scontext=u:r:toolbox:s0 tcontext=u:r:ueventd:s0 tclass=dir permissive=1
