@@ -692,6 +692,15 @@ milestone "$OUT" stream-gate-precapture "$(./stream-gate.sh state "$OUT")"
 # list, the device state, and the guest's own adbd service and port through a shell.
 if command -v adb >/dev/null 2>&1; then
   {
+    # When the probe cannot print, the question is whether the key or the transport is at fault.
+    # These three lines separate them: the client version, whether the host is listening on the
+    # forwarded port at all, and whether QEMU was even told to forward it.
+    echo "== adb version"
+    timeout 20 adb version 2>&1 | head -2 || true
+    echo "== host listener on 5555"
+    { ss -ltnp 2>/dev/null || netstat -ltn 2>/dev/null; } | grep -E '5555' || echo "no host listener on 5555"
+    echo "== qemu hostfwd"
+    grep -o 'hostfwd=tcp:127.0.0.1:5555-:5555' "$OUT/qemu-cmdline.txt" 2>/dev/null || echo "no 5555 hostfwd in qemu-cmdline.txt"
     echo "== adb devices -l"
     timeout 20 adb devices -l 2>&1 || true
     echo "== adb -s ${ADB_SERIAL:-127.0.0.1:5555} get-state"
