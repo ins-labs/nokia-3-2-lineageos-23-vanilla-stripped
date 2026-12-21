@@ -34,10 +34,51 @@ esac
 OUT="$WORK/out-$VARIANT"
 rm -rf "$OUT"; mkdir -p "$OUT"
 printf 'host_utc\tmilestone\tphase\tguest_uptime_s\n' > "$OUT/phase-clocks.tsv"
+# The evidence file has to exist for a pass that died, not only for one that finished. This writer
+# used to sit on the success tail alone: the TERM trap calls die(), die exits, and the pass never
+# reached it, which is why run 50827258708 uploaded an artifact with no win-evidence.txt at all.
+# Same writer, now a function called from the EXIT trap as well, writing through a temp file so a
+# second call replaces the first instead of appending to it.
+write_win_evidence() { # $1 = who called it: success-tail | exit-trap
+  cause=${1:-success-tail}
+  [ -n "${OUT:-}" ] || return 0
+  mkdir -p "$OUT" 2>/dev/null || true
+  {
+    echo "# win evidence, run ${GITHUB_RUN_ID:-local} variant=$(basename "$OUT" | sed 's/^out-//')"
+    wl=$(grep -a 'HARNESS-WIN-WINDOW attempt=' "$OUT/serial.log" 2>/dev/null | tail -1 || true)
+    pl=$(grep -a 'HARNESS-WIN-PNG ' "$OUT/serial.log" 2>/dev/null | tail -1 || true)
+    el=$(grep -a 'HARNESS-WIN-FRAME-EMPTY' "$OUT/serial.log" 2>/dev/null | tail -1 || true)
+    sl=$(grep -a 'HARNESS-WIN-SURFACE' "$OUT/serial.log" 2>/dev/null | tail -1 || true)
+    echo "window_line: ${wl:-ABSENT - the guest never printed HARNESS-WIN-WINDOW}"
+    echo "png_line: ${pl:-ABSENT - the guest never printed HARNESS-WIN-PNG}"
+    echo "frame_empty: ${el:-none}"
+    echo "surfaces: ${sl:-ABSENT}"
+    if [ -s "$OUT/hostshare/guest-settings.png" ]; then
+      echo "png_file: hostshare/guest-settings.png bytes=$(wc -c < "$OUT/hostshare/guest-settings.png") sha256=$(sha256sum "$OUT/hostshare/guest-settings.png" | cut -d' ' -f1)"
+    else
+      echo "png_file: ABSENT - nothing arrived at hostshare/guest-settings.png"
+    fi
+    echo "capture_rc: ${CAPTURE_RC:-0}"
+    # A checker on the other side cannot be expected to know our milestone wording, so the verdict
+    # is printed as a token as well as with its evidence: pixel_check=pass|fail|absent.
+    if grep -qa 'win-png-pixels ' "$OUT/milestones.txt" 2>/dev/null; then
+      echo "pixel_check=pass detail=$(grep -a 'win-png-pixels ' "$OUT/milestones.txt" | tail -1 | cut -c1-240)"
+    elif grep -qa 'win-png-pixels-rejected' "$OUT/milestones.txt" 2>/dev/null; then
+      echo "pixel_check=fail detail=$(grep -a 'win-png-pixels-rejected' "$OUT/milestones.txt" | tail -1 | cut -c1-240)"
+    else
+      echo "pixel_check=absent detail=no pixel verdict recorded for this run"
+    fi
+    echo "stream_gate: $(grep -a 'stream-gate ' "$OUT/milestones.txt" 2>/dev/null | tail -1 | cut -c1-300 || echo 'ABSENT - no stream-gate milestone')"
+      echo "written_by: $cause rc=${LAST_RC:-0} reason=${DIE_REASON:-none}"
+  } > "$OUT/win-evidence.txt.tmp" 2>/dev/null || true
+  [ -s "$OUT/win-evidence.txt.tmp" ] && mv -f "$OUT/win-evidence.txt.tmp" "$OUT/win-evidence.txt" 2>/dev/null
+  return 0
+}
+
 # The pass has to say why it stopped, not only that it did: a reader who sees rc=1 should not
 # have to reconstruct the reason from the tail of a log.
 DIE_REASON=""
-trap 'rc=$?; { echo "rc=$rc"; echo "reason=${DIE_REASON:-completed without die}"; echo "at=$(date -u +%Y-%m-%dT%H:%M:%SZ)"; } > "$OUT/exit-code.txt"' EXIT
+trap 'rc=$?; LAST_RC=$rc; { echo "rc=$rc"; echo "reason=${DIE_REASON:-completed without die}"; echo "at=$(date -u +%Y-%m-%dT%H:%M:%SZ)"; } > "$OUT/exit-code.txt" 2>/dev/null || true; write_win_evidence exit-trap' EXIT
 
 [ -f "$IMG" ] || die "no image at $IMG"
 
@@ -672,33 +713,7 @@ fi
 # or explicitly absent. A run that never printed one of them says so here rather than staying
 # silent, because silence is what let a blank frame and a serial.log-only gate line both pass for
 # evidence tonight.
-{
-  echo "# win evidence, run ${GITHUB_RUN_ID:-local} variant=$(basename "$OUT" | sed 's/^out-//')"
-  wl=$(grep -a 'HARNESS-WIN-WINDOW attempt=' "$OUT/serial.log" 2>/dev/null | tail -1 || true)
-  pl=$(grep -a 'HARNESS-WIN-PNG ' "$OUT/serial.log" 2>/dev/null | tail -1 || true)
-  el=$(grep -a 'HARNESS-WIN-FRAME-EMPTY' "$OUT/serial.log" 2>/dev/null | tail -1 || true)
-  sl=$(grep -a 'HARNESS-WIN-SURFACE' "$OUT/serial.log" 2>/dev/null | tail -1 || true)
-  echo "window_line: ${wl:-ABSENT - the guest never printed HARNESS-WIN-WINDOW}"
-  echo "png_line: ${pl:-ABSENT - the guest never printed HARNESS-WIN-PNG}"
-  echo "frame_empty: ${el:-none}"
-  echo "surfaces: ${sl:-ABSENT}"
-  if [ -s "$OUT/hostshare/guest-settings.png" ]; then
-    echo "png_file: hostshare/guest-settings.png bytes=$(wc -c < "$OUT/hostshare/guest-settings.png") sha256=$(sha256sum "$OUT/hostshare/guest-settings.png" | cut -d' ' -f1)"
-  else
-    echo "png_file: ABSENT - nothing arrived at hostshare/guest-settings.png"
-  fi
-  echo "capture_rc: ${CAPTURE_RC:-0}"
-  # A checker on the other side cannot be expected to know our milestone wording, so the verdict
-  # is printed as a token as well as with its evidence: pixel_check=pass|fail|absent.
-  if grep -qa 'win-png-pixels ' "$OUT/milestones.txt" 2>/dev/null; then
-    echo "pixel_check=pass detail=$(grep -a 'win-png-pixels ' "$OUT/milestones.txt" | tail -1 | cut -c1-240)"
-  elif grep -qa 'win-png-pixels-rejected' "$OUT/milestones.txt" 2>/dev/null; then
-    echo "pixel_check=fail detail=$(grep -a 'win-png-pixels-rejected' "$OUT/milestones.txt" | tail -1 | cut -c1-240)"
-  else
-    echo "pixel_check=absent detail=no pixel verdict recorded for this run"
-  fi
-  echo "stream_gate: $(grep -a 'stream-gate ' "$OUT/milestones.txt" 2>/dev/null | tail -1 | cut -c1-300 || echo 'ABSENT - no stream-gate milestone')"
-} > "$OUT/win-evidence.txt" 2>/dev/null || true
+write_win_evidence success-tail
 
 # What init said about our own services, and why an exec failed when it did. init prints
 # `failed (2)` for ENOENT on the binary and `failed (13)` for EACCES, so the next run names the
