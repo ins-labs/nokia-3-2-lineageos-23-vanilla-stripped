@@ -90,6 +90,23 @@ adb_tcp() {
   setprop ctl.start adbd 2>&1 | head -2 | sed 's/^/HARNESS-ADB-TCP ctl> /' > $OUT
   sleep 5
   say "HARNESS-ADB-TCP after port=$(getprop service.adb.tcp.port) adbd=$(getprop init.svc.adbd)"
+  # A listening socket is transport, not control. ro.adb.secure=1 means the host stays
+  # `unauthorized` until its public key is in /data/misc/adb/adb_keys, owned system:system 0640 -
+  # adbd silently ignores a file with the wrong owner or mode, and the failure then looks like a
+  # key problem. The host leaves the key on the 9p share the guest already writes its PNG into.
+  mkdir -p /mnt/host 2>/dev/null
+  mount -t 9p -o trans=virtio,version=9p2000.L hostshare /mnt/host 2>/dev/null
+  if [ -f /mnt/host/adbkey.pub ]; then
+    mkdir -p /data/misc/adb
+    cat /mnt/host/adbkey.pub > /data/misc/adb/adb_keys
+    chown system:system /data/misc/adb/adb_keys
+    chmod 0640 /data/misc/adb/adb_keys
+    setprop ctl.restart adbd
+    sleep 3
+    say "HARNESS-ADB-KEY installed bytes=$(wc -c < /data/misc/adb/adb_keys) sha256=$(sha256sum /data/misc/adb/adb_keys | cut -c1-16) owner=$(ls -ln /data/misc/adb/adb_keys | awk '{print $3":"$4}') mode=$(ls -l /data/misc/adb/adb_keys | cut -c1-10) adbd=$(getprop init.svc.adbd)"
+  else
+    say "HARNESS-ADB-KEY absent: no adbkey.pub on the share, so adb will report unauthorized"
+  fi
   { netstat -ltn 2>/dev/null || cat /proc/net/tcp /proc/net/tcp6 2>/dev/null; } | grep -iE '5555|15B3' | head -6 | sed 's/^/HARNESS-ADB-LISTEN /' > $OUT
   say "HARNESS-ADB-TCP done"
 }

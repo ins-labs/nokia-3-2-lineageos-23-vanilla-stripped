@@ -105,6 +105,24 @@ cleanup() {
 }
 trap cleanup EXIT
 
+# adb authorization is the difference between a listening socket and control: adbd runs with
+# ro.adb.secure=1, so the host is `unauthorized` until its public key is in the guest's
+# /data/misc/adb/adb_keys. The key goes over the 9p share the guest already writes its PNG into.
+mkdir -p "$OUT/hostshare"
+ADB_KEY="${HOME:-/root}/.android/adbkey"
+if [ ! -f "$ADB_KEY" ] || [ ! -f "$ADB_KEY.pub" ]; then
+  mkdir -p "$(dirname "$ADB_KEY")"
+  adb keygen "$ADB_KEY" >/dev/null 2>&1 || log "warning: adb keygen failed; adb will stay unauthorized"
+fi
+if [ -f "$ADB_KEY.pub" ]; then
+  cp -f "$ADB_KEY.pub" "$OUT/hostshare/adbkey.pub"
+  ADB_KEY_FP=$(ssh-keygen -lf "$ADB_KEY.pub" 2>/dev/null | awk '{print $2}' || echo unreadable)
+  milestone "$OUT" adb-host-key "fingerprint=${ADB_KEY_FP:-unreadable} source=$ADB_KEY.pub share=hostshare/adbkey.pub"
+else
+  ADB_KEY_FP=absent
+  milestone "$OUT" adb-host-key "absent: no $ADB_KEY.pub, so adb will report unauthorized"
+fi
+
 log "booting the guest straight into fastbootd"
 qemu_start "$OUT"
 nohup python3 ./runner-vitals.py "$OUT" > "$OUT/runner-vitals.stderr" 2>&1 &
@@ -678,8 +696,14 @@ if command -v adb >/dev/null 2>&1; then
     timeout 20 adb devices -l 2>&1 || true
     echo "== adb -s ${ADB_SERIAL:-127.0.0.1:5555} get-state"
     timeout 20 adb -s "${ADB_SERIAL:-127.0.0.1:5555}" get-state 2>&1 || true
+    echo "== adb connect 127.0.0.1:5555"
+    timeout 20 adb connect 127.0.0.1:5555 2>&1 || true
+    echo "== adb devices -l (after connect)"
+    timeout 20 adb devices -l 2>&1 || true
     echo "== adb -s ${ADB_SERIAL:-127.0.0.1:5555} shell getprop"
     timeout 20 adb -s "${ADB_SERIAL:-127.0.0.1:5555}" shell 'getprop init.svc.adbd; getprop service.adb.tcp.port; getprop ro.adb.secure' 2>&1 || true
+    echo "== adb -s ${ADB_SERIAL:-127.0.0.1:5555} shell echo ADB-SHELL-OK && getprop ro.build.version.release"
+    timeout 20 adb -s "${ADB_SERIAL:-127.0.0.1:5555}" shell 'echo ADB-SHELL-OK; getprop ro.build.version.release; id' 2>&1 || true
   } > "$OUT/adb-transport-probe.txt" 2>&1
   milestone "$OUT" adb-transport-probe "$(tr '\n' ' ' < "$OUT/adb-transport-probe.txt" | cut -c1-300)"
 fi
