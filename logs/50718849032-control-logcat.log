@@ -3373,3 +3373,96 @@
 01-01 00:00:53.646     1     1 I init    : starting service 'suspend_blocker'...
 01-01 00:00:53.684     1     1 I init    : ... started service 'suspend_blocker' has pid 839
 01-01 00:00:53.692   263   263 I servicemanager: Caller(pid=835,uid=1000,sid=u:r:system_suspend:s0) Found android.system.suspend.ISystemSuspend/default in framework VINTF manifest.
+01-01 00:00:53.698     1     1 I init    : starting service 'vendor.boot-default'...
+01-01 00:00:53.741     1     1 I init    : ... started service 'vendor.boot-default' has pid 841
+01-01 00:00:53.753     1     1 I init    : starting service 'vendor.gatekeeper_nonsecure'...
+01-01 00:00:53.786     1     1 I init    : ... started service 'vendor.gatekeeper_nonsecure' has pid 842
+01-01 00:00:53.804     1     1 I init    : Command 'class_start early_hal' action=late-fs (/system/etc/init/hw/init.rc:682) took 505ms and succeeded
+01-01 00:00:53.818     1     1 I init    : processing action (late-fs) from (/system/etc/init/hw/init.rc:693)
+01-01 00:00:53.843     1     1 I init    : processing action (late-fs) from (/vendor/etc/init/hw/init.virtio.rc:32)
+01-01 00:00:53.931     1     1 I init    : Calling: /system/bin/vdc checkpoint restoreCheckpoint /dev/block/vdb
+01-01 00:00:53.945   263   263 I servicemanager: Caller(pid=841,uid=1000,sid=u:r:hal_bootctl_default:s0) Found android.hardware.boot.IBootControl/default in device VINTF manifest.
+01-01 00:00:53.974   263   263 I servicemanager: Caller(pid=839,uid=0,sid=u:r:suspend_blocker:s0) Found android.system.suspend.ISystemSuspend/default in framework VINTF manifest.
+01-01 00:00:53.998   263   263 I servicemanager: Caller(pid=837,uid=9999,sid=u:r:hal_keymint_default:s0) Found android.hardware.security.keymint.IKeyMintDevice/default in device VINTF manifest.
+01-01 00:00:54.026   263   263 I servicemanager: Caller(pid=837,uid=9999,sid=u:r:hal_keymint_default:s0) Found android.hardware.security.secureclock.ISecureClock/default in device VINTF manifest.
+01-01 00:00:54.056   263   263 I servicemanager: Caller(pid=837,uid=9999,sid=u:r:hal_keymint_default:s0) Found android.hardware.security.sharedsecret.ISharedSecret/default in device VINTF manifest.
+01-01 00:00:54.084   263   263 I servicemanager: Caller(pid=837,uid=9999,sid=u:r:hal_keymint_default:s0) Found android.hardware.security.keymint.IRemotelyProvisionedComponent/default in device VINTF manifest.
+01-01 00:00:54.109   843   843 W libbinder.BackendUnifiedServiceManager: Thread Pool max thread count is 0. Cannot cache binder as linkToDeath cannot be implemented. serviceName: vold
+01-01 00:00:54.123   843   843 D vdc     : Waited 0ms for vold
+01-01 00:00:54.130   263   263 I servicemanager: Caller(pid=836,uid=1017,sid=u:r:keystore:s0) Found android.system.keystore2.IKeystoreService/default in framework VINTF manifest.
+01-01 00:00:54.142   283   283 E Checkpoint: No magic
+01-01 00:00:54.153   843   843 E vdc     : Command: checkpoint restoreCheckpoint /dev/block/vdb Failed: Status(-8, EX_SERVICE_SPECIFIC): '22: No magic'
+01-01 00:00:54.167     1     1 I vdc     : vdc terminated by exit(25)
+01-01 00:00:54.173     1     1 I vdc     :  
+01-01 00:00:54.177   263   263 I servicemanager: Caller(pid=842,uid=1000,sid=u:r:hal_gatekeeper_default:s0) Found android.hardware.security.sharedsecret.ISharedSecret/gatekeeper in device VINTF manifest.
+01-01 00:00:54.180     1     1 E init    : vdc call failed with error code: 25
+01-01 00:00:54.198     1     1 I init    : Calling: /system/bin/vdc checkpoint needsCheckpoint
+01-01 00:00:54.199   263   263 I servicemanager: Caller(pid=842,uid=1000,sid=u:r:hal_gatekeeper_default:s0) Found android.hardware.gatekeeper.IGatekeeper/default in device VINTF manifest.
+01-01 00:00:54.325   851   851 W libbinder.BackendUnifiedServiceManager: Thread Pool max thread count is 0. Cannot cache binder as linkToDeath cannot be implemented. serviceName: vold
+01-01 00:00:54.337   851   851 D vdc     : Waited 0ms for vold
+01-01 00:00:54.346   263   263 I servicemanager: Caller(pid=283,uid=0,sid=u:r:vold:s0) Found android.hardware.boot.IBootControl/default in device VINTF manifest.
+01-01 00:00:54.372     1     1 I init    : [libfs_mgr] Invalid ext4 superblock on '/dev/block/vdb'
+01-01 00:00:54.379     1     1 E init    : [libfs_mgr] mount_with_alternatives(): skipping mount due to invalid magic, mountpoint=/data blk_dev=/dev/block/vdb rec[7].fs_type=ext4
+01-01 00:00:54.391     1     1 I init    : [libfs_mgr] Invalid f2fs superblock on '/dev/block/vdb'
+01-01 00:00:54.399     1     1 E init    : [libfs_mgr] mount_with_alternatives(): skipping mount due to invalid magic, mountpoint=/data blk_dev=/dev/block/vdb rec[8].fs_type=f2fs
+01-01 00:00:54.411     1     1 E init    : [libfs_mgr] fs_mgr_mount_all(): /dev/block/vdb is wiped and /data ext4 is formattable. Format it.
+01-01 00:00:54.418     1     1 E init    : [libfs_mgr] fs_mgr_do_format: Format /dev/block/vdb as 'ext4'
+01-01 00:00:54.532     1     1 I mke2fs  : mke2fs 1.47.2 (1-Jan-2025)
+01-01 00:00:54.546     1     1 I mke2fs  : Discarding device blocks:       0/2097152               done
+01-01 00:00:54.553     1     1 I mke2fs  : Creating filesystem with 2097152 4k blocks and 524288 inodes
+01-01 00:00:54.559     1     1 I mke2fs  : Filesystem UUID: 146015f0-7aa9-4e02-924c-58d3fde3f501
+01-01 00:00:54.565     1     1 I mke2fs  : Superblock backups stored on blocks:
+01-01 00:00:54.573     1     1 I mke2fs  : 32768, 98304, 163840, 229376, 294912, 819200, 884736, 1605632
+01-01 00:00:54.579     1     1 I mke2fs  :  
+01-01 00:00:54.585     1     1 I mke2fs  : Allocating group tables:  0/64     done
+01-01 00:00:54.591     1     1 I mke2fs  : Writing inode tables:  0/64     done
+01-01 00:00:54.597     1     1 I mke2fs  : Creating journal (16384 blocks): done
+01-01 00:00:54.603     1     1 I mke2fs  : Writing superblocks and filesystem accounting information:  0/64     done
+01-01 00:00:54.609     1     1 I mke2fs  :  
+01-01 00:00:54.740     1     1 I e2fsdroid: Created filesystem with 11/524288 inodes and 82071/2097152 blocks
+01-01 00:00:54.747     1     1 I init    : Calling: /system/bin/vdc checkpoint restoreCheckpoint /dev/block/vdb
+01-01 00:00:54.870   854   854 W libbinder.BackendUnifiedServiceManager: Thread Pool max thread count is 0. Cannot cache binder as linkToDeath cannot be implemented. serviceName: vold
+01-01 00:00:54.882   854   854 D vdc     : Waited 0ms for vold
+01-01 00:00:54.889   283   283 E Checkpoint: No magic
+01-01 00:00:54.898   854   854 E vdc     : Command: checkpoint restoreCheckpoint /dev/block/vdb Failed: Status(-8, EX_SERVICE_SPECIFIC): '22: No magic'
+01-01 00:00:54.908     1     1 I vdc     : vdc terminated by exit(25)
+01-01 00:00:54.913     1     1 I vdc     :  
+01-01 00:00:54.919     1     1 E init    : vdc call failed with error code: 25
+01-01 00:00:54.925     1     1 I init    : [libfs_mgr] superblock s_max_mnt_count:65535,/dev/block/vdb
+01-01 00:00:54.931     1     1 I init    : [libfs_mgr] Enabling quotas on /dev/block/vdb
+01-01 00:00:55.034     1     1 I tune2fs : tune2fs 1.47.2 (1-Jan-2025)
+01-01 00:00:55.089     1     1 I EXT4-fs (vdb): mounted filesystem 146015f0-7aa9-4e02-924c-58d3fde3f501 r/w with ordered data mode. Quota mode: journalled.
+01-01 00:00:55.097     1     1 I init    : [libfs_mgr] check_fs(): mount(/dev/block/vdb,/data,ext4)=0: Success
+01-01 00:00:55.107     1     1 I EXT4-fs (vdb): unmounting filesystem 146015f0-7aa9-4e02-924c-58d3fde3f501.
+01-01 00:00:55.118     1     1 I init    : [libfs_mgr] umount_retry(): unmount(/data) succeeded
+01-01 00:00:55.123     1     1 I init    : [libfs_mgr] Running /system/bin/e2fsck on /dev/block/vdb
+01-01 00:00:55.229     1     1 I e2fsck  : e2fsck 1.47.2 (1-Jan-2025)
+01-01 00:00:55.265     1     1 I e2fsck  : Pass 1: Checking inodes, blocks, and sizes
+01-01 00:00:55.313     1     1 I e2fsck  : Pass 2: Checking directory structure
+01-01 00:00:55.318     1     1 I e2fsck  : Pass 3: Checking directory connectivity
+01-01 00:00:55.323     1     1 I e2fsck  : Pass 4: Checking reference counts
+01-01 00:00:55.401     1     1 I e2fsck  : Pass 5: Checking group summary information
+01-01 00:00:55.433     1     1 I e2fsck  : /dev/block/vdb: 12/524288 files (0.0% non-contiguous), 82077/2097152 blocks
+01-01 00:00:55.444     1     1 I init    : [libfs_mgr] fsck on /data took 371ms
+01-01 00:00:55.449     1     1 I init    : [libfs_mgr] superblock s_max_mnt_count:65535,/dev/block/vdb
+01-01 00:00:55.455     1     1 I init    : [libfs_mgr] Enabling ext4 flags encrypt on /dev/block/vdb
+01-01 00:00:55.555     1     1 I tune2fs : tune2fs 1.47.2 (1-Jan-2025)
+01-01 00:00:55.572     1     1 I init    : [libfs_mgr] Enabling ext4 verity on /dev/block/vdb
+01-01 00:00:55.671     1     1 I tune2fs : tune2fs 1.47.2 (1-Jan-2025)
+01-01 00:00:55.687     1     1 I init    : [libfs_mgr] Enabling ext4 casefold on /dev/block/vdb
+01-01 00:00:55.787     1     1 I tune2fs : tune2fs 1.47.2 (1-Jan-2025)
+01-01 00:00:55.793     1     1 I tune2fs : Setting encoding to 'utf8'
+01-01 00:00:55.805     1     1 I EXT4-fs (vdb): Using encoding defined by superblock: utf8-12.1.0 with flags 0x0
+01-01 00:00:55.814     1     1 I EXT4-fs (vdb): mounted filesystem 146015f0-7aa9-4e02-924c-58d3fde3f501 r/w with ordered data mode. Quota mode: journalled.
+01-01 00:00:55.819     1     1 I init    : [libfs_mgr] __mount(source=/dev/block/vdb,target=/data,type=ext4)=0: Success
+01-01 00:00:55.825     1     1 I init    : [libfs_mgr] mount_with_alternatives(): skipping fstab dup mountpoint=/data rec[8].fs_type=f2fs already mounted as ext4
+01-01 00:00:55.830     1     1 I init    : [libfs_mgr] /data is file encrypted
+01-01 00:00:55.849     1     1 I init    : Keyring created with id 654464475 in process 1
+01-01 00:00:55.855     1     1 I init    : Command 'mount_all --late' action=late-fs (/vendor/etc/init/hw/init.virtio.rc:34) took 1994ms and succeeded
+01-01 00:00:55.874     1     1 I init    : processing action (post-fs-data) from (/system/etc/init/hw/init.rc:707)
+01-01 00:00:55.881     1     1 I init    : starting service 'exec 9 (/system/bin/vdc checkpoint prepareCheckpoint)'...
+01-01 00:00:55.844   309   309 I auditd  : type=1400 audit(0.0:453): avc:  denied  { write } for  comm="logcat" path="pipe:[2553]" dev="pipefs" ino=2553 scontext=u:r:logpersist:s0 tcontext=u:r:init:s0 tclass=fifo_file permissive=1
+01-01 00:00:55.897   276   276 E logd    : HexToBytes: Invalid size: 13
+01-01 00:00:55.913     1     1 I init    : ... started service 'exec 9 (/system/bin/vdc checkpoint prepareCheckpoint)' has pid 865
+01-01 00:00:55.918     1     1 I init    : SVC_EXEC service 'exec 9 (/system/bin/vdc checkpoint prepareCheckpoint)' pid 865 (uid 1000 gid 1000+0 context default) started; waiting...
+01-01 00:00:56.033     1     1 I init    : Service 'exec 9 (/system/bin/vdc checkpoint prepareCheckpoint)' (pid 865) exited with status 0 waiting took 0.141000 seconds
