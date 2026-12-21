@@ -359,6 +359,26 @@ jobs:
               echo 'preframe=true' >> "$GITHUB_OUTPUT"
             fi
           fi
+          # A guest that outlives the pass keeps this step from ending even after the pass has
+          # finished its work: the step is not complete until every process it started is gone,
+          # and the upload steps below cannot run until it is. Run 50782473606: the pass stopped
+          # publishing at 11:31:27Z, the guest was still logging at 11:41Z, and the step sat
+          # in_progress with the artifact unuploaded. Kill the guest and anything left over here,
+          # unconditionally, and say what was still alive.
+          survivors=""
+          if [ -f "$OUT/qemu.pid" ] && kill -0 "$(cat "$OUT/qemu.pid")" 2>/dev/null; then
+            survivors="qemu pid $(cat "$OUT/qemu.pid")"
+            kill -9 "$(cat "$OUT/qemu.pid")" 2>/dev/null || true
+          fi
+          left=$(pgrep -f "qemu-system-aarch64.*out-${{ matrix.variant }}" 2>/dev/null | tr '\n' ',' || true)
+          if [ -n "$left" ]; then
+            survivors="$survivors stray qemu pids $left"
+            pkill -9 -f "qemu-system-aarch64.*out-${{ matrix.variant }}" 2>/dev/null || true
+          fi
+          pkill -9 -f "stream-gate.sh" 2>/dev/null || true
+          pkill -9 -f "live-publish" 2>/dev/null || true
+          printf 'survivors after the pass: %s\n' "${survivors:-none}" | tee -a "$PASS_LOG"
+          printf 'survivors=%s\n' "${survivors:-none}" >> "$GITHUB_STEP_SUMMARY"
 
       - name: Upload QMP pre-tap frame
         id: qmp-before
