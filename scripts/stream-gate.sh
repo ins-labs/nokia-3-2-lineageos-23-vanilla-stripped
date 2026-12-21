@@ -116,23 +116,51 @@ case "$MODE" in
     ;;
   watch)
     PASS_PID=${3:?pass pid}
+    # A writer that announces an exit and comes straight back is a restart, not a dead stream:
+    # lane 50722610823 lost a healthy attempt because `stream ended` at hvc-console.log line 1522
+    # was followed by `stream start` at line 1523 and the watcher stopped on the end marker alone.
+    # The guest's kernel serial is the thing that proves the guest itself is alive, and it does not
+    # depend on any marker of ours, so it decides whether a closed stream is the guest's fault or
+    # ours. A stream that closes and stays closed while the guest keeps logging still stops the
+    # attempt: the grace window is for a restart, not for a gap in the record.
+    grace=${GATE_RESUME_GRACE:-60}
+    tick=${GATE_TICK:-10}
     read -r base_s base_e _ <<<"$(guest_counts)"
-    printf '%s watcher armed, baseline starts=%s ends=%s\n' "$(stamp)" "$base_s" "$base_e" >> "$LOG"
+    printf '%s watcher armed, baseline starts=%s ends=%s grace=%ss tick=%ss\n' \
+      "$(stamp)" "$base_s" "$base_e" "$grace" "$tick" >> "$LOG"
+    closed_since=
+    serial_at_close=0
+    hardstop() { # reason
+      local line
+      line="HARNESS-STREAM-HARDSTOP guest stream ended at $(stamp) ($1): the attempt is stopped because it has no complete guest log"
+      printf '%s %s\n' "$(stamp)" "$line" >> "$LOG"
+      printf '%s\n' "$line" >&2
+      write_state "$(sed -n 's/.*host=\([a-z]*\).*/\1/p' "$STATE" 2>/dev/null || echo unknown)" dead "$2" "hardstop:guest stream ended"
+      kill -TERM "$PASS_PID" 2>/dev/null || true
+      exit 1
+    }
     while :; do
-      sleep 10
+      sleep "$tick"
       kill -0 "$PASS_PID" 2>/dev/null || { printf '%s pass %s gone, watcher stops\n' "$(stamp)" "$PASS_PID" >> "$LOG"; exit 0; }
       read -r s e pos <<<"$(guest_counts)"
-      # Any end marker after the gate passed is a hard stop, even when the writer came straight
-      # back: the attempt would be continuing over a gap in its own record. The restart loop
-      # keeps running so the record continues, but this attempt does not.
-      if [ "${e:-0}" -gt "${base_e:-0}" ]; then
-        ls=${pos%%:*}; le=${pos##*:}
-        line="HARNESS-STREAM-HARDSTOP guest stream ended at $(stamp) (starts=$s ends=$e, last_start_line=$ls, last_end_line=$le): the attempt is stopped because it has no complete guest log"
-        printf '%s %s\n' "$(stamp)" "$line" >> "$LOG"
-        printf '%s\n' "$line" >&2
-        write_state "$(sed -n 's/.*host=\([a-z]*\).*/\1/p' "$STATE" 2>/dev/null || echo unknown)" dead "$e" "hardstop:guest stream ended"
-        kill -TERM "$PASS_PID" 2>/dev/null || true
-        exit 1
+      ls=${pos%%:*}; le=${pos##*:}
+      if [ "${le:-0}" -gt "${ls:-0}" ]; then
+        now=$(date +%s)
+        if [ -z "$closed_since" ]; then
+          closed_since=$now
+          serial_at_close=$(stat -c %s "$SERIAL" 2>/dev/null || echo 0)
+        fi
+        serial_now=$(stat -c %s "$SERIAL" 2>/dev/null || echo 0)
+        if [ "${serial_now:-0}" -le "${serial_at_close:-0}" ]; then
+          hardstop "starts=$s ends=$e last_start_line=$ls last_end_line=$le, and the guest kernel serial stopped growing at ${serial_now}B" "$e"
+        elif [ $(( now - closed_since )) -ge "$grace" ]; then
+          hardstop "starts=$s ends=$e last_start_line=$ls last_end_line=$le, no restart in ${grace}s while the guest kernel serial kept growing (${serial_at_close}B to ${serial_now}B)" "$e"
+        fi
+      else
+        if [ -n "$closed_since" ]; then
+          printf '%s guest stream resumed: start line %s follows end line %s, not stopping\n' "$(stamp)" "$ls" "$le" >> "$LOG"
+        fi
+        closed_since=
       fi
     done
     ;;
