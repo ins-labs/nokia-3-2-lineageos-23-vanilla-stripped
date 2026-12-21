@@ -132,14 +132,12 @@ if ! HOST_GATE=$(./stream-gate.sh host "$OUT" 240); then
   die "$HOST_GATE - nothing was flashed and no test ran"
 fi
 log "$HOST_GATE"
-if ! GUEST_GATE=$(./stream-gate.sh guest "$OUT" 300); then
-  printf '%s\n' "$GUEST_GATE" >> "$OUT/stream-gate.log"
-  die "$GUEST_GATE - nothing was flashed and no test ran"
-fi
-log "$GUEST_GATE"
-nohup ./stream-gate.sh watch "$OUT" "$$" > "$OUT/stream-gate-watch.log" 2>&1 &
-echo $! > "$OUT/stream-gate.pid"
-milestone "$OUT" stream-gate-passed "$(./stream-gate.sh state "$OUT")"
+milestone "$OUT" stream-gate-host "$(./stream-gate.sh state "$OUT")"
+# The guest stream cannot be proven here: the writer lives in the image's vendor and the base VM
+# runs none of our services - 50707537548's serial.log holds 0 HARNESS- lines before the flash
+# boundary and 65 after it, and its hvc-console.log holds nothing but the image boot's logcat. So
+# the guest gate is placed at the first moment a guest stream can exist, the instant the image
+# boots, before the boot wait, before the capture and before any test.
 
 # Optional, off by default: a human-drivable view of the guest (a browser screen over adb, a
 # public cloudflared quick tunnel, a watcher taking frames). The goal is a pipeline nobody
@@ -403,10 +401,9 @@ case "${PERF_PROFILE:-off}" in
 esac
 printf '%s\n' "$HW_MULT" > "$OUT/hw-timeout-multiplier.txt"
 milestone "$OUT" hw-timeout-multiplier "value=$HW_MULT profile=${PERF_PROFILE:-off} set_in=build.prop of the flashed experiment copy lab_only=yes ships=no" 
-# Re-proved immediately before the image is written: a stream that died while the base VM ran
+# Re-proved immediately before the image is written: the host stream dying while the base VM ran
 # must stop the attempt here, not after a flash.
 ./stream-gate.sh host "$OUT" 60 >/dev/null || die "$(./stream-gate.sh host "$OUT" 0) - stopped before flash"
-./stream-gate.sh guest "$OUT" 60 >/dev/null || die "$(./stream-gate.sh guest "$OUT" 0) - stopped before flash"
 milestone "$OUT" stream-gate-preflash "$(./stream-gate.sh state "$OUT")"
 
 milestone "$OUT" flash-started "$(basename "$IMG") $(stat -c %s "$IMG") bytes, budget ${STAGE_FLASH}s"
@@ -438,6 +435,17 @@ milestone "$OUT" misc-cleared
 stat -c %s "$OUT/serial.log" > "$OUT/image-serial-offset.txt"
 fb reboot || die "fastboot reboot failed"
 milestone "$OUT" rebooted-into-image
+
+# HARD GATE, guest side: the image is up and its own vendor is running our writer, so the guest
+# stream must exist now. If it does not, nothing is captured and no test runs.
+if ! GUEST_GATE=$(./stream-gate.sh guest "$OUT" 600); then
+  printf '%s\n' "$GUEST_GATE" >> "$OUT/stream-gate.log"
+  die "$GUEST_GATE - the image booted but its log stream is not live, so nothing was captured and no test ran"
+fi
+log "$GUEST_GATE"
+nohup ./stream-gate.sh watch "$OUT" "$$" > "$OUT/stream-gate-watch.log" 2>&1 &
+echo $! > "$OUT/stream-gate.pid"
+milestone "$OUT" stream-gate-guest "$(./stream-gate.sh state "$OUT")"
 # The guest's full logcat, on every run. It lands in guest-logcat.txt for the artifact, in the
 # live feed beside the console, and in the incident digest; the Loki push is the only opt-in part.
 nohup python3 ./loki-logcat.py "$OUT" "${GITHUB_RUN_ID:-local}" "$VARIANT" > "$OUT/guest-logcat-shipper.log" 2>&1 &
