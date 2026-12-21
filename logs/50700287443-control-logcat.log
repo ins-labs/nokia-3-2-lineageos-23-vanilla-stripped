@@ -1779,3 +1779,56 @@
 01-01 00:01:46.629  1182  1182 I keystore2: failed to create compat KeyMint device for STRONGBOX
 01-01 00:01:46.629  1182  1182 I keystore2: system/security/keystore2/src/maintenance.rs:221 - Call to earlyBootEnded failed for StrongBox as it is not available
 01-01 00:01:46.723     1     1 I init    : Service 'exec 11 (/system/bin/vdc keymaster earlyBootEnded)' (pid 1244) exited with status 0 waiting took 0.650000 seconds
+01-01 00:01:46.732     1     1 I init    : Sending SIGKILL to service 'exec 11 (/system/bin/vdc keymaster earlyBootEnded)' (pid 1244) process group...
+01-01 00:01:46.742     1     1 I libprocessgroup: Removed cgroup /sys/fs/cgroup/system/uid_1000/pid_1244
+01-01 00:01:46.758     1     1 I init    : Encryption policy of /data/property set to 10c9ad7159698cb972fc7ab9a6e635fb v2 modes 1/4 flags 0x2
+01-01 00:01:46.773   103   103 E init    : Could not load single persistent property file, trying legacy directory: Unable to read persistent property file: open() failed: No such file or directory
+01-01 00:01:46.804   103   103 I init    : Wait for property 'ro.persistent_properties.ready=true' took 34ms
+01-01 00:01:46.815     1     1 I init    : starting service 'logd-reinit'...
+01-01 00:01:46.878     1     1 I init    : ... started service 'logd-reinit' has pid 1251
+01-01 00:01:46.885     1     1 I init    : Command 'start logd-reinit' action=post-fs-data (/system/etc/init/hw/init.rc:768) took 72ms and succeeded
+01-01 00:01:46.897     1     1 I init    : Not setting encryption policy on: /data/apex
+01-01 00:01:46.928     1     1 I init    : Encryption policy of /data/apex/decompressed set to 10c9ad7159698cb972fc7ab9a6e635fb v2 modes 1/4 flags 0x2
+01-01 00:01:46.951     1     1 I init    : Encryption policy of /data/app-staging set to 10c9ad7159698cb972fc7ab9a6e635fb v2 modes 1/4 flags 0x2
+01-01 00:01:46.967     1     1 I init    : Encryption policy of /data/apex/ota_reserved set to 10c9ad7159698cb972fc7ab9a6e635fb v2 modes 1/4 flags 0x2
+01-01 00:01:46.901  1182  1194 I keystore2: system/security/keystore2/src/maintenance.rs:289 - await a change to 'apexd.status'...notified
+01-01 00:01:46.902  1182  1194 I keystore2: system/security/keystore2/src/maintenance.rs:282 - property 'apexd.status' is now 'Ok("")'
+01-01 00:01:46.902  1182  1194 I keystore2: system/security/keystore2/src/maintenance.rs:287 - await a change to 'apexd.status'...
+01-01 00:01:46.989     1     1 I init    : starting service 'apexd'...
+01-01 00:01:47.056     1     1 I init    : ... started service 'apexd' has pid 1253
+01-01 00:01:47.070     1     1 I init    : Command 'restart apexd' action=post-fs-data (/system/etc/init/hw/init.rc:795) took 83ms and succeeded
+01-01 00:01:47.091     1     1 I init    : Command 'copy /data/misc/recovery/ro.build.fingerprint /data/misc/recovery/ro.build.fingerprint.1' action=post-fs-data (/system/etc/init/hw/init.rc:799) took 0ms and failed: Could not read input file '/data/misc/recovery/ro.build.fingerprint': open() failed: No such file or directory
+01-01 00:01:47.125     1     1 I init    : Command 'copy /data/misc/recovery/proc/version /data/misc/recovery/proc/version.1' action=post-fs-data (/system/etc/init/hw/init.rc:806) took 0ms and failed: Could not read input file '/data/misc/recovery/proc/version': open() failed: No such file or directory
+01-01 00:01:47.138   276   276 I logd    : logd reinit
+01-01 00:01:47.191   276   276 E logd    : FrameworkListener: read() failed (Connection reset by peer)
+01-01 00:01:47.205     1     1 I init    : Service 'logd-reinit' (pid 1251) exited with status 0 oneshot service took 0.367000 seconds in background
+01-01 00:01:47.211     1     1 I init    : Sending SIGKILL to service 'logd-reinit' (pid 1251) process group...
+01-01 00:01:47.145   266   266 W hwservicemanager: Waiting on init to shut this process down.
+01-01 00:01:47.221     1     1 I libprocessgroup: Removed cgroup /sys/fs/cgroup/system/uid_1036/pid_1251
+01-01 00:01:47.352     1     1 I init    : Encryption policy of /data/local set to 10c9ad7159698cb972fc7ab9a6e635fb v2 modes 1/4 flags 0x2
+01-01 00:01:47.479     1     1 I init    : starting service 'exec 12 (/bin/rm -rf /data/misc/virtualizationservice)'...
+01-01 00:01:47.543  1253  1253 I apexd   : Started. subcommand = (null)
+01-01 00:01:47.472  1254  1254 I auditd  : type=1400 audit(0.0:119): avc:  denied  { read } for  comm="pidof" scontext=u:r:toolbox:s0 tcontext=u:r:init:s0 tclass=file permissive=1
+01-01 00:01:47.472  1254  1254 I pidof   : type=1400 audit(0.0:119): avc:  denied  { read } for  scontext=u:r:toolbox:s0 tcontext=u:r:init:s0 tclass=file permissive=1
+01-01 00:01:47.589     1     1 I init    : ... started service 'exec 12 (/bin/rm -rf /data/misc/virtualizationservice)' has pid 1257
+01-01 00:01:47.590  1253  1253 W libbinder.BackendUnifiedServiceManager: Thread Pool max thread count is 0. Cannot cache binder as linkToDeath cannot be implemented. serviceName: vold
+01-01 00:01:47.611     1     1 I init    : SVC_EXEC service 'exec 12 (/bin/rm -rf /data/misc/virtualizationservice)' pid 1257 (uid 1081 gid 1000+0 context default) started; waiting...
+01-01 00:01:47.612     1     1 I init    : Command 'exec - virtualizationservice system -- /bin/rm -rf /data/misc/virtualizationservice' action=post-fs-data (/system/etc/init/hw/init.rc:888) took 136ms and succeeded
+01-01 00:01:47.472  1254  1254 I auditd  : type=1400 audit(0.0:120): avc:  denied  { read } for  comm="pidof" scontext=u:r:toolbox:s0 tcontext=u:r:kernel:s0 tclass=file permissive=1
+01-01 00:01:47.472  1254  1254 I pidof   : type=1400 audit(0.0:120): avc:  denied  { read } for  scontext=u:r:toolbox:s0 tcontext=u:r:kernel:s0 tclass=file permissive=1
+01-01 00:01:47.664  1253  1253 I apexd   : Scanning /system/apex for pre-installed ApexFiles
+01-01 00:01:47.472  1254  1254 I auditd  : type=1400 audit(0.0:121): avc:  denied  { read } for  comm="pidof" scontext=u:r:toolbox:s0 tcontext=u:r:vendor_init:s0 tclass=file permissive=1
+01-01 00:01:47.472  1254  1254 I pidof   : type=1400 audit(0.0:121): avc:  denied  { read } for  scontext=u:r:toolbox:s0 tcontext=u:r:vendor_init:s0 tclass=file permissive=1
+01-01 00:01:47.739  1253  1253 I apexd   : Found pre-installed APEX /system/apex/com.android.cellbroadcast.capex
+01-01 00:01:47.763  1253  1253 I apexd   : Found pre-installed APEX /system/apex/com.android.os.statsd.apex
+01-01 00:01:47.472  1254  1254 I auditd  : type=1400 audit(0.0:122): avc:  denied  { sys_ptrace } for  comm="pidof" capability=19  scontext=u:r:toolbox:s0 tcontext=u:r:toolbox:s0 tclass=capability permissive=1
+01-01 00:01:47.472  1254  1254 I pidof   : type=1400 audit(0.0:122): avc:  denied  { sys_ptrace } for  capability=19  scontext=u:r:toolbox:s0 tcontext=u:r:toolbox:s0 tclass=capability permissive=1
+01-01 00:01:47.472  1254  1254 I auditd  : type=1400 audit(0.0:123): avc:  denied  { read } for  comm="pidof" scontext=u:r:toolbox:s0 tcontext=u:r:ueventd:s0 tclass=file permissive=1
+01-01 00:01:47.472  1254  1254 I pidof   : type=1400 audit(0.0:123): avc:  denied  { read } for  scontext=u:r:toolbox:s0 tcontext=u:r:ueventd:s0 tclass=file permissive=1
+01-01 00:01:47.811  1253  1253 I apexd   : Found pre-installed APEX /system/apex/com.android.wifi.capex
+01-01 00:01:47.811  1253  1253 I apexd   : Found pre-installed APEX /system/apex/com.android.adbd.capex
+01-01 00:01:47.811  1253  1253 I apexd   : Found pre-installed APEX /system/apex/com.android.conscrypt.capex
+01-01 00:01:47.472  1254  1254 I auditd  : type=1400 audit(0.0:124): avc:  denied  { search } for  comm="pidof" name="1" dev="proc" ino=1110 scontext=u:r:toolbox:s0 tcontext=u:r:init:s0 tclass=dir permissive=1
+01-01 00:01:47.472  1254  1254 I pidof   : type=1400 audit(0.0:124): avc:  denied  { search } for  name="1" dev="proc" ino=1110 scontext=u:r:toolbox:s0 tcontext=u:r:init:s0 tclass=dir permissive=1
+01-01 00:01:47.843  1253  1253 I apexd   : Found pre-installed APEX /system/apex/com.android.extservices.capex
+01-01 00:01:47.891  1253  1253 I apexd   : Found pre-installed APEX /system/apex/com.android.uprobestats.capex
