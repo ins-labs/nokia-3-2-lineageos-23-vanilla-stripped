@@ -929,3 +929,36 @@
 01-01 00:00:20.885     1     1 I init    : SVC_EXEC service 'exec 2 (/system/bin/modprobe -d /system/lib/modules zram.ko)' pid 259 (uid 0 gid 0+0 context u:r:modprobe:s0) started; waiting...
 01-01 00:00:20.908     1     1 I init    : Command 'exec u:r:modprobe:s0 -- /system/bin/modprobe -d /system/lib/modules zram.ko' action=early-init (/vendor/etc/init/zram.rc:8) took 69ms and succeeded
 01-01 00:00:21.174   259   259 I zram    : Added device: zram0
+01-01 00:00:21.197     1     1 I init    : Service 'exec 2 (/system/bin/modprobe -d /system/lib/modules zram.ko)' (pid 259) exited with status 0 waiting took 0.337000 seconds
+01-01 00:00:21.206     1     1 I init    : Sending SIGKILL to service 'exec 2 (/system/bin/modprobe -d /system/lib/modules zram.ko)' (pid 259) process group...
+01-01 00:00:21.221     1     1 I libprocessgroup: Removed cgroup /sys/fs/cgroup/system/uid_0/pid_259
+01-01 00:00:21.232     1     1 I init    : processing action (early-init) from (/vendor/etc/init/zz-harness-serial.rc:49)
+01-01 00:00:21.245     1     1 E init    : File /system/bin/sh (labeled "u:object_r:shell_exec:s0") has incorrect label or no domain transition from u:r:init:s0 to another SELinux domain defined. Have you configured your service correctly? https://source.android.com/security/selinux/device-policy#label_new_services_and_address_denials
+01-01 00:00:21.269     1     1 I init    : starting service 'harness-ident'...
+01-01 00:00:21.200   261   261 I auditd  : type=1400 audit(0.0:4): avc:  denied  { execute_no_trans } for  comm="init" path="/system/bin/sh" dev="dm-2" ino=604 scontext=u:r:init:s0 tcontext=u:object_r:shell_exec:s0 tclass=file permissive=1
+01-01 00:00:21.200   261   261 I init    : type=1400 audit(0.0:4): avc:  denied  { execute_no_trans } for  path="/system/bin/sh" dev="dm-2" ino=604 scontext=u:r:init:s0 tcontext=u:object_r:shell_exec:s0 tclass=file permissive=1
+01-01 00:00:21.314     1     1 I init    : ... started service 'harness-ident' has pid 261
+01-01 00:00:21.361     1     1 I init    : Command 'start harness-ident' action=early-init (/vendor/etc/init/zz-harness-serial.rc:50) took 119ms and succeeded
+01-01 00:00:21.372     1     1 I init    : processing action (ConnectEarlyStageSnapuserd) from (<Builtin Action>:0)
+01-01 00:00:21.388     1     1 I init    : processing action (wait_for_coldboot_done) from (<Builtin Action>:0)
+01-01 00:00:21.404     1     1 I init    : start_waiting_for_property("ro.cold_boot_done", "true"): already set
+01-01 00:00:21.415     1     1 I init    : processing action (CheckTradeInModeStatus) from (<Builtin Action>:0)
+01-01 00:00:21.428     1     1 I init    : processing action (SetMmapRndBits) from (<Builtin Action>:0)
+01-01 00:00:21.449     1     1 I init    : processing action (KeychordInit) from (<Builtin Action>:0)
+01-01 00:00:21.464     1     1 W init    : EVIOCSMASK not supported: Invalid argument
+01-01 00:00:21.539     1     1 I init    : Command 'KeychordInit' action=KeychordInit (<Builtin Action>:0) took 81ms and succeeded
+01-01 00:00:21.549     1     1 I init    : processing action (init) from (/system/etc/init/hw/init.rc:106)
+01-01 00:00:21.460   262   262 I auditd  : type=1400 audit(0.0:5): avc:  denied  { write } for  comm="id" path="pipe:[4530]" dev="pipefs" ino=4530 scontext=u:r:toolbox:s0 tcontext=u:r:init:s0 tclass=fifo_file permissive=1
+01-01 00:00:21.460   262   262 I id      : type=1400 audit(0.0:5): avc:  denied  { write } for  path="pipe:[4530]" dev="pipefs" ino=4530 scontext=u:r:toolbox:s0 tcontext=u:r:init:s0 tclass=fifo_file permissive=1
+01-01 00:00:21.663     1     1 I init    : Command 'write /dev/blkio/blkio.weight 1000' action=init (/system/etc/init/hw/init.rc:257) took 1ms and failed: Unable to write to file '/dev/blkio/blkio.weight': open() failed: Permission denied
+01-01 00:00:21.681     1     1 I init    : Command 'write /dev/blkio/background/blkio.weight 200' action=init (/system/etc/init/hw/init.rc:258) took 2ms and failed: Unable to write to file '/dev/blkio/background/blkio.weight': open() failed: Permission denied
+01-01 00:00:21.703     1     1 I init    : Command 'write /dev/blkio/blkio.group_idle 0' action=init (/system/etc/init/hw/init.rc:260) took 1ms and failed: Unable to write to file '/dev/blkio/blkio.group_idle': open() failed: Permission denied
+01-01 00:00:21.725     1     1 I init    : Command 'write /dev/blkio/background/blkio.group_idle 0' action=init (/system/etc/init/hw/init.rc:261) took 2ms and failed: Unable to write to file '/dev/blkio/background/blkio.group_idle': open() failed: Permission denied
+01-01 00:00:21.774     1     1 W binder  : Using C Binder even though binder.impl=rust is set.
+01-01 00:00:21.664   262   262 I auditd  : type=1400 audit(0.0:6): avc:  denied  { getattr } for  comm="id" path="pipe:[4530]" dev="pipefs" ino=4530 scontext=u:r:toolbox:s0 tcontext=u:r:init:s0 tclass=fifo_file permissive=1
+01-01 00:00:21.664   262   262 I id      : type=1400 audit(0.0:6): avc:  denied  { getattr } for  path="pipe:[4530]" dev="pipefs" ino=4530 scontext=u:r:toolbox:s0 tcontext=u:r:init:s0 tclass=fifo_file permissive=1
+01-01 00:00:21.980     1     1 I init    : Command 'write /dev/cpu_variant:${ro.bionic.2nd_arch} ${ro.bionic.2nd_cpu_variant}' action=init (/system/etc/init/hw/init.rc:479) took 0ms and failed: property 'ro.bionic.2nd_arch' doesn't exist while expanding '/dev/cpu_variant:${ro.bionic.2nd_arch}'
+01-01 00:00:21.998     1     1 I init    : Command 'chmod 0444 /dev/cpu_variant:${ro.bionic.2nd_arch}' action=init (/system/etc/init/hw/init.rc:480) took 0ms and failed: property 'ro.bionic.2nd_arch' doesn't exist while expanding '/dev/cpu_variant:${ro.bionic.2nd_arch}'
+01-01 00:00:21.892   263   263 I auditd  : type=1400 audit(0.0:7): avc:  denied  { read } for  comm="cut" name="uptime" dev="proc" ino=4026531992 scontext=u:r:toolbox:s0 tcontext=u:object_r:proc_uptime:s0 tclass=file permissive=1
+01-01 00:00:21.892   263   263 I cut     : type=1400 audit(0.0:7): avc:  denied  { read } for  name="uptime" dev="proc" ino=4026531992 scontext=u:r:toolbox:s0 tcontext=u:object_r:proc_uptime:s0 tclass=file permissive=1
+01-01 00:00:22.032     1     1 I init    : starting service 'logd'...
