@@ -4,7 +4,11 @@
 # framebuffer. Carry it out over the console as base64 with explicit markers: toybox here has
 # no fold applet, so base64 wraps itself with -w 76.
 OUT=/dev/ttyAMA0
+. "$(dirname "$0")/evidence-lines.sh" 2>/dev/null || true
+LOGDIR=/data/local/tmp/harness-logs
+mkdir -p "$LOGDIR" 2>/dev/null
 say() { echo "$*" > $OUT; }
+[ -s "$LOGDIR/.started" ] || { logcat_start "$LOGDIR" "boot" >/dev/null 2>&1; : > "$LOGDIR/.started"; }
 # What the bootloader control block holds now: if it still says boot-fastboot the guest will
 # come back to fastbootd instead of the system, and this line is the proof either way.
 MISC=/dev/block/by-name/misc
@@ -247,6 +251,9 @@ while [ "$attempt" -lt 18 ]; do
 done
 say "HARNESS-WIN-WINDOW attempt=$attempt state=$win_state component=${WIN_COMPONENT:-none} via=$WIN_SOURCE hw_timeout=$(getprop ro.hw_timeout_multiplier) bootanim_svc=$(getprop init.svc.bootanim) $(printf '%s\n' "$WIN_DUMP" | real_settings_window | tr '\n' '|' | cut -c1-500)"
 say "HARNESS-WIN-ACTIVITY $(dumpsys activity activities 2>/dev/null | grep -aE 'mResumedActivity|topResumedActivity|visible=true' | head -3 | tr '\n' '|' | cut -c1-400)"
+say "HARNESS-WIN-FOCUS $(focus_line "$attempt")"
+say "HARNESS-WIN-ANR $(anr_line "$attempt")"
+say "$(logcat_heartbeat "$LOGDIR" "boot$attempt")"
 if [ "$win_state" != found ]; then
   if [ -n "$(printf '%s\n' "$WIN_DUMP" | fallback_home_window)" ]; then
     say "HARNESS-WIN-WINDOW-FALLBACKHOME after ${attempt} attempts: the only Settings-owned window is com.android.settings/com.android.settings.FallbackHome, the Android-is-starting placeholder, not Settings UI; the frame below is not evidence of a drawn Settings screen"
@@ -368,6 +375,7 @@ PW=$(printf '%s' "$PWH" | cut -d' ' -f1); PH=$(printf '%s' "$PWH" | cut -d' ' -f
 PHASH=$(sha256sum "$PNG" 2>/dev/null | cut -d' ' -f1)
 [ -n "$PHASH" ] || PHASH="cksum$(cksum "$PNG" 2>/dev/null | cut -d' ' -f1)"
 say "HARNESS-WIN-PNG bytes=$PBYTES w=${PW:-0} h=${PH:-0} hash=$PHASH hw_timeout=$(getprop ro.hw_timeout_multiplier) window_state=${win_state:-missing} component=${WIN_COMPONENT:-none} bootanim_svc=$(getprop init.svc.bootanim)"
+say "HARNESS-WIN-FRAME $(frame_line "$PNG" "${attempt:-final}")"
 # Straight to the host share when it is there: no base64, no lost lines.
 mkdir -p /mnt/host 2>/dev/null
 mount -t 9p -o trans=virtio,version=9p2000.L hostshare /mnt/host 2>/dev/null
