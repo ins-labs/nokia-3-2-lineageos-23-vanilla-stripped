@@ -19031,3 +19031,100 @@ HARNESS-STABILITY system_server=5874 uptime=848
 [  875.570370][  T275] type=1400 audit(1797867406.186:8445): avc:  denied  { read } for  comm="pidof" scontext=u:r:toolbox:s0 tcontext=u:r:vendor_init:s0 tclass=file permissive=1
 [  875.622250][  T275] type=1400 audit(1797867406.186:8446): avc:  denied  { read } for  comm="pidof" scontext=u:r:toolbox:s0 tcontext=u:r:ueventd:s0 tclass=file permissive=1
 [  875.886041][  T271] logd: Skipping entries from slow reader, pid 4935, fd 14, from LogBuffer::Prune()
+[  876.792350][    T1] init: processing action (sys.sysctl.extra_free_kbytes=*) from (/system/etc/init/hw/init.rc:1307)
+[  876.814889][    T1] init: starting service 'exec 35 (/system/bin/extra_free_kbytes.sh 12000)'...
+[  876.967648][    T1] init: ... started service 'exec 35 (/system/bin/extra_free_kbytes.sh 12000)' has pid 6254
+[  876.991412][    T1] init: Command 'exec_background -- /system/bin/extra_free_kbytes.sh ${sys.sysctl.extra_free_kbytes}' action=sys.sysctl.extra_free_kbytes=* (/system/etc/init/hw/init.rc:1308) took 184ms and succeeded
+[  877.186172][    T1] init: processing action (persist.sys.theme=*) from (/vendor/etc/init/hw/init.virt.rc:18)
+[  877.234537][    T1] init: starting service 'vendor.grub-editenv-set-android_theme'...
+[  877.374879][    T1] init: ... started service 'vendor.grub-editenv-set-android_theme' has pid 6258
+[  877.385776][  T275] type=1400 audit(1797867408.078:8557): avc:  denied  { read } for  comm="binder:279_5" name="/" dev="vda1" ino=1 scontext=u:r:vold:s0 tcontext=u:object_r:efi_file:s0 tclass=dir permissive=1
+[  877.406919][    T1] init: Command 'start vendor.grub-editenv-set-android_theme' action=persist.sys.theme=* (/vendor/etc/init/hw/init.virt.rc:19) took 192ms and succeeded
+[  877.434514][  T275] type=1400 audit(1797867408.118:8558): avc:  denied  { open } for  comm="binder:279_5" path="/mnt/vendor/EFI" dev="vda1" ino=1 scontext=u:r:vold:s0 tcontext=u:object_r:efi_file:s0 tclass=dir permissive=1
+[  877.486576][ T6259] audit: audit_lost=8042 audit_rate_limit=5 audit_backlog_limit=64
+[  877.510121][  T275] logd: HexToBytes: Invalid size: 17
+[  877.530139][  T275] type=1400 audit(1797867408.122:8559): avc:  denied  { ioctl } for  comm="binder:279_5" path="/mnt/vendor/EFI" dev="vda1" ino=1 ioctlcmd=0x5879 scontext=u:r:vold:s0 tcontext=u:object_r:efi_file:s0 tclass=dir permissive=1
+[  877.550108][ T6259] audit: rate limit exceeded
+[  877.581627][  T275] logd: HexToBytes: Invalid size: 17
+[  877.592377][  T275] type=1400 audit(1797867408.190:8560): avc:  denied  { read } for  comm="binder:279_5" name="/" dev="vda9" ino=1 scontext=u:r:vold:s0 tcontext=u:object_r:persist_file:s0 tclass=dir permissive=1
+[  877.633726][  T275] type=1400 audit(1797867408.194:8561): avc:  denied  { open } for  comm="binder:279_5" path="/mnt/vendor/persist" dev="vda9" ino=1 scontext=u:r:vold:s0 tcontext=u:object_r:persist_file:s0 tclass=dir permissive=1
+[  877.681909][  T275] logd: HexToBytes: Invalid size: 21
+[  877.731551][  T262] servicemanager: Caller(pid=5874,uid=1000,sid=u:r:system_server:s0) Could not find android.hardware.oemlock.IOemLock/default in the VINTF manifest. No alternative instances declared in VINTF.
+[  878.023466][    T1] init: Service 'vendor.grub-editenv-set-android_theme' (pid 6258) exited with status 0 oneshot service took 0.733000 seconds in background
+[  878.058139][    T1] init: Sending SIGKILL to service 'vendor.grub-editenv-set-android_theme' (pid 6258) process group...
+[  878.112816][    T1] libprocessgroup: Removed cgroup /sys/fs/cgroup/system/uid_1000/pid_6258
+[  879.323400][    T1] init: Sending SIGKILL to service 'idmap2d' (pid 6168) process group...
+[  879.394804][    T1] libprocessgroup: Removed cgroup /sys/fs/cgroup/system/uid_1000/pid_6168
+[  879.417631][    T1] init: Control message: Processed ctl.stop for 'idmap2d' from pid: 5874 (system_server)
+[  879.451846][    T1] init: Service 'idmap2d' (pid 6168) received SIGKILL
+[  879.473342][    T1] init: Sending SIGKILL to service 'idmap2d' (pid 6168) process group...
+[  879.494188][    T1] libprocessgroup: Failed to write 1 to /sys/fs/cgroup/system/uid_1000/pid_6168/cgroup.kill: No such file or directory
+[  879.518364][    T1] libprocessgroup: Failed to open /sys/fs/cgroup/system/uid_1000/pid_6168/cgroup.procs: No such file or directory
+[  881.287912][    T1] init: Service 'exec 35 (/system/bin/extra_free_kbytes.sh 12000)' (pid 6254) exited with status 0 oneshot service took 4.412000 seconds in background
+[  881.341457][    T1] init: Sending SIGKILL to service 'exec 35 (/system/bin/extra_free_kbytes.sh 12000)' (pid 6254) process group...
+[  881.360092][    T1] libprocessgroup: Removed cgroup /sys/fs/cgroup/system/uid_0/pid_6254
+[  881.635648][  T262] servicemanager: Caller(pid=5874,uid=1000,sid=u:r:system_server:s0) Could not find android.hardware.wifi.IWifi/default in the VINTF manifest. No alternative instances declared in VINTF.
+[  881.707160][  T262] servicemanager: Caller(pid=5874,uid=1000,sid=u:r:system_server:s0) Found android.hardware.wifi.supplicant.ISupplicant/default in device VINTF manifest.
+[  881.771795][  T262] servicemanager: Caller(pid=5874,uid=1000,sid=u:r:system_server:s0) Found android.hardware.wifi.supplicant.ISupplicant/default in device VINTF manifest.
+[  882.342990][    T1] init: Service 'bootanim' (pid 1451) exited with status 0 oneshot service took 648.482971 seconds in background
+[  882.353536][    T1] init: Sending SIGKILL to service 'bootanim' (pid 1451) process group...
+[  882.367376][    T1] libprocessgroup: Removed cgroup /sys/fs/cgroup/system/uid_1003/pid_1451
+[  883.079569][  T275] type=1400 audit(1797867413.786:8563): avc:  denied  { read } for  comm="cut" name="uptime" dev="proc" ino=4026531992 scontext=u:r:toolbox:s0 tcontext=u:object_r:proc_uptime:s0 tclass=file permissive=1
+HARNESS-WIN-BOOTANIM-SVC state=stopped waited=99s uptime=882
+[  883.123497][  T275] type=1400 audit(1797867413.786:8564): avc:  denied  { open } for  comm="cut" path="/proc/uptime" dev="proc" ino=4026531992 scontext=u:r:toolbox:s0 tcontext=u:object_r:proc_uptime:s0 tclass=file permissive=1
+[  883.146539][  T275] logd: HexToBytes: Invalid characters: ", /
+[  883.157668][  T275] type=1400 audit(1797867413.786:8565): avc:  denied  { getattr } for  comm="cut" path="/proc/uptime" dev="proc" ino=4026531992 scontext=u:r:toolbox:s0 tcontext=u:object_r:proc_uptime:s0 tclass=file permissive=1
+[  883.178413][  T275] logd: HexToBytes: Invalid characters: ", /
+[  883.190578][  T275] type=1400 audit(1797867413.846:8566): avc:  denied  { execute_no_trans } for  comm="sh" path="/system/bin/settings" dev="dm-2" ino=601 scontext=u:r:init:s0 tcontext=u:object_r:system_file:s0 tclass=file permissive=1
+[  883.212406][  T275] logd: HexToBytes: Invalid characters: ", /
+[  883.328065][  T275] type=1400 audit(1797867414.034:8567): avc:  denied  { write } for  comm="printf" path="/dev/hvc1" dev="tmpfs" ino=1063 scontext=u:r:toolbox:s0 tcontext=u:object_r:console_device:s0 tclass=chr_file permissive=1
+[  883.361709][  T275] logd: HexToBytes: Invalid size: 11
+[  883.594830][ T6331] audit: audit_lost=8043 audit_rate_limit=5 audit_backlog_limit=64
+[  883.607883][ T6331] audit: rate limit exceeded
+[  883.698002][  T262] SELinux: avc:  denied  { find } for pid=6332 uid=0 name=settings scontext=u:r:init:s0 tcontext=u:object_r:settings_service:s0 tclass=service_manager permissive=1
+[  884.108124][  T262] servicemanager: Caller(pid=5874,uid=1000,sid=u:r:system_server:s0) Found android.frameworks.location.altitude.IAltitudeService/default in framework VINTF manifest.
+[  884.506141][  T275] type=1400 audit(1797867415.210:8575): avc:  denied  { read } for  comm="pidof" scontext=u:r:toolbox:s0 tcontext=u:r:init:s0 tclass=file permissive=1
+[  884.559269][  T275] type=1400 audit(1797867415.242:8576): avc:  denied  { read } for  comm="pidof" scontext=u:r:toolbox:s0 tcontext=u:r:vendor_init:s0 tclass=file permissive=1
+[  884.593817][  T275] type=1400 audit(1797867415.246:8577): avc:  denied  { read } for  comm="pidof" scontext=u:r:toolbox:s0 tcontext=u:r:ueventd:s0 tclass=file permissive=1
+[  884.600612][ T6341] audit: audit_lost=8078 audit_rate_limit=5 audit_backlog_limit=64
+[  884.641963][  T275] type=1400 audit(1797867415.246:8578): avc:  denied  { open } for  comm="pidof" path="/proc/1/cmdline" dev="proc" ino=2214 scontext=u:r:toolbox:s0 tcontext=u:r:init:s0 tclass=file permissive=1
+[  884.645113][ T6341] audit: rate limit exceeded
+[  884.673545][  T275] logd: HexToBytes: Invalid size: 17
+[  884.694212][  T275] type=1400 audit(1797867415.246:8579): avc:  denied  { search } for  comm="pidof" name="2" dev="proc" ino=4564 scontext=u:r:toolbox:s0 tcontext=u:r:kernel:s0 tclass=dir permissive=1
+[  885.082654][  T262] SELinux: avc:  denied  { find } for pid=6347 uid=0 name=window scontext=u:r:init:s0 tcontext=u:object_r:window_service:s0 tclass=service_manager permissive=1
+[  885.581692][  T275] type=1400 audit(1797867416.286:8662): avc:  denied  { getattr } for  comm="cut" path="pipe:[71238]" dev="pipefs" ino=71238 scontext=u:r:toolbox:s0 tcontext=u:r:init:s0 tclass=fifo_file permissive=1
+HARNESS-WIN-WIZARD before setup_complete=0 provisioned=0 top= uptime=885
+[  885.606644][  T275] logd: HexToBytes: Invalid characters: ", p
+[  885.668088][  T262] servicemanager: Caller(pid=5874,uid=1000,sid=u:r:system_server:s0) Could not find android.hardware.soundtrigger3.ISoundTriggerHw/default in the VINTF manifest. No alternative instances declared in VINTF.
+[  885.996680][  T262] servicemanager: Caller(pid=5874,uid=1000,sid=u:r:system_server:s0) Could not find android.hardware.thermal.IThermal/default in the VINTF manifest. No alternative instances declared in VINTF.
+[  886.032147][  T262] servicemanager: Caller(pid=5874,uid=1000,sid=u:r:system_server:s0) Could not find android.hardware.usb.gadget.IUsbGadget/default in the VINTF manifest. No alternative instances declared in VINTF.
+[  886.151395][  T262] servicemanager: Caller(pid=5874,uid=1000,sid=u:r:system_server:s0) Could not find android.hardware.usb.IUsb/default in the VINTF manifest. No alternative instances declared in VINTF.
+[  886.962251][  T275] type=1400 audit(1797867417.658:8663): avc:  denied  { call } for  comm="cmd" scontext=u:r:init:s0 tcontext=u:r:system_server:s0 tclass=binder permissive=1
+[  886.990009][  T275] type=1400 audit(1797867417.658:8664): avc:  denied  { transfer } for  comm="cmd" scontext=u:r:init:s0 tcontext=u:r:system_server:s0 tclass=binder permissive=1
+[  887.712238][  T262] SELinux: avc:  denied  { find } for pid=6392 uid=0 name=package scontext=u:r:init:s0 tcontext=u:object_r:package_service:s0 tclass=service_manager permissive=1
+[  887.780717][  T262] servicemanager: Caller(pid=5874,uid=1000,sid=u:r:system_server:s0) Could not find android.hardware.biometrics.fingerprint.IFingerprint/default in the VINTF manifest. No alternative instances declared in VINTF.
+[  887.826738][  T262] servicemanager: Caller(pid=5874,uid=1000,sid=u:r:system_server:s0) Could not find vendor.samsung.hardware.sysinput.ISehSysInputDev/default in the VINTF manifest. No alternative instances declared in VINTF.
+[  888.053730][    T1] init: starting service 'idmap2d'...
+[  888.178093][    T1] init: ... started service 'idmap2d' has pid 6402
+[  888.208589][    T1] init: Control message: Processed ctl.start for 'idmap2d' from pid: 5874 (system_server)
+[  888.524944][  T262] SELinux: avc:  denied  { find } for pid=6403 uid=0 name=activity scontext=u:r:init:s0 tcontext=u:object_r:activity_service:s0 tclass=service_manager permissive=1
+[  889.299145][  T275] type=1400 audit(1797867420.006:8665): avc:  denied  { write } for  comm="cmd" path="pipe:[72862]" dev="pipefs" ino=72862 scontext=u:r:system_server:s0 tcontext=u:r:init:s0 tclass=fifo_file permissive=1
+[  889.325251][  T275] logd: HexToBytes: Invalid characters: ", p
+[  890.607309][  T271] logd: Skipping entries from slow reader, pid 4935, fd 14, from LogBuffer::Prune()
+[  890.622388][  T271] logd: Skipping entries from slow reader, pid 4935, fd 14, from LogBuffer::Prune()
+[  890.651105][  T262] servicemanager: Caller(pid=5874,uid=1000,sid=u:r:system_server:s0) Could not find vendor.lineage.health.IChargingControl/default in the VINTF manifest. No alternative instances declared in VINTF.
+[  890.679868][  T262] servicemanager: Caller(pid=5874,uid=1000,sid=u:r:system_server:s0) Could not find vendor.lineage.health.IFastCharge/default in the VINTF manifest. No alternative instances declared in VINTF.
+[  890.735783][  T262] servicemanager: Caller(pid=5874,uid=1000,sid=u:r:system_server:s0) Could not find android.hardware.authsecret.IAuthSecret/default in the VINTF manifest. No alternative instances declared in VINTF.
+HARNESS-WIN-WIZARD after setup_complete=1 provisioned=1 wizard_in_disabled_list=1 uptime=890
+HARNESS-WIN-AM attempt=pre-window deferred=bootanim reason=the intent is fired once the boot animation has stopped, and again after a window-service loss (run 50799549366 lost its only real Settings window to a running animation)
+[  891.420132][  T271] logd: Skipping entries from slow reader, pid 4935, fd 14, from LogBuffer::Prune()
+[  891.441834][  T275] type=1400 audit(1797867422.142:8666): avc:  denied  { read } for  comm="pidof" name="cmdline" dev="proc" ino=4710 scontext=u:r:toolbox:s0 tcontext=u:r:kernel:s0 tclass=file permissive=1
+[  891.442118][ T6450] audit: audit_lost=8132 audit_rate_limit=5 audit_backlog_limit=64
+[  891.452021][  T275] type=1400 audit(1797867422.142:8667): avc:  denied  { open } for  comm="pidof" path="/proc/61/cmdline" dev="proc" ino=4710 scontext=u:r:toolbox:s0 tcontext=u:r:kernel:s0 tclass=file permissive=1
+[  891.462494][ T6450] audit: rate limit exceeded
+[  891.485744][  T275] logd: HexToBytes: Invalid characters: ", /
+[  891.558596][  T275] type=1400 audit(1797867422.146:8668): avc:  denied  { search } for  comm="pidof" name="105" dev="proc" ino=2245 scontext=u:r:toolbox:s0 tcontext=u:r:vendor_init:s0 tclass=dir permissive=1
+[  891.584571][  T275] type=1400 audit(1797867422.146:8669): avc:  denied  { read } for  comm="pidof" scontext=u:r:toolbox:s0 tcontext=u:r:lmkd:s0 tclass=file permissive=1
+[  891.612602][  T275] type=1400 audit(1797867422.150:8670): avc:  denied  { read } for  comm="pidof" scontext=u:r:toolbox:s0 tcontext=u:r:statsd:s0 tclass=file permissive=1
+[  891.650038][  T275] type=1400 audit(1797867422.150:8671): avc:  denied  { read } for  comm="pidof" scontext=u:r:toolbox:s0 tcontext=u:r:hal_audio_sysbta:s0 tclass=file permissive=1
+HARNESS-WIN-AM attempt=1 via=bootanim-stopped ss=5874 Starting: Intent { act=android.settings.DEVICE_INFO_SETTINGS }  
