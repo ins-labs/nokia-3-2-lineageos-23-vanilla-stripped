@@ -68,7 +68,8 @@ write_win_evidence() { # $1 = who called it: success-tail | exit-trap
     else
       echo "pixel_check=absent detail=no pixel verdict recorded for this run"
     fi
-    echo "stream_gate: $(grep -a 'stream-gate ' "$OUT/milestones.txt" 2>/dev/null | tail -1 | cut -c1-300 || echo 'ABSENT - no stream-gate milestone')"
+    sg=$(grep -aE ' stream-gate-(host|preflash)( |$)' "$OUT/milestones.txt" 2>/dev/null | tail -1 | cut -c1-300 || true)
+    echo "stream_gate: ${sg:-ABSENT - no stream-gate milestone}"
       echo "written_by: $cause rc=${LAST_RC:-0} reason=${DIE_REASON:-none}"
   } > "$OUT/win-evidence.txt.tmp" 2>/dev/null || true
   [ -s "$OUT/win-evidence.txt.tmp" ] && mv -f "$OUT/win-evidence.txt.tmp" "$OUT/win-evidence.txt" 2>/dev/null
