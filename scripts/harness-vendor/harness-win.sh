@@ -8,6 +8,15 @@ OUT=/dev/ttyAMA0
 LOGDIR=/data/local/tmp/harness-logs
 mkdir -p "$LOGDIR" 2>/dev/null
 say() { echo "$*" > $OUT; }
+# One dumpsys entry point, so a test can point it at canned output instead of a device, and one
+# reader for the focused window. The focus fact used to exist only inside the two rejected
+# attempts' lines, which printed an empty [] when dumpsys answered nothing: a reader could not
+# tell a page that never resumed from a page that resumed and was not drawn.
+DUMPSYS_BIN=${DUMPSYS_BIN:-/system/bin/dumpsys}
+focus_raw() { # the focused window, raw, or none
+  f=$(timeout 6 "$DUMPSYS_BIN" window 2>/dev/null | grep -aE 'mCurrentFocus|mFocusedApp' | tr -d '\r' | tr '\n' '|' | cut -c1-300)
+  printf '%s' "${f:-none}"
+}
 [ -s "$LOGDIR/.started" ] || { logcat_start "$LOGDIR" "boot" >/dev/null 2>&1; : > "$LOGDIR/.started"; }
 # What the bootloader control block holds now: if it still says boot-fastboot the guest will
 # come back to fastbootd instead of the system, and this line is the proof either way.
@@ -77,6 +86,10 @@ while [ "$i" -lt 1800 ]; do
     fi
     if [ "$stall" -ge 300 ]; then
       say "HARNESS-WIN-STALL no new property for ${stall}s at uptime=$(cut -d. -f1 /proc/uptime) props=${props:-0} boot_completed=$(getprop sys.boot_completed): stopping the capture wait rather than spending attempts on a system that is not booting"
+      # This exit is before the window loop, so without this line a lane that stops here carries no
+      # focus fact at all - which is how a run came back with neither topResumedActivity nor
+      # mCurrentFocus anywhere in its serial.log.
+      say "HARNESS-WIN-FOCUS attempt=stall $(focus_raw) uptime=$(cut -d. -f1 /proc/uptime)"
       exit 0
     fi
   fi
@@ -277,14 +290,26 @@ adb_diag() {
 }
 
 resumed_activity() {
-  timeout 6 /system/bin/dumpsys activity activities 2>/dev/null |
+  timeout 6 "$DUMPSYS_BIN" activity activities 2>/dev/null |
     awk '/(^|[[:space:]])topResumedActivity[[:space:]:=]/ && !top {top=$0}
          /(^|[[:space:]])mResumedActivity[[:space:]:=]/ && !other {other=$0}
          END {if (top) print top; else if (other) print other}' |
     tr -d '\r' | cut -c1-200
 }
-settings_resumed() {
-  printf '%s\n' "$1" | grep -Eq '(^|[[:space:]])com\.android\.settings/[^[:space:]}]+([[:space:]}]|$)'
+# A Settings-owned window is not a drawn Settings page. FallbackHome is the "Android is starting"
+# placeholder and homepage.DeepLinkHomepageActivity is the Settings home screen: both belong to
+# com.android.settings, both can be resumed while nothing has been drawn, and run 50827258708 kept
+# a 351246-byte launcher wallpaper with before=[] after=[] beside a window that named
+# com.android.settings/com.android.settings.homepage.DeepLinkHomepageActivity. The surface alone is
+# not evidence that the page was drawn, so only a Settings activity that is not one of those
+# placeholders counts as the resumed page.
+settings_resumed() {  # $1 = the resumed-activity line
+  printf '%s\n' "$1" | grep -Eq '(^|[[:space:]])com\.android\.settings/[^[:space:]}]+([[:space:]}]|$)' || return 1
+  printf '%s\n' "$1" | grep -Eq 'com\.android\.settings/(\.|com\.android\.settings\.)(FallbackHome|homepage\.)' && return 1
+  return 0
+}
+not_resumed_line() { # $1 = attempt, $2 = the resumed-activity line, $3 = before|after
+  printf 'attempt=%s %s=[%s] focus=[%s]' "$1" "${3:-before}" "${2:-none}" "$(focus_raw)"
 }
 monitor_adb() {
   monitor=0
@@ -304,7 +329,7 @@ while [ "$n" -lt 6 ]; do
   sleep 30
   activity=$(resumed_activity)
   if ! settings_resumed "$activity"; then
-    say "HARNESS-WIN-settings-not-resumed attempt=$n before=[$activity]"
+    say "HARNESS-WIN-settings-not-resumed $(not_resumed_line "$n" "$activity" before)"
     continue
   fi
   say "HARNESS-WIN-SCREENCAP attempt=$n uptime=$(cut -d. -f1 /proc/uptime)"
@@ -319,7 +344,7 @@ while [ "$n" -lt 6 ]; do
   fi
   activity_after=$(resumed_activity)
   if ! settings_resumed "$activity_after"; then
-    say "HARNESS-WIN-settings-not-resumed attempt=$n after=[$activity_after]"
+    say "HARNESS-WIN-settings-not-resumed $(not_resumed_line "$n" "$activity_after" after)"
     continue
   fi
   if ! mv -f /data/local/tmp/harness-win.tmp /data/local/tmp/harness-win.png; then
@@ -338,10 +363,10 @@ while [ "$n" -lt 6 ]; do
   else
     say "HARNESS-WIN-KEPT attempt=$n path=none bytes=$fbytes reason=host-share-unwritable"
   fi
-  case "$activity_after" in
-    *com.android.settings/.Settings\$*) resumed_settings=yes ;;
-    *) resumed_settings=no ;;
-  esac
+  # The same matcher the rejection above uses. The case pattern this replaces accepted only the
+  # shorthand com.android.settings/.Settings$... form, so a real page whose component printed
+  # fully qualified was recorded resumed_settings=no and the host threw the frame away.
+  if settings_resumed "$activity_after"; then resumed_settings=yes; else resumed_settings=no; fi
   say "HARNESS-WIN-SIZE attempt=$n bytes=$fbytes resumed_settings=$resumed_settings"
   # Window state is not content. Run 50718849032 met all four window conditions and screencapped a
   # blank surface: 7297 bytes against 42072 and 42921 for the two drawn pages on the same image.

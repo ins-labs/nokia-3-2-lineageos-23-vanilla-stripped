@@ -35,9 +35,81 @@ OUT="$WORK/out-$VARIANT"
 rm -rf "$OUT"; mkdir -p "$OUT"
 printf 'host_utc\tmilestone\tphase\tguest_uptime_s\n' > "$OUT/phase-clocks.tsv"
 # The pass has to say why it stopped, not only that it did: a reader who sees rc=1 should not
-# have to reconstruct the reason from the tail of a log.
+# have to reconstruct the reason from the tail of a log. And the artifact owes two files on every
+# exit, not on one path through the script: exit-code.txt was written by a trap that
+# `trap cleanup EXIT` replaced at the VM stage, and win-evidence.txt only after the capture
+# verdict, so a pass killed before that point (the stream gate kills every lane at boot) shipped
+# neither, and harness.yml:516 lists win-evidence.txt in the artifact, so a missing file read as
+# "never created". Both are written from the one exit path below, whatever the reason.
 DIE_REASON=""
-trap 'rc=$?; { echo "rc=$rc"; echo "reason=${DIE_REASON:-completed without die}"; echo "at=$(date -u +%Y-%m-%dT%H:%M:%SZ)"; } > "$OUT/exit-code.txt"' EXIT
+
+write_exit_code() { # rc
+  { echo "rc=$1"; echo "reason=${DIE_REASON:-completed without die}"; echo "at=$(date -u +%Y-%m-%dT%H:%M:%SZ)"; } > "$OUT/exit-code.txt" 2>/dev/null || true
+}
+
+# The artifact has to answer the race's own questions without a person remembering which file to
+# open: the window verdict, the frame line, the file itself and the pixel decision, each present
+# or explicitly absent. A run that never printed one of them says so here rather than staying
+# silent, because silence is what let a blank frame and a serial.log-only gate line both pass for
+# evidence.
+win_evidence() { # outdir (defaults to $OUT)
+  local out=${1:-${OUT:-}} wl pl el sl fl rl nl px
+  [ -n "$out" ] || return 0
+  {
+    echo "# win evidence, run ${GITHUB_RUN_ID:-local} variant=$(basename "$out" | sed 's/^out-//')"
+    wl=$(grep -a 'HARNESS-WIN-WINDOW attempt=' "$out/serial.log" 2>/dev/null | tail -1 || true)
+    pl=$(grep -a 'HARNESS-WIN-PNG ' "$out/serial.log" 2>/dev/null | tail -1 || true)
+    el=$(grep -a 'HARNESS-WIN-FRAME-EMPTY' "$out/serial.log" 2>/dev/null | tail -1 || true)
+    sl=$(grep -a 'HARNESS-WIN-SURFACE' "$out/serial.log" 2>/dev/null | tail -1 || true)
+    fl=$(grep -a 'HARNESS-WIN-FOCUS' "$out/serial.log" 2>/dev/null | tail -1 || true)
+    rl=$(grep -a 'HARNESS-WIN-ACTIVITY' "$out/serial.log" 2>/dev/null | tail -1 || true)
+    nl=$(grep -a 'HARNESS-WIN-settings-not-resumed' "$out/serial.log" 2>/dev/null | tail -1 || true)
+    echo "window_line: ${wl:-ABSENT - the guest never printed HARNESS-WIN-WINDOW}"
+    echo "png_line: ${pl:-ABSENT - the guest never printed HARNESS-WIN-PNG}"
+    echo "frame_empty: ${el:-none}"
+    echo "surfaces: ${sl:-ABSENT}"
+    # The focus fact, in this file and not only in the log: a reader must be able to tell a page
+    # that never resumed from a page that resumed and was not drawn.
+    echo "activity_line: ${rl:-ABSENT - the guest never printed HARNESS-WIN-ACTIVITY}"
+    echo "focus_line: ${fl:-ABSENT - the guest never printed HARNESS-WIN-FOCUS}"
+    echo "resumed_rejects: ${nl:-none}"
+    if [ -s "$out/hostshare/guest-settings.png" ]; then
+      echo "png_file: hostshare/guest-settings.png bytes=$(wc -c < "$out/hostshare/guest-settings.png") sha256=$(sha256sum "$out/hostshare/guest-settings.png" | cut -d' ' -f1)"
+    else
+      echo "png_file: ABSENT - nothing arrived at hostshare/guest-settings.png"
+    fi
+    echo "capture_rc: ${CAPTURE_RC:-0}"
+    # A checker on the other side cannot be expected to know our milestone wording, so the verdict
+    # is printed as a token as well as with its evidence: pixel_check=pass|fail|absent. pass needs
+    # the checker's own exit code to be 0: a checker that never ran (rc=4/5) is not a pass however
+    # the milestone is worded.
+    px=$(grep -a 'win-png-pixels ' "$out/milestones.txt" 2>/dev/null | tail -1 || true)
+    if [ -n "$px" ]; then
+      case "$px" in
+        *' rc=0 '*) echo "pixel_check=pass detail=$(printf '%s' "$px" | cut -c1-240)" ;;
+        *)          echo "pixel_check=fail detail=$(printf '%s' "$px" | cut -c1-240)" ;;
+      esac
+    elif grep -qa 'win-png-pixels-rejected' "$out/milestones.txt" 2>/dev/null; then
+      echo "pixel_check=fail detail=$(grep -a 'win-png-pixels-rejected' "$out/milestones.txt" | tail -1 | cut -c1-240)"
+    else
+      echo "pixel_check=absent detail=no pixel verdict recorded for this run"
+    fi
+    echo "stream_gate: $(grep -a 'stream-gate ' "$out/milestones.txt" 2>/dev/null | tail -1 | cut -c1-300 || echo 'ABSENT - no stream-gate milestone')"
+  } > "$out/win-evidence.txt" 2>/dev/null || true
+}
+
+# The one exit path. rc is taken before anything else runs and `set +e` follows it, so a failing
+# grep in here cannot change the status the pass exits with.
+on_exit() {
+  local rc=$?
+  set +e
+  write_exit_code "$rc"
+  [ -n "${OUT:-}" ] && win_evidence "$OUT"
+  [ -n "${LOGCAT_PID:-}" ] && kill "$LOGCAT_PID" 2>/dev/null
+  if declare -F cleanup >/dev/null 2>&1; then cleanup; fi
+  return 0
+}
+trap on_exit EXIT
 
 [ -f "$IMG" ] || die "no image at $IMG"
 
@@ -118,7 +190,6 @@ cleanup() {
   fi
   pkill -9 -P $$ 2>/dev/null || true
 }
-trap cleanup EXIT
 
 # adb authorization is the difference between a listening socket and control: adbd runs with
 # ro.adb.secure=1, so the host is `unauthorized` until its public key is in the guest's
@@ -667,38 +738,9 @@ else
   milestone "$OUT" win-png-skipped "capture is off"
 fi
 
-# An artifact has to answer the race's own questions without a person remembering which file to
-# open: the window verdict, the frame line, the file itself and the pixel decision, each present
-# or explicitly absent. A run that never printed one of them says so here rather than staying
-# silent, because silence is what let a blank frame and a serial.log-only gate line both pass for
-# evidence tonight.
-{
-  echo "# win evidence, run ${GITHUB_RUN_ID:-local} variant=$(basename "$OUT" | sed 's/^out-//')"
-  wl=$(grep -a 'HARNESS-WIN-WINDOW attempt=' "$OUT/serial.log" 2>/dev/null | tail -1 || true)
-  pl=$(grep -a 'HARNESS-WIN-PNG ' "$OUT/serial.log" 2>/dev/null | tail -1 || true)
-  el=$(grep -a 'HARNESS-WIN-FRAME-EMPTY' "$OUT/serial.log" 2>/dev/null | tail -1 || true)
-  sl=$(grep -a 'HARNESS-WIN-SURFACE' "$OUT/serial.log" 2>/dev/null | tail -1 || true)
-  echo "window_line: ${wl:-ABSENT - the guest never printed HARNESS-WIN-WINDOW}"
-  echo "png_line: ${pl:-ABSENT - the guest never printed HARNESS-WIN-PNG}"
-  echo "frame_empty: ${el:-none}"
-  echo "surfaces: ${sl:-ABSENT}"
-  if [ -s "$OUT/hostshare/guest-settings.png" ]; then
-    echo "png_file: hostshare/guest-settings.png bytes=$(wc -c < "$OUT/hostshare/guest-settings.png") sha256=$(sha256sum "$OUT/hostshare/guest-settings.png" | cut -d' ' -f1)"
-  else
-    echo "png_file: ABSENT - nothing arrived at hostshare/guest-settings.png"
-  fi
-  echo "capture_rc: ${CAPTURE_RC:-0}"
-  # A checker on the other side cannot be expected to know our milestone wording, so the verdict
-  # is printed as a token as well as with its evidence: pixel_check=pass|fail|absent.
-  if grep -qa 'win-png-pixels ' "$OUT/milestones.txt" 2>/dev/null; then
-    echo "pixel_check=pass detail=$(grep -a 'win-png-pixels ' "$OUT/milestones.txt" | tail -1 | cut -c1-240)"
-  elif grep -qa 'win-png-pixels-rejected' "$OUT/milestones.txt" 2>/dev/null; then
-    echo "pixel_check=fail detail=$(grep -a 'win-png-pixels-rejected' "$OUT/milestones.txt" | tail -1 | cut -c1-240)"
-  else
-    echo "pixel_check=absent detail=no pixel verdict recorded for this run"
-  fi
-  echo "stream_gate: $(grep -a 'stream-gate ' "$OUT/milestones.txt" 2>/dev/null | tail -1 | cut -c1-300 || echo 'ABSENT - no stream-gate milestone')"
-} > "$OUT/win-evidence.txt" 2>/dev/null || true
+# Written here as well as from the exit path, so a lane that finishes its capture carries the
+# evidence in the same shape as a lane that dies: win_evidence is idempotent and reads $OUT.
+win_evidence "$OUT"
 
 # What init said about our own services, and why an exec failed when it did. init prints
 # `failed (2)` for ENOENT on the binary and `failed (13)` for EACCES, so the next run names the
@@ -856,7 +898,6 @@ fi
 log "capturing logcat for the whole test pass"
 adb_ logcat -b all -v threadtime > "$OUT/logcat.txt" 2>&1 &
 LOGCAT_PID=$!
-trap 'kill $LOGCAT_PID 2>/dev/null || true; cleanup' EXIT
 
 fetch_verified "$TEST_APK_URL" "$WORK/test.apk" "$TEST_APK_SIZE" "$TEST_APK_SHA256"
 
@@ -877,7 +918,6 @@ set -e
 
 sleep 3
 kill $LOGCAT_PID 2>/dev/null || true
-trap cleanup EXIT
 adb_ shell 'logcat -b all -d' > "$OUT/logcat-full.txt" 2>/dev/null || true
 
 log "pass $VARIANT finished, tests exit $TESTS_RC hw_timeout_multiplier=$HW_MULT $(./stream-gate.sh state "$OUT")"
