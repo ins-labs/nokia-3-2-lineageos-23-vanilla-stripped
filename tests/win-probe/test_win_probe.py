@@ -75,7 +75,12 @@ def main():
           text.index("HARNESS-WIN-PROBE attempt=") > text.index('while [ "$attempt" -lt 18 ]; do'))
     check("it prints after the WINDOW-TRY line",
           text.index("HARNESS-WIN-PROBE attempt=") > text.index("HARNESS-WIN-WINDOW-TRY attempt=$attempt"))
-    check("it asks the guest for the unlock state", "cmd user is-user-unlocked 0" in text)
+    check("it does not ask cmd for a subcommand this image lacks",
+          "cmd user is-user-unlocked" not in text)
+    check("it reads the unlock state from the property and then dumpsys user",
+          "sys.user.0.ce_available" in text and "dumpsys user" in text)
+    check("an unreadable unlock state says UNKNOWN, never the shell error",
+          "printf 'UNKNOWN'" in text and "user_unlocked_source=" in text)
     check("it asks for the Settings pid", "pidof com.android.settings" in text)
     check("it reads the focus lines from the dump the loop already took",
           'printf \'%s\\n\' "$WIN_DUMP" | focus_line mCurrentFocus' in text)

@@ -31,14 +31,27 @@ def extract_function(text, name):
 def run_sequence(steps):
     """steps: (attempt, anim, ss, service_lost). started/service_lost are carried like the loop."""
     tmp = pathlib.Path(tempfile.mkdtemp())
-    funcs = extract_function(SCRIPT.read_text(), "maybe_start_settings")
+    # The gate now depends on the focus helpers, so they come along; a function that calls an
+    # undefined helper waits out its bound instead of failing, which is a hang, not a failure.
+    funcs = "".join(extract_function(SCRIPT.read_text(), n) + "\n" for n in
+                    ("probe_field", "focus_line", "window_focus_now", "focus_window_is_launcher",
+                     "app_is_placeholder", "maybe_start_settings"))
     funcs = funcs.replace("/system/bin/am ", "am ")
+    # The gate reads the focused window before it fires, so the shim has to answer that too: a
+    # launcher window holding input focus is the ready state. Without it the bounded wait spends
+    # its 300 seconds here, which is what this suite caught the first time it ran.
+    funcs = funcs.replace("/system/bin/dumpsys", "dumpsys")
     (tmp / "func.sh").write_text('say() { printf "%s\\n" "$*" >> "$SAYLOG"; }\n' + funcs)
     bindir = tmp / "bin"
     bindir.mkdir()
     am = bindir / "am"
     am.write_text('#!/bin/sh\necho "$*" >> "$AMLOG"\necho "Starting: Intent { act=$3 }"\n')
     am.chmod(0o755)
+    dumpsys = bindir / "dumpsys"
+    dumpsys.write_text('#!/bin/sh\n'
+                       'echo "  mCurrentFocus=Window{2f1 u0 com.android.launcher3/.uioverrides.QuickstepLauncher}"\n'
+                       'echo "  mFocusedApp=ActivityRecord{9a2 u0 com.android.launcher3/.uioverrides.QuickstepLauncher t6}"\n')
+    dumpsys.chmod(0o755)
     saylog, amlog = tmp / "say.txt", tmp / "am.txt"
     saylog.write_text("")
     amlog.write_text("")
