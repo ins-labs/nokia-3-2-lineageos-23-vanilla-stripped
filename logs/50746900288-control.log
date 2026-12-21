@@ -17080,3 +17080,31 @@ e VINTF manifest. No alternative instances declared in VINTF.
 [  680.397828][    T1] init: Command 'exec_background /system/bin/lmkd --boot_completed' action=sys.boot_completed=1 (/system/etc/init/lmkd.rc:14) took 278ms and succeeded
 [  680.445245][    T1] init: Service 'exec 28 (/system/bin/bootstat --record_boot_complete --record_boot_reason --record_time_since_factory_reset -l)' (pid 4690) exited with status 0 oneshot service took 0.856000 seconds in background
 [  680.484360][    T1] init: Sending SIGKILL to service 'exec 28 (/system/bin/bootstat --record_boot_complete --record_boot_reason --record_time_since_factory_reset -l)' (pid 4690) process group...
+[  680.544626][    T1] libprocessgroup: Removed cgroup /sys/fs/cgroup/system/uid_1000/pid_4690
+[  680.576965][    T1] init: processing action (sys.boot_completed=1) from (/system/etc/init/logd.rc:34)
+[  680.619160][    T1] init: starting service 'logd-auditctl'...
+[  680.701133][    T1] init: ... started service 'logd-auditctl' has pid 4708
+[  680.715605][    T1] init: Command 'start logd-auditctl' action=sys.boot_completed=1 (/system/etc/init/logd.rc:35) took 105ms and succeeded
+[  680.735872][    T1] init: processing action (sys.boot_completed=1) from (/system/etc/init/mtk-sms-fwk-ready.rc:1)
+[  680.748695][    T1] init: starting service 'exec 30 (/system/bin/mtk-sms-fwk-ready slot1)'...
+[  680.851811][    T1] init: ... started service 'exec 30 (/system/bin/mtk-sms-fwk-ready slot1)' has pid 4711
+[  680.869599][    T1] init: SVC_EXEC service 'exec 30 (/system/bin/mtk-sms-fwk-ready slot1)' pid 4711 (uid 0 gid 0+0 context u:r:phhsu_daemon:s0) started; waiting...
+[  680.888730][    T1] init: Command 'exec u:r:phhsu_daemon:s0 root -- /system/bin/mtk-sms-fwk-ready slot1' action=sys.boot_completed=1 (/system/etc/init/mtk-sms-fwk-ready.rc:2) took 141ms and succeeded
+[  680.916545][    T1] init: Service 'exec 29 (/system/bin/lmkd --boot_completed)' (pid 4703) exited with status 0 oneshot service took 0.772000 seconds in background
+[  680.935831][    T1] init: Sending SIGKILL to service 'exec 29 (/system/bin/lmkd --boot_completed)' (pid 4703) process group...
+[  680.957206][    T1] libprocessgroup: Removed cgroup /sys/fs/cgroup/system/uid_0/pid_4703
+[  680.983769][  T276] type=1400 audit(1797837731.537:5593): avc:  denied  { getattr } for  comm="printf" path="/dev/hvc1" dev="tmpfs" ino=1091 scontext=u:r:toolbox:s0 tcontext=u:object_r:console_device:s0 tclass=chr_file permissive=1
+[  681.007619][  T276] logd: HexToBytes: Invalid size: 11
+[  681.019122][  T276] type=1400 audit(1797837731.561:5594): avc:  denied  { write } for  comm="printf" path="/dev/hvc1" dev="tmpfs" ino=1091 scontext=u:r:toolbox:s0 tcontext=u:object_r:console_device:s0 tclass=chr_file permissive=1
+[  681.048140][  T276] logd: HexToBytes: Invalid size: 11
+[  681.191649][    T1] init: Service 'logd-auditctl' (pid 4708) exited with status 0 oneshot service took 0.544000 seconds in background
+[  681.211200][    T1] init: Sending SIGKILL to service 'logd-auditctl' (pid 4708) process group...
+[  681.240671][    T1] libprocessgroup: Removed cgroup /sys/fs/cgroup/system/uid_1036/pid_4708
+[  681.656214][    T1] init: Service 'exec 30 (/system/bin/mtk-sms-fwk-ready slot1)' (pid 4711) exited with status 0 waiting took 0.869000 seconds
+[  681.675077][    T1] init: Sending SIGKILL to service 'exec 30 (/system/bin/mtk-sms-fwk-ready slot1)' (pid 4711) process group...
+[  681.696382][    T1] libprocessgroup: Removed cgroup /sys/fs/cgroup/system/uid_0/pid_4711
+[  681.709619][    T1] init: starting service 'exec 31 (/system/bin/mtk-sms-fwk-ready slot2)'...
+[  681.751879][  T276] type=1400 audit(1797837732.305:5595): avc:  denied  { read } for  comm="printf" path="pipe:[4923]" dev="pipefs" ino=4923 scontext=u:r:toolbox:s0 tcontext=u:r:init:s0 tclass=fifo_file permissive=1
+[  681.785947][  T276] logd: HexToBytes: Invalid size: 13
+[  681.861273][    T1] init: ... started service 'exec 31 (/system/bin/mtk-sms-fwk-ready slot2)' has pid 4717
+[  681.876150][    T1] init: SVC_EXEC service 'exec 31 (/system/bin/mtk-sms-fwk-ready slot2)' pid 4717 (uid 0 gid 0+0 context u:r:phhsu_daemon:s0) started; waiting...
