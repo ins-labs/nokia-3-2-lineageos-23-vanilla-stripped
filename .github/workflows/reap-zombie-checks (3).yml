@@ -1,0 +1,54 @@
+name: reap-zombie-checks
+
+# A check run left in_progress after its publisher dies makes a dead lane read as alive. Check run
+# 156865608199, "live pass (control win-capture-order-feedsize)", sat in_progress from
+# 2026-12-21T14:54:35Z while the run that owned it, 50827258708, had already finished at
+# 15:28:34Z as a failure: nothing was left that could ever complete it.
+#
+# This closes that kind of run and nothing else, as failure, with a body that says it was closed
+# by hand to record abandonment - never a conclusion that could be read as a step that finished.
+# scripts/reap-zombie-checks.py holds the test it applies and why the owning run's state is part
+# of it; tests/reap-zombie-checks/ holds the cases, including the live pass that must survive it.
+#
+# workflow_dispatch only: no schedule, no push, no pull_request. The first dispatch is a dry run
+# and closes nothing.
+on:
+  workflow_dispatch:
+    inputs:
+      check_run_id:
+        description: "close this one check run only (empty = scan the repository)"
+        required: false
+        default: ""
+      age_minutes:
+        description: "a check run is only eligible once it is older than this many minutes"
+        required: false
+        default: "30"
+      dry_run:
+        description: "true = print what would be closed and close nothing"
+        type: boolean
+        default: true
+      parent_must_be_completed:
+        description: "true = only close inside a run that has finished; false also closes inside a run that is still going, where a healthy live pass looks the same"
+        type: boolean
+        default: true
+
+permissions:
+  actions: read    # list the runs and their jobs; without it those endpoints answer 403
+  contents: read   # actions/checkout reads scripts/reap-zombie-checks.py
+  checks: write    # the one write: PATCH a check run to completed
+
+jobs:
+  reap:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Reap abandoned check runs
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          REPO: ${{ github.repository }}
+          CHECK_RUN_ID: ${{ inputs.check_run_id }}
+          AGE_MINUTES: ${{ inputs.age_minutes }}
+          DRY_RUN: ${{ inputs.dry_run }}
+          PARENT_MUST_BE_COMPLETED: ${{ inputs.parent_must_be_completed }}
+        run: python3 scripts/reap-zombie-checks.py
