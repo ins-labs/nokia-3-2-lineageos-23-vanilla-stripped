@@ -803,6 +803,16 @@ live_publish() { # outdir
   # `lib.sh: line 768: .../live-state/repo/logs/50720098259-control-logcat.log: No such file or
   # directory`, which the hard stream gate then read as "a log stream ended mid-attempt" and
   # failed the lane for. Re-create the directories on every call and never let a redirect abort.
+  # The bookkeeping line below read the pushed sizes with `wc -c < file`. A file that is not there
+  # makes that redirect fail and prints `No such file or directory` to stderr on every push (runs
+  # 50720098259 at 03:35:11Z and 50823068070 at 14:49:35Z both carry the line), which is noise a
+  # reader has to explain away. The echo itself still returns 0, so this was never what killed
+  # either lane: 50823068070 died on the stream end marker at the planned switch, which the
+  # writer's own "stream switch" marker fixed. Read the size in a way that cannot fail and says
+  # nothing on stderr.
+  feed_size() {  # $1=path ; prints the byte size, or 0 when the file is absent or unreadable
+    stat -c %s "$1" 2>/dev/null || echo 0
+  }
   mkdir -p "$dir/logs" "$dir/win" 2>/dev/null || true
   lcrel="logs/$GITHUB_RUN_ID-$variant-logcat.log"
   lcoff=$(cat "$state/offset-logcat" 2>/dev/null || echo 0)
@@ -902,7 +912,7 @@ live_publish() { # outdir
   git -C "$dir" -c user.name=live-log -c user.email=live-log@users.noreply.github.com \
     commit -qm "console $(date -u '+%H:%M:%SZ')" >/dev/null 2>&1 || true
   if timeout 45 git -C "$dir" push -q origin "HEAD:refs/heads/$br" >/dev/null 2>>"$out/live-push.log"; then
-    echo "$(date -u '+%Y-%m-%dT%H:%M:%SZ') pushed console=$(wc -c < "$dir/$rel" 2>/dev/null) logcat=$(wc -c < "$dir/$lcrel" 2>/dev/null || echo 0) host=$(wc -c < "$dir/$hrel" 2>/dev/null || echo 0) bytes" >> "$out/live-push.log"
+    echo "$(date -u '+%Y-%m-%dT%H:%M:%SZ') pushed console=$(feed_size "$dir/$rel") logcat=$(feed_size "$dir/$lcrel") host=$(feed_size "$dir/$hrel") bytes" >> "$out/live-push.log"
   else
     echo "$(date -u '+%Y-%m-%dT%H:%M:%SZ') HARNESS-LIVELOG-FAILED $GITHUB_RUN_ID push rejected or timed out" >> "$out/live-push.log"
   fi
