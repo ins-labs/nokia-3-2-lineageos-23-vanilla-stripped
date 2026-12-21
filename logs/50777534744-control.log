@@ -2256,3 +2256,30 @@ EFI stub: Exiting boot services...
 [   95.519319][  T236] servicemanager: Caller(pid=731,uid=1000,sid=u:r:system_server:s0) Found android.frameworks.devicestate.IDeviceStateService/default in framework VINTF manifest.
 [   96.468459][  T236] servicemanager: Caller(pid=731,uid=1000,sid=u:r:system_server:s0) Found android.frameworks.sensorservice.ISensorManager/default in framework VINTF manifest.
 [   96.583429][  T246] type=1400 audit(1789626351.244:21): avc:  denied  { read } for  comm="InputReader" name="country" dev="sysfs" ino=28719 scontext=u:r:system_server:s0 tcontext=u:object_r:sysfs:s0 tclass=file permissive=0
+[   97.211329][    T1] init: processing action (sys.sysctl.extra_free_kbytes=*) from (/system/etc/init/hw/init.rc:1307)
+[   97.225239][    T1] init: starting service 'exec 17 (/system/bin/extra_free_kbytes.sh 12000)'...
+[   97.261973][    T1] init: ... started service 'exec 17 (/system/bin/extra_free_kbytes.sh 12000)' has pid 868
+[   97.276571][    T1] init: Command 'exec_background -- /system/bin/extra_free_kbytes.sh ${sys.sysctl.extra_free_kbytes}' action=sys.sysctl.extra_free_kbytes=* (/system/etc/init/hw/init.rc:1308) took 52ms and succeeded
+[   97.636995][    T1] init: processing action (persist.sys.theme=*) from (/vendor/etc/init/hw/init.virt.rc:18)
+[   97.656980][    T1] init: starting service 'vendor.grub-editenv-set-android_theme'...
+[   97.702783][    T1] init: ... started service 'vendor.grub-editenv-set-android_theme' has pid 873
+[   97.714363][    T1] init: Command 'start vendor.grub-editenv-set-android_theme' action=persist.sys.theme=* (/vendor/etc/init/hw/init.virt.rc:19) took 64ms and succeeded
+[   97.755182][  T236] servicemanager: Caller(pid=731,uid=1000,sid=u:r:system_server:s0) Since 'artd' could not be found trying to start it as a lazy AIDL service. (if it's not configured to be a lazy service, it may be stuck starting or still starting).
+[   97.775970][    T1] init: starting service 'artd'...
+[   97.828151][    T1] init: ... started service 'artd' has pid 880
+[   97.841500][    T1] init: Control message: Processed ctl.interface_start for 'aidl/artd' from pid: 236 (/system/bin/servicemanager)
+[   98.207536][    T1] init: Service 'vendor.grub-editenv-set-android_theme' (pid 873) exited with status 0 oneshot service took 0.534000 seconds in background
+[   98.223502][    T1] init: Sending SIGKILL to service 'vendor.grub-editenv-set-android_theme' (pid 873) process group...
+[   98.237581][    T1] libprocessgroup: Removed cgroup /sys/fs/cgroup/system/uid_1000/pid_873
+[   98.447775][  T236] libbinder.BpBinder: onLastStrongRef automatically unlinking death recipients for descriptor: '(not cached)'
+[   98.459755][  T236] servicemanager: Notifying artd they do (previously: don't) have clients when service is guaranteed to be in use
+[  100.395684][    T1] init: Service 'exec 17 (/system/bin/extra_free_kbytes.sh 12000)' (pid 868) exited with status 0 oneshot service took 3.151000 seconds in background
+[  100.427364][    T1] init: Sending SIGKILL to service 'exec 17 (/system/bin/extra_free_kbytes.sh 12000)' (pid 868) process group...
+[  100.445038][    T1] libprocessgroup: Removed cgroup /sys/fs/cgroup/system/uid_0/pid_868
+[  102.492164][    T1] init: Sending SIGKILL to service 'idmap2d' (pid 604) process group...
+[  102.646506][    T1] libprocessgroup: Removed cgroup /sys/fs/cgroup/system/uid_1000/pid_604
+[  102.672796][    T1] init: Control message: Processed ctl.stop for 'idmap2d' from pid: 731 (system_server)
+[  102.716756][    T1] init: Service 'idmap2d' (pid 604) received SIGKILL
+[  102.749887][    T1] init: Sending SIGKILL to service 'idmap2d' (pid 604) process group...
+[  102.779049][    T1] libprocessgroup: Failed to write 1 to /sys/fs/cgroup/system/uid_1000/pid_604/cgroup.kill: No such file or directory
+[  102.800054][    T1] libprocessgroup: Failed to open /sys/fs/cgroup/system/uid_1000/pid_604/cgroup.procs: No such file or directory
