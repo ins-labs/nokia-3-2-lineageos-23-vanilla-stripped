@@ -65,6 +65,11 @@ while :; do
             state)
               guest "$state_cmd"
               ;;
+            tombstones)
+              # The abort message lives in /data/tombstones, which only the guest can read.
+              guest 'f=$(ls -t /data/tombstones 2>/dev/null | head -1); { echo "HARNESS-TOMBSTONE file=$f"; head -60 "/data/tombstones/$f" 2>/dev/null; } > /dev/ttyAMA0'
+              printf '%s tombstones requested\n' "$(date -u '+%Y-%m-%dT%H:%M:%SZ')" >> "$OUT/live-session.out"
+              ;;
             digest)
               python3 "$(dirname "$0")/stability-digest.py" "$OUT" >> "$OUT/live-session.out" 2>&1 || true
               ;;
