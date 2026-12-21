@@ -1,0 +1,165 @@
+{
+  "_comment": "Real shapes from moos-labs/gsi-boot-test run 50869361444 (#302) and run 50876563846 (#304), read at 19:23-19:28Z on 2026-12-21: job 'boot', runs-on ubuntu-24.04, 15 steps, current step 'Boot pass - untouched GSI as system'. #302 sat silent in image-wait from 18:42:24Z with budget 3600s; #304 sat silent in the same wait from 19:21:16Z. The difference between them is only the clock, which is why every case below fixes 'now'.",
+  "cases": [
+    {
+      "name": "a. inside its stated budget: spared",
+      "selected": false,
+      "reason_contains": "inside its budget",
+      "now": "2026-12-21T19:28:00Z",
+      "job": {
+        "id": 157030490828,
+        "name": "boot",
+        "status": "in_progress",
+        "conclusion": null,
+        "steps": [
+          {"name": "Set up job", "status": "completed", "conclusion": "success", "number": 1},
+          {"name": "Boot pass - untouched GSI as system (harness run-pass.sh, control)",
+           "status": "in_progress", "conclusion": null, "number": 11, "started_at": "2026-12-21T19:24:04Z"}
+        ]
+      },
+      "run": {"id": 50879112173, "name": "gsi-boot-test", "status": "in_progress", "conclusion": null},
+      "read_a": {"last_ts": "2026-12-21T19:24:04Z", "last_text": "base-vm-wait-started budget 900s",
+                 "budget": {"seconds": 900, "at": "2026-12-21T19:24:04Z", "line": "2026-12-21T19:24:04Z base-vm-wait-started budget 900s"}},
+      "read_b": {"last_ts": "2026-12-21T19:24:04Z", "last_text": "base-vm-wait-started budget 900s",
+                 "budget": {"seconds": 900, "at": "2026-12-21T19:24:04Z", "line": "2026-12-21T19:24:04Z base-vm-wait-started budget 900s"}}
+    },
+    {
+      "name": "b. past its budget but the log moved during the wait: spared (slow publisher, not dead)",
+      "selected": false,
+      "reason_contains": "moved during the wait",
+      "now": "2026-12-21T19:45:00Z",
+      "job": {
+        "id": 157011858010,
+        "name": "boot",
+        "status": "in_progress",
+        "conclusion": null,
+        "steps": [
+          {"name": "Set up job", "status": "completed", "conclusion": "success", "number": 1},
+          {"name": "Boot pass - untouched GSI as system (harness run-pass.sh, control)",
+           "status": "in_progress", "conclusion": null, "number": 11, "started_at": "2026-12-21T18:31:05Z"}
+        ]
+      },
+      "run": {"id": 50869361444, "name": "gsi-boot-test", "status": "in_progress", "conclusion": null},
+      "read_a": {"last_ts": "2026-12-21T18:42:24Z", "last_text": "image-wait-started budget 3600s",
+                 "budget": {"seconds": 3600, "at": "2026-12-21T18:42:24Z", "line": "2026-12-21T18:42:24Z image-wait-started budget 3600s"}},
+      "read_b": {"last_ts": "2026-12-21T19:44:30Z", "last_text": "image-wait-started budget 3600s",
+                 "budget": {"seconds": 3600, "at": "2026-12-21T18:42:24Z", "line": "2026-12-21T18:42:24Z image-wait-started budget 3600s"}}
+    },
+    {
+      "name": "c. past its budget and the log did not move: selected",
+      "selected": true,
+      "reason_contains": "abandoned",
+      "now": "2026-12-21T19:45:00Z",
+      "job": {
+        "id": 157011858010,
+        "name": "boot",
+        "status": "in_progress",
+        "conclusion": null,
+        "steps": [
+          {"name": "Set up job", "status": "completed", "conclusion": "success", "number": 1},
+          {"name": "Boot pass - untouched GSI as system (harness run-pass.sh, control)",
+           "status": "in_progress", "conclusion": null, "number": 11, "started_at": "2026-12-21T18:31:05Z"}
+        ]
+      },
+      "run": {"id": 50869361444, "name": "gsi-boot-test", "status": "in_progress", "conclusion": null},
+      "read_a": {"last_ts": "2026-12-21T18:42:24Z", "last_text": "waiting for the image under test to boot",
+                 "budget": {"seconds": 3600, "at": "2026-12-21T18:42:24Z", "line": "2026-12-21T18:42:24Z image-wait-started budget 3600s"}},
+      "read_b": {"last_ts": "2026-12-21T18:42:24Z", "last_text": "waiting for the image under test to boot",
+                 "budget": {"seconds": 3600, "at": "2026-12-21T18:42:24Z", "line": "2026-12-21T18:42:24Z image-wait-started budget 3600s"}}
+    },
+    {
+      "name": "d. a run that has finished is never selected",
+      "selected": false,
+      "reason_contains": "has finished",
+      "now": "2026-12-21T19:45:00Z",
+      "job": {
+        "id": 157011858010,
+        "name": "boot",
+        "status": "in_progress",
+        "conclusion": null,
+        "steps": [
+          {"name": "Set up job", "status": "completed", "conclusion": "success", "number": 1},
+          {"name": "Boot pass - untouched GSI as system (harness run-pass.sh, control)",
+           "status": "in_progress", "conclusion": null, "number": 11, "started_at": "2026-12-21T18:31:05Z"}
+        ]
+      },
+      "run": {"id": 50869361444, "name": "gsi-boot-test", "status": "completed", "conclusion": "failure"},
+      "read_a": {"last_ts": "2026-12-21T18:42:24Z", "last_text": "waiting for the image under test to boot",
+                 "budget": {"seconds": 3600, "at": "2026-12-21T18:42:24Z", "line": "2026-12-21T18:42:24Z image-wait-started budget 3600s"}},
+      "read_b": {"last_ts": "2026-12-21T18:42:24Z", "last_text": "waiting for the image under test to boot",
+                 "budget": {"seconds": 3600, "at": "2026-12-21T18:42:24Z", "line": "2026-12-21T18:42:24Z image-wait-started budget 3600s"}}
+    },
+    {
+      "name": "e. a job nobody picked up has no steps and is spared for that reason",
+      "selected": false,
+      "reason_contains": "no step was ever recorded",
+      "now": "2026-12-21T19:45:00Z",
+      "job": {"id": 157045783045, "name": "boot", "status": "in_progress", "conclusion": null, "steps": []},
+      "run": {"id": 50879112173, "name": "gsi-boot-test", "status": "in_progress", "conclusion": null},
+      "read_a": {"last_ts": null, "last_text": null, "budget": null},
+      "read_b": {"last_ts": null, "last_text": null, "budget": null}
+    },
+    {
+      "name": "f. no stated budget in the log: spared",
+      "selected": false,
+      "reason_contains": "states no budget",
+      "now": "2026-12-21T19:45:00Z",
+      "job": {
+        "id": 157011858010,
+        "name": "boot",
+        "status": "in_progress",
+        "conclusion": null,
+        "steps": [
+          {"name": "Set up job", "status": "completed", "conclusion": "success", "number": 1},
+          {"name": "Boot pass - untouched GSI as system (harness run-pass.sh, control)",
+           "status": "in_progress", "conclusion": null, "number": 11, "started_at": "2026-12-21T18:31:05Z"}
+        ]
+      },
+      "run": {"id": 50869361444, "name": "gsi-boot-test", "status": "in_progress", "conclusion": null},
+      "read_a": {"last_ts": "2026-12-21T18:42:24Z", "last_text": "qemu started, pid 10730", "budget": null},
+      "read_b": {"last_ts": "2026-12-21T18:42:24Z", "last_text": "qemu started, pid 10730", "budget": null}
+    },
+    {
+      "name": "g. an unreadable log is spared, never closed blind",
+      "selected": false,
+      "reason_contains": "log not readable",
+      "now": "2026-12-21T19:45:00Z",
+      "job": {
+        "id": 157011858010,
+        "name": "boot",
+        "status": "in_progress",
+        "conclusion": null,
+        "steps": [
+          {"name": "Set up job", "status": "completed", "conclusion": "success", "number": 1},
+          {"name": "Boot pass - untouched GSI as system (harness run-pass.sh, control)",
+           "status": "in_progress", "conclusion": null, "number": 11, "started_at": "2026-12-21T18:31:05Z"}
+        ]
+      },
+      "run": {"id": 50869361444, "name": "gsi-boot-test", "status": "in_progress", "conclusion": null},
+      "read_a": {"error": "run logs: HTTP 403: Resource not accessible by integration", "budget": null},
+      "read_b": {"error": "run logs: HTTP 403: Resource not accessible by integration", "budget": null}
+    },
+    {
+      "name": "h. the last budget in the log predates the current step: spared",
+      "selected": false,
+      "reason_contains": "predates the current step",
+      "now": "2026-12-21T19:45:00Z",
+      "job": {
+        "id": 157011858010,
+        "name": "boot",
+        "status": "in_progress",
+        "conclusion": null,
+        "steps": [
+          {"name": "Set up job", "status": "completed", "conclusion": "success", "number": 1},
+          {"name": "Boot pass - untouched GSI as system (harness run-pass.sh, control)",
+           "status": "in_progress", "conclusion": null, "number": 11, "started_at": "2026-12-21T19:40:00Z"}
+        ]
+      },
+      "run": {"id": 50869361444, "name": "gsi-boot-test", "status": "in_progress", "conclusion": null},
+      "read_a": {"last_ts": "2026-12-21T18:42:24Z", "last_text": "image-wait-started budget 3600s",
+                 "budget": {"seconds": 3600, "at": "2026-12-21T18:42:24Z", "line": "2026-12-21T18:42:24Z image-wait-started budget 3600s"}},
+      "read_b": {"last_ts": "2026-12-21T18:42:24Z", "last_text": "image-wait-started budget 3600s",
+                 "budget": {"seconds": 3600, "at": "2026-12-21T18:42:24Z", "line": "2026-12-21T18:42:24Z image-wait-started budget 3600s"}}
+    }
+  ]
+}
