@@ -2661,3 +2661,54 @@
 01-01 00:01:40.715     1     1 I init    : ... started service 'exec 10 (/system/bin/vdc --wait cryptfs enablefilecrypto)' has pid 854
 01-01 00:01:40.725     1     1 I init    : SVC_EXEC service 'exec 10 (/system/bin/vdc --wait cryptfs enablefilecrypto)' pid 854 (uid 0 gid 0+0 context default) started; waiting...
 01-01 00:01:40.740     1     1 I init    : Command 'installkey /data' action=post-fs-data (/system/etc/init/hw/init.rc:719) took 92ms and succeeded
+01-01 00:01:40.922   854   854 W libbinder.BackendUnifiedServiceManager: Thread Pool max thread count is 0. Cannot cache binder as linkToDeath cannot be implemented. serviceName: vold
+01-01 00:01:40.939   854   854 D vdc     : Waited 0ms for vold
+01-01 00:01:40.953   821   821 I auditd  : SELinux: Loaded keystore2 context from:
+01-01 00:01:40.953   821   821 I auditd  : 		/system/etc/selinux/plat_keystore2_key_contexts
+01-01 00:01:40.954   821   821 I auditd  : 		/system_ext/etc/selinux/system_ext_keystore2_key_contexts
+01-01 00:01:40.954   821   821 I auditd  : 		/product/etc/selinux/product_keystore2_key_contexts
+01-01 00:01:40.954   821   821 I auditd  : 		/vendor/etc/selinux/vendor_keystore2_key_contexts
+01-01 00:01:41.050   281   281 E vold    : keystore2 Keystore generateKey returned service specific error: -67
+01-01 00:01:41.059   281   281 W vold    : Failed to generate rollback-resistant key.  This is expected if keystore doesn't support rollback resistance.  Falling back to non-rollback-resistant key.
+01-01 00:01:41.204     1     1 I init    : Service 'exec 10 (/system/bin/vdc --wait cryptfs enablefilecrypto)' (pid 854) exited with status 0 waiting took 0.517000 seconds
+01-01 00:01:41.212     1     1 I init    : Sending SIGKILL to service 'exec 10 (/system/bin/vdc --wait cryptfs enablefilecrypto)' (pid 854) process group...
+01-01 00:01:41.224     1     1 I libprocessgroup: Removed cgroup /sys/fs/cgroup/system/uid_0/pid_854
+01-01 00:01:41.245     1     1 I init    : Encryption policy of /data/bootchart set to f9016f6f638d962971e468def2e074ce v2 modes 1/4 flags 0x2
+01-01 00:01:41.257     1     1 I fscrypt : AES-256-CBC-CTS using implementation "cts-cbc-aes-ce"
+01-01 00:01:41.269     1     1 I init    : Command 'copy /data/system/entropy.dat /dev/urandom' action=post-fs-data (/system/etc/init/hw/init.rc:727) took 0ms and failed: Could not read input file '/data/system/entropy.dat': open() failed: No such file or directory
+01-01 00:01:41.292     1     1 I init    : Encryption policy of /data/vendor set to f9016f6f638d962971e468def2e074ce v2 modes 1/4 flags 0x2
+01-01 00:01:41.314     1     1 I init    : Encryption policy of /data/anr set to f9016f6f638d962971e468def2e074ce v2 modes 1/4 flags 0x2
+01-01 00:01:41.329     1     1 I init    : Encryption policy of /data/tombstones set to f9016f6f638d962971e468def2e074ce v2 modes 1/4 flags 0x2
+01-01 00:01:41.349     1     1 I init    : starting service 'tombstoned'...
+01-01 00:01:41.363     1     1 I init    : Created socket '/dev/socket/tombstoned_crash', mode 666, user 1000, group 1000
+01-01 00:01:41.376     1     1 I init    : Created socket '/dev/socket/tombstoned_intercept', mode 666, user 1000, group 1000
+01-01 00:01:41.388     1     1 I init    : Created socket '/dev/socket/tombstoned_java_trace', mode 666, user 1000, group 1000
+01-01 00:01:41.454     1     1 I init    : ... started service 'tombstoned' has pid 857
+01-01 00:01:41.464     1     1 I init    : Command 'start tombstoned' action=post-fs-data (/system/etc/init/hw/init.rc:737) took 117ms and succeeded
+01-01 00:01:41.477     1     1 I init    : Switched to default mount namespace
+01-01 00:01:41.494     1     1 I init    : Encryption policy of /data/misc set to f9016f6f638d962971e468def2e074ce v2 modes 1/4 flags 0x2
+01-01 00:01:41.516     1     1 I init    : starting service 'exec 11 (/system/bin/vdc keymaster earlyBootEnded)'...
+01-01 00:01:41.579     1     1 I init    : ... started service 'exec 11 (/system/bin/vdc keymaster earlyBootEnded)' has pid 858
+01-01 00:01:41.590     1     1 I init    : SVC_EXEC service 'exec 11 (/system/bin/vdc keymaster earlyBootEnded)' pid 858 (uid 1000 gid 1000+0 context default) started; waiting...
+01-01 00:01:41.611     1     1 I init    : Command 'exec - system system -- /system/bin/vdc keymaster earlyBootEnded' action=post-fs-data (/system/etc/init/hw/init.rc:759) took 95ms and succeeded
+01-01 00:01:41.881   859   859 I fscrypt : AES-256-XTS using implementation "xts-aes-ce"
+01-01 00:01:42.096     1     1 I init    : Service 'exec 11 (/system/bin/vdc keymaster earlyBootEnded)' (pid 858) exited with status 0 waiting took 0.560000 seconds
+01-01 00:01:42.106     1     1 I init    : Sending SIGKILL to service 'exec 11 (/system/bin/vdc keymaster earlyBootEnded)' (pid 858) process group...
+01-01 00:01:42.118     1     1 I libprocessgroup: Removed cgroup /sys/fs/cgroup/system/uid_1000/pid_858
+01-01 00:01:42.137     1     1 I init    : Encryption policy of /data/property set to f9016f6f638d962971e468def2e074ce v2 modes 1/4 flags 0x2
+01-01 00:01:42.153   103   103 E init    : Could not load single persistent property file, trying legacy directory: Unable to read persistent property file: open() failed: No such file or directory
+01-01 00:01:42.188   103   103 I init    : Wait for property 'ro.persistent_properties.ready=true' took 38ms
+01-01 00:01:42.202     1     1 I init    : starting service 'logd-reinit'...
+01-01 00:01:42.258     1     1 I init    : ... started service 'logd-reinit' has pid 861
+01-01 00:01:42.269     1     1 I init    : Command 'start logd-reinit' action=post-fs-data (/system/etc/init/hw/init.rc:768) took 69ms and succeeded
+01-01 00:01:42.281     1     1 I init    : Not setting encryption policy on: /data/apex
+01-01 00:01:42.308     1     1 I init    : Encryption policy of /data/apex/decompressed set to f9016f6f638d962971e468def2e074ce v2 modes 1/4 flags 0x2
+01-01 00:01:42.328     1     1 I init    : Encryption policy of /data/app-staging set to f9016f6f638d962971e468def2e074ce v2 modes 1/4 flags 0x2
+01-01 00:01:42.343     1     1 I init    : Encryption policy of /data/apex/ota_reserved set to f9016f6f638d962971e468def2e074ce v2 modes 1/4 flags 0x2
+01-01 00:01:42.360     1     1 I init    : starting service 'apexd'...
+01-01 00:01:42.415     1     1 I init    : ... started service 'apexd' has pid 862
+01-01 00:01:42.427     1     1 I init    : Command 'restart apexd' action=post-fs-data (/system/etc/init/hw/init.rc:795) took 68ms and succeeded
+01-01 00:01:42.449     1     1 I init    : Command 'copy /data/misc/recovery/ro.build.fingerprint /data/misc/recovery/ro.build.fingerprint.1' action=post-fs-data (/system/etc/init/hw/init.rc:799) took 0ms and failed: Could not read input file '/data/misc/recovery/ro.build.fingerprint': open() failed: No such file or directory
+01-01 00:01:42.684     1     1 I init    : Command 'copy /data/misc/recovery/proc/version /data/misc/recovery/proc/version.1' action=post-fs-data (/system/etc/init/hw/init.rc:806) took 1ms and failed: Could not read input file '/data/misc/recovery/proc/version': open() failed: No such file or directory
+01-01 00:01:42.713   271   271 I logd    : logd reinit
+01-01 00:01:42.735   271   271 E logd    : FrameworkListener: read() failed (Connection reset by peer)
