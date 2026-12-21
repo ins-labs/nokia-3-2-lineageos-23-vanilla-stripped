@@ -800,6 +800,44 @@ live_publish() { # outdir
     local gstate="$dir/logs/$GITHUB_RUN_ID-$variant-gate-state.txt"
     cmp -s "$out/stream-gate.state" "$gstate" 2>/dev/null || { cp -f "$out/stream-gate.state" "$gstate" 2>/dev/null && grew=1; }
   fi
+  # Three files a reader of a lane needs and could reach only through the artifact: the pass
+  # log's tail (why the pass stopped), the publisher's own push record (the pushed sizes a
+  # feed-size change is proven by, and nothing else carries them), and the whole pass log.
+  # The pass log is the harness step's redirect of run-pass.sh; PASS_LOG names it.
+  local plog preg lpr lprreg pfull pcap psize
+  plog=${PASS_LOG:-$(dirname "$out")/pass-$variant.out}
+  # tail -n 300, verbatim and without a header, so the tail read on the branch is the tail the
+  # pass wrote. Published on every cycle: it is small and it is what a hanging lane needs.
+  preg="logs/$GITHUB_RUN_ID-$variant-pass-tail.txt"
+  if [ -s "$plog" ] && tail -n 300 "$plog" > "$state/pass-tail.tmp" 2>/dev/null; then
+    if ! cmp -s "$state/pass-tail.tmp" "$dir/$preg" 2>/dev/null; then
+      cp -f "$state/pass-tail.tmp" "$dir/$preg" 2>/dev/null && grew=1
+    fi
+  fi
+  # The publisher's record: one line per push, appended by this function. Small enough to carry
+  # whole, and the only place the pushed sizes exist outside the artifact.
+  lpr="$out/live-push.log"
+  lprreg="logs/$GITHUB_RUN_ID-$variant-live-push.log"
+  if [ -s "$lpr" ] && ! cmp -s "$lpr" "$dir/$lprreg" 2>/dev/null; then
+    cp -f "$lpr" "$dir/$lprreg" 2>/dev/null && grew=1
+  fi
+  # The whole pass log, on the final call only (LIVE_PUBLISH_PASS_LOG=1, set by the finish step):
+  # a full log rewritten every 15 seconds grows the branch by the log on every cycle and says
+  # nothing the tail does not. Capped like the logcat feed, and a capped file says so by name.
+  if [ "${LIVE_PUBLISH_PASS_LOG:-0}" = 1 ] && [ -s "$plog" ]; then
+    pfull="logs/$GITHUB_RUN_ID-$variant-pass.log"
+    pcap=${PASS_LOG_CAP_BYTES:-$((16 * 1024 * 1024))}
+    psize=$(stat -c %s "$plog" 2>/dev/null || echo 0)
+    if [ "${psize:-0}" -le "$pcap" ]; then
+      if ! cmp -s "$plog" "$dir/$pfull" 2>/dev/null; then
+        cp -f "$plog" "$dir/$pfull" 2>/dev/null && grew=1
+      fi
+    elif ! grep -q 'HARNESS-PASSLOG-FEED-TRUNCATED' "$dir/$pfull" 2>/dev/null; then
+      { head -c "$pcap" "$plog"
+        printf '\n# HARNESS-PASSLOG-FEED-TRUNCATED at %s of %s bytes; the whole log is in the run artifact as pass-stdout.txt\n' "$pcap" "$psize"
+      } > "$dir/$pfull" 2>/dev/null && grew=1
+    fi
+  fi
   # The frame itself, the moment it lands. The artifact only exists once the job ends, so a lane
   # held open for hours cannot hand over its own evidence: run 50714475017 satisfied all four
   # capture conditions at 02:58 and its PNG was unreachable until the job was cancelled. Publishing
