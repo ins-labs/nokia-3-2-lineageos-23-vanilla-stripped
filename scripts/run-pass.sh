@@ -174,6 +174,7 @@ fi
 RUN_NONCE="${GITHUB_RUN_ID:-local}-$(head -c 4 /dev/urandom | od -An -tx1 | tr -d ' \n')"
 export RUN_NONCE
 milestone "$OUT" run-nonce "RUN_NONCE=$RUN_NONCE"
+milestone "$OUT" dispatch-flags "INSECURE_ADB=${INSECURE_ADB:-unset} SELINUX=${SELINUX_MODE:-unset} HW_TIMEOUT_MULTIPLIER=${HW_TIMEOUT_MULTIPLIER:-unset} STAGE_BASE_BOOT=${STAGE_BASE_BOOT:-unset} STAGE_ADB_TRIES=${STAGE_ADB_TRIES:-unset}"
 
 # The base boot, then one adb command. The bootloader control block is a dead end on this ROM:
 # first-stage init ignores it (fnb1 booted Android with the block written and no
@@ -206,20 +207,51 @@ debuggable_state() {
 # override is inside the guest; if the guest says 1 and the actions still did not fire, the trigger
 # evaluation is the fault, not the value.
 boot_props() {
-  local out=$1 append gc gd gt gs
-  append=$(awk '/^-append$/{getline; print; exit}' "$out/qemu-cmdline.txt" 2>/dev/null |
-           grep -aoE 'androidboot\.(debuggable|selinux|verity)[^ ]*' | tr '\n' ',' || true)
+  local out=$1 gc gd gt gs
   if timeout 10 adb -s "$ADB_SERIAL" shell 'echo ADBPROBE' 2>/dev/null | tr -d '\r' | grep -q ADBPROBE; then
     gc=$(timeout 10 adb -s "$ADB_SERIAL" shell 'cat /proc/cmdline' 2>/dev/null | tr -d '\r' | head -1 | cut -c1-200 || true)
     gd=$(timeout 10 adb -s "$ADB_SERIAL" shell 'getprop ro.debuggable' 2>/dev/null | tr -d '\r' | head -1 || true)
     gt=$(timeout 10 adb -s "$ADB_SERIAL" shell 'getprop ro.build.type' 2>/dev/null | tr -d '\r' | head -1 || true)
     gs=$(timeout 10 adb -s "$ADB_SERIAL" shell 'getprop ro.secure' 2>/dev/null | tr -d '\r' | head -1 || true)
-    printf 'guest=reachable guest-cmdline=%s ro.debuggable=%s ro.build.type=%s ro.secure=%s host-append-debuggable=%s' \
-      "${gc:-none}" "${gd:-none}" "${gt:-none}" "${gs:-none}" "${append:-none}"
+    printf 'guest=reachable guest-cmdline=%s ro.debuggable=%s ro.build.type=%s ro.secure=%s' \
+      "${gc:-none}" "${gd:-none}" "${gt:-none}" "${gs:-none}"
   else
-    printf 'guest=unreachable host-append-debuggable=%s' "${append:-none}"
+    printf 'guest=unreachable'
   fi
 }
+# The kernel cmdline is the guest's own statement of how it was launched, and it is printed to the
+# console we already capture - no adb, no ESP, no extra field. Two flags in it come straight from
+# the workflow inputs: insecure_adb=on adds androidboot.insecure_adb=1 and selinux=permissive adds
+# androidboot.selinux=permissive (scripts/lib.sh). With insecure_adb off the base VM comes up with
+# sys.usb.config=none, adbd never starts and adb never answers - four lanes on 2026-12-21 were
+# dispatched that way and all four died at adb-base-ready, while the ro.debuggable=1 actions never
+# fired either. That is a dispatch error, not a boot failure, so it is named as one here, before
+# the debuggable check can blame the boot for it.
+kernel_cmdline() {
+  local out=$1
+  grep -am1 'Kernel command line:' "$out/serial.log" 2>/dev/null | sed -E 's/^.*Kernel command line: //' || true
+}
+CMDLINE=$(kernel_cmdline "$OUT")
+if [ -z "$CMDLINE" ]; then
+  # A boot that died before the kernel printed its command line has not told us anything about the
+  # dispatch flags. Saying "booted without androidboot.insecure_adb=1" here would be the same class
+  # of mistake as blaming the boot for a missing input, one layer down: name the absent line.
+  milestone "$OUT" base-cmdline "unavailable: the serial carries no 'Kernel command line:' line"
+  die "the serial carries no 'Kernel command line:' line, so the boot never reached the point of printing it and the dispatch flags cannot be judged; this is not a missing-flag error; state: $(debuggable_state "$OUT")"
+fi
+case " $CMDLINE " in
+  *" androidboot.insecure_adb=1 "*) CMDLINE_ADB=yes ;;
+  *) CMDLINE_ADB=no ;;
+esac
+case " $CMDLINE " in
+  *" androidboot.selinux=permissive "*) CMDLINE_SELINUX=permissive ;;
+  *) CMDLINE_SELINUX=enforcing ;;
+esac
+milestone "$OUT" base-cmdline "insecure_adb=$CMDLINE_ADB selinux=$CMDLINE_SELINUX dispatched_insecure_adb=${INSECURE_ADB:-unset} dispatched_selinux=${SELINUX_MODE:-unset} cmdline=$(printf '%s' "$CMDLINE" | cut -c1-400)"
+if [ "$CMDLINE_ADB" != yes ]; then
+  die "the base VM booted without androidboot.insecure_adb=1 in its kernel cmdline: that is a dispatch input (insecure_adb=on), not a boot failure - with the flag off the base VM comes up with sys.usb.config=none, adbd never starts and adb never answers; dispatched INSECURE_ADB=${INSECURE_ADB:-unset} SELINUX=${SELINUX_MODE:-unset}; cmdline: $(printf '%s' "$CMDLINE" | cut -c1-300)"
+fi
+
 DBG_STATE=$(debuggable_state "$OUT")
 BOOT_PROPS=$(boot_props "$OUT")
 milestone "$OUT" base-debuggable "$DBG_STATE $BOOT_PROPS"
