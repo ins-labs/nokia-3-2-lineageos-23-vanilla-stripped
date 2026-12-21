@@ -25,6 +25,11 @@ if [ -z "${PERF_PROFILE:-}" ] || [ "${PERF_PROFILE}" = off ]; then
   esac
 fi
 export PERF_PROFILE
+# Same idea for the QEMU shape: the label carries the one change, so the workflow inputs stay
+# untouched and a lane cannot accidentally stack two settings.
+case "${VARIANT_LABEL:-}" in
+  perf-smp3) QEMU_SMP=3; export QEMU_SMP ;;
+esac
 
 OUT="$WORK/out-$VARIANT"
 rm -rf "$OUT"; mkdir -p "$OUT"
