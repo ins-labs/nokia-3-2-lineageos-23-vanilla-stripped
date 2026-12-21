@@ -1120,3 +1120,29 @@
 01-01 00:00:18.755     1     1 I init    : processing action (early-fs) from (/vendor/etc/init/hw/init.virt.rc:5)
 01-01 00:00:18.756   290   290 I ueventd : found /vendor/firmware/regulatory.db for /devices/platform/regulatory.0/firmware/regulatory.db
 01-01 00:00:18.769   277   277 I dlkm_loader_mainline: Loaded kernel module /vendor_dlkm/lib/modules/virt_wifi.ko
+01-01 00:00:18.776     1     1 I init    : processing action (fs) from (/vendor/etc/init/hw/init.virtio.rc:24)
+01-01 00:00:18.788   290   290 I ueventd : loading /devices/platform/regulatory.0/firmware/regulatory.db took 77ms
+01-01 00:00:18.800    78    78 W platform regulatory.0: Direct firmware load for regulatory.db.p7s failed with error -2
+01-01 00:00:18.830   277   277 I dlkm_loader_mainline: Loading module /system_dlkm/lib/modules/zsmalloc.ko with args ''
+01-01 00:00:18.833     1     1 I init    : [libfs_mgr] __mount(source=/dev/block/by-name/EFI,target=/mnt/vendor/EFI,type=vfat)=0: Success
+01-01 00:00:18.845   277   277 I dlkm_loader_mainline: Loading module /system_dlkm/lib/modules/zram.ko with args ''
+01-01 00:00:18.864    78    78 W platform regulatory.0: Falling back to sysfs fallback for: regulatory.db.p7s
+01-01 00:00:18.865   274   274 I logd    : logdr: UID=0 GID=0 PID=286 b tail=0 logMask=bf pid=0 start=0ns deadline=0ns
+01-01 00:00:18.891   277   277 I dlkm_loader_mainline: module load count is 8
+01-01 00:00:18.892     1     1 W FAT-fs (vda9): Volume was not properly unmounted. Some data may be corrupt. Please run fsck.
+01-01 00:00:18.922   292   292 I ueventd : firmware: loading 'regulatory.db.p7s' for '/devices/platform/regulatory.0/firmware/regulatory.db.p7s'
+01-01 00:00:18.948     1     1 I init    : [libfs_mgr] __mount(source=/dev/block/by-name/persist,target=/mnt/vendor/persist,type=vfat)=0: Success
+01-01 00:00:18.828   286   286 I auditd  : type=1400 audit(0.0:20): avc:  denied  { getattr } for  comm="logcat" path="pipe:[6649]" dev="pipefs" ino=6649 scontext=u:r:logpersist:s0 tcontext=u:r:init:s0 tclass=fifo_file permissive=1
+01-01 00:00:18.828   286   286 I logcat  : type=1400 audit(0.0:20): avc:  denied  { getattr } for  path="pipe:[6649]" dev="pipefs" ino=6649 scontext=u:r:logpersist:s0 tcontext=u:r:init:s0 tclass=fifo_file permissive=1
+01-01 00:00:18.966   279   279 E logd    : HexToBytes: Invalid size: 13
+01-01 00:00:18.984   292   292 I ueventd : found /vendor/firmware/regulatory.db.p7s for /devices/platform/regulatory.0/firmware/regulatory.db.p7s
+01-01 00:00:19.031   292   292 I ueventd : loading /devices/platform/regulatory.0/firmware/regulatory.db.p7s took 109ms
+01-01 00:00:19.043     1     1 I virtio-fs: tag <share> not found
+01-01 00:00:19.045     1     1 I init    : [libfs_mgr] __mount(source=share,target=/mnt/vendor/shared,type=virtiofs)=-1: Invalid argument
+01-01 00:00:19.048     1     1 I init    : [libfs_mgr] fsck on /mnt/vendor/shared took 2ms
+01-01 00:00:18.896   293   293 I auditd  : type=1400 audit(0.0:21): avc:  denied  { write } for  comm="printf" path="/dev/hvc1" dev="tmpfs" ino=1079 scontext=u:r:toolbox:s0 tcontext=u:object_r:console_device:s0 tclass=chr_file permissive=1
+01-01 00:00:18.896   293   293 I printf  : type=1400 audit(0.0:21): avc:  denied  { write } for  path="/dev/hvc1" dev="tmpfs" ino=1079 scontext=u:r:toolbox:s0 tcontext=u:object_r:console_device:s0 tclass=chr_file permissive=1
+01-01 00:00:19.091   279   279 E logd    : HexToBytes: Invalid size: 11
+01-01 00:00:19.098     1     1 I virtio-fs: tag <share> not found
+01-01 00:00:19.133     1     1 I init    : [libfs_mgr] __mount(source=share,target=/mnt/vendor/shared,type=virtiofs)=-1: Invalid argument
+01-01 00:00:19.147     1     1 E 9pnet_virtio: no channels available for device share
