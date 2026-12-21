@@ -1904,3 +1904,62 @@
 01-01 00:01:45.792     1     1 I init    : ... started service 'logd-reinit' has pid 1257
 01-01 00:01:45.804     1     1 I init    : Command 'start logd-reinit' action=post-fs-data (/system/etc/init/hw/init.rc:768) took 72ms and succeeded
 01-01 00:01:45.820     1     1 I init    : Not setting encryption policy on: /data/apex
+01-01 00:01:45.844     1     1 I init    : Encryption policy of /data/apex/decompressed set to e1b38ee2ff4ca97632bbbc37fb291e17 v2 modes 1/4 flags 0x2
+01-01 00:01:45.866     1     1 I init    : Encryption policy of /data/app-staging set to e1b38ee2ff4ca97632bbbc37fb291e17 v2 modes 1/4 flags 0x2
+01-01 00:01:45.880     1     1 I init    : Encryption policy of /data/apex/ota_reserved set to e1b38ee2ff4ca97632bbbc37fb291e17 v2 modes 1/4 flags 0x2
+01-01 00:01:45.834  1182  1196 I keystore2: system/security/keystore2/src/maintenance.rs:289 - await a change to 'apexd.status'...notified
+01-01 00:01:45.835  1182  1196 I keystore2: system/security/keystore2/src/maintenance.rs:282 - property 'apexd.status' is now 'Ok("")'
+01-01 00:01:45.835  1182  1196 I keystore2: system/security/keystore2/src/maintenance.rs:287 - await a change to 'apexd.status'...
+01-01 00:01:45.906     1     1 I init    : starting service 'apexd'...
+01-01 00:01:45.986     1     1 I init    : ... started service 'apexd' has pid 1259
+01-01 00:01:45.999     1     1 I init    : Command 'restart apexd' action=post-fs-data (/system/etc/init/hw/init.rc:795) took 94ms and succeeded
+01-01 00:01:46.017     1     1 I init    : Command 'copy /data/misc/recovery/ro.build.fingerprint /data/misc/recovery/ro.build.fingerprint.1' action=post-fs-data (/system/etc/init/hw/init.rc:799) took 0ms and failed: Could not read input file '/data/misc/recovery/ro.build.fingerprint': open() failed: No such file or directory
+01-01 00:01:46.032   275   275 I logd    : logd reinit
+01-01 00:01:46.058     1     1 I init    : Command 'copy /data/misc/recovery/proc/version /data/misc/recovery/proc/version.1' action=post-fs-data (/system/etc/init/hw/init.rc:806) took 0ms and failed: Could not read input file '/data/misc/recovery/proc/version': open() failed: No such file or directory
+01-01 00:01:46.062   275   275 E logd    : FrameworkListener: read() failed (Connection reset by peer)
+01-01 00:01:46.087     1     1 I init    : Service 'logd-reinit' (pid 1257) exited with status 0 oneshot service took 0.335000 seconds in background
+01-01 00:01:46.098     1     1 I init    : Sending SIGKILL to service 'logd-reinit' (pid 1257) process group...
+01-01 00:01:46.109     1     1 I libprocessgroup: Removed cgroup /sys/fs/cgroup/system/uid_1036/pid_1257
+01-01 00:01:46.240     1     1 I init    : Encryption policy of /data/local set to e1b38ee2ff4ca97632bbbc37fb291e17 v2 modes 1/4 flags 0x2
+01-01 00:01:46.308  1259  1259 I apexd   : Started. subcommand = (null)
+01-01 00:01:46.337  1259  1259 W libbinder.BackendUnifiedServiceManager: Thread Pool max thread count is 0. Cannot cache binder as linkToDeath cannot be implemented. serviceName: vold
+01-01 00:01:46.350     1     1 I init    : starting service 'exec 12 (/bin/rm -rf /data/misc/virtualizationservice)'...
+01-01 00:01:46.359  1259  1259 I apexd   : Scanning /system/apex for pre-installed ApexFiles
+01-01 00:01:46.379  1259  1259 I apexd   : Found pre-installed APEX /system/apex/com.android.cellbroadcast.capex
+01-01 00:01:46.388  1259  1259 I apexd   : Found pre-installed APEX /system/apex/com.android.os.statsd.apex
+01-01 00:01:46.398  1259  1259 I apexd   : Found pre-installed APEX /system/apex/com.android.wifi.capex
+01-01 00:01:46.409  1259  1259 I apexd   : Found pre-installed APEX /system/apex/com.android.adbd.capex
+01-01 00:01:46.418  1259  1259 I apexd   : Found pre-installed APEX /system/apex/com.android.conscrypt.capex
+01-01 00:01:46.427  1259  1259 I apexd   : Found pre-installed APEX /system/apex/com.android.extservices.capex
+01-01 00:01:46.431     1     1 I init    : ... started service 'exec 12 (/bin/rm -rf /data/misc/virtualizationservice)' has pid 1262
+01-01 00:01:46.437  1259  1259 I apexd   : Found pre-installed APEX /system/apex/com.android.uprobestats.capex
+01-01 00:01:46.447     1     1 I init    : SVC_EXEC service 'exec 12 (/bin/rm -rf /data/misc/virtualizationservice)' pid 1262 (uid 1081 gid 1000+0 context default) started; waiting...
+01-01 00:01:46.412  1261  1261 I auditd  : type=1400 audit(0.0:169): avc:  denied  { getattr } for  comm="printf" path="/dev/hvc1" dev="tmpfs" ino=1064 scontext=u:r:toolbox:s0 tcontext=u:object_r:console_device:s0 tclass=chr_file permissive=1
+01-01 00:01:46.412  1261  1261 I printf  : type=1400 audit(0.0:169): avc:  denied  { getattr } for  path="/dev/hvc1" dev="tmpfs" ino=1064 scontext=u:r:toolbox:s0 tcontext=u:object_r:console_device:s0 tclass=chr_file permissive=1
+01-01 00:01:46.456  1259  1259 I apexd   : Found pre-installed APEX /system/apex/com.android.bt.capex
+01-01 00:01:46.474     1     1 I init    : Command 'exec - virtualizationservice system -- /bin/rm -rf /data/misc/virtualizationservice' action=post-fs-data (/system/etc/init/hw/init.rc:888) took 125ms and succeeded
+01-01 00:01:46.480   278   278 E logd    : HexToBytes: Invalid size: 11
+01-01 00:01:46.483  1259  1259 I apexd   : Found pre-installed APEX /system/apex/com.android.runtime.apex
+01-01 00:01:46.483  1259  1259 I apexd   : Found pre-installed APEX /system/apex/com.android.crashrecovery.capex
+01-01 00:01:46.483  1259  1259 I apexd   : Found pre-installed APEX /system/apex/com.android.apex.cts.shim.apex
+01-01 00:01:46.483  1259  1259 I apexd   : Found pre-installed APEX /system/apex/com.android.virt.apex
+01-01 00:01:46.483  1259  1259 I apexd   : Found pre-installed APEX /system/apex/com.android.healthfitness.apex
+01-01 00:01:46.483  1259  1259 I apexd   : Found pre-installed APEX /system/apex/com.android.ondevicepersonalization.capex
+01-01 00:01:46.483  1259  1259 I apexd   : Found pre-installed APEX /system/apex/com.android.devicelock.apex
+01-01 00:01:46.483  1259  1259 I apexd   : Found pre-installed APEX /system/apex/com.android.media.swcodec.capex
+01-01 00:01:46.483  1259  1259 I apexd   : Found pre-installed APEX /system/apex/com.android.art.capex
+01-01 00:01:46.483  1259  1259 I apexd   : Found pre-installed APEX /system/apex/com.android.scheduling.capex
+01-01 00:01:46.483  1259  1259 I apexd   : Found pre-installed APEX /system/apex/com.android.neuralnetworks.capex
+01-01 00:01:46.483  1259  1259 I apexd   : Found pre-installed APEX /system/apex/com.android.uwb.capex
+01-01 00:01:46.484  1259  1259 I apexd   : Found pre-installed APEX /system/apex/com.android.permission.capex
+01-01 00:01:46.484  1259  1259 I apexd   : Found pre-installed APEX /system/apex/com.android.mediaprovider.capex
+01-01 00:01:46.484  1259  1259 I apexd   : Found pre-installed APEX /system/apex/com.android.tethering.capex
+01-01 00:01:46.484  1259  1259 I apexd   : Found pre-installed APEX /system/apex/com.android.configinfrastructure.capex
+01-01 00:01:46.484  1259  1259 I apexd   : Found pre-installed APEX /system/apex/com.android.rkpd.apex
+01-01 00:01:46.484  1259  1259 I apexd   : Found pre-installed APEX /system/apex/com.android.resolv.capex
+01-01 00:01:46.484  1259  1259 I apexd   : Found pre-installed APEX /system/apex/com.android.media.capex
+01-01 00:01:46.484  1259  1259 I apexd   : Found pre-installed APEX /system/apex/com.android.profiling.capex
+01-01 00:01:46.484  1259  1259 I apexd   : Found pre-installed APEX /system/apex/com.android.telephonycore.capex
+01-01 00:01:46.484  1259  1259 I apexd   : Found pre-installed APEX /system/apex/com.android.ipsec.capex
+01-01 00:01:46.484  1259  1259 I apexd   : Found pre-installed APEX /system/apex/com.android.nfcservices.capex
+01-01 00:01:46.484  1259  1259 I apexd   : Found pre-installed APEX /system/apex/com.android.adservices.capex
