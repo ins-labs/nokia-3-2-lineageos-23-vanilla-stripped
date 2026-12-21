@@ -88,9 +88,13 @@ def main():
     check("the kept path is printed when the share is not writable",
           "path=guest:$kept_guest" in text)
     check("the PNG line carries the kept path", "kept=${kept_last:-none}" in text)
-    check("the guest copy happens before the share copy",
-          text.index('kept_guest=/data/local/tmp/harness-win-kept-$n.png')
-          < text.index('if host_share_ready && cp "$kept_guest"'))
+    check("the keep logic is a function the suites can run", "keep_attempt() {" in text)
+    check("the call site passes the capture and the kept guest path",
+          'keep_attempt "$n" "$fbytes" /data/local/tmp/harness-win.png '
+          '/data/local/tmp/harness-win-kept-$n.png' in text)
+    check("guest-kept attempts are exported before the run can fail",
+          text.index("export_kept_attempts /data/local/tmp")
+          < text.index('if [ "${keep_failed:-no}" = yes ]'))
 
     # Every 9p mount of the share goes through the guarded helper, so none can run without the
     # directory existing.
