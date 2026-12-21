@@ -147,14 +147,22 @@ case "$MODE" in
       if [ "${le:-0}" -gt "${ls:-0}" ]; then
         now=$(date +%s)
         if [ -z "$closed_since" ]; then
+          # The first sight of a closed stream decides nothing. A writer that is about to
+          # restart and a guest that has stopped logging look identical at that instant, and so
+          # do two samples of the same serial file taken a millisecond apart: run 50732050975 was
+          # stopped at 05:29:55Z by exactly that mistake, with the guest alive and still logging
+          # eleven seconds later. Only a state that persists past the grace window is evidence.
           closed_since=$now
           serial_at_close=$(stat -c %s "$SERIAL" 2>/dev/null || echo 0)
-        fi
-        serial_now=$(stat -c %s "$SERIAL" 2>/dev/null || echo 0)
-        if [ "${serial_now:-0}" -le "${serial_at_close:-0}" ]; then
-          hardstop "starts=$s ends=$e last_start_line=$ls last_end_line=$le, and the guest kernel serial stopped growing at ${serial_now}B" "$e"
+          printf '%s guest stream closed at line %s (start line %s), watching for %ss: serial=%sB\n' \
+            "$(stamp)" "$le" "$ls" "$grace" "${serial_at_close:-0}" >> "$LOG"
         elif [ $(( now - closed_since )) -ge "$grace" ]; then
-          hardstop "starts=$s ends=$e last_start_line=$ls last_end_line=$le, no restart in ${grace}s while the guest kernel serial kept growing (${serial_at_close}B to ${serial_now}B)" "$e"
+          serial_now=$(stat -c %s "$SERIAL" 2>/dev/null || echo 0)
+          if [ "${serial_now:-0}" -gt "${serial_at_close:-0}" ]; then
+            hardstop "starts=$s ends=$e last_start_line=$ls last_end_line=$le, no restart in ${grace}s while the guest kernel serial kept growing (${serial_at_close}B to ${serial_now}B)" "$e"
+          else
+            hardstop "starts=$s ends=$e last_start_line=$ls last_end_line=$le, no restart in ${grace}s and the guest kernel serial did not grow (${serial_at_close}B to ${serial_now}B)" "$e"
+          fi
         fi
       else
         if [ -n "$closed_since" ]; then

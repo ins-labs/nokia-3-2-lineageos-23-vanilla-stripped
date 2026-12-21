@@ -164,10 +164,62 @@ def test_live_session_defines_live_publish():
            f"exit={p.returncode} stderr_missing_function={'command not found' in err}")
 
 
+def test_closed_then_restart_later_does_not_stop():
+    """The shape that killed run 50732050975: the writer's end is seen at one tick and the
+    restart arrives after it. The first sight of a closed stream must decide nothing."""
+    out = make_out()
+    fake_pass, watcher = start_watcher(out, grace=6, tick=0.5)
+    time.sleep(0.6)
+    with (out / "hvc-console.log").open("a") as fh:
+        fh.write(START + "\n")
+    time.sleep(0.6)
+    with (out / "hvc-console.log").open("a") as fh:
+        fh.write(END + "\n")
+    # Let at least one tick observe the closed stream before the writer comes back.
+    grow(out, 3.0)
+    with (out / "hvc-console.log").open("a") as fh:
+        fh.write(START + "\n")
+    grow(out, 4.0)
+    rc = stop(fake_pass, watcher)
+    log = (out / "stream-gate.log").read_text()
+    ok = "HARDSTOP" not in log and rc == 0
+    record("closed-then-restarted-later-is-not-a-dead-stream", ok,
+           f"watcher_exit={rc} hardstop={'HARDSTOP' in log}")
+
+
+def test_frozen_serial_is_named_as_guest_gone():
+    """A closed stream and a guest that stopped logging is a dead attempt, and the line says
+    which of the two it saw."""
+    out = make_out()
+    fake_pass, watcher = start_watcher(out, grace=2, tick=0.5)
+    time.sleep(0.6)
+    with (out / "hvc-console.log").open("a") as fh:
+        fh.write(START + "\n")
+    time.sleep(0.6)
+    with (out / "hvc-console.log").open("a") as fh:
+        fh.write(END + "\n")
+    # No further serial growth: the guest itself has stopped.
+    deadline = time.time() + 10
+    while time.time() < deadline and watcher.poll() is None:
+        time.sleep(0.2)
+    log = (out / "stream-gate.log").read_text()
+    rc = watcher.poll()
+    ok = "HARDSTOP" in log and "did not grow" in log and rc == 1
+    record("closed-stream-with-frozen-serial-stops-and-says-so", ok,
+           f"watcher_exit={rc} named={'did not grow' in log}")
+    for proc in (fake_pass, watcher):
+        try:
+            proc.kill()
+        except OSError:
+            pass
+
+
 def main():
     test_restart_does_not_stop()
     test_end_without_restart_stops()
     test_no_end_no_stop()
+    test_closed_then_restart_later_does_not_stop()
+    test_frozen_serial_is_named_as_guest_gone()
     test_live_session_defines_live_publish()
     bad = [n for n, ok, _ in results if not ok]
     print(f"\n{len(results) - len(bad)}/{len(results)} passed")
