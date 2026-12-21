@@ -9655,3 +9655,25 @@ HARNESS-STABILITY system_server=1464 uptime=274
 [  504.559769][  T272] type=1400 audit(1779626246.188:1340): avc:  denied  { search } for  comm="pidof" name="1464" dev="proc" ino=18331 scontext=u:r:toolbox:s0 tcontext=u:r:system_server:s0 tclass=dir permissive=1
 [  504.585430][  T272] type=1400 audit(1779626246.192:1341): avc:  denied  { open } for  comm="pidof" path="/proc/1464/cmdline" dev="proc" ino=19129 scontext=u:r:toolbox:s0 tcontext=u:r:system_server:s0 tclass=file permissive=1
 [  504.614695][  T272] logd: HexToBytes: Invalid characters: ", /
+[  510.518271][    T1] init: starting service 'idmap2d'...
+[  510.893305][  T272] type=1400 audit(1779626258.860:1342): avc:  denied  { getattr } for  comm="printf" path="/dev/hvc1" dev="tmpfs" ino=1082 scontext=u:r:toolbox:s0 tcontext=u:object_r:console_device:s0 tclass=chr_file permissive=1
+[  510.942755][  T272] logd: HexToBytes: Invalid size: 11
+[  510.976501][  T272] type=1400 audit(1779626258.868:1343): avc:  denied  { write } for  comm="printf" path="/dev/hvc1" dev="tmpfs" ino=1082 scontext=u:r:toolbox:s0 tcontext=u:object_r:console_device:s0 tclass=chr_file permissive=1
+[  511.011331][  T272] logd: HexToBytes: Invalid size: 11
+[  511.601204][    T1] init: ... started service 'idmap2d' has pid 2876
+[  511.612564][    T1] init: Control message: Processed ctl.start for 'idmap2d' from pid: 1464 (system_server)
+[  515.737563][  T272] type=1400 audit(1779626263.712:1344): avc:  denied  { read } for  comm="printf" path="pipe:[2607]" dev="pipefs" ino=2607 scontext=u:r:toolbox:s0 tcontext=u:r:init:s0 tclass=fifo_file permissive=1
+[  515.770905][  T272] logd: HexToBytes: Invalid size: 13
+[  517.754893][  T272] type=1400 audit(1779626265.728:1345): avc:  denied  { write } for  comm="grep" path="pipe:[2607]" dev="pipefs" ino=2607 scontext=u:r:toolbox:s0 tcontext=u:r:init:s0 tclass=fifo_file permissive=1
+[  517.786531][  T272] logd: HexToBytes: Invalid size: 13
+[  517.823997][  T272] type=1400 audit(1779626265.796:1346): avc:  denied  { write } for  comm="logcat" path="pipe:[2606]" dev="pipefs" ino=2606 scontext=u:r:logpersist:s0 tcontext=u:r:init:s0 tclass=fifo_file permissive=1
+[  517.846884][  T272] logd: HexToBytes: Invalid size: 13
+[  519.014344][  T272] type=1400 audit(1779626266.988:1347): avc:  denied  { getattr } for  comm="getprop" path="pipe:[33906]" dev="pipefs" ino=33906 scontext=u:r:toolbox:s0 tcontext=u:r:init:s0 tclass=fifo_file permissive=1
+[  519.046840][  T272] logd: HexToBytes: Invalid characters: ", p
+[  522.522305][    T1] init: Sending SIGKILL to service 'idmap2d' (pid 2876) process group...
+[  522.592271][    T1] libprocessgroup: Removed cgroup /sys/fs/cgroup/system/uid_1000/pid_2876
+[  522.610377][    T1] init: Control message: Processed ctl.stop for 'idmap2d' from pid: 1464 (system_server)
+[  522.630327][    T1] init: Service 'idmap2d' (pid 2876) received SIGKILL
+[  522.640346][    T1] init: Sending SIGKILL to service 'idmap2d' (pid 2876) process group...
+[  522.655192][    T1] libprocessgroup: Failed to write 1 to /sys/fs/cgroup/system/uid_1000/pid_2876/cgroup.kill: No such file or directory
+[  522.670395][    T1] libprocessgroup: Failed to open /sys/fs/cgroup/system/uid_1000/pid_2876/cgroup.procs: No such file or directory
