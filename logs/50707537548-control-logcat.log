@@ -1828,3 +1828,79 @@
 01-01 00:01:44.490  1182  1182 I SELinux : 		/product/etc/selinux/product_keystore2_key_contexts
 01-01 00:01:44.490  1182  1182 I auditd  : 		/product/etc/selinux/product_keystore2_key_contexts
 01-01 00:01:44.490  1182  1182 I SELinux : 		/vendor/etc/selinux/vendor_keystore2_key_contexts
+01-01 00:01:44.490  1182  1182 I auditd  : 		/vendor/etc/selinux/vendor_keystore2_key_contexts
+01-01 00:01:44.515  1182  1182 I keystore2: system/security/keystore2/src/audit_log.rs:39 - Not logging audit event for key with domain r#BLOB
+01-01 00:01:44.518  1182  1182 E keystore2: system/security/keystore2/src/error.rs:184 - system/security/keystore2/src/security_level.rs:680
+01-01 00:01:44.518  1182  1182 E keystore2: 
+01-01 00:01:44.518  1182  1182 E keystore2: Caused by:
+01-01 00:01:44.518  1182  1182 E keystore2:     0: system/security/keystore2/src/security_level.rs:674: While generating without a provided attestation key and params: [KeyParameter { tag: r#ALGORITHM, value: Algorithm(r#AES) }, KeyParameter { tag: r#KEY_SIZE, value: Integer(256) }, KeyParameter { tag: r#PURPOSE, value: KeyPurpose(r#ENCRYPT) }, KeyParameter { tag: r#PURPOSE, value: KeyPurpose(r#DECRYPT) }, KeyParameter { tag: r#BLOCK_MODE, value: BlockMode(r#GCM) }, KeyParameter { tag: r#PADDING, value: PaddingMode(r#NONE) }, KeyParameter { tag: r#MIN_MAC_LENGTH, value: Integer(128) }, KeyParameter { tag: r#NO_AUTH_REQUIRED, value: BoolValue(true) }, KeyParameter { tag: r#ROLLBACK_RESISTANCE, value: BoolValue(true) }, KeyParameter { tag: r#CREATION_DATETIME, value: DateTime(104499) }].
+01-01 00:01:44.518  1182  1182 E keystore2:     1: Error::Km(r#ROLLBACK_RESISTANCE_UNAVAILABLE)
+01-01 00:01:44.522   286   286 E vold    : keystore2 Keystore generateKey returned service specific error: -67
+01-01 00:01:44.533   286   286 W vold    : Failed to generate rollback-resistant key.  This is expected if keystore doesn't support rollback resistance.  Falling back to non-rollback-resistant key.
+01-01 00:01:44.587   286   286 E vold    : keystore2 Keystore generateKey returned service specific error: -67
+01-01 00:01:44.598   286   286 W vold    : Failed to generate rollback-resistant key.  This is expected if keystore doesn't support rollback resistance.  Falling back to non-rollback-resistant key.
+01-01 00:01:44.559  1182  1182 I keystore2: system/security/keystore2/src/audit_log.rs:39 - Not logging audit event for key with domain r#BLOB
+01-01 00:01:44.627   286   286 D vold    : Stored key /data/unencrypted/key
+01-01 00:01:44.636   286   286 D vold    : Installed fscrypt key with ref e1b38ee2ff4ca97632bbbc37fb291e17 to /data
+01-01 00:01:44.649   286   286 I vold    : Wrote system DE key reference to:/data/unencrypted/ref
+01-01 00:01:44.649   286   286 D vold    : Generating standard storage key
+01-01 00:01:44.650   286   286 D vold    : Installed fscrypt key with ref 70b83f52179bbedfd76533a5c50b3add to /data
+01-01 00:01:44.656   286   286 I vold    : Wrote per boot key reference to:/data/unencrypted/per_boot_ref
+01-01 00:01:44.731     1     1 I init    : Service 'exec 10 (/system/bin/vdc --wait cryptfs enablefilecrypto)' (pid 1242) exited with status 0 waiting took 0.567000 seconds
+01-01 00:01:44.741     1     1 I init    : Sending SIGKILL to service 'exec 10 (/system/bin/vdc --wait cryptfs enablefilecrypto)' (pid 1242) process group...
+01-01 00:01:44.752     1     1 I libprocessgroup: Removed cgroup /sys/fs/cgroup/system/uid_0/pid_1242
+01-01 00:01:44.777     1     1 I init    : Encryption policy of /data/bootchart set to e1b38ee2ff4ca97632bbbc37fb291e17 v2 modes 1/4 flags 0x2
+01-01 00:01:44.790     1     1 I fscrypt : AES-256-CBC-CTS using implementation "cts-cbc-aes-ce"
+01-01 00:01:44.802     1     1 I init    : Command 'copy /data/system/entropy.dat /dev/urandom' action=post-fs-data (/system/etc/init/hw/init.rc:727) took 0ms and failed: Could not read input file '/data/system/entropy.dat': open() failed: No such file or directory
+01-01 00:01:44.824     1     1 I init    : Encryption policy of /data/vendor set to e1b38ee2ff4ca97632bbbc37fb291e17 v2 modes 1/4 flags 0x2
+01-01 00:01:44.841     1     1 I init    : Encryption policy of /data/anr set to e1b38ee2ff4ca97632bbbc37fb291e17 v2 modes 1/4 flags 0x2
+01-01 00:01:44.855     1     1 I init    : Encryption policy of /data/tombstones set to e1b38ee2ff4ca97632bbbc37fb291e17 v2 modes 1/4 flags 0x2
+01-01 00:01:44.873     1     1 I init    : starting service 'tombstoned'...
+01-01 00:01:44.890     1     1 I init    : Created socket '/dev/socket/tombstoned_crash', mode 666, user 1000, group 1000
+01-01 00:01:44.902     1     1 I init    : Created socket '/dev/socket/tombstoned_intercept', mode 666, user 1000, group 1000
+01-01 00:01:44.914     1     1 I init    : Created socket '/dev/socket/tombstoned_java_trace', mode 666, user 1000, group 1000
+01-01 00:01:44.986     1     1 I init    : ... started service 'tombstoned' has pid 1249
+01-01 00:01:44.996     1     1 I init    : Command 'start tombstoned' action=post-fs-data (/system/etc/init/hw/init.rc:737) took 124ms and succeeded
+01-01 00:01:45.009     1     1 I init    : Switched to default mount namespace
+01-01 00:01:45.027     1     1 I init    : Encryption policy of /data/misc set to e1b38ee2ff4ca97632bbbc37fb291e17 v2 modes 1/4 flags 0x2
+01-01 00:01:45.049     1     1 I init    : starting service 'exec 11 (/system/bin/vdc keymaster earlyBootEnded)'...
+01-01 00:01:45.099     1     1 I init    : ... started service 'exec 11 (/system/bin/vdc keymaster earlyBootEnded)' has pid 1251
+01-01 00:01:45.112     1     1 I init    : SVC_EXEC service 'exec 11 (/system/bin/vdc keymaster earlyBootEnded)' pid 1251 (uid 1000 gid 1000+0 context default) started; waiting...
+01-01 00:01:45.136     1     1 I init    : Command 'exec - system system -- /system/bin/vdc keymaster earlyBootEnded' action=post-fs-data (/system/etc/init/hw/init.rc:759) took 88ms and succeeded
+01-01 00:01:45.100  1249  1249 I tombstoned: tombstoned successfully initialized
+01-01 00:01:45.267   286   286 I incfs   : Initial API level of the device: 36
+01-01 00:01:45.269   286   286 I incfs   : ro.incremental.enable: 1
+01-01 00:01:45.270   286   286 I incfs   : isFsAvailable: true
+01-01 00:01:45.270   286   286 I incfs   : isFsAvailable: true
+01-01 00:01:45.271   286   286 I incfs   : IncFs_Features: v2
+01-01 00:01:45.277  1182  1182 I keystore2: system/security/keystore2/src/maintenance.rs:621 - earlyBootEnded()
+01-01 00:01:45.284  1182  1182 I keystore2: system/security/keystore2/src/maintenance.rs:235 - In early_boot_ended.
+01-01 00:01:45.422  1182  1182 I fscrypt : AES-256-XTS using implementation "xts-aes-ce"
+01-01 00:01:45.463  1182  1182 E keystore2: system/security/keystore2/src/keystore2_main.rs:69 - [SQLITE3] 17: statement aborts at 28: database schema has changed; [CREATE TABLE IF NOT EXISTS persistent.version (
+01-01 00:01:45.463  1182  1182 E keystore2:                 id INTEGER PRIMARY KEY,
+01-01 00:01:45.463  1182  1182 E keystore2:                 version INTEGER);]
+01-01 00:01:45.470  1182  1182 I keystore2: system/security/keystore2/src/globals.rs:82 - Touching Keystore 2.0 database for this first time since boot.
+01-01 00:01:45.470  1182  1182 I keystore2: system/security/keystore2/src/globals.rs:83 - Calling cleanup leftovers.
+01-01 00:01:45.479  1182  1253 I keystore2: system/security/keystore2/src/gc.rs:148 - skip GC as boot not completed
+01-01 00:01:45.480  1182  1182 I keystore2: system/security/keystore2/src/boot_level_keys.rs:62 - ro.keystore.boot_level_key.strategy not set, inferring from installed KM instances
+01-01 00:01:45.480  1182  1182 I keystore2: system/security/keystore2/src/boot_level_keys.rs:120 - In get_level_zero_key: security_level=r#SOFTWARE, deny_later_strategy=EarlyBootOnly
+01-01 00:01:45.547  1182  1182 I keystore2: system/security/keystore2/src/super_key.rs:318 - Starting boot level watcher.
+01-01 00:01:45.551  1182  1256 I keystore2: system/security/keystore2/src/super_key.rs:350 - Read keystore.boot_level value BootLevel(30)
+01-01 00:01:45.551  1182  1182 I keystore2: system/security/keystore2/src/maintenance.rs:214 - Call to earlyBootEnded succeeded for security level TRUSTED_ENVIRONMENT
+01-01 00:01:45.554  1182  1256 I keystore2: system/security/keystore2/src/super_key.rs:350 - Read keystore.boot_level value BootLevel(30)
+01-01 00:01:45.555  1182  1182 I keystore2: KeystoreCompatService::getKeyMintDevice(STRONGBOX)
+01-01 00:01:45.555  1182  1182 I keystore2: createMintDevice(STRONGBOX)
+01-01 00:01:45.556  1182  1182 I HidlServiceManagement: Cannot list manifest for android.hardware.keymaster@4.0::IKeymasterDevice without hwservicemanager
+01-01 00:01:45.556  1182  1182 I HidlServiceManagement: Cannot list manifest for android.hardware.keymaster@3.0::IKeymasterDevice without hwservicemanager
+01-01 00:01:45.557  1182  1182 I keystore2: failed to create compat KeyMint device for STRONGBOX
+01-01 00:01:45.557  1182  1182 I keystore2: system/security/keystore2/src/maintenance.rs:221 - Call to earlyBootEnded failed for StrongBox as it is not available
+01-01 00:01:45.633     1     1 I init    : Service 'exec 11 (/system/bin/vdc keymaster earlyBootEnded)' (pid 1251) exited with status 0 waiting took 0.564000 seconds
+01-01 00:01:45.643     1     1 I init    : Sending SIGKILL to service 'exec 11 (/system/bin/vdc keymaster earlyBootEnded)' (pid 1251) process group...
+01-01 00:01:45.655     1     1 I libprocessgroup: Removed cgroup /sys/fs/cgroup/system/uid_1000/pid_1251
+01-01 00:01:45.670     1     1 I init    : Encryption policy of /data/property set to e1b38ee2ff4ca97632bbbc37fb291e17 v2 modes 1/4 flags 0x2
+01-01 00:01:45.684   103   103 E init    : Could not load single persistent property file, trying legacy directory: Unable to read persistent property file: open() failed: No such file or directory
+01-01 00:01:45.720   103   103 I init    : Wait for property 'ro.persistent_properties.ready=true' took 37ms
+01-01 00:01:45.733     1     1 I init    : starting service 'logd-reinit'...
+01-01 00:01:45.792     1     1 I init    : ... started service 'logd-reinit' has pid 1257
+01-01 00:01:45.804     1     1 I init    : Command 'start logd-reinit' action=post-fs-data (/system/etc/init/hw/init.rc:768) took 72ms and succeeded
+01-01 00:01:45.820     1     1 I init    : Not setting encryption policy on: /data/apex
