@@ -155,44 +155,61 @@ fi
 # com.android.settings.FallbackHome, the "Android is starting" placeholder. A gate that only asks
 # for a window owned by the Settings package passes on the placeholder and calls it a win, so
 # FallbackHome is excluded by name and the accepted window's component is printed.
-real_settings_window() {
-  dumpsys window windows 2>/dev/null | awk '
+real_settings_window() {  # reads the attempt's dump on stdin
+  awk '
     /com\.android\.settings\// && !/FallbackHome/ {blk=$0; n=9; next}
     n>0 {blk=blk "\n" $0; n--; if ($0 ~ /mHasSurface=true|isVisible=true/) {print blk; exit}}'
 }
-fallback_home_window() {
-  dumpsys window windows 2>/dev/null | grep -a 'com\.android\.settings/com\.android\.settings\.FallbackHome' | head -1
+fallback_home_window() {  # reads the attempt's dump on stdin
+  grep -a 'com\.android\.settings/com\.android\.settings\.FallbackHome' | head -1
 }
 window_component() {
   printf '%s' "$1" | grep -aoE 'com\.android\.settings/[^ }]*' | head -1
 }
 
-settings_window_count() {
-  # The window list printed beside this is `head -6`, so a Settings window can be missing from it
-  # while it exists in the window manager: a truncated list is not an absence. Count the matching
-  # lines instead of listing them, because a number cannot be truncated. `dumpsys window windows`
-  # is the first form; on an image where that prints nothing at all, `dumpsys window visible-apps`
-  # is the fallback. The method used is printed with the count, so a reader can tell which answered.
-  dump=$(dumpsys window windows 2>/dev/null)
-  if [ -n "$dump" ]; then
-    printf '%s windows\n' "$(printf '%s\n' "$dump" | grep -ac 'com\.android\.settings')"
-  else
-    printf '%s visible-apps\n' "$(dumpsys window visible-apps 2>/dev/null | grep -ac 'com\.android\.settings')"
-  fi
+# One dump per attempt, and one source for everything read from it. The list and the count used to
+# be taken from different calls: the list from `dumpsys window windows`, the count from whichever
+# of the two forms answered. Run 50782473606 printed settings=12/26/25/0 with the source flipping to
+# visible-apps on the last of them, so that series was two instruments rather than a window count
+# moving. Whatever answers first is now used for the list, the count and the window tests in the
+# same attempt, every line carries via=<source>, and a source that answered nothing prints
+# unavailable rather than 0, because 0 reads as a real zero.
+window_dump() {  # sets WIN_DUMP and WIN_SOURCE; returns 1 when neither form answered
+  WIN_SOURCE=windows
+  WIN_DUMP=$(dumpsys window windows 2>/dev/null)
+  [ -n "$WIN_DUMP" ] && return 0
+  WIN_SOURCE=visible-apps
+  WIN_DUMP=$(dumpsys window visible-apps 2>/dev/null)
+  [ -n "$WIN_DUMP" ] && return 0
+  WIN_SOURCE=unavailable
+  WIN_DUMP=
+  return 1
+}
+settings_window_count() {  # $1=source; reads the attempt's dump on stdin; matching lines, nothing else
+  if [ "${1:-}" = unavailable ]; then printf 'source-failed\n'; return 0; fi
+  grep -ac 'com\.android\.settings'
+}
+window_titles() {  # reads the attempt's dump on stdin; every title, untruncated
+  grep -aE 'Window\{' | sed 's/.*u0 //; s/}.*//' | tr '\n' ','
 }
 win_state=missing
 attempt=0
+WIN_DUMP=; WIN_SOURCE=unavailable
 while [ "$attempt" -lt 18 ]; do
   attempt=$((attempt + 1))
   anim=$(getprop init.svc.bootanim)
-  surface=$(real_settings_window)
-  fallback=$(fallback_home_window)
-  titles=$(dumpsys window windows 2>/dev/null | grep -aE 'Window\{' | sed 's/.*u0 //; s/}.*//' | head -6 | tr '\n' ',')
-  say "HARNESS-WIN-WINDOW-TRY attempt=$attempt hw_timeout=$(getprop ro.hw_timeout_multiplier) bootanim_svc=${anim:-unset} settings_window=$([ -n "$surface" ] && echo yes || echo no) fallback_home=$([ -n "$fallback" ] && echo yes || echo no) component=$(window_component "$surface") windows=[${titles:-none}] uptime=$(cut -d. -f1 /proc/uptime)"
-  wc_out=$(settings_window_count)
-  wc_n=${wc_out%% *}; wc_via=${wc_out##* }
-  [ -n "$wc_n" ] || { wc_n=0; wc_via=none; }
-  say "HARNESS-WIN-WINDOWS-COUNT attempt=$attempt settings=$wc_n uptime=$(cut -d. -f1 /proc/uptime) via=$wc_via"
+  window_dump || true
+  if [ "$WIN_SOURCE" = unavailable ]; then
+    titles=source-unavailable
+    wc_n=source-failed
+  else
+    titles=$(printf '%s\n' "$WIN_DUMP" | window_titles)
+    wc_n=$(printf '%s\n' "$WIN_DUMP" | settings_window_count "$WIN_SOURCE")
+  fi
+  surface=$(printf '%s\n' "$WIN_DUMP" | real_settings_window)
+  fallback=$(printf '%s\n' "$WIN_DUMP" | fallback_home_window)
+  say "HARNESS-WIN-WINDOW-TRY attempt=$attempt via=$WIN_SOURCE hw_timeout=$(getprop ro.hw_timeout_multiplier) bootanim_svc=${anim:-unset} settings_window=$([ -n "$surface" ] && echo yes || echo no) fallback_home=$([ -n "$fallback" ] && echo yes || echo no) component=$(window_component "$surface") windows=[${titles:-none}] uptime=$(cut -d. -f1 /proc/uptime)"
+  say "HARNESS-WIN-WINDOWS-COUNT attempt=$attempt settings=$wc_n uptime=$(cut -d. -f1 /proc/uptime) via=$WIN_SOURCE"
   if [ -n "$surface" ] && [ "${anim:-}" != running ]; then
     win_state=found
     WIN_COMPONENT=$(window_component "$surface")
@@ -200,10 +217,10 @@ while [ "$attempt" -lt 18 ]; do
   fi
   sleep 10
 done
-say "HARNESS-WIN-WINDOW attempt=$attempt state=$win_state component=${WIN_COMPONENT:-none} hw_timeout=$(getprop ro.hw_timeout_multiplier) bootanim_svc=$(getprop init.svc.bootanim) $(real_settings_window | tr '\n' '|' | cut -c1-500)"
+say "HARNESS-WIN-WINDOW attempt=$attempt state=$win_state component=${WIN_COMPONENT:-none} via=$WIN_SOURCE hw_timeout=$(getprop ro.hw_timeout_multiplier) bootanim_svc=$(getprop init.svc.bootanim) $(printf '%s\n' "$WIN_DUMP" | real_settings_window | tr '\n' '|' | cut -c1-500)"
 say "HARNESS-WIN-ACTIVITY $(dumpsys activity activities 2>/dev/null | grep -aE 'mResumedActivity|topResumedActivity|visible=true' | head -3 | tr '\n' '|' | cut -c1-400)"
 if [ "$win_state" != found ]; then
-  if [ -n "$(fallback_home_window)" ]; then
+  if [ -n "$(printf '%s\n' "$WIN_DUMP" | fallback_home_window)" ]; then
     say "HARNESS-WIN-WINDOW-FALLBACKHOME after ${attempt} attempts: the only Settings-owned window is com.android.settings/com.android.settings.FallbackHome, the Android-is-starting placeholder, not Settings UI; the frame below is not evidence of a drawn Settings screen"
   fi
   say "HARNESS-WIN-WINDOW-MISSING after ${attempt} attempts: no real Settings window with a surface and no stopped boot animation; the frame below is not evidence of a drawn Settings screen"
