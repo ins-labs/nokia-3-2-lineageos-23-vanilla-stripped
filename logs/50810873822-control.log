@@ -3081,3 +3081,54 @@ console:/ $ [   12.932430][    T1] init: Service 'boringssl_self_test64' (pid 24
 [  439.646862][  T233] servicemanager: Caller(pid=1685,uid=1000,sid=u:r:system_server:s0) Found android.frameworks.devicestate.IDeviceStateService/default in framework VINTF manifest.
 [  439.684780][  T233] servicemanager: Caller(pid=1685,uid=1000,sid=u:r:system_server:s0) Found android.frameworks.devicestate.IDeviceStateService/default in framework VINTF manifest.
 [  440.785424][  T233] servicemanager: Caller(pid=1685,uid=1000,sid=u:r:system_server:s0) Found android.frameworks.sensorservice.ISensorManager/default in framework VINTF manifest.
+[  440.920949][  T244] type=1400 audit(1789626605.676:95): avc:  denied  { read } for  comm="InputReader" name="country" dev="sysfs" ino=27941 scontext=u:r:system_server:s0 tcontext=u:object_r:sysfs:s0 tclass=file permissive=1
+[  440.944580][  T244] type=1400 audit(1789626605.676:96): avc:  denied  { open } for  comm="InputReader" path="/sys/devices/pci0000:00/0000:00:05.0/usb1/1-2/1-2:1.0/0003:0627:0001.0002/country" dev="sysfs" ino=27941 scontext=u:r:system_server:s0 tcontext=u:object_r:sysfs:s0 tclass=file permissive=1
+[  440.966900][  T244] logd: HexToBytes: Invalid size: 83
+[  440.982480][  T244] type=1400 audit(1789626605.676:97): avc:  denied  { getattr } for  comm="InputReader" path="/sys/devices/pci0000:00/0000:00:05.0/usb1/1-2/1-2:1.0/0003:0627:0001.0002/country" dev="sysfs" ino=27941 scontext=u:r:system_server:s0 tcontext=u:object_r:sysfs:s0 tclass=file permissive=1
+[  441.003022][  T244] logd: HexToBytes: Invalid size: 83
+[  441.522880][    T1] init: processing action (sys.sysctl.extra_free_kbytes=*) from (/system/etc/init/hw/init.rc:1307)
+[  441.567646][    T1] init: starting service 'exec 19 (/system/bin/extra_free_kbytes.sh 12000)'...
+[  441.623176][    T1] init: ... started service 'exec 19 (/system/bin/extra_free_kbytes.sh 12000)' has pid 1825
+[  441.640018][    T1] init: Command 'exec_background -- /system/bin/extra_free_kbytes.sh ${sys.sysctl.extra_free_kbytes}' action=sys.sysctl.extra_free_kbytes=* (/system/etc/init/hw/init.rc:1308) took 84ms and succeeded
+[  441.771023][    T1] init: processing action (persist.sys.theme=*) from (/vendor/etc/init/hw/init.virt.rc:18)
+[  441.808523][    T1] init: starting service 'vendor.grub-editenv-set-android_theme'...
+[  441.893480][    T1] init: ... started service 'vendor.grub-editenv-set-android_theme' has pid 1827
+[  441.912025][    T1] init: Command 'start vendor.grub-editenv-set-android_theme' action=persist.sys.theme=* (/vendor/etc/init/hw/init.virt.rc:19) took 116ms and succeeded
+[  442.079666][  T233] servicemanager: Caller(pid=1685,uid=1000,sid=u:r:system_server:s0) Could not find android.hardware.oemlock.IOemLock/default in the VINTF manifest. No alternative instances declared in VINTF.
+[  442.215967][    T1] init: Service 'vendor.grub-editenv-set-android_theme' (pid 1827) exited with status 0 oneshot service took 0.370000 seconds in background
+[  442.235020][    T1] init: Sending SIGKILL to service 'vendor.grub-editenv-set-android_theme' (pid 1827) process group...
+[  442.259826][    T1] libprocessgroup: Removed cgroup /sys/fs/cgroup/system/uid_1000/pid_1827
+[  444.645040][    T1] init: Service 'exec 19 (/system/bin/extra_free_kbytes.sh 12000)' (pid 1825) exited with status 0 oneshot service took 3.057000 seconds in background
+[  444.674696][    T1] init: Sending SIGKILL to service 'exec 19 (/system/bin/extra_free_kbytes.sh 12000)' (pid 1825) process group...
+[  444.692639][    T1] libprocessgroup: Removed cgroup /sys/fs/cgroup/system/uid_0/pid_1825
+[  444.704713][  T233] servicemanager: Caller(pid=1685,uid=1000,sid=u:r:system_server:s0) Could not find android.hardware.wifi.IWifi/default in the VINTF manifest. No alternative instances declared in VINTF.
+[  444.744046][  T233] servicemanager: Caller(pid=1685,uid=1000,sid=u:r:system_server:s0) Found android.hardware.wifi.supplicant.ISupplicant/default in device VINTF manifest.
+[  444.780537][  T233] servicemanager: Caller(pid=1685,uid=1000,sid=u:r:system_server:s0) Found android.hardware.wifi.supplicant.ISupplicant/default in device VINTF manifest.
+[  446.334084][    T1] init: Sending SIGKILL to service 'idmap2d' (pid 1780) process group...
+[  446.376849][    T1] libprocessgroup: Removed cgroup /sys/fs/cgroup/system/uid_1000/pid_1780
+[  446.394431][    T1] init: Control message: Processed ctl.stop for 'idmap2d' from pid: 1685 (system_server)
+[  446.408597][    T1] init: Service 'idmap2d' (pid 1780) received SIGKILL
+[  446.419629][    T1] init: Sending SIGKILL to service 'idmap2d' (pid 1780) process group...
+[  446.430576][    T1] libprocessgroup: Failed to write 1 to /sys/fs/cgroup/system/uid_1000/pid_1780/cgroup.kill: No such file or directory
+[  446.441355][    T1] libprocessgroup: Failed to open /sys/fs/cgroup/system/uid_1000/pid_1780/cgroup.procs: No such file or directory
+[  446.530593][  T233] servicemanager: Caller(pid=1685,uid=1000,sid=u:r:system_server:s0) Found android.frameworks.location.altitude.IAltitudeService/default in framework VINTF manifest.
+[  447.203793][  T233] servicemanager: Caller(pid=1685,uid=1000,sid=u:r:system_server:s0) Could not find android.hardware.soundtrigger3.ISoundTriggerHw/default in the VINTF manifest. No alternative instances declared in VINTF.
+[  447.415459][  T233] servicemanager: Caller(pid=1685,uid=1000,sid=u:r:system_server:s0) Could not find android.hardware.thermal.IThermal/default in the VINTF manifest. No alternative instances declared in VINTF.
+[  447.468978][  T233] servicemanager: Caller(pid=1685,uid=1000,sid=u:r:system_server:s0) Could not find android.hardware.usb.gadget.IUsbGadget/default in the VINTF manifest. No alternative instances declared in VINTF.
+[  447.544840][  T233] servicemanager: Caller(pid=1685,uid=1000,sid=u:r:system_server:s0) Could not find android.hardware.usb.IUsb/default in the VINTF manifest. No alternative instances declared in VINTF.
+[  450.091805][  T233] servicemanager: Caller(pid=1685,uid=1000,sid=u:r:system_server:s0) Could not find vendor.lineage.health.IChargingControl/default in the VINTF manifest. No alternative instances declared in VINTF.
+[  450.119947][  T233] servicemanager: Caller(pid=1685,uid=1000,sid=u:r:system_server:s0) Could not find vendor.lineage.health.IFastCharge/default in the VINTF manifest. No alternative instances declared in VINTF.
+[  450.178819][  T233] servicemanager: Caller(pid=1685,uid=1000,sid=u:r:system_server:s0) Could not find android.hardware.authsecret.IAuthSecret/default in the VINTF manifest. No alternative instances declared in VINTF.
+[  451.915795][  T233] servicemanager: Caller(pid=1685,uid=1000,sid=u:r:system_server:s0) Found android.hardware.health.IHealth/default in device VINTF manifest.
+[  452.014970][  T233] servicemanager: Notifying apexservice they do (previously: don't) have clients when service is guaranteed to be in use
+[  452.027131][  T497] libbinder.AidlLazyServiceRegistrar: Process has 1 (of 1 available) client(s) in use after notification apexservice has clients: 1
+[  452.029089][  T496] apexd: getSessions() received by ApexService
+[  452.054352][  T497] libbinder.AidlLazyServiceRegistrar: Shutdown prevented by forcePersist override flag.
+[  453.371341][  T233] servicemanager: Caller(pid=1685,uid=1000,sid=u:r:system_server:s0) Could not find android.hardware.thermal.IThermal/default in the VINTF manifest. No alternative instances declared in VINTF.
+[  453.524727][  T233] servicemanager: Caller(pid=1685,uid=1000,sid=u:r:system_server:s0) Could not find vendor.lineage.touch.IHighTouchPollingRate/default in the VINTF manifest. No alternative instances declared in VINTF.
+[  453.553462][  T233] servicemanager: Caller(pid=1685,uid=1000,sid=u:r:system_server:s0) Could not find android.hardware.input.processor.IInputProcessor/default in the VINTF manifest. No alternative instances declared in VINTF.
+[  453.580835][  T233] servicemanager: Caller(pid=1685,uid=1000,sid=u:r:system_server:s0) Could not find vendor.lineage.touch.IGloveMode/default in the VINTF manifest. No alternative instances declared in VINTF.
+[  453.614751][  T233] servicemanager: Caller(pid=1685,uid=1000,sid=u:r:system_server:s0) Could not find vendor.lineage.touch.IStylusMode/default in the VINTF manifest. No alternative instances declared in VINTF.
+[  453.905187][  T233] servicemanager: Caller(pid=1603,uid=1013,sid=u:r:mediaserver:s0) Found android.hardware.media.c2.IComponentStore/software in framework VINTF manifest.
+[  457.177656][  T233] servicemanager: Caller(pid=1685,uid=1000,sid=u:r:system_server:s0) Could not find android.hardware.gnss.IGnss/default in the VINTF manifest. No alternative instances declared in VINTF.
+[  461.263663][  T233] servicemanager: Caller(pid=1685,uid=1000,sid=u:r:system_server:s0) Found android.hardware.media.c2.IComponentStore/software in framework VINTF manifest.
