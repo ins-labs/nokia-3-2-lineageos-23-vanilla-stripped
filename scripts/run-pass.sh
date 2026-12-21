@@ -144,7 +144,19 @@ echo $! > "$OUT/log-reader.pid"
 # until both log streams are proven live, and a stream that ends mid-attempt stops the attempt.
 # Run 50707537548 looked healthy while its guest logcat had been dead for 23 minutes; that is the
 # failure this refuses to repeat.
-trap 'die "HARNESS-STREAM-GATE attempt stopped: a log stream ended mid-attempt; see stream-gate.log"' TERM
+# A SIGTERM here is the pass wrapper's timeout (.github/workflows/harness.yml runs this pass under
+# `timeout --signal=TERM --kill-after=60 4200`), not the stream gate. The old message named the
+# gate for the timeout's kill: on run 50736795863 it printed "HARNESS-STREAM-GATE attempt stopped:
+# a log stream ended mid-attempt" while stream-gate.state read guest:ok and the gate log's last
+# line was "guest stream resumed ... not stopping". Say which component sent the signal, and cite
+# the gate state read at that moment so the next reader is not sent after the wrong one.
+on_pass_term() {
+  local state last
+  state=$(./stream-gate.sh state "$OUT" 2>/dev/null || echo 'stream-gate host=unknown guest=unknown not_checked')
+  last=$(tail -1 "$OUT/stream-gate.log" 2>/dev/null || true)
+  die "pass stopped by SIGTERM after ${SECONDS}s: the pass wrapper's timeout (4200s budget, .github/workflows/harness.yml) sent it, not the stream gate; gate state: ${state}; last gate line: ${last:-none}"
+}
+trap on_pass_term TERM
 if ! HOST_GATE=$(./stream-gate.sh host "$OUT" 240); then
   printf '%s\n' "$HOST_GATE" >> "$OUT/stream-gate.log"
   die "$HOST_GATE - nothing was flashed and no test ran"
@@ -558,6 +570,78 @@ for marker in HARNESS-WIN-BOOTANIM-DONE HARNESS-WIN-BOOTANIM-STUCK HARNESS-WIN-W
   [ -n "$line" ] && milestone "$OUT" "bootanim-$(printf '%s' "$marker" | sed 's/HARNESS-WIN-//' | tr 'A-Z' 'a-z')" "$(printf '%s' "$line" | cut -c1-400)"
 done
 
+# Props is a boot-time fact, and it has to be read before the live session can spend the pass
+# budget. Run 50736795863 is why: the pass runs under `timeout --signal=TERM 4200`, it reached
+# boot_completed 1540s in, the live session then ran with minutes=60 and its own deadline was 940s
+# past the budget's end, and read_image_adb_props - which sat after that session - was never
+# reached. The artifact carried no device-props.txt and no adb-image-transport.log, so the one
+# thing this quarter was waiting on could not appear on any lane shaped like that.
+#
+# The guest only turns adb on after its own capture stage (run 50736795863: first
+# `HARNESS-ADB phase=monitor ... adb_enabled=1` at uptime 1305, 586s after boot_completed), so
+# waiting for a booted guest is not enough; wait for that readiness sample, bounded, and record
+# when it never comes instead of spending the session's time on it.
+wait_for_image_adb_ready() { # outdir [seconds]
+  local out=$1 deadline=$((SECONDS + ${2:-900}))
+  local ready='^HARNESS-ADB phase=monitor .* adb_enabled=1 .* usb_state=adb adbd=running'
+  while [ "$SECONDS" -lt "$deadline" ]; do
+    grep -aqE "$ready" "$out/serial.log" 2>/dev/null && return 0
+    if grep -aq 'HARNESS-WIN-END' "$out/serial.log" 2>/dev/null; then
+      # The guest finished capturing; give adbd a short grace to answer, then stop waiting.
+      sleep 60
+      grep -aqE "$ready" "$out/serial.log" 2>/dev/null && return 0
+      return 1
+    fi
+    sleep 5
+  done
+  return 1
+}
+if wait_for_image_adb_ready "$OUT" "${ADB_PROPS_WAIT_SECONDS:-900}"; then
+  milestone "$OUT" image-adb-ready "guest reported adb_enabled=1 usb_state=adb adbd=running before the live session"
+else
+  milestone "$OUT" image-adb-ready-missing "guest never reported post-capture adb readiness; reading props anyway"
+fi
+if read_image_adb_props "$OUT"; then
+  milestone "$OUT" image-adb-props "read via adb serial=$ADB_SERIAL"
+else
+  milestone "$OUT" image-adb-props-unavailable "no complete getprop snapshot; see adb-image-transport.log"
+fi
+DEV_FINGERPRINT=$(grep -m1 '^\[ro\.system\.build\.fingerprint\]' "$OUT/device-props.txt" | sed 's/.*: \[\(.*\)\]/\1/' || true)
+DEV_RELEASE=$(sed -n 's/^\[ro\.build\.version\.release\]: \[\(.*\)\]$/\1/p' "$OUT/device-props.txt" | head -1 || true)
+# The guest prints its own identity to the console because adb is refused in Trade-In Mode. That
+# marker, not adb, is the source of the value the gate compares, so a lane is not failed for a
+# transport the image never offers.
+IMAGE_PROPS_LINE=$(grep -a 'HARNESS-IMAGE-PROPS ' "$OUT/serial.log" 2>/dev/null | tail -1 || true)
+if [ -n "$IMAGE_PROPS_LINE" ]; then
+  GUEST_FINGERPRINT=$(printf '%s' "$IMAGE_PROPS_LINE" | sed -n 's/.*fingerprint=\([^ ]*\).*/\1/p')
+  GUEST_RELEASE=$(printf '%s' "$IMAGE_PROPS_LINE" | sed -n 's/.* release=\([^ ]*\).*/\1/p')
+  GUEST_BUILDPROP_SHA=$(printf '%s' "$IMAGE_PROPS_LINE" | sed -n 's/.*buildprop_sha256=\([^ ]*\).*/\1/p')
+  milestone "$OUT" image-props-guest "fingerprint=$GUEST_FINGERPRINT release=$GUEST_RELEASE buildprop_sha256=$GUEST_BUILDPROP_SHA"
+  [ -z "$DEV_FINGERPRINT" ] && DEV_FINGERPRINT=$GUEST_FINGERPRINT
+  [ -z "$DEV_RELEASE" ] && DEV_RELEASE=$GUEST_RELEASE
+  HOST_BUILDPROP_SHA=$(sha256sum "$OUT/image-build.prop" 2>/dev/null | cut -d' ' -f1 || true)
+  if [ -n "$HOST_BUILDPROP_SHA" ] && [ -n "$GUEST_BUILDPROP_SHA" ] && [ "$GUEST_BUILDPROP_SHA" != unreadable ]; then
+    if [ "$GUEST_BUILDPROP_SHA" = "$HOST_BUILDPROP_SHA" ]; then
+      milestone "$OUT" image-props-buildprop "guest /system/build.prop sha256 matches the flashed copy: $HOST_BUILDPROP_SHA"
+    else
+      milestone "$OUT" image-props-buildprop-mismatch "guest $GUEST_BUILDPROP_SHA != flashed $HOST_BUILDPROP_SHA"
+    fi
+  fi
+else
+  milestone "$OUT" image-props-guest-missing "no HARNESS-IMAGE-PROPS marker in serial.log; falling back to adb values"
+fi
+log "device says: release=$DEV_RELEASE fingerprint=$DEV_FINGERPRINT"
+# This image never starts adbd, so a booted system is often silent on adb. The boot was already
+# verified from the serial console, and the guest took its own screenshot; a dead adb is a fact
+# to record, not a reason to fail a run that booted.
+if [ -z "$DEV_RELEASE" ]; then
+  log "no image release read over adb; boot evidence=serial, fingerprint check still required"
+  echo "adb-unavailable-in-image" > "$OUT/adb-image.txt"
+else
+  echo "adb-ok release=$DEV_RELEASE" > "$OUT/adb-image.txt"
+  [ "$DEV_RELEASE" = "$GSI_ANDROID_RELEASE" ] || die "device release $DEV_RELEASE != image release $IMAGE_RELEASE"
+fi
+
 # A live session keeps this runner and this guest up for further commands instead of ending the
 # job and dispatching a new lane. The controller writes control/<run>.cmd on the run branch.
 if [ "${LIVE_MINUTES:-0}" -gt 0 ] 2>/dev/null; then
@@ -657,46 +741,6 @@ if [ "${QMP_PROOF_TAP:-off}" != off ]; then
   else
     milestone "$OUT" qmp-proof-unverified "see the frame index; no verified tap result"
   fi
-fi
-if read_image_adb_props "$OUT"; then
-  milestone "$OUT" image-adb-props "read via adb serial=$ADB_SERIAL"
-else
-  milestone "$OUT" image-adb-props-unavailable "no complete getprop snapshot; see adb-image-transport.log"
-fi
-DEV_FINGERPRINT=$(grep -m1 '^\[ro\.system\.build\.fingerprint\]' "$OUT/device-props.txt" | sed 's/.*: \[\(.*\)\]/\1/' || true)
-DEV_RELEASE=$(sed -n 's/^\[ro\.build\.version\.release\]: \[\(.*\)\]$/\1/p' "$OUT/device-props.txt" | head -1 || true)
-# The guest prints its own identity to the console because adb is refused in Trade-In Mode. That
-# marker, not adb, is the source of the value the gate compares, so a lane is not failed for a
-# transport the image never offers.
-IMAGE_PROPS_LINE=$(grep -a 'HARNESS-IMAGE-PROPS ' "$OUT/serial.log" 2>/dev/null | tail -1 || true)
-if [ -n "$IMAGE_PROPS_LINE" ]; then
-  GUEST_FINGERPRINT=$(printf '%s' "$IMAGE_PROPS_LINE" | sed -n 's/.*fingerprint=\([^ ]*\).*/\1/p')
-  GUEST_RELEASE=$(printf '%s' "$IMAGE_PROPS_LINE" | sed -n 's/.* release=\([^ ]*\).*/\1/p')
-  GUEST_BUILDPROP_SHA=$(printf '%s' "$IMAGE_PROPS_LINE" | sed -n 's/.*buildprop_sha256=\([^ ]*\).*/\1/p')
-  milestone "$OUT" image-props-guest "fingerprint=$GUEST_FINGERPRINT release=$GUEST_RELEASE buildprop_sha256=$GUEST_BUILDPROP_SHA"
-  [ -z "$DEV_FINGERPRINT" ] && DEV_FINGERPRINT=$GUEST_FINGERPRINT
-  [ -z "$DEV_RELEASE" ] && DEV_RELEASE=$GUEST_RELEASE
-  HOST_BUILDPROP_SHA=$(sha256sum "$OUT/image-build.prop" 2>/dev/null | cut -d' ' -f1 || true)
-  if [ -n "$HOST_BUILDPROP_SHA" ] && [ -n "$GUEST_BUILDPROP_SHA" ] && [ "$GUEST_BUILDPROP_SHA" != unreadable ]; then
-    if [ "$GUEST_BUILDPROP_SHA" = "$HOST_BUILDPROP_SHA" ]; then
-      milestone "$OUT" image-props-buildprop "guest /system/build.prop sha256 matches the flashed copy: $HOST_BUILDPROP_SHA"
-    else
-      milestone "$OUT" image-props-buildprop-mismatch "guest $GUEST_BUILDPROP_SHA != flashed $HOST_BUILDPROP_SHA"
-    fi
-  fi
-else
-  milestone "$OUT" image-props-guest-missing "no HARNESS-IMAGE-PROPS marker in serial.log; falling back to adb values"
-fi
-log "device says: release=$DEV_RELEASE fingerprint=$DEV_FINGERPRINT"
-# This image never starts adbd, so a booted system is often silent on adb. The boot was already
-# verified from the serial console, and the guest took its own screenshot; a dead adb is a fact
-# to record, not a reason to fail a run that booted.
-if [ -z "$DEV_RELEASE" ]; then
-  log "no image release read over adb; boot evidence=serial, fingerprint check still required"
-  echo "adb-unavailable-in-image" > "$OUT/adb-image.txt"
-else
-  echo "adb-ok release=$DEV_RELEASE" > "$OUT/adb-image.txt"
-  [ "$DEV_RELEASE" = "$GSI_ANDROID_RELEASE" ] || die "device release $DEV_RELEASE != image release $IMAGE_RELEASE"
 fi
 # What the gate compares, and why it is not the fingerprint string: this VM's vendor build sets
 # ro.build.fingerprint to the virtio device build, so the guest reports
