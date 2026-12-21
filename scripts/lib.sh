@@ -723,6 +723,22 @@ live_publish() { # outdir
     echo "$hsize" > "$state/offset-host" 2>/dev/null || true
     grew=1
   fi
+  # The gate's own lines, published so the two stream proofs are readable live instead of only in
+  # the artifact at the end. Appended by offset like the other feeds, plus the current state line
+  # whenever it changes.
+  local grel="logs/$GITHUB_RUN_ID-$variant-gate.log" go gsize
+  go=$(cat "$state/offset-gate" 2>/dev/null || echo 0)
+  gsize=$(stat -c %s "$out/stream-gate.log" 2>/dev/null || echo 0)
+  if [ "${gsize:-0}" -gt "${go:-0}" ] 2>/dev/null; then
+    [ -f "$dir/$grel" ] || echo "# stream gate: host and guest log-stream proofs, run $GITHUB_RUN_ID, variant $variant" > "$dir/$grel"
+    tail -c +$((go + 1)) "$out/stream-gate.log" >> "$dir/$grel" 2>/dev/null || return 0
+    echo "$gsize" > "$state/offset-gate" 2>/dev/null || true
+    grew=1
+  fi
+  if [ -f "$out/stream-gate.state" ]; then
+    local gstate="$dir/logs/$GITHUB_RUN_ID-$variant-gate-state.txt"
+    cmp -s "$out/stream-gate.state" "$gstate" 2>/dev/null || { cp -f "$out/stream-gate.state" "$gstate" 2>/dev/null && grew=1; }
+  fi
   [ "$grew" = 1 ] || return 0
   git -C "$dir" add -A >/dev/null 2>&1 || true
   git -C "$dir" -c user.name=live-log -c user.email=live-log@users.noreply.github.com \
