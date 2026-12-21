@@ -12098,3 +12098,134 @@ HARNESS-ADB phase=monitor uptime=927 system_server=1464 adb_enabled=1 persistent
 [  939.644265][    T1] init: Control message: Processed ctl.restart for 'audioserver' from pid: 5690 (setprop ctl.restart audioserver)
 [  939.690073][    T1] init: Service 'audioserver' (pid 1291) received SIGKILL
 [  939.710409][    T1] init: Sending SIGKILL to service 'audioserver' (pid 1291) process group...
+[  940.010436][    T1] libprocessgroup: Failed to write 1 to /sys/fs/cgroup/system/uid_1041/pid_1291/cgroup.kill: No such file or directory
+[  940.038680][    T1] libprocessgroup: Failed to open /sys/fs/cgroup/system/uid_1041/pid_1291/cgroup.procs: No such file or directory
+[  940.067378][    T1] init: Command 'restart vendor.audio-hal' action=onrestart (<Service 'audioserver' onrestart>:1) took 0ms and failed: service vendor.audio-hal not found
+[  940.122554][    T1] init: Sending SIGKILL to service 'vendor.audio-hal-aidl' (pid 1293) process group...
+[  940.295270][  T272] type=1400 audit(1797822034.458:6939): avc:  denied  { read } for  comm="printf" path="pipe:[48018]" dev="pipefs" ino=48018 scontext=u:r:toolbox:s0 tcontext=u:r:init:s0 tclass=fifo_file permissive=1
+[  940.336458][  T272] logd: HexToBytes: Invalid characters: ", p
+[  940.534353][    T1] libprocessgroup: Removed cgroup /sys/fs/cgroup/system/uid_1041/pid_1293
+[  940.570168][    T1] init: Command 'restart vendor.audio-hal-aidl' action=onrestart (<Service 'audioserver' onrestart>:2) took 447ms and succeeded
+[  940.599439][    T1] init: Sending SIGKILL to service 'vendor.audio-effect-hal-aidl' (pid 1294) process group...
+[  940.686577][  T272] type=1400 audit(1797822034.858:6940): avc:  denied  { call } for  comm="cmd" scontext=u:r:toolbox:s0 tcontext=u:r:servicemanager:s0 tclass=binder permissive=1
+[  941.003940][  T272] type=1400 audit(1797822035.166:6941): avc:  denied  { write } for  comm="cmd" path="pipe:[57532]" dev="pipefs" ino=57532 scontext=u:r:system_server:s0 tcontext=u:r:init:s0 tclass=fifo_file permissive=1
+[  941.027174][  T272] logd: HexToBytes: Invalid characters: ", p
+[  941.047211][  T272] type=1400 audit(1797822035.166:6942): avc:  denied  { transfer } for  comm="cmd" scontext=u:r:toolbox:s0 tcontext=u:r:system_server:s0 tclass=binder permissive=1
+[  941.094031][    T1] libprocessgroup: Removed cgroup /sys/fs/cgroup/system/uid_1041/pid_1294
+[  941.126557][    T1] init: Command 'restart vendor.audio-effect-hal-aidl' action=onrestart (<Service 'audioserver' onrestart>:3) took 527ms and succeeded
+[  941.143864][    T1] init: Command 'restart vendor.audio-hal-4-0-msd' action=onrestart (<Service 'audioserver' onrestart>:4) took 0ms and failed: service vendor.audio-hal-4-0-msd not found
+[  941.167362][    T1] init: Command 'restart audio_proxy_service' action=onrestart (<Service 'audioserver' onrestart>:5) took 0ms and failed: service audio_proxy_service not found
+[  941.198091][    T1] init: Service 'vendor.audio-hal-aidl' (pid 1293) received SIGKILL
+[  941.210643][    T1] init: Sending SIGKILL to service 'vendor.audio-hal-aidl' (pid 1293) process group...
+[  941.227185][    T1] libprocessgroup: Failed to write 1 to /sys/fs/cgroup/system/uid_1041/pid_1293/cgroup.kill: No such file or directory
+[  941.238850][    T1] libprocessgroup: Failed to open /sys/fs/cgroup/system/uid_1041/pid_1293/cgroup.procs: No such file or directory
+[  941.491127][    T1] init: Command 'restart audioserver' action=onrestart (<Service 'vendor.audio-hal-aidl' onrestart>:1) took 240ms and succeeded
+[  941.508691][    T1] init: Service 'vendor.audio-effect-hal-aidl' (pid 1294) received SIGKILL
+[  941.518987][    T1] init: Sending SIGKILL to service 'vendor.audio-effect-hal-aidl' (pid 1294) process group...
+[  941.529380][    T1] libprocessgroup: Failed to write 1 to /sys/fs/cgroup/system/uid_1041/pid_1294/cgroup.kill: No such file or directory
+[  941.540986][    T1] libprocessgroup: Failed to open /sys/fs/cgroup/system/uid_1041/pid_1294/cgroup.procs: No such file or directory
+[  941.562291][    T1] init: starting service 'audioserver'...
+[  941.641103][    T1] init: ... started service 'audioserver' has pid 5711
+[  941.656888][    T1] init: starting service 'vendor.audio-hal-aidl'...
+[  941.811006][  T272] type=1400 audit(1797822035.978:6943): avc:  denied  { getattr } for  comm="printf" path="/dev/hvc1" dev="tmpfs" ino=1082 scontext=u:r:toolbox:s0 tcontext=u:object_r:console_device:s0 tclass=chr_file permissive=1
+[  941.838445][    T1] init: ... started service 'vendor.audio-hal-aidl' has pid 5712
+[  941.842419][  T272] logd: HexToBytes: Invalid size: 11
+[  941.863340][  T272] type=1400 audit(1797822036.006:6944): avc:  denied  { write } for  comm="printf" path="/dev/hvc1" dev="tmpfs" ino=1082 scontext=u:r:toolbox:s0 tcontext=u:object_r:console_device:s0 tclass=chr_file permissive=1
+[  941.866305][    T1] init: starting service 'vendor.audio-effect-hal-aidl'...
+[  941.887724][  T272] logd: HexToBytes: Invalid size: 11
+[  941.984756][    T1] init: ... started service 'vendor.audio-effect-hal-aidl' has pid 5714
+[  942.013674][    T1] init: Control message: Could not find 'system.bt-audio-hal
+[  942.031119][    T1] init: vendor.audio-hal-aidl' for ctl.restart from pid: 5710 (setprop ctl.restart system.bt-audio-hal
+[  942.050590][    T1] init: vendor.audio-hal-aidl)
+[  942.131239][  T282] binder: release 5704:5704 transaction 128794 out, still active
+[  942.155244][  T282] binder: undelivered TRANSACTION_COMPLETE
+[  942.870287][    T1] init: Control message: Could not find 'vendor.audio-hal-2-0' for ctl.restart from pid: 5715 (setprop ctl.restart vendor.audio-hal-2-0)
+[  942.890489][  T268] logd: Skipping entries from slow reader, pid 4673, fd 14, from LogBuffer::Prune()
+[  943.027125][  T272] type=1400 audit(1797822037.198:6945): avc:  denied  { read } for  comm="printf" path="pipe:[48018]" dev="pipefs" ino=48018 scontext=u:r:toolbox:s0 tcontext=u:r:init:s0 tclass=fifo_file permissive=1
+[  943.078539][  T272] logd: HexToBytes: Invalid characters: ", p
+[  943.192255][    T1] init: Control message: Could not find 'audio-hal-2-0' for ctl.restart from pid: 5717 (setprop ctl.restart audio-hal-2-0)
+[  943.270793][  T272] type=1400 audit(1797822037.442:6946): avc:  denied  { write } for  comm="binder:1464_4" path="pipe:[57532]" dev="pipefs" ino=57532 scontext=u:r:system_server:s0 tcontext=u:r:init:s0 tclass=fifo_file permissive=1
+[  943.291739][    T1] init: Service 'exec 32 (/system/bin/phh-prop-handler.sh persist.bluetooth.system_audio_hal.enabled)' (pid 5668) exited with status 1 waiting took 8.093000 seconds
+[  943.316150][    T1] init: Sending SIGKILL to service 'exec 32 (/system/bin/phh-prop-handler.sh persist.bluetooth.system_audio_hal.enabled)' (pid 5668) process group...
+[  943.343575][  T272] logd: HexToBytes: Invalid characters: ", p
+[  943.362105][    T1] libprocessgroup: Removed cgroup /sys/fs/cgroup/system/uid_0/pid_5668
+[  943.383038][    T1] init: processing action (persist.sys.phh.xiaomi.dt2w=*) from (/system/etc/init/vndk.rc:59)
+[  943.384161][ T1768] binder: 1768:1464 cannot find target node
+[  943.403070][    T1] init: starting service 'exec 33 (/system/bin/phh-prop-handler.sh persist.sys.phh.xiaomi.dt2w)'...
+[  943.452005][    T1] init: ... started service 'exec 33 (/system/bin/phh-prop-handler.sh persist.sys.phh.xiaomi.dt2w)' has pid 5721
+[  943.482793][    T1] init: SVC_EXEC service 'exec 33 (/system/bin/phh-prop-handler.sh persist.sys.phh.xiaomi.dt2w)' pid 5721 (uid 0 gid 0+0 context u:r:phhsu_daemon:s0) started; waiting...
+[  943.530976][    T1] init: Command 'exec u:r:phhsu_daemon:s0 root -- /system/bin/phh-prop-handler.sh persist.sys.phh.xiaomi.dt2w' action=persist.sys.phh.xiaomi.dt2w=* (/system/etc/init/vndk.rc:60) took 128ms and succeeded
+[  944.010296][    T1] init: Sending SIGKILL to service 'idmap2d' (pid 5646) process group...
+[  944.288907][    T1] libprocessgroup: Removed cgroup /sys/fs/cgroup/system/uid_1000/pid_5646
+[  944.320256][    T1] init: Control message: Processed ctl.stop for 'idmap2d' from pid: 1464 (system_server)
+[  944.348740][    T1] init: Service 'idmap2d' (pid 5646) received SIGKILL
+[  944.374696][    T1] init: Sending SIGKILL to service 'idmap2d' (pid 5646) process group...
+[  944.411094][    T1] libprocessgroup: Failed to write 1 to /sys/fs/cgroup/system/uid_1000/pid_5646/cgroup.kill: No such file or directory
+[  944.425551][    T1] libprocessgroup: Failed to open /sys/fs/cgroup/system/uid_1000/pid_5646/cgroup.procs: No such file or directory
+[  944.572711][  T272] type=1400 audit(1797822038.742:6947): avc:  denied  { connectto } for  comm=4144422D4A44575020436F6E6E6563 path=006A6477702D636F6E74726F6C scontext=u:r:system_app:s0 tcontext=u:r:adbd_tradeinmode:s0 tclass=unix_stream_socket permissive=1
+[  944.599425][  T272] Decoded path for audit(1797822038.742:6947): \x00jdwp-control
+[  944.656646][  T272] type=1400 audit(1797822038.830:6948): avc:  denied  { getattr } for  comm="printf" path="/dev/hvc1" dev="tmpfs" ino=1082 scontext=u:r:toolbox:s0 tcontext=u:object_r:console_device:s0 tclass=chr_file permissive=1
+[  944.682658][  T272] logd: HexToBytes: Invalid size: 11
+[  944.695675][  T272] type=1400 audit(1797822038.830:6949): avc:  denied  { write } for  comm="printf" path="/dev/hvc1" dev="tmpfs" ino=1082 scontext=u:r:toolbox:s0 tcontext=u:object_r:console_device:s0 tclass=chr_file permissive=1
+[  944.719045][ T1768] binder: 1464:1768 transaction async to 0:0 failed 129224/29189/-22, code 1 size 104-0 line 3436
+[  944.723588][  T272] logd: HexToBytes: Invalid size: 11
+[  945.371085][ T1768] binder: 1768:1464 reply target not found
+[  945.383702][ T1768] binder: 1464:1768 transaction reply to 0:0 failed 129400/29189/0, code 0 size 4-0 line 3365
+[  945.446333][  T272] type=1400 audit(1797822039.598:6950): avc:  denied  { write } for  comm="pidof" path="pipe:[57634]" dev="pipefs" ino=57634 scontext=u:r:toolbox:s0 tcontext=u:r:init:s0 tclass=fifo_file permissive=1
+[  945.526980][  T272] logd: HexToBytes: Invalid characters: ", p
+[  945.897064][ T1768] binder: send failed reply for transaction 128794, target dead
+[  946.027700][  T272] type=1400 audit(1797822040.198:6951): avc:  denied  { write } for  comm="pidof" path="pipe:[58542]" dev="pipefs" ino=58542 scontext=u:r:toolbox:s0 tcontext=u:r:init:s0 tclass=fifo_file permissive=1
+[  946.150803][  T272] logd: HexToBytes: Invalid characters: ", p
+[  946.256662][  T272] type=1400 audit(1797822040.426:6952): avc:  denied  { getattr } for  comm="pidof" path="pipe:[57634]" dev="pipefs" ino=57634 scontext=u:r:toolbox:s0 tcontext=u:r:init:s0 tclass=fifo_file permissive=1
+[  946.280188][ T5739] audit: audit_lost=4254 audit_rate_limit=5 audit_backlog_limit=64
+[  946.289964][ T5739] audit: rate limit exceeded
+[  946.302825][  T272] logd: HexToBytes: Invalid characters: ", p
+[  946.326746][  T272] type=1400 audit(1797822040.454:6953): avc:  denied  { read } for  comm="pidof" scontext=u:r:toolbox:s0 tcontext=u:r:init:s0 tclass=file permissive=1
+[  946.364378][  T272] type=1400 audit(1797822040.454:6954): avc:  denied  { read } for  comm="pidof" scontext=u:r:toolbox:s0 tcontext=u:r:kernel:s0 tclass=file permissive=1
+[  946.411327][  T272] type=1400 audit(1797822040.454:6955): avc:  denied  { read } for  comm="pidof" scontext=u:r:toolbox:s0 tcontext=u:r:vendor_init:s0 tclass=file permissive=1
+[  947.407541][  T272] type=1400 audit(1797822041.578:7208): avc:  denied  { read } for  comm="cut" name="uptime" dev="proc" ino=4026531992 scontext=u:r:toolbox:s0 tcontext=u:object_r:proc_uptime:s0 tclass=file permissive=1
+[  947.432591][  T260] servicemanager: Notifying android.hardware.security.keymint.IRemotelyProvisionedComponent/avf they don't (previously: do) have clients when we now have no record of a client
+[  947.458377][  T272] type=1400 audit(1797822041.606:7209): avc:  denied  { open } for  comm="cut" path="/proc/uptime" dev="proc" ino=4026531992 scontext=u:r:toolbox:s0 tcontext=u:object_r:proc_uptime:s0 tclass=file permissive=1
+[  947.499658][  T272] logd: HexToBytes: Invalid characters: ", /
+[  947.521421][  T272] type=1400 audit(1797822041.606:7210): avc:  denied  { getattr } for  comm="cut" path="/proc/uptime" dev="proc" ino=4026531992 scontext=u:r:toolbox:s0 tcontext=u:object_r:proc_uptime:s0 tclass=file permissive=1
+[  947.560199][  T260] servicemanager: Caller(pid=5576,uid=1000,sid=u:r:virtualizationservice:s0) Unregistering android.hardware.security.keymint.IRemotelyProvisionedComponent/avf
+[  947.584389][  T272] logd: HexToBytes: Invalid characters: ", /
+[  947.599854][  T260] libbinder.BpBinder: onLastStrongRef automatically unlinking death recipients for descriptor: '(not cached)'
+[  947.621327][  T260] servicemanager: Caller(pid=5576,uid=1000,sid=u:r:virtualizationservice:s0) Unregistering android.system.virtualizationmaintenance
+[  947.639057][  T260] libbinder.BpBinder: onLastStrongRef automatically unlinking death recipients for descriptor: '(not cached)'
+[  947.657315][  T260] servicemanager: Caller(pid=5576,uid=1000,sid=u:r:virtualizationservice:s0) Unregistering android.system.virtualizationservice
+[  947.671110][  T260] libbinder.BpBinder: onLastStrongRef automatically unlinking death recipients for descriptor: '(not cached)'
+[  947.734887][    T1] init: Service 'virtualizationservice' (pid 5576) exited with status 0 oneshot service took 29.132000 seconds in background
+[  947.762869][    T1] init: Sending SIGKILL to service 'virtualizationservice' (pid 5576) process group...
+[  947.792911][    T1] libprocessgroup: Removed cgroup /sys/fs/cgroup/system/uid_1000/pid_5576
+[  948.539667][  T268] logd: Skipping entries from slow reader, pid 4673, fd 14, from LogBuffer::Prune()
+[  950.437128][    T1] init: Service 'exec 33 (/system/bin/phh-prop-handler.sh persist.sys.phh.xiaomi.dt2w)' (pid 5721) exited with status 1 waiting took 7.011000 seconds
+[  950.466276][    T1] init: Sending SIGKILL to service 'exec 33 (/system/bin/phh-prop-handler.sh persist.sys.phh.xiaomi.dt2w)' (pid 5721) process group...
+[  950.488526][    T1] libprocessgroup: Removed cgroup /sys/fs/cgroup/system/uid_0/pid_5721
+[  950.517335][    T1] init: processing action (init.svc.audioserver=running) from (/system/etc/init/audioserver.rc:43)
+[  950.534626][    T1] init: Command 'start vendor.audio-hal' action=init.svc.audioserver=running (/system/etc/init/audioserver.rc:44) took 0ms and failed: service vendor.audio-hal not found
+[  950.567150][    T1] init: service 'vendor.audio-hal-aidl' requested start, but it is already running (flags: 4, pid: 5712, started 8826ms ago)
+[  950.591096][    T1] init: service 'vendor.audio-effect-hal-aidl' requested start, but it is already running (flags: 4, pid: 5714, started 8663ms ago)
+[  950.615191][    T1] init: Command 'start vendor.audio-hal-4-0-msd' action=init.svc.audioserver=running (/system/etc/init/audioserver.rc:47) took 0ms and failed: service vendor.audio-hal-4-0-msd not found
+[  950.638508][    T1] init: Command 'start audio_proxy_service' action=init.svc.audioserver=running (/system/etc/init/audioserver.rc:48) took 0ms and failed: service audio_proxy_service not found
+[  951.047367][  T272] type=1400 audit(1797822045.218:7211): avc:  denied  { read } for  comm="getprop" name="u:object_r:adbd_tradeinmode_prop:s0" dev="tmpfs" ino=54 scontext=u:r:toolbox:s0 tcontext=u:object_r:adbd_tradeinmode_prop:s0 tclass=file permissive=1
+HARNESS-ADB phase=monitor uptime=947 system_server=1464 adb_enabled=unknown persistent_usb=adb usb_config=adb usb_state=adb adbd=running bootanim=stopped tradein=1
+[  951.098745][  T272] type=1400 audit(1797822045.246:7212): avc:  denied  { open } for  comm="getprop" path="/dev/__properties__/u:object_r:adbd_tradeinmode_prop:s0" dev="tmpfs" ino=54 scontext=u:r:toolbox:s0 tcontext=u:object_r:adbd_tradeinmode_prop:s0 tclass=file permissive=1
+[  951.137245][  T272] logd: HexToBytes: Invalid size: 57
+[  951.155179][  T272] type=1400 audit(1797822045.246:7213): avc:  denied  { getattr } for  comm="getprop" path="/dev/__properties__/u:object_r:adbd_tradeinmode_prop:s0" dev="tmpfs" ino=54 scontext=u:r:toolbox:s0 tcontext=u:object_r:adbd_tradeinmode_prop:s0 tclass=file permissive=1
+[  951.182912][  T272] logd: HexToBytes: Invalid size: 57
+[  951.200815][  T272] type=1400 audit(1797822045.246:7214): avc:  denied  { map } for  comm="getprop" path="/dev/__properties__/u:object_r:adbd_tradeinmode_prop:s0" dev="tmpfs" ino=54 scontext=u:r:toolbox:s0 tcontext=u:object_r:adbd_tradeinmode_prop:s0 tclass=file permissive=1
+[  951.236191][  T272] logd: HexToBytes: Invalid size: 57
+[  953.110243][  T260] servicemanager: Caller(pid=5714,uid=1041,sid=u:r:hal_audio_default:s0) Found android.hardware.audio.effect.IFactory/default in device VINTF manifest.
+[  953.791326][  T260] servicemanager: Caller(pid=5712,uid=1041,sid=u:r:hal_audio_default:s0) Found android.hardware.audio.core.IConfig/default in device VINTF manifest.
+[  953.820786][  T260] servicemanager: Caller(pid=5712,uid=1041,sid=u:r:hal_audio_default:s0) Found android.hardware.audio.core.IModule/default in device VINTF manifest.
+[  953.866826][  T260] servicemanager: Caller(pid=5712,uid=1041,sid=u:r:hal_audio_default:s0) Found android.hardware.audio.core.IModule/r_submix in device VINTF manifest.
+[  953.896513][  T260] servicemanager: Caller(pid=5712,uid=1041,sid=u:r:hal_audio_default:s0) Found android.hardware.bluetooth.audio.IBluetoothAudioProviderFactory/default in device VINTF manifest.
+[  953.927075][  T260] servicemanager: Caller(pid=5712,uid=1041,sid=u:r:hal_audio_default:s0) Found android.hardware.audio.core.IModule/bluetooth in device VINTF manifest.
+[  955.508545][    T1] init: starting service 'idmap2d'...
+[  955.611122][    T1] init: ... started service 'idmap2d' has pid 5791
+[  955.628204][    T1] init: Control message: Processed ctl.start for 'idmap2d' from pid: 1464 (system_server)
+[  955.976759][  T272] type=1400 audit(1797822050.146:7215): avc:  denied  { getattr } for  comm="printf" path="/dev/hvc1" dev="tmpfs" ino=1082 scontext=u:r:toolbox:s0 tcontext=u:object_r:console_device:s0 tclass=chr_file permissive=1
+[  956.034556][  T272] logd: HexToBytes: Invalid size: 11
+[  956.077418][  T272] type=1400 audit(1797822050.150:7216): avc:  denied  { write } for  comm="printf" path="/dev/hvc1" dev="tmpfs" ino=1082 scontext=u:r:toolbox:s0 tcontext=u:object_r:console_device:s0 tclass=chr_file permissive=1
+[  956.160179][  T272] logd: HexToBytes: Invalid size: 11
