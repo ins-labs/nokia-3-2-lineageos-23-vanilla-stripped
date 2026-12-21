@@ -1367,3 +1367,51 @@
 01-01 00:00:27.893     1     1 I init    : starting service 'exec 4 (/system/bin/recovery-refresh)'...
 01-01 00:00:27.950     1     1 I init    : ... started service 'exec 4 (/system/bin/recovery-refresh)' has pid 323
 01-01 00:00:27.964     1     1 I init    : Command 'exec_background - system log -- /system/bin/recovery-refresh' action=post-fs (/system/etc/init/recovery-refresh.rc:2) took 72ms and succeeded
+01-01 00:00:27.987     1     1 I init    : processing action (post-fs) from (/system/etc/init/twrp.rc:1)
+01-01 00:00:28.000     1     1 I init    : starting service 'exec 5 (/system/bin/vndk-detect)'...
+01-01 00:00:28.056     1     1 I init    : ... started service 'exec 5 (/system/bin/vndk-detect)' has pid 325
+01-01 00:00:28.069     1     1 I init    : SVC_EXEC service 'exec 5 (/system/bin/vndk-detect)' pid 325 (uid 0 gid 0+0 context default) started; waiting...
+01-01 00:00:28.082     1     1 I init    : Command 'exec - root -- /system/bin/vndk-detect' action=post-fs (/system/etc/init/twrp.rc:2) took 84ms and succeeded
+01-01 00:00:28.151     1     1 I init    : Service 'exec 4 (/system/bin/recovery-refresh)' (pid 323) exited with status 254 oneshot service took 0.237000 seconds in background
+01-01 00:00:28.170     1     1 I init    : Sending SIGKILL to service 'exec 4 (/system/bin/recovery-refresh)' (pid 323) process group...
+01-01 00:00:28.036   326   326 I auditd  : type=1400 audit(0.0:69): avc:  denied  { read } for  comm="printf" path="pipe:[4249]" dev="pipefs" ino=4249 scontext=u:r:toolbox:s0 tcontext=u:r:init:s0 tclass=fifo_file permissive=1
+01-01 00:00:28.036   326   326 I printf  : type=1400 audit(0.0:69): avc:  denied  { read } for  path="pipe:[4249]" dev="pipefs" ino=4249 scontext=u:r:toolbox:s0 tcontext=u:r:init:s0 tclass=fifo_file permissive=1
+01-01 00:00:28.185     1     1 I libprocessgroup: Removed cgroup /sys/fs/cgroup/system/uid_1000/pid_323
+01-01 00:00:28.202   274   274 E logd    : HexToBytes: Invalid size: 13
+01-01 00:00:29.104   337   337 I auditd  : type=1400 audit(0.0:70): avc:  denied  { read } for  comm="grep" name="build.prop" dev="dm-4" ino=240 scontext=u:r:vndk_detect:s0 tcontext=u:object_r:unlabeled:s0 tclass=file permissive=1
+01-01 00:00:29.104   337   337 I grep    : type=1400 audit(0.0:70): avc:  denied  { read } for  name="build.prop" dev="dm-4" ino=240 scontext=u:r:vndk_detect:s0 tcontext=u:object_r:unlabeled:s0 tclass=file permissive=1
+01-01 00:00:29.104   337   337 I auditd  : type=1400 audit(0.0:71): avc:  denied  { open } for  comm="grep" path="/vendor/build.prop" dev="dm-4" ino=240 scontext=u:r:vndk_detect:s0 tcontext=u:object_r:unlabeled:s0 tclass=file permissive=1
+01-01 00:00:29.104   337   337 I grep    : type=1400 audit(0.0:71): avc:  denied  { open } for  path="/vendor/build.prop" dev="dm-4" ino=240 scontext=u:r:vndk_detect:s0 tcontext=u:object_r:unlabeled:s0 tclass=file permissive=1
+01-01 00:00:29.289   274   274 E logd    : HexToBytes: Invalid characters: ", /
+01-01 00:00:29.108   337   337 I auditd  : type=1400 audit(0.0:72): avc:  denied  { getattr } for  comm="grep" path="/vendor/build.prop" dev="dm-4" ino=240 scontext=u:r:vndk_detect:s0 tcontext=u:object_r:unlabeled:s0 tclass=file permissive=1
+01-01 00:00:29.108   337   337 I grep    : type=1400 audit(0.0:72): avc:  denied  { getattr } for  path="/vendor/build.prop" dev="dm-4" ino=240 scontext=u:r:vndk_detect:s0 tcontext=u:object_r:unlabeled:s0 tclass=file permissive=1
+01-01 00:00:29.325   274   274 E logd    : HexToBytes: Invalid characters: ", /
+01-01 00:00:29.268   341   341 I auditd  : type=1400 audit(0.0:73): avc:  denied  { write } for  comm="getprop" path="pipe:[7150]" dev="pipefs" ino=7150 scontext=u:r:toolbox:s0 tcontext=u:r:init:s0 tclass=fifo_file permissive=1
+01-01 00:00:29.268   341   341 I getprop : type=1400 audit(0.0:73): avc:  denied  { write } for  path="pipe:[7150]" dev="pipefs" ino=7150 scontext=u:r:toolbox:s0 tcontext=u:r:init:s0 tclass=fifo_file permissive=1
+01-01 00:00:29.448   274   274 E logd    : HexToBytes: Invalid size: 13
+01-01 00:00:29.464   341   341 I auditd  : type=1400 audit(0.0:74): avc:  denied  { getattr } for  comm="getprop" path="pipe:[7150]" dev="pipefs" ino=7150 scontext=u:r:toolbox:s0 tcontext=u:r:init:s0 tclass=fifo_file permissive=1
+01-01 00:00:29.464   341   341 I getprop : type=1400 audit(0.0:74): avc:  denied  { getattr } for  path="pipe:[7150]" dev="pipefs" ino=7150 scontext=u:r:toolbox:s0 tcontext=u:r:init:s0 tclass=fifo_file permissive=1
+01-01 00:00:29.661   274   274 E logd    : HexToBytes: Invalid size: 13
+01-01 00:00:30.268     1     1 I init    : Service 'exec 5 (/system/bin/vndk-detect)' (pid 325) exited with status 0 waiting took 2.245000 seconds
+01-01 00:00:30.278     1     1 I init    : Sending SIGKILL to service 'exec 5 (/system/bin/vndk-detect)' (pid 325) process group...
+01-01 00:00:30.290     1     1 I libprocessgroup: Removed cgroup /sys/fs/cgroup/system/uid_0/pid_325
+01-01 00:00:30.302     1     1 I init    : starting service 'exec 6 (/system/bin/twrp.sh)'...
+01-01 00:00:30.356     1     1 I init    : ... started service 'exec 6 (/system/bin/twrp.sh)' has pid 353
+01-01 00:00:30.366     1     1 I init    : SVC_EXEC service 'exec 6 (/system/bin/twrp.sh)' pid 353 (uid 0 gid 0+0 context u:r:phhsu_daemon:s0) started; waiting...
+01-01 00:00:30.378     1     1 I init    : Command 'exec u:r:phhsu_daemon:s0 root -- /system/bin/twrp.sh' action=post-fs (/system/etc/init/twrp.rc:3) took 77ms and succeeded
+01-01 00:00:30.565     1     1 I init    : Service 'exec 6 (/system/bin/twrp.sh)' (pid 353) exited with status 0 waiting took 0.236000 seconds
+01-01 00:00:30.575     1     1 I init    : Sending SIGKILL to service 'exec 6 (/system/bin/twrp.sh)' (pid 353) process group...
+01-01 00:00:30.587     1     1 I libprocessgroup: Removed cgroup /sys/fs/cgroup/system/uid_0/pid_353
+01-01 00:00:30.597     1     1 I init    : processing action (post-fs) from (/system/etc/init/vndk.rc:1)
+01-01 00:00:30.610     1     1 I init    : starting service 'exec 7 (/system/bin/vndk-detect)'...
+01-01 00:00:30.660     1     1 I init    : ... started service 'exec 7 (/system/bin/vndk-detect)' has pid 356
+01-01 00:00:30.671     1     1 I init    : SVC_EXEC service 'exec 7 (/system/bin/vndk-detect)' pid 356 (uid 0 gid 0+0 context default) started; waiting...
+01-01 00:00:30.682     1     1 I init    : Command 'exec - root -- /system/bin/vndk-detect' action=post-fs (/system/etc/init/vndk.rc:2) took 74ms and succeeded
+01-01 00:00:32.355     1     1 I init    : Service 'exec 7 (/system/bin/vndk-detect)' (pid 356) exited with status 0 waiting took 1.723000 seconds
+01-01 00:00:32.365     1     1 I init    : Sending SIGKILL to service 'exec 7 (/system/bin/vndk-detect)' (pid 356) process group...
+01-01 00:00:32.377     1     1 I libprocessgroup: Removed cgroup /sys/fs/cgroup/system/uid_0/pid_356
+01-01 00:00:32.389     1     1 I init    : starting service 'exec 8 (/system/bin/rw-system.sh)'...
+01-01 00:00:32.436     1     1 I init    : ... started service 'exec 8 (/system/bin/rw-system.sh)' has pid 379
+01-01 00:00:32.449     1     1 I init    : SVC_EXEC service 'exec 8 (/system/bin/rw-system.sh)' pid 379 (uid 0 gid 0+0 context default) started; waiting...
+01-01 00:00:32.471     1     1 I init    : Command 'exec - root -- /system/bin/rw-system.sh' action=post-fs (/system/etc/init/vndk.rc:3) took 84ms and succeeded
+01-01 00:00:32.796   261   261 W hwservicemanager: Waiting on init to shut this process down.
