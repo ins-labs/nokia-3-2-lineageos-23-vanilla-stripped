@@ -833,8 +833,13 @@ live_publish() { # outdir
         cp -f "$plog" "$dir/$pfull" 2>/dev/null && grew=1
       fi
     elif ! grep -q 'HARNESS-PASSLOG-FEED-TRUNCATED' "$dir/$pfull" 2>/dev/null; then
-      { head -c "$pcap" "$plog"
-        printf '\n# HARNESS-PASSLOG-FEED-TRUNCATED at %s of %s bytes; the whole log is in the run artifact as pass-stdout.txt\n' "$pcap" "$psize"
+      # The end of the log, not the start: the reason a pass stopped and the survivors line are
+      # the last thing it writes, so the cap keeps the last pcap bytes. The marker names the file
+      # that carries the whole log, /mnt/romtest/pass-<variant>.out in artifact pass-<variant>,
+      # which is the path the upload list actually holds; pass-stdout.txt is not in it.
+      { tail -c "$pcap" "$plog"
+        printf '\n# HARNESS-PASSLOG-FEED-TRUNCATED: the last %s of %s bytes; the whole log is in artifact pass-%s as pass-%s.out\n' \
+          "$pcap" "$psize" "$variant" "$variant"
       } > "$dir/$pfull" 2>/dev/null && grew=1
     fi
   fi
