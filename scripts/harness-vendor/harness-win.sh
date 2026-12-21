@@ -233,16 +233,41 @@ clear_setup_wizard() {
   pm disable-user --user 0 org.lineageos.setupwizard >/dev/null 2>&1
   am force-stop org.lineageos.setupwizard >/dev/null 2>&1
   say "HARNESS-WIN-WIZARD after setup_complete=$(settings get secure user_setup_complete 2>/dev/null) provisioned=$(settings get global device_provisioned 2>/dev/null) wizard_in_disabled_list=$(pm list packages -d 2>/dev/null | grep -ac org.lineageos.setupwizard) uptime=$(cut -d. -f1 /proc/uptime)"
-  say "HARNESS-WIN-AM attempt=pre-window $(/system/bin/am start -a android.settings.DEVICE_INFO_SETTINGS 2>&1 | head -2 | tr '\n' ' ')"
+  # The start is deferred, not fired here. Run 50799549366 spent the only real Settings window it
+  # ever got on an animation that had not finished: attempts 1 and 2 at uptime 779 and 796 had
+  # settings_window=yes and the gate refused both on bootanim_svc=running, the animation stopped at
+  # 878, and from attempt 6 to attempt 18 - thirteen attempts with the animation stopped - Settings
+  # never appeared again. Launching while the animation owns the screen buys a window that is gone
+  # by the time the animation is done, so the intent waits for the animation to stop and is re-fired
+  # if the window service goes away underneath it.
+  say "HARNESS-WIN-AM attempt=pre-window deferred=bootanim reason=the intent is fired once the boot animation has stopped, and again after a window-service loss (run 50799549366 lost its only real Settings window to a running animation)"
+}
+# One start per trigger, one trigger per poll: the animation stopping (once), or the window service
+# coming back after a loss. `started` and `service_lost` are the loop's state, not this function's.
+maybe_start_settings() {  # $1=attempt $2=bootanim_svc $3=system_server pid $4=service_lost yes|no
+  [ "${2:-}" != running ] || return 0
+  case "${3:-}" in ''|none) return 0 ;; esac
+  if [ "${started:-no}" = no ]; then
+    say "HARNESS-WIN-AM attempt=$1 via=bootanim-stopped ss=$3 $(/system/bin/am start -a android.settings.DEVICE_INFO_SETTINGS 2>&1 | head -2 | tr '\n' ' ')"
+    started=yes
+    service_lost=no
+    return 0
+  fi
+  if [ "${4:-no}" = yes ]; then
+    say "HARNESS-WIN-AM attempt=$1 via=ss-return ss=$3 $(/system/bin/am start -a android.settings.DEVICE_INFO_SETTINGS 2>&1 | head -2 | tr '\n' ' ')"
+    service_lost=no
+  fi
 }
 clear_setup_wizard
 win_state=missing
 attempt=0
+started=no; service_lost=no
 WIN_DUMP=; WIN_SOURCE=unavailable; WIN_ERR=
 TMPWINERR=/data/local/tmp/harness-winerr.txt
 while [ "$attempt" -lt 18 ]; do
   attempt=$((attempt + 1))
   anim=$(getprop init.svc.bootanim)
+  maybe_start_settings "$attempt" "${anim:-unset}" "$(pidof -s system_server 2>/dev/null || echo none)" "${service_lost:-no}"
   window_dump || true
   if [ "$WIN_SOURCE" = unavailable ]; then
     titles=source-unavailable
@@ -255,6 +280,10 @@ while [ "$attempt" -lt 18 ]; do
   fallback=$(printf '%s\n' "$WIN_DUMP" | fallback_home_window)
   say "HARNESS-WIN-WINDOW-TRY attempt=$attempt via=$WIN_SOURCE ss=$(pidof -s system_server 2>/dev/null || echo none) winerr=${WIN_ERR:-none} hw_timeout=$(getprop ro.hw_timeout_multiplier) bootanim_svc=${anim:-unset} settings_window=$([ -n "$surface" ] && echo yes || echo no) fallback_home=$([ -n "$fallback" ] && echo yes || echo no) component=$(window_component "$surface") windows=[${titles:-none}] uptime=$(cut -d. -f1 /proc/uptime)"
   say "HARNESS-WIN-WINDOWS-COUNT attempt=$attempt settings=$wc_n uptime=$(cut -d. -f1 /proc/uptime) via=$WIN_SOURCE"
+  # A window dump that cannot find the service, or one that answers nothing at all, is a framework
+  # death: remember it so the next poll re-fires the intent once the service answers again.
+  case "${WIN_ERR:-}" in *"Can't find service: window"*) service_lost=yes ;; esac
+  [ "$WIN_SOURCE" = unavailable ] && service_lost=yes
   if [ -n "$surface" ] && [ "${anim:-}" != running ]; then
     win_state=found
     WIN_COMPONENT=$(window_component "$surface")
