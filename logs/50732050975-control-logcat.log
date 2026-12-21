@@ -4024,3 +4024,19 @@
 01-01 00:03:09.610     1     1 I libprocessgroup: Removed cgroup /sys/fs/cgroup/system/uid_1000/pid_1198
 01-01 00:03:09.632     1     1 I init    : starting service 'art_boot'...
 01-01 00:03:09.689     1     1 I init    : ... started service 'art_boot' has pid 1199
+01-01 00:03:09.698     1     1 I init    : SVC_EXEC service 'art_boot' pid 1199 (uid 0 gid 0+0 context default) started; waiting...
+01-01 00:03:09.709     1     1 I init    : Command 'exec_start art_boot' action=post-fs-data (/system/etc/init/hw/init.rc:1093) took 80ms and succeeded
+01-01 00:03:09.939     1     1 I init    : Service 'art_boot' (pid 1199) exited with status 0 waiting took 0.287000 seconds
+01-01 00:03:09.949     1     1 I init    : Sending SIGKILL to service 'art_boot' (pid 1199) process group...
+01-01 00:03:09.960     1     1 I libprocessgroup: Removed cgroup /sys/fs/cgroup/system/uid_0/pid_1199
+01-01 00:03:09.978     1     1 I init    : starting service 'odsign'...
+01-01 00:03:10.015   277   277 E logd    : HexToBytes: Invalid size: 13
+01-01 00:03:10.043   277   277 E logd    : HexToBytes: Invalid size: 11
+logcat: Unexpected EOF!
+
+This means that either the device shut down, logd crashed, or this instance of logcat was unable to read log
+messages as quickly as they were being produced.
+
+If you have enabled significant logging, look into using the -G option to increase log buffer sizes.
+---- stream ended uptime=2020, restarting ----
+---- stream start uptime=2024 boot_completed=1 mode=full ----
