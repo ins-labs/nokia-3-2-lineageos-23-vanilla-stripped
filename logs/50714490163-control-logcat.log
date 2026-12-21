@@ -2089,3 +2089,43 @@
 01-01 00:00:21.904   249   249 I main[249]: Starting aconfigd_system command: EarlyPlatformInit
 01-01 00:00:21.921     1     1 I init    : Service 'early_system_aconfigd_platform_init' (pid 249) exited with status 0 waiting took 0.529000 seconds
 01-01 00:00:21.930     1     1 I init    : Sending SIGKILL to service 'early_system_aconfigd_platform_init' (pid 249) process group...
+01-01 00:00:21.940     1     1 I libprocessgroup: Removed cgroup /sys/fs/cgroup/system/uid_1000/pid_249
+01-01 00:00:21.958     1     1 I init    : processing action (early-init) from (/system/etc/init/prng_seeder.rc:5)
+01-01 00:00:21.970     1     1 I init    : starting service 'prng_seeder'...
+01-01 00:00:21.981     1     1 I init    : Created socket '/dev/socket/prng_seeder', mode 666, user 1092, group 1092
+01-01 00:00:22.063     1     1 I init    : ... started service 'prng_seeder' has pid 250
+01-01 00:00:22.076     1     1 I init    : Command 'start prng_seeder' action=early-init (/system/etc/init/prng_seeder.rc:6) took 108ms and succeeded
+01-01 00:00:22.086     1     1 I init    : processing action (ro.product.cpu.abilist64=* && early-init) from (/vendor/etc/boringssl_self_test.zygote64.rc:1)
+01-01 00:00:22.106     1     1 I init    : starting service 'boringssl_self_test64_vendor'...
+01-01 00:00:22.172     1     1 I init    : ... started service 'boringssl_self_test64_vendor' has pid 251
+01-01 00:00:22.182     1     1 I init    : SVC_EXEC service 'boringssl_self_test64_vendor' pid 251 (uid 0 gid 0+0 context default) started; waiting...
+01-01 00:00:22.196     1     1 I init    : Command 'exec_start boringssl_self_test64_vendor' action=ro.product.cpu.abilist64=* && early-init (/vendor/etc/boringssl_self_test.zygote64.rc:2) took 97ms and succeeded
+01-01 00:00:22.467     1     1 I init    : Service 'boringssl_self_test64_vendor' (pid 251) exited with status 0 waiting took 0.340000 seconds
+01-01 00:00:22.477     1     1 I init    : Sending SIGKILL to service 'boringssl_self_test64_vendor' (pid 251) process group...
+01-01 00:00:22.488     1     1 I libprocessgroup: Removed cgroup /sys/fs/cgroup/system/uid_0/pid_251
+01-01 00:00:22.504     1     1 I init    : processing action (ro.boot.seriallogging=* && early-init) from (/vendor/etc/init/init.logcat-to-serial.rc:9)
+01-01 00:00:22.519     1     1 I init    : processing action (early-init) from (/vendor/etc/init/zram.rc:7)
+01-01 00:00:22.532     1     1 I init    : starting service 'exec 2 (/system/bin/modprobe -d /system/lib/modules zram.ko)'...
+01-01 00:00:22.578     1     1 I init    : ... started service 'exec 2 (/system/bin/modprobe -d /system/lib/modules zram.ko)' has pid 252
+01-01 00:00:22.589     1     1 I init    : SVC_EXEC service 'exec 2 (/system/bin/modprobe -d /system/lib/modules zram.ko)' pid 252 (uid 0 gid 0+0 context u:r:modprobe:s0) started; waiting...
+01-01 00:00:22.607     1     1 I init    : Command 'exec u:r:modprobe:s0 -- /system/bin/modprobe -d /system/lib/modules zram.ko' action=early-init (/vendor/etc/init/zram.rc:8) took 77ms and succeeded
+01-01 00:00:22.832   252   252 I zram    : Added device: zram0
+01-01 00:00:22.851     1     1 I init    : Service 'exec 2 (/system/bin/modprobe -d /system/lib/modules zram.ko)' (pid 252) exited with status 0 waiting took 0.299000 seconds
+01-01 00:00:22.861     1     1 I init    : Sending SIGKILL to service 'exec 2 (/system/bin/modprobe -d /system/lib/modules zram.ko)' (pid 252) process group...
+01-01 00:00:22.873     1     1 I libprocessgroup: Removed cgroup /sys/fs/cgroup/system/uid_0/pid_252
+01-01 00:00:22.885     1     1 I init    : processing action (early-init) from (/vendor/etc/init/zz-harness-serial.rc:49)
+01-01 00:00:22.900     1     1 E init    : File /system/bin/sh (labeled "u:object_r:shell_exec:s0") has incorrect label or no domain transition from u:r:init:s0 to another SELinux domain defined. Have you configured your service correctly? https://source.android.com/security/selinux/device-policy#label_new_services_and_address_denials
+01-01 00:00:22.923     1     1 I init    : starting service 'harness-ident'...
+01-01 00:00:22.908   254   254 I auditd  : type=1400 audit(0.0:4): avc:  denied  { execute_no_trans } for  comm="init" path="/system/bin/sh" dev="dm-2" ino=604 scontext=u:r:init:s0 tcontext=u:object_r:shell_exec:s0 tclass=file permissive=1
+01-01 00:00:22.982     1     1 I init    : ... started service 'harness-ident' has pid 254
+01-01 00:00:23.015     1     1 I init    : Command 'start harness-ident' action=early-init (/vendor/etc/init/zz-harness-serial.rc:50) took 119ms and succeeded
+01-01 00:00:23.026     1     1 I init    : processing action (ConnectEarlyStageSnapuserd) from (<Builtin Action>:0)
+01-01 00:00:23.036     1     1 I init    : processing action (wait_for_coldboot_done) from (<Builtin Action>:0)
+01-01 00:00:23.046     1     1 I init    : start_waiting_for_property("ro.cold_boot_done", "true"): already set
+01-01 00:00:23.056     1     1 I init    : processing action (CheckTradeInModeStatus) from (<Builtin Action>:0)
+01-01 00:00:23.069     1     1 I init    : processing action (SetMmapRndBits) from (<Builtin Action>:0)
+01-01 00:00:23.088     1     1 I init    : processing action (KeychordInit) from (<Builtin Action>:0)
+01-01 00:00:23.101     1     1 W init    : EVIOCSMASK not supported: Invalid argument
+01-01 00:00:23.124   255   255 I auditd  : type=1400 audit(0.0:5): avc:  denied  { write } for  comm="id" path="pipe:[408]" dev="pipefs" ino=408 scontext=u:r:toolbox:s0 tcontext=u:r:init:s0 tclass=fifo_file permissive=1
+01-01 00:00:23.212     1     1 I init    : Command 'KeychordInit' action=KeychordInit (<Builtin Action>:0) took 115ms and succeeded
+01-01 00:00:23.223     1     1 I init    : processing action (init) from (/system/etc/init/hw/init.rc:106)
