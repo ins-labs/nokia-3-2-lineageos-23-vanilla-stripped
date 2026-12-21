@@ -16,7 +16,10 @@ from pathlib import Path
 
 out = Path(sys.argv[1])
 prefix = b'HARNESS-LIVE-LOGCAT '
-logcat_rel = ('guest-logcat.txt', 'logcat-image.txt', 'guest-logcat-private/hvc-console.log', 'hvc-console.log')
+# Only sources that belong to the flashed image. hvc-console.log is deliberately out: it also
+# carries whatever the console probe typed during the BASE VM boot, and a SystemUI fatal from
+# there was counted as the image's in run 50700274242.
+logcat_rel = ('guest-logcat.txt', 'logcat-image.txt')
 sources = [rel for rel in logcat_rel if (out / rel).exists() and (out / rel).stat().st_size]
 
 line_re = re.compile(r'^(\d\d-\d\d\s+\d\d:\d\d:\d\d\.\d+)\s+(\d+)\s+(\d+)\s+([VDIWEFS])\s+([^:]+):\s*(.*)$')
