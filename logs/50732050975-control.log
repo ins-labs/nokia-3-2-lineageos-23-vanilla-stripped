@@ -21589,3 +21589,53 @@ HARNESS-ADB phase=monitor uptime=1348 system_server=5837 adb_enabled=1 persisten
 [ 1369.774594][  T277] type=1400 audit(1797831617.295:18130): avc:  denied  { read } for  comm="pidof" scontext=u:r:toolbox:s0 tcontext=u:r:vendor_init:s0 tclass=file permissive=1
 [ 1369.811058][  T277] type=1400 audit(1797831617.295:18131): avc:  denied  { sys_ptrace } for  comm="pidof" capability=19  scontext=u:r:toolbox:s0 tcontext=u:r:toolbox:s0 tclass=capability permissive=1
 [ 1369.842082][  T277] type=1400 audit(1797831617.295:18132): avc:  denied  { read } for  comm="pidof" scontext=u:r:toolbox:s0 tcontext=u:r:ueventd:s0 tclass=file permissive=1
+[ 1369.882253][  T277] type=1400 audit(1797831617.295:18133): avc:  denied  { search } for  comm="pidof" name="1" dev="proc" ino=2462 scontext=u:r:toolbox:s0 tcontext=u:r:init:s0 tclass=dir permissive=1
+[ 1369.918216][  T277] type=1400 audit(1797831617.295:18134): avc:  denied  { open } for  comm="pidof" path="/proc/1/cmdline" dev="proc" ino=1095 scontext=u:r:toolbox:s0 tcontext=u:r:init:s0 tclass=file permissive=1
+[ 1369.944549][  T277] logd: HexToBytes: Invalid size: 17
+[ 1369.969773][  T277] type=1400 audit(1797831617.299:18135): avc:  denied  { search } for  comm="pidof" name="2" dev="proc" ino=1445 scontext=u:r:toolbox:s0 tcontext=u:r:kernel:s0 tclass=dir permissive=1
+[ 1370.004267][  T277] type=1400 audit(1797831617.299:18136): avc:  denied  { open } for  comm="pidof" path="/proc/2/cmdline" dev="proc" ino=1537 scontext=u:r:toolbox:s0 tcontext=u:r:kernel:s0 tclass=file permissive=1
+[ 1370.052137][  T277] logd: HexToBytes: Invalid size: 17
+HARNESS-ADB phase=monitor uptime=1366 system_server=5837 adb_enabled=1 persistent_usb=adb usb_config=adb usb_state=adb adbd=running bootanim=stopped tradein=1
+[ 1371.155196][    T1] init: processing action (persist.bluetooth.system_audio_hal.enabled=*) from (/system/etc/init/vndk.rc:96)
+[ 1371.169526][    T1] init: starting service 'exec 42 (/system/bin/phh-prop-handler.sh persist.bluetooth.system_audio_hal.enabled)'...
+[ 1371.666689][    T1] init: ... started service 'exec 42 (/system/bin/phh-prop-handler.sh persist.bluetooth.system_audio_hal.enabled)' has pid 9916
+[ 1371.708745][    T1] init: SVC_EXEC service 'exec 42 (/system/bin/phh-prop-handler.sh persist.bluetooth.system_audio_hal.enabled)' pid 9916 (uid 0 gid 0+0 context u:r:phhsu_daemon:s0) started; waiting...
+[ 1371.795127][    T1] init: Command 'exec u:r:phhsu_daemon:s0 root -- /system/bin/phh-prop-handler.sh persist.bluetooth.system_audio_hal.enabled' action=persist.bluetooth.system_audio_hal.enabled=* (/system/etc/init/vndk.rc:97) took 627ms and succeeded
+[ 1372.303202][  T264] SELinux: avc:  denied  { find } for pid=9734 uid=1000 name=vendor.xiaomi.hw.touchfeature.ITouchFeature/default scontext=u:r:system_app:s0 tcontext=u:object_r:default_android_service:s0 tclass=service_manager permissive=1
+[ 1372.336235][  T264] servicemanager: Caller(pid=9734,uid=1000,sid=u:r:system_app:s0) Could not find vendor.xiaomi.hw.touchfeature.ITouchFeature/default in the VINTF manifest. No alternative instances declared in VINTF.
+[ 1372.427046][  T264] servicemanager: Caller(pid=9734,uid=1000,sid=u:r:system_app:s0) Could not find vendor.mediatek.hardware.agolddaemon.IAgoldDaemon/default in the VINTF manifest. No alternative instances declared in VINTF.
+[ 1374.592746][  T273] logd: Skipping entries from slow reader, pid 4978, fd 14, from LogBuffer::Prune()
+[ 1374.902589][    T1] init: Sending SIGKILL to service 'audioserver' (pid 5623) process group...
+[ 1375.878322][ T6315] binder_alloc: 5623: binder_alloc_buf, no vma
+[ 1375.904417][ T9877] binder_alloc: 5623: binder_alloc_buf, no vma
+[ 1375.905611][ T6315] binder: cannot allocate buffer: vma cleared, target dead or dying
+[ 1375.930014][ T9877] binder: cannot allocate buffer: vma cleared, target dead or dying
+[ 1375.945575][ T9877] binder: 9734:9877 transaction call to 5623:0 failed 195896/29189/-3, code 20 size 116-8 line 3612
+[ 1375.991338][ T6315] binder: 5837:6315 transaction call to 5623:0 failed 195889/29189/-3, code 82 size 88-0 line 3612
+[ 1376.444306][    T1] libprocessgroup: Removed cgroup /sys/fs/cgroup/system/uid_1041/pid_5623
+[ 1376.458637][    T1] init: Control message: Processed ctl.restart for 'audioserver' from pid: 9928 (setprop ctl.restart audioserver)
+[ 1376.476889][    T1] init: Service 'audioserver' (pid 5623) received SIGKILL
+[ 1376.491698][    T1] init: Sending SIGKILL to service 'audioserver' (pid 5623) process group...
+[ 1376.515272][    T1] libprocessgroup: Failed to write 1 to /sys/fs/cgroup/system/uid_1041/pid_5623/cgroup.kill: No such file or directory
+[ 1376.530964][    T1] libprocessgroup: Failed to open /sys/fs/cgroup/system/uid_1041/pid_5623/cgroup.procs: No such file or directory
+[ 1376.544056][    T1] init: Command 'restart vendor.audio-hal' action=onrestart (<Service 'audioserver' onrestart>:1) took 0ms and failed: service vendor.audio-hal not found
+[ 1376.568009][    T1] init: Sending SIGKILL to service 'vendor.audio-hal-aidl' (pid 5630) process group...
+[ 1376.634468][  T277] type=1400 audit(1797831624.235:18306): avc:  denied  { getattr } for  comm="printf" path="/dev/hvc1" dev="tmpfs" ino=1082 scontext=u:r:toolbox:s0 tcontext=u:object_r:console_device:s0 tclass=chr_file permissive=1
+[ 1376.764916][  T273] logd: Skipping entries from slow reader, pid 4978, fd 14, from LogBuffer::Prune()
+[ 1376.839893][  T277] logd: HexToBytes: Invalid size: 11
+[ 1376.927136][  T277] type=1400 audit(1797831624.235:18307): avc:  denied  { write } for  comm="printf" path="/dev/hvc1" dev="tmpfs" ino=1082 scontext=u:r:toolbox:s0 tcontext=u:object_r:console_device:s0 tclass=chr_file permissive=1
+[ 1376.963242][  T277] logd: HexToBytes: Invalid size: 11
+[ 1377.316591][    T1] libprocessgroup: Removed cgroup /sys/fs/cgroup/system/uid_1041/pid_5630
+[ 1377.364307][    T1] init: Command 'restart vendor.audio-hal-aidl' action=onrestart (<Service 'audioserver' onrestart>:2) took 796ms and succeeded
+[ 1377.390288][    T1] init: Sending SIGKILL to service 'vendor.audio-effect-hal-aidl' (pid 5631) process group...
+[ 1378.479727][    T1] libprocessgroup: Removed cgroup /sys/fs/cgroup/system/uid_1041/pid_5631
+[ 1378.871090][    T1] init: Command 'restart vendor.audio-effect-hal-aidl' action=onrestart (<Service 'audioserver' onrestart>:3) took 1480ms and succeeded
+[ 1378.882761][    T1] init: Command 'restart vendor.audio-hal-4-0-msd' action=onrestart (<Service 'audioserver' onrestart>:4) took 0ms and failed: service vendor.audio-hal-4-0-msd not found
+[ 1378.902228][    T1] init: Command 'restart audio_proxy_service' action=onrestart (<Service 'audioserver' onrestart>:5) took 0ms and failed: service audio_proxy_service not found
+[ 1378.930444][    T1] init: Service 'vendor.audio-hal-aidl' (pid 5630) received SIGKILL
+[ 1378.942068][    T1] init: Sending SIGKILL to service 'vendor.audio-hal-aidl' (pid 5630) process group...
+[ 1378.952243][    T1] libprocessgroup: Failed to write 1 to /sys/fs/cgroup/system/uid_1041/pid_5630/cgroup.kill: No such file or directory
+[ 1378.962723][    T1] libprocessgroup: Failed to open /sys/fs/cgroup/system/uid_1041/pid_5630/cgroup.procs: No such file or directory
+[ 1378.982850][    T1] init: Service 'vendor.audio-effect-hal-aidl' (pid 5631) received SIGKILL
+[ 1379.014708][    T1] init: Sending SIGKILL to service 'vendor.audio-effect-hal-aidl' (pid 5631) process group...
+[ 1379.033427][    T1] libprocessgroup: Failed to write 1 to /sys/fs/cgroup/system/uid_1041/pid_5631/cgroup.kill: No such file or directory
