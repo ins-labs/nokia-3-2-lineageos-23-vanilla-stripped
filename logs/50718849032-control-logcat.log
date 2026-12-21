@@ -4530,3 +4530,98 @@
 01-01 00:01:34.045     1     1 I init    : SVC_EXEC service 'mainline_aconfigd_init' pid 1123 (uid 1000 gid 1000+0 context default) started; waiting...
 01-01 00:01:34.208     1     1 I init    : Service 'system_aconfigd_socket_service' (pid 1122) exited with status 0 oneshot service took 0.224000 seconds in background
 01-01 00:01:34.214     1     1 I init    : Sending SIGKILL to service 'system_aconfigd_socket_service' (pid 1122) process group...
+01-01 00:01:34.220     1     1 I libprocessgroup: Removed cgroup /sys/fs/cgroup/system/uid_1000/pid_1122
+01-01 00:01:34.500     1     1 I init    : Service 'mainline_aconfigd_init' (pid 1123) exited with status 0 waiting took 0.480000 seconds
+01-01 00:01:34.505     1     1 I init    : Sending SIGKILL to service 'mainline_aconfigd_init' (pid 1123) process group...
+01-01 00:01:34.510     1     1 I libprocessgroup: Removed cgroup /sys/fs/cgroup/system/uid_1000/pid_1123
+01-01 00:01:34.518     1     1 I init    : starting service 'mainline_aconfigd_socket_service'...
+01-01 00:01:34.524     1     1 I init    : Created socket '/dev/socket/aconfigd_mainline', mode 666, user 1000, group 1000
+01-01 00:01:34.554     1     1 I init    : ... started service 'mainline_aconfigd_socket_service' has pid 1126
+01-01 00:01:34.563     1     1 I init    : starting service 'derive_sdk'...
+01-01 00:01:34.597     1     1 I init    : ... started service 'derive_sdk' has pid 1127
+01-01 00:01:34.602     1     1 I init    : SVC_EXEC service 'derive_sdk' pid 1127 (uid 9999 gid 9999+0 context default) started; waiting...
+01-01 00:01:34.679     1     1 I init    : Service 'mainline_aconfigd_socket_service' (pid 1126) exited with status 0 oneshot service took 0.143000 seconds in background
+01-01 00:01:34.684     1     1 I init    : Sending SIGKILL to service 'mainline_aconfigd_socket_service' (pid 1126) process group...
+01-01 00:01:34.691     1     1 I libprocessgroup: Removed cgroup /sys/fs/cgroup/system/uid_1000/pid_1126
+01-01 00:01:34.749     1     1 I init    : Service 'derive_sdk' (pid 1127) exited with status 0 waiting took 0.175000 seconds
+01-01 00:01:34.754     1     1 I init    : Sending SIGKILL to service 'derive_sdk' (pid 1127) process group...
+01-01 00:01:34.759     1     1 I libprocessgroup: Removed cgroup /sys/fs/cgroup/system/uid_9999/pid_1127
+01-01 00:01:34.767     1     1 I init    : starting service 'exec 14 (/system/bin/vdc --wait cryptfs init_user0)'...
+01-01 00:01:34.790     1     1 I init    : ... started service 'exec 14 (/system/bin/vdc --wait cryptfs init_user0)' has pid 1128
+01-01 00:01:34.795     1     1 I init    : SVC_EXEC service 'exec 14 (/system/bin/vdc --wait cryptfs init_user0)' pid 1128 (uid 0 gid 0+0 context default) started; waiting...
+01-01 00:01:34.916  1128  1128 W libbinder.BackendUnifiedServiceManager: Thread Pool max thread count is 0. Cannot cache binder as linkToDeath cannot be implemented. serviceName: vold
+01-01 00:01:34.926  1128  1128 D vdc     : Waited 0ms for vold
+01-01 00:01:34.968   283   283 E vold    : keystore2 Keystore generateKey returned service specific error: -67
+01-01 00:01:34.976   283   283 W vold    : Failed to generate rollback-resistant key.  This is expected if keystore doesn't support rollback resistance.  Falling back to non-rollback-resistant key.
+01-01 00:01:35.290     1     1 I init    : Service 'exec 14 (/system/bin/vdc --wait cryptfs init_user0)' (pid 1128) exited with status 0 waiting took 0.512000 seconds
+01-01 00:01:35.296     1     1 I init    : Sending SIGKILL to service 'exec 14 (/system/bin/vdc --wait cryptfs init_user0)' (pid 1128) process group...
+01-01 00:01:35.303     1     1 I libprocessgroup: Removed cgroup /sys/fs/cgroup/system/uid_0/pid_1128
+01-01 00:01:35.284  1132  1132 I auditd  : type=1400 audit(0.0:812): avc:  denied  { getattr } for  comm="printf" path="/dev/hvc1" dev="tmpfs" ino=1048 scontext=u:r:toolbox:s0 tcontext=u:object_r:console_device:s0 tclass=chr_file permissive=1
+01-01 00:01:35.336   276   276 E logd    : HexToBytes: Invalid size: 11
+01-01 00:01:35.284  1132  1132 I auditd  : type=1400 audit(0.0:813): avc:  denied  { write } for  comm="printf" path="/dev/hvc1" dev="tmpfs" ino=1048 scontext=u:r:toolbox:s0 tcontext=u:object_r:console_device:s0 tclass=chr_file permissive=1
+01-01 00:01:35.352   276   276 E logd    : HexToBytes: Invalid size: 11
+01-01 00:01:35.355     1     1 I selinux : SELinux: Skipping restorecon on directory(/data/system/shutdown-checkpoints)
+01-01 00:01:35.296   309   309 I auditd  : type=1400 audit(0.0:814): avc:  denied  { write } for  comm="logcat" path="pipe:[2553]" dev="pipefs" ino=2553 scontext=u:r:logpersist:s0 tcontext=u:r:init:s0 tclass=fifo_file permissive=1
+01-01 00:01:35.374   276   276 E logd    : HexToBytes: Invalid size: 13
+01-01 00:01:35.860     1     1 I init    : Command 'restorecon --recursive --skip-ce /data' action=post-fs-data (/system/etc/init/hw/init.rc:1083) took 549ms and succeeded
+01-01 00:01:35.867     1     1 I init    : starting service 'derive_classpath'...
+01-01 00:01:35.898     1     1 I init    : ... started service 'derive_classpath' has pid 1135
+01-01 00:01:35.904     1     1 I init    : SVC_EXEC service 'derive_classpath' pid 1135 (uid 1000 gid 1000+1 context default) started; waiting...
+01-01 00:01:35.960   310   310 I auditd  : type=1400 audit(0.0:815): avc:  denied  { read } for  comm="grep" path="pipe:[2553]" dev="pipefs" ino=2553 scontext=u:r:toolbox:s0 tcontext=u:r:init:s0 tclass=fifo_file permissive=1
+01-01 00:01:36.010   276   276 E logd    : HexToBytes: Invalid size: 13
+01-01 00:01:36.107     1     1 I init    : Service 'derive_classpath' (pid 1135) exited with status 0 waiting took 0.227000 seconds
+01-01 00:01:36.113     1     1 I init    : Sending SIGKILL to service 'derive_classpath' (pid 1135) process group...
+01-01 00:01:36.120     1     1 I libprocessgroup: Removed cgroup /sys/fs/cgroup/system/uid_1000/pid_1135
+01-01 00:01:36.131     1     1 I init    : starting service 'art_boot'...
+01-01 00:01:36.161     1     1 I init    : ... started service 'art_boot' has pid 1136
+01-01 00:01:36.167     1     1 I init    : SVC_EXEC service 'art_boot' pid 1136 (uid 0 gid 0+0 context default) started; waiting...
+01-01 00:01:36.292     1     1 I init    : Service 'art_boot' (pid 1136) exited with status 0 waiting took 0.149000 seconds
+01-01 00:01:36.298     1     1 I init    : Sending SIGKILL to service 'art_boot' (pid 1136) process group...
+01-01 00:01:36.307     1     1 I libprocessgroup: Removed cgroup /sys/fs/cgroup/system/uid_0/pid_1136
+01-01 00:01:36.318     1     1 I init    : starting service 'odsign'...
+01-01 00:01:36.288   310   310 I auditd  : type=1400 audit(0.0:816): avc:  denied  { write } for  comm="grep" path="pipe:[2554]" dev="pipefs" ino=2554 scontext=u:r:toolbox:s0 tcontext=u:r:init:s0 tclass=fifo_file permissive=1
+01-01 00:01:36.341   276   276 E logd    : HexToBytes: Invalid size: 13
+01-01 00:01:36.362     1     1 I init    : ... started service 'odsign' has pid 1137
+01-01 00:01:36.369     1     1 I init    : Command 'start odsign' action=post-fs-data (/system/etc/init/hw/init.rc:1098) took 51ms and succeeded
+01-01 00:01:37.715   263   263 I servicemanager: Notifying apexservice they don't (previously: do) have clients when we now have no record of a client
+01-01 00:01:37.722  1117  1117 I libbinder.AidlLazyServiceRegistrar: Process has 0 (of 1 available) client(s) in use after notification apexservice has clients: 0
+01-01 00:01:37.688   309   309 I auditd  : type=1400 audit(0.0:817): avc:  denied  { write } for  comm="logcat" path="pipe:[2553]" dev="pipefs" ino=2553 scontext=u:r:logpersist:s0 tcontext=u:r:init:s0 tclass=fifo_file permissive=1
+01-01 00:01:37.728  1117  1117 I libbinder.AidlLazyServiceRegistrar: Shutdown prevented by forcePersist override flag.
+01-01 00:01:37.729   276   276 E logd    : HexToBytes: Invalid size: 13
+01-01 00:01:37.836  1149  1149 I auditd  : type=1400 audit(0.0:818): avc:  denied  { write } for  comm="printf" path="/dev/hvc1" dev="tmpfs" ino=1048 scontext=u:r:toolbox:s0 tcontext=u:object_r:console_device:s0 tclass=chr_file permissive=1
+01-01 00:01:37.893   276   276 E logd    : HexToBytes: Invalid size: 11
+01-01 00:01:37.944  1149  1149 I auditd  : type=1400 audit(0.0:819): avc:  denied  { getattr } for  comm="printf" path="/dev/hvc1" dev="tmpfs" ino=1048 scontext=u:r:toolbox:s0 tcontext=u:object_r:console_device:s0 tclass=chr_file permissive=1
+01-01 00:01:37.998   276   276 E logd    : HexToBytes: Invalid size: 11
+01-01 00:01:38.152   310   310 I auditd  : type=1400 audit(0.0:820): avc:  denied  { read } for  comm="grep" path="pipe:[2553]" dev="pipefs" ino=2553 scontext=u:r:toolbox:s0 tcontext=u:r:init:s0 tclass=fifo_file permissive=1
+01-01 00:01:38.203   276   276 E logd    : HexToBytes: Invalid size: 13
+01-01 00:01:38.284   310   310 I auditd  : type=1400 audit(0.0:821): avc:  denied  { write } for  comm="grep" path="pipe:[2554]" dev="pipefs" ino=2554 scontext=u:r:toolbox:s0 tcontext=u:r:init:s0 tclass=fifo_file permissive=1
+01-01 00:01:38.339   276   276 E logd    : HexToBytes: Invalid size: 13
+01-01 00:01:38.479  1137  1137 I fs-verity: sha256 using implementation "sha256-ce" (multibuffer)
+01-01 00:01:38.517   104   104 I init    : Wait for property 'odsign.key.done=1' took 2140ms
+01-01 00:01:38.528     1     1 I init    : starting service 'apexd-snapshotde'...
+01-01 00:01:38.568     1     1 I init    : ... started service 'apexd-snapshotde' has pid 1154
+01-01 00:01:38.575     1     1 I init    : SVC_EXEC service 'apexd-snapshotde' pid 1154 (uid 0 gid 1000+0 context default) started; waiting...
+01-01 00:01:38.581     1     1 I init    : Command 'exec_start apexd-snapshotde' action=post-fs-data (/system/etc/init/hw/init.rc:1112) took 54ms and succeeded
+01-01 00:01:38.588     1     1 I init    : Sending SIGKILL to service 'odsign' (pid 1137) process group...
+01-01 00:01:38.602     1     1 I libprocessgroup: Removed cgroup /sys/fs/cgroup/system/uid_0/pid_1137
+01-01 00:01:38.611     1     1 I init    : Control message: Processed ctl.stop for 'odsign' from pid: 1137 (/system/bin/odsign)
+01-01 00:01:38.619     1     1 I init    : Service 'odsign' (pid 1137) received SIGKILL
+01-01 00:01:38.625     1     1 I init    : Sending SIGKILL to service 'odsign' (pid 1137) process group...
+01-01 00:01:38.632     1     1 E libprocessgroup: Failed to write 1 to /sys/fs/cgroup/system/uid_0/pid_1137/cgroup.kill: No such file or directory
+01-01 00:01:38.638     1     1 E libprocessgroup: Failed to open /sys/fs/cgroup/system/uid_0/pid_1137/cgroup.procs: No such file or directory
+01-01 00:01:38.759  1154  1154 I apexd   : Started. subcommand = --snapshotde
+01-01 00:01:38.777  1154  1154 W libbinder.BackendUnifiedServiceManager: Thread Pool max thread count is 0. Cannot cache binder as linkToDeath cannot be implemented. serviceName: vold
+01-01 00:01:38.794  1154  1154 I apexd-snapshotde: Marking APEXd as ready
+01-01 00:01:38.817     1     1 I init    : Service 'apexd-snapshotde' (pid 1154) exited with status 0 waiting took 0.277000 seconds
+01-01 00:01:38.823     1     1 I init    : Sending SIGKILL to service 'apexd-snapshotde' (pid 1154) process group...
+01-01 00:01:38.830     1     1 I libprocessgroup: Removed cgroup /sys/fs/cgroup/system/uid_0/pid_1154
+01-01 00:01:38.853     1     1 I init    : Command 'verity_update_state' action=post-fs-data (/system/etc/init/hw/init.rc:1122) took 0ms and failed: fs_mgr_load_verity_state() failed
+01-01 00:01:38.865     1     1 I init    : processing action (post-fs-data) from (/system/etc/init/hw/init.usb.rc:6)
+01-01 00:01:38.876     1     1 I init    : Encryption policy of /data/adb set to 9478544094413b73d011019a571fd5f9 v2 modes 1/4 flags 0x2
+01-01 00:01:38.883     1     1 I init    : processing action (post-fs-data) from (/system/etc/init/bootstat.rc:9)
+01-01 00:01:38.894     1     1 I init    : processing action (post-fs-data) from (/system/etc/init/gsid.rc:17)
+01-01 00:01:38.903     1     1 I init    : Not setting encryption policy on: /data/gsi
+01-01 00:01:38.915     1     1 I init    : processing action (post-fs-data) from (/system/etc/init/incidentd.rc:21)
+01-01 00:01:38.923     1     1 I init    : processing action (post-fs-data) from (/system/etc/init/logtagd.rc:4)
+01-01 00:01:38.934     1     1 I init    : processing action (post-fs-data) from (/system/etc/init/perfetto.rc:104)
+01-01 00:01:38.940     1     1 I init    : Command 'rm /data/misc/perfetto-traces/.guardraildata' action=post-fs-data (/system/etc/init/perfetto.rc:105) took 0ms and failed: unlink() failed: No such file or directory
