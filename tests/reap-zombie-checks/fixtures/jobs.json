@@ -1,0 +1,195 @@
+{
+  "_comment": "Job records shaped like GET /repos/{owner}/{repo}/actions/runs/{id}/jobs. Case a is the real zombie: check run 156865608199, whose run 50827258708 finished at 2026-12-21T15:28:34Z. Cases g and h are the live pass 157032118529, which at 19:16Z was in_progress with runner_name null, labels [] and steps 0 while its publisher was alive; it is aged past the threshold here so the owning run's state is the only thing that decides.",
+  "now": "2026-12-21T19:00:00Z",
+  "age_minutes": 30,
+  "cases": [
+    {
+      "name": "a. all conditions hold: no runner, no labels, no steps, old, owning run finished",
+      "selected": true,
+      "reason_contains": "abandoned",
+      "job": {
+        "id": 156865608199,
+        "name": "live pass (control win-capture-order-feedsize)",
+        "status": "in_progress",
+        "conclusion": null,
+        "runner_name": null,
+        "labels": [],
+        "steps": [],
+        "started_at": "2026-12-21T14:54:35Z",
+        "completed_at": null,
+        "check_run_url": "https://api.github.com/repos/ins-labs/nokia-3-2-lineageos-23-vanilla-stripped/check-runs/156865608199"
+      },
+      "run": {
+        "id": 50827258708,
+        "name": "harness win-capture-order-feedsize (control, data=erase)",
+        "status": "completed",
+        "conclusion": "failure",
+        "created_at": "2026-12-21T14:53:40Z"
+      }
+    },
+    {
+      "name": "b. a runner name spares it",
+      "selected": false,
+      "reason_contains": "runner was assigned",
+      "job": {
+        "id": 157031670742,
+        "name": "boot (control)",
+        "status": "in_progress",
+        "conclusion": null,
+        "runner_name": "GitHub Actions 1000015305",
+        "labels": [],
+        "steps": [],
+        "started_at": "2026-12-21T18:58:19Z"
+      },
+      "run": {
+        "id": 50874966174,
+        "name": "harness main-gate-size-adb (control, data=erase)",
+        "status": "completed",
+        "conclusion": "success",
+        "created_at": "2026-12-21T18:57:45Z"
+      }
+    },
+    {
+      "name": "c. labels spare it",
+      "selected": false,
+      "reason_contains": "labels",
+      "job": {
+        "id": 157031370901,
+        "name": "plan",
+        "status": "in_progress",
+        "conclusion": null,
+        "runner_name": null,
+        "labels": [
+          "ubuntu-latest"
+        ],
+        "steps": [],
+        "started_at": "2026-12-21T14:54:35Z"
+      },
+      "run": {
+        "id": 50827258708,
+        "name": "harness win-capture-order-feedsize (control, data=erase)",
+        "status": "completed",
+        "conclusion": "failure",
+        "created_at": "2026-12-21T14:53:40Z"
+      }
+    },
+    {
+      "name": "d. a recorded step spares it",
+      "selected": false,
+      "reason_contains": "step",
+      "job": {
+        "id": 157031371488,
+        "name": "strip",
+        "status": "in_progress",
+        "conclusion": null,
+        "runner_name": null,
+        "labels": [],
+        "steps": [
+          {
+            "name": "Set up job",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 1
+          }
+        ],
+        "started_at": "2026-12-21T14:54:35Z"
+      },
+      "run": {
+        "id": 50827258708,
+        "name": "harness win-capture-order-feedsize (control, data=erase)",
+        "status": "completed",
+        "conclusion": "failure",
+        "created_at": "2026-12-21T14:53:40Z"
+      }
+    },
+    {
+      "name": "e. younger than the threshold spares it",
+      "selected": false,
+      "reason_contains": "younger",
+      "job": {
+        "id": 157032118529,
+        "name": "live pass (control main-gate-size-adb)",
+        "status": "in_progress",
+        "conclusion": null,
+        "runner_name": null,
+        "labels": [],
+        "steps": [],
+        "started_at": "2026-12-21T18:50:00Z"
+      },
+      "run": {
+        "id": 50874966174,
+        "name": "harness main-gate-size-adb (control, data=erase)",
+        "status": "completed",
+        "conclusion": "success",
+        "created_at": "2026-12-21T18:57:45Z"
+      }
+    },
+    {
+      "name": "f. a completed run is never selected",
+      "selected": false,
+      "reason_contains": "not in_progress",
+      "job": {
+        "id": 157031371488,
+        "name": "strip",
+        "status": "completed",
+        "conclusion": "success",
+        "runner_name": null,
+        "labels": [],
+        "steps": [],
+        "started_at": "2026-12-21T14:54:35Z"
+      },
+      "run": {
+        "id": 50827258708,
+        "name": "harness win-capture-order-feedsize (control, data=erase)",
+        "status": "completed",
+        "conclusion": "failure",
+        "created_at": "2026-12-21T14:53:40Z"
+      }
+    },
+    {
+      "name": "g. a healthy live pass inside a run that is still going is spared",
+      "selected": false,
+      "reason_contains": "still in_progress",
+      "job": {
+        "id": 157032118529,
+        "name": "live pass (control main-gate-size-adb)",
+        "status": "in_progress",
+        "conclusion": null,
+        "runner_name": null,
+        "labels": [],
+        "steps": [],
+        "started_at": "2026-12-21T14:54:35Z"
+      },
+      "run": {
+        "id": 50874966174,
+        "name": "harness main-gate-size-adb (control, data=erase)",
+        "status": "in_progress",
+        "conclusion": null,
+        "created_at": "2026-12-21T14:53:40Z"
+      }
+    },
+    {
+      "name": "h. with parent_must_be_completed off, the same live pass is selected",
+      "selected": true,
+      "reason_contains": "abandoned",
+      "parent_must_be_completed": false,
+      "job": {
+        "id": 157032118529,
+        "name": "live pass (control main-gate-size-adb)",
+        "status": "in_progress",
+        "conclusion": null,
+        "runner_name": null,
+        "labels": [],
+        "steps": [],
+        "started_at": "2026-12-21T14:54:35Z"
+      },
+      "run": {
+        "id": 50874966174,
+        "name": "harness main-gate-size-adb (control, data=erase)",
+        "status": "in_progress",
+        "conclusion": null,
+        "created_at": "2026-12-21T14:53:40Z"
+      }
+    }
+  ]
+}
