@@ -38,8 +38,27 @@ host_reason() {
   [ -s "$QHOST" ] || { echo "qemu-host.log missing or empty"; return 1; }
   [ -f "$SERIAL" ] || { echo "serial.log missing"; return 1; }
   [ -f "$HVC" ] || { echo "hvc-console.log missing (QEMU is not logging the guest console)"; return 1; }
-  a=$(stat -c %s "$SERIAL"); sleep 5; b=$(stat -c %s "$SERIAL")
-  [ "$b" -gt "$a" ] || { echo "serial.log did not grow in 5s (bytes=$b)"; return 1; }
+  a=$(stat -c %s "$SERIAL")
+  # A guest that reboots prints nothing for a while, and that is not a dead stream: run 50712695219
+  # was refused before its flash because the console paused for five seconds while the base VM shut
+  # down into fastbootd. So growth is looked for over 30 seconds, and growth since the previous
+  # gate check counts too - the console having produced bytes since we last looked is the proof
+  # that the stream is live, whether or not it is talking this instant.
+  for _ in 1 2 3 4 5 6; do
+    sleep 5
+    b=$(stat -c %s "$SERIAL")
+    [ "$b" -gt "$a" ] && break
+  done
+  prev=$(cat "$OUT/stream-gate.serial-bytes" 2>/dev/null || echo 0)
+  if [ "${b:-0}" -le "${a:-0}" ]; then
+    if [ "${b:-0}" -gt "${prev:-0}" ]; then
+      printf '%s\n' "$b" > "$OUT/stream-gate.serial-bytes" 2>/dev/null || true
+      echo "ok serial.log=${b}B grew since the previous gate check (prev=${prev}B), quiet in the last 30s qemu-host.log=$(stat -c %s "$QHOST")B hvc-console.log=$(stat -c %s "$HVC")B qemu_pid=$qp"
+      return 0
+    fi
+    echo "serial.log has not grown in 30s and not since the previous gate check (prev=${prev}B now=${b}B)"; return 1
+  fi
+  printf '%s\n' "$b" > "$OUT/stream-gate.serial-bytes" 2>/dev/null || true
   echo "ok serial.log=${b}B(+$((b - a))) qemu-host.log=$(stat -c %s "$QHOST")B hvc-console.log=$(stat -c %s "$HVC")B qemu_pid=$qp"
 }
 
