@@ -2321,3 +2321,42 @@ EFI stub: Exiting boot services...
 [  164.088095][  T233] servicemanager: Caller(pid=733,uid=1000,sid=u:r:system_server:s0) Found android.hardware.health.IHealth/default in device VINTF manifest.
 [  164.124661][  T552] healthd: battery none chg=
 [  164.157825][  T233] servicemanager: Caller(pid=733,uid=1000,sid=u:r:system_server:s0) Found android.hardware.sensors.ISensors/default in device VINTF manifest.
+[  167.472341][  T233] servicemanager: Caller(pid=733,uid=1000,sid=u:r:system_server:s0) Found android.hardware.power.IPower/default in device VINTF manifest.
+[  167.696886][  T233] servicemanager: Caller(pid=733,uid=1000,sid=u:r:system_server:s0) Could not find android.hardware.vibrator.IVibratorManager/default in the VINTF manifest. No alternative instances declared in VINTF.
+[  167.729990][  T233] servicemanager: Caller(pid=733,uid=1000,sid=u:r:system_server:s0) Could not find android.hardware.vibrator.IVibrator/default in the VINTF manifest. No alternative instances declared in VINTF.
+[  167.780424][  T233] servicemanager: Caller(pid=733,uid=1000,sid=u:r:system_server:s0) Found android.frameworks.vibrator.IVibratorControlService/default in framework VINTF manifest.
+[  167.805160][  T233] servicemanager: Caller(pid=733,uid=1000,sid=u:r:system_server:s0) Found android.frameworks.vibrator.IVibratorControlService/default in framework VINTF manifest.
+[  168.189670][  T233] servicemanager: Caller(pid=733,uid=1000,sid=u:r:system_server:s0) Found android.frameworks.devicestate.IDeviceStateService/default in framework VINTF manifest.
+[  168.222852][  T233] servicemanager: Caller(pid=733,uid=1000,sid=u:r:system_server:s0) Found android.frameworks.devicestate.IDeviceStateService/default in framework VINTF manifest.
+[  169.896267][  T233] servicemanager: Caller(pid=733,uid=1000,sid=u:r:system_server:s0) Found android.frameworks.sensorservice.ISensorManager/default in framework VINTF manifest.
+[  170.075272][  T244] type=1400 audit(1789626352.120:21): avc:  denied  { read } for  comm="InputReader" name="country" dev="sysfs" ino=27941 scontext=u:r:system_server:s0 tcontext=u:object_r:sysfs:s0 tclass=file permissive=0
+[  171.108223][    T1] init: processing action (sys.sysctl.extra_free_kbytes=*) from (/system/etc/init/hw/init.rc:1307)
+[  171.124506][    T1] init: starting service 'exec 17 (/system/bin/extra_free_kbytes.sh 12000)'...
+[  171.188091][    T1] init: ... started service 'exec 17 (/system/bin/extra_free_kbytes.sh 12000)' has pid 884
+[  171.211884][    T1] init: Command 'exec_background -- /system/bin/extra_free_kbytes.sh ${sys.sysctl.extra_free_kbytes}' action=sys.sysctl.extra_free_kbytes=* (/system/etc/init/hw/init.rc:1308) took 90ms and succeeded
+[  171.656365][    T1] init: processing action (persist.sys.theme=*) from (/vendor/etc/init/hw/init.virt.rc:18)
+[  171.754436][    T1] init: starting service 'vendor.grub-editenv-set-android_theme'...
+[  172.020966][    T1] init: ... started service 'vendor.grub-editenv-set-android_theme' has pid 888
+[  172.035119][    T1] init: Command 'start vendor.grub-editenv-set-android_theme' action=persist.sys.theme=* (/vendor/etc/init/hw/init.virt.rc:19) took 287ms and succeeded
+[  172.474832][    T1] init: Service 'vendor.grub-editenv-set-android_theme' (pid 888) exited with status 0 oneshot service took 0.649000 seconds in background
+[  172.486135][    T1] init: Sending SIGKILL to service 'vendor.grub-editenv-set-android_theme' (pid 888) process group...
+[  172.499782][    T1] libprocessgroup: Removed cgroup /sys/fs/cgroup/system/uid_1000/pid_888
+[  172.697969][  T233] servicemanager: Caller(pid=733,uid=1000,sid=u:r:system_server:s0) Since 'artd' could not be found trying to start it as a lazy AIDL service. (if it's not configured to be a lazy service, it may be stuck starting or still starting).
+[  172.744036][    T1] init: starting service 'artd'...
+[  172.921579][    T1] init: ... started service 'artd' has pid 898
+[  172.934355][    T1] init: Control message: Processed ctl.interface_start for 'aidl/artd' from pid: 233 (/system/bin/servicemanager)
+[  173.769891][  T233] servicemanager: Caller(pid=733,uid=1000,sid=u:r:system_server:s0) Since 'artd' could not be found trying to start it as a lazy AIDL service. (if it's not configured to be a lazy service, it may be stuck starting or still starting).
+[  173.818642][    T1] init: service 'artd' requested start, but it is already running (flags: 134, pid: 898, started 1017ms ago)
+[  173.851449][    T1] init: Control message: Processed ctl.interface_start for 'aidl/artd' from pid: 233 (/system/bin/servicemanager)
+[  173.882971][    T1] init: Sending SIGKILL to service 'idmap2d' (pid 593) process group...
+[  173.988284][    T1] libprocessgroup: Removed cgroup /sys/fs/cgroup/system/uid_1000/pid_593
+[  174.033214][    T1] init: Control message: Processed ctl.stop for 'idmap2d' from pid: 733 (system_server)
+[  174.054038][    T1] init: Service 'idmap2d' (pid 593) received SIGKILL
+[  174.058626][  T233] libbinder.BpBinder: onLastStrongRef automatically unlinking death recipients for descriptor: '(not cached)'
+[  174.065992][    T1] init: Sending SIGKILL to service 'idmap2d' (pid 593) process group...
+[  174.086086][    T1] libprocessgroup: Failed to write 1 to /sys/fs/cgroup/system/uid_1000/pid_593/cgroup.kill: No such file or directory
+[  174.093190][  T233] servicemanager: Notifying artd they do (previously: don't) have clients when service is guaranteed to be in use
+[  174.098738][    T1] libprocessgroup: Failed to open /sys/fs/cgroup/system/uid_1000/pid_593/cgroup.procs: No such file or directory
+[  177.324292][    T1] init: Service 'exec 17 (/system/bin/extra_free_kbytes.sh 12000)' (pid 884) exited with status 0 oneshot service took 6.179000 seconds in background
+[  177.362967][    T1] init: Sending SIGKILL to service 'exec 17 (/system/bin/extra_free_kbytes.sh 12000)' (pid 884) process group...
+[  177.393164][    T1] libprocessgroup: Removed cgroup /sys/fs/cgroup/system/uid_0/pid_884
