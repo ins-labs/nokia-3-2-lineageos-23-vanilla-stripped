@@ -318,7 +318,11 @@ while [ "$attempt" -lt 18 ]; do
   fi
 done
 say "HARNESS-WIN-WINDOW attempt=$attempt state=$win_state component=${WIN_COMPONENT:-none} via=$WIN_SOURCE hw_timeout=$(getprop ro.hw_timeout_multiplier) bootanim_svc=$(getprop init.svc.bootanim) $(printf '%s\n' "$WIN_DUMP" | real_settings_window | tr '\n' '|' | cut -c1-500)"
-say "HARNESS-WIN-ACTIVITY $(dumpsys activity activities 2>/dev/null | grep -aE 'mResumedActivity|topResumedActivity|visible=true' | head -3 | tr '\n' '|' | cut -c1-400)"
+# One line per record, bounded by count instead of by characters: the 400-character cut landed
+# mid-record on run 50810873822 (421 characters on the console, 400 carried) and dropped the
+# component the line exists to carry.
+dumpsys activity activities 2>/dev/null | grep -aE 'mResumedActivity|topResumedActivity|visible=true' | head -3 | tr -d '\r' |
+  while IFS= read -r a_line; do say "HARNESS-WIN-ACTIVITY $a_line"; done
 if [ "$win_state" != found ]; then
   if [ -n "$(printf '%s\n' "$WIN_DUMP" | fallback_home_window)" ]; then
     say "HARNESS-WIN-WINDOW-FALLBACKHOME after ${attempt} attempts: the only Settings-owned window is com.android.settings/com.android.settings.FallbackHome, the Android-is-starting placeholder, not Settings UI; the frame below is not evidence of a drawn Settings screen"
@@ -341,12 +345,39 @@ adb_diag() {
   say "HARNESS-ADB phase=$phase uptime=$(cut -d. -f1 /proc/uptime) system_server=${sys_pid:-none} adb_enabled=$enabled persistent_usb=$(getprop persist.sys.usb.config) usb_config=$(getprop sys.usb.config) usb_state=$(getprop sys.usb.state) adbd=$(getprop init.svc.adbd) bootanim=$(getprop init.svc.bootanim) tradein=$(getprop persist.adb.tradeinmode)"
 }
 
+# Read the resumed activity out of a file, not out of a pipe. `dumpsys | awk | cut` prints nothing
+# at all when timeout kills dumpsys mid-stream, and run 50827258708 printed
+# "HARNESS-WIN-SETTINGS-ACTIVITY " with nothing after it for exactly that reason: an empty marker
+# cannot be told apart from a capture that never ran. The whole line is printed; the old 200
+# character cut landed inside a resumed-activity record and dropped the component.
+ACTIVITY_DUMP=/data/local/tmp/harness-activity.txt
+parse_resumed() {
+  awk '/(^|[[:space:]])topResumedActivity[[:space:]:=]/ {print; exit}' "$1" 2>/dev/null | tr -d '\r'
+  }
+parse_resumed_other() {
+  awk '/(^|[[:space:]])mResumedActivity[[:space:]:=]/ {print; exit}' "$1" 2>/dev/null | tr -d '\r'
+  }
 resumed_activity() {
-  timeout 6 /system/bin/dumpsys activity activities 2>/dev/null |
-    awk '/(^|[[:space:]])topResumedActivity[[:space:]:=]/ && !top {top=$0}
-         /(^|[[:space:]])mResumedActivity[[:space:]:=]/ && !other {other=$0}
-         END {if (top) print top; else if (other) print other}' |
-    tr -d '\r' | cut -c1-200
+  local line
+  ACTIVITY_SRC=none
+  : > "$ACTIVITY_DUMP" 2>/dev/null
+  timeout 15 /system/bin/dumpsys activity activities > "$ACTIVITY_DUMP" 2>/dev/null
+  line=$(parse_resumed "$ACTIVITY_DUMP")
+  if [ -z "$line" ]; then
+    timeout 15 /system/bin/dumpsys activity activities > "$ACTIVITY_DUMP" 2>/dev/null
+    line=$(parse_resumed "$ACTIVITY_DUMP")
+  fi
+  [ -n "$line" ] || line=$(parse_resumed_other "$ACTIVITY_DUMP")
+  if [ -n "$line" ]; then
+    ACTIVITY_SRC=dumpsys-activity
+  else
+    line=$(timeout 8 /system/bin/dumpsys window windows 2>/dev/null | grep -m1 -E 'mCurrentFocus' | tr -d '\r')
+    [ -n "$line" ] && ACTIVITY_SRC=dumpsys-window
+  fi
+  printf '%s' "$line"
+}
+owning_activity() {
+  timeout 8 /system/bin/dumpsys window windows 2>/dev/null | grep -m1 -E 'mFocusedApp' | tr -d '\r'
 }
 settings_resumed() {
   printf '%s\n' "$1" | grep -Eq '(^|[[:space:]])com\.android\.settings/[^[:space:]}]+([[:space:]}]|$)'
@@ -415,7 +446,12 @@ while [ "$n" -lt 6 ]; do
     say "HARNESS-WIN-capture-failed attempt=$n could-not-move-png"
     continue
   fi
-  say "HARNESS-WIN-SETTINGS-ACTIVITY $activity_after"
+  owning_after=$(owning_activity)
+  if [ -n "$activity_after" ]; then
+    say "HARNESS-WIN-SETTINGS-ACTIVITY resumed=[$activity_after] owning=[$owning_after] src=${ACTIVITY_SRC:-none}"
+  else
+    say "HARNESS-WIN-SETTINGS-ACTIVITY-EMPTY src=${ACTIVITY_SRC:-none} owning=[$owning_after] reason=no resumed line in dumpsys activity activities and no mCurrentFocus in dumpsys window"
+  fi
   fbytes=$(wc -c < /data/local/tmp/harness-win.png 2>/dev/null || echo 0)
   # Keep every attempt before any decision. Run 50792793873 attempt 5 had the Settings activity
   # resumed and 18038 bytes and was thrown away as FRAME-EMPTY on size alone; the guest then
