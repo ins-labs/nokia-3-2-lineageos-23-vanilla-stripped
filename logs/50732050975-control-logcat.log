@@ -4206,3 +4206,22 @@ If you have enabled significant logging, look into using the -G option to increa
 01-01 00:00:19.301     1     1 I init    : ... started service 'exec 2 (/system/bin/modprobe -d /system/lib/modules zram.ko)' has pid 255
 01-01 00:00:19.311     1     1 I init    : SVC_EXEC service 'exec 2 (/system/bin/modprobe -d /system/lib/modules zram.ko)' pid 255 (uid 0 gid 0+0 context u:r:modprobe:s0) started; waiting...
 01-01 00:00:19.328     1     1 I init    : Command 'exec u:r:modprobe:s0 -- /system/bin/modprobe -d /system/lib/modules zram.ko' action=early-init (/vendor/etc/init/zram.rc:8) took 72ms and succeeded
+01-01 00:00:19.554   255   255 I zram    : Added device: zram0
+01-01 00:00:19.573     1     1 I init    : Service 'exec 2 (/system/bin/modprobe -d /system/lib/modules zram.ko)' (pid 255) exited with status 0 waiting took 0.293000 seconds
+01-01 00:00:19.583     1     1 I init    : Sending SIGKILL to service 'exec 2 (/system/bin/modprobe -d /system/lib/modules zram.ko)' (pid 255) process group...
+01-01 00:00:19.595     1     1 I libprocessgroup: Removed cgroup /sys/fs/cgroup/system/uid_0/pid_255
+01-01 00:00:19.606     1     1 I init    : processing action (early-init) from (/vendor/etc/init/zz-harness-serial.rc:49)
+01-01 00:00:19.620     1     1 E init    : File /system/bin/sh (labeled "u:object_r:shell_exec:s0") has incorrect label or no domain transition from u:r:init:s0 to another SELinux domain defined. Have you configured your service correctly? https://source.android.com/security/selinux/device-policy#label_new_services_and_address_denials
+01-01 00:00:19.643     1     1 I init    : starting service 'harness-ident'...
+01-01 00:00:19.695     1     1 I init    : ... started service 'harness-ident' has pid 257
+01-01 00:00:19.718     1     1 I init    : Command 'start harness-ident' action=early-init (/vendor/etc/init/zz-harness-serial.rc:50) took 102ms and succeeded
+01-01 00:00:19.729     1     1 I init    : processing action (ConnectEarlyStageSnapuserd) from (<Builtin Action>:0)
+01-01 00:00:19.740     1     1 I init    : processing action (wait_for_coldboot_done) from (<Builtin Action>:0)
+01-01 00:00:19.750     1     1 I init    : start_waiting_for_property("ro.cold_boot_done", "true"): already set
+01-01 00:00:19.760     1     1 I init    : processing action (CheckTradeInModeStatus) from (<Builtin Action>:0)
+01-01 00:00:19.772     1     1 I init    : processing action (SetMmapRndBits) from (<Builtin Action>:0)
+01-01 00:00:19.791     1     1 I init    : processing action (KeychordInit) from (<Builtin Action>:0)
+01-01 00:00:19.804     1     1 W init    : EVIOCSMASK not supported: Invalid argument
+01-01 00:00:19.874     1     1 I init    : Command 'KeychordInit' action=KeychordInit (<Builtin Action>:0) took 73ms and succeeded
+01-01 00:00:19.884     1     1 I init    : processing action (init) from (/system/etc/init/hw/init.rc:106)
+01-01 00:00:20.022     1     1 I init    : Command 'write /dev/blkio/blkio.weight 1000' action=init (/system/etc/init/hw/init.rc:257) took 1ms and failed: Unable to write to file '/dev/blkio/blkio.weight': open() failed: Permission denied
