@@ -106,6 +106,8 @@ def main():
     assert lane.show("live-push.log") == push_log, "live-push.log was not carried whole"
     print("ok live-push: the publisher's record carried whole and unaltered")
 
+    # The switch that used to publish the whole pass log is gone; setting it must not bring the
+    # file back, because the drop is a decision and not an accident.
     lane.publish(LIVE_PUBLISH_PASS_LOG=1)
     assert lane.show("pass.log") is None, "the whole pass log was published"
     print("ok pass.log: never published, not even when asked for")
