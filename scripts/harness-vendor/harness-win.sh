@@ -172,6 +172,15 @@ real_settings_window() {  # reads the attempt's dump on stdin
 fallback_home_window() {  # reads the attempt's dump on stdin
   grep -a 'com\.android\.settings/com\.android\.settings\.FallbackHome' | head -1
 }
+# The re-arm fired on a window-service loss only. Run 50810873822 shows what that misses: the intent
+# was delivered on ss=5854 and Settings never came back while the framework stayed up, and the
+# harness had no way to notice, because a live window service was the whole test. This asks the
+# activity manager instead - is the target activity in the dump at all - so the loop can re-issue
+# when it is absent rather than only when the service pid changed.
+target_activity_present() {  # prints the target activity's line from dumpsys activity activities, or nothing
+  timeout 6 /system/bin/dumpsys activity activities 2>/dev/null |
+    grep -a 'com\.android\.settings/\.Settings\$MyDeviceInfoActivity' | head -1 | tr -d '\r' | cut -c1-200
+}
 window_component() {
   printf '%s' "$1" | grep -aoE 'com\.android\.settings/[^ }]*' | head -1
 }
@@ -254,6 +263,9 @@ clear_setup_wizard
 win_state=missing
 attempt=0
 started=no; service_lost=no
+# A bounded number of re-issues, each one said out loud. WIN_REISSUE_MAX is a knob for a lane that
+# wants to try harder; the default keeps the loop from hammering the activity manager.
+reissues=0; REISSUE_MAX=${WIN_REISSUE_MAX:-3}
 WIN_DUMP=; WIN_SOURCE=unavailable; WIN_ERR=
 TMPWINERR=/data/local/tmp/harness-winerr.txt
 while [ "$attempt" -lt 18 ]; do
@@ -272,6 +284,17 @@ while [ "$attempt" -lt 18 ]; do
   fallback=$(printf '%s\n' "$WIN_DUMP" | fallback_home_window)
   say "HARNESS-WIN-WINDOW-TRY attempt=$attempt via=$WIN_SOURCE ss=$(pidof -s system_server 2>/dev/null || echo none) winerr=${WIN_ERR:-none} hw_timeout=$(getprop ro.hw_timeout_multiplier) bootanim_svc=${anim:-unset} settings_window=$([ -n "$surface" ] && echo yes || echo no) fallback_home=$([ -n "$fallback" ] && echo yes || echo no) component=$(window_component "$surface") windows=[${titles:-none}] uptime=$(cut -d. -f1 /proc/uptime)"
   say "HARNESS-WIN-WINDOWS-COUNT attempt=$attempt settings=$wc_n uptime=$(cut -d. -f1 /proc/uptime) via=$WIN_SOURCE"
+  # The intent was fired once per trigger, and a trigger was a service loss. If the intent went out
+  # and the target activity is not in the activity dump while there is still no Settings surface,
+  # re-issue it, bounded, and print why. Run 50810873822 attempt 7 delivered the intent on ss=5854
+  # and the activity never appeared: 18 attempts of polling followed, none of which asked again.
+  if [ -z "$surface" ] && [ "${started:-no}" = yes ] && [ "${reissues:-0}" -lt "${REISSUE_MAX:-3}" ]; then
+    target_line=$(target_activity_present)
+    if [ -z "$target_line" ]; then
+      reissues=$((reissues + 1))
+      say "HARNESS-WIN-AM attempt=$attempt via=activity-absent reissues=$reissues of ${REISSUE_MAX:-3} reason=no real Settings surface in the dump (fallback_home=$([ -n "$fallback" ] && echo yes || echo no), settings_windows=$wc_n) and the target activity absent from dumpsys activity activities $(/system/bin/am start -a android.settings.DEVICE_INFO_SETTINGS 2>&1 | head -2 | tr '\n' ' ')"
+    fi
+  fi
   # A window dump that cannot find the service, or one that answers nothing at all, is a framework
   # death: remember it so the next poll re-fires the intent once the service answers again.
   case "${WIN_ERR:-}" in *"Can't find service: window"*) service_lost=yes ;; esac
