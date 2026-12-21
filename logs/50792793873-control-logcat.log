@@ -86,3 +86,28 @@
 01-01 00:02:41.080  1001  1001 I getprop : type=1400 audit(0.0:933): avc:  denied  { getattr } for  path="/dev/__properties__/u:object_r:ctl_odsign_prop:s0" dev="tmpfs" ino=125 scontext=u:r:toolbox:s0 tcontext=u:object_r:ctl_odsign_prop:s0 tclass=file permissive=1
 01-01 00:02:41.080  1001  1001 I auditd  : type=1400 audit(0.0:934): avc:  denied  { map } for  comm="getprop" path="/dev/__properties__/u:object_r:ctl_odsign_prop:s0" dev="tmpfs" ino=125 scontext=u:r:toolbox:s0 tcontext=u:object_r:ctl_odsign_prop:s0 tclass=file permissive=1
 01-01 00:02:41.080  1001  1001 I getprop : type=1400 audit(0.0:934): avc:  denied  { map } for  path="/dev/__properties__/u:object_r:ctl_odsign_prop:s0" dev="tmpfs" ino=125 scontext=u:r:toolbox:s0 tcontext=u:object_r:ctl_odsign_prop:s0 tclass=file permissive=1
+01-01 00:03:19.063  1199  1199 D vold_prepare_subdirs: Setting up mode 771 uid 0 gid 1000 context u:object_r:apex_system_server_data_file:s0 on path: /data/misc_de/0/apexdata/com.android.wifi
+01-01 00:03:19.183  1199  1199 D vold_prepare_subdirs: Setting up mode 771 uid 0 gid 1000 context u:object_r:apex_system_server_data_file:s0 on path: /data/misc_de/0/apexdata/com.android.uwb
+01-01 00:03:19.195  1199  1199 D vold_prepare_subdirs: Setting up mode 771 uid 0 gid 1000 context u:object_r:apex_system_server_data_file:s0 on path: /data/misc_de/0/apexdata/com.android.permission
+01-01 00:03:21.282     1     1 I init    : starting service 'odsign'...
+01-01 00:03:21.352     1     1 I init    : ... started service 'odsign' has pid 1208
+01-01 00:03:21.367     1     1 I init    : Command 'start odsign' action=post-fs-data (/system/etc/init/hw/init.rc:1098) took 86ms and succeeded
+01-01 00:03:21.681  1208  1208 I odsign  : Trying to retrieve existing HMAC key...
+01-01 00:03:21.757  1208  1208 I odsign  : Existing HMAC key not found or invalid, creating new key
+01-01 00:03:21.857  1208  1208 I odsign  : Trying to retrieve existing keystore key...
+01-01 00:03:21.863  1208  1208 I odsign  : Failed to find keystore key...
+01-01 00:03:21.864  1208  1208 I odsign  : Existing keystore key not found or invalid, creating new key
+01-01 00:03:22.319  1208  1208 I odsign  : Initialized Keystore key.
+01-01 00:03:22.326  1208  1208 W odsign  : Key certificate not found: /data/misc/odsign/key.cert: No such file or directory
+01-01 00:03:24.160  1215  1215 I odrefresh: system_server artifacts on /system OK
+01-01 00:03:24.249  1208  1208 I odsign  : /data/misc/odsign/odsign.info not found.
+01-01 00:03:25.173  1221  1221 I odrefresh: system_server artifacts on /system OK
+01-01 00:03:25.546  1208  1208 I odsign  : odrefresh compiled all artifacts, returned 80
+01-01 00:03:25.550  1208  1208 I odsign  : Adding "/data/misc/apexdata/com.android.art/dalvik-cache/cache-info.xml" to fs-verity...
+01-01 00:03:25.611  1208  1208 I odsign  : On-device signing done.
+01-01 00:03:25.691   104   104 I init    : Wait for property 'odsign.key.done=1' took 4312ms
+01-01 00:03:25.825     1     1 I init    : Sending SIGKILL to service 'odsign' (pid 1208) process group...
+01-01 00:03:25.863     1     1 I init    : Control message: Processed ctl.stop for 'odsign' from pid: 1208 (/system/bin/odsign)
+01-01 00:03:25.878     1     1 I init    : Service 'odsign' (pid 1208) received SIGKILL
+01-01 00:03:25.889     1     1 I init    : Sending SIGKILL to service 'odsign' (pid 1208) process group...
+01-01 00:03:39.369     1     1 I init    : start_waiting_for_property("odsign.verification.done", "1"): already set
