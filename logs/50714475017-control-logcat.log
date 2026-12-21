@@ -2318,3 +2318,34 @@
 01-01 00:00:20.352   253   253 I auditd  : type=1400 audit(0.0:4): avc:  denied  { execute_no_trans } for  comm="init" path="/system/bin/sh" dev="dm-2" ino=604 scontext=u:r:init:s0 tcontext=u:object_r:shell_exec:s0 tclass=file permissive=1
 01-01 00:00:22.231   260   260 I auditd  : 		/odm/etc/selinux/odm_service_contexts
 01-01 00:00:20.547     1     1 I init    : ... started service 'harness-ident' has pid 253
+01-01 00:00:20.567     1     1 I init    : Command 'start harness-ident' action=early-init (/vendor/etc/init/zz-harness-serial.rc:50) took 107ms and succeeded
+01-01 00:00:20.578     1     1 I init    : processing action (ConnectEarlyStageSnapuserd) from (<Builtin Action>:0)
+01-01 00:00:20.589     1     1 I init    : processing action (wait_for_coldboot_done) from (<Builtin Action>:0)
+01-01 00:00:20.600     1     1 I init    : start_waiting_for_property("ro.cold_boot_done", "true"): already set
+01-01 00:00:20.611     1     1 I init    : processing action (CheckTradeInModeStatus) from (<Builtin Action>:0)
+01-01 00:00:20.623     1     1 I init    : processing action (SetMmapRndBits) from (<Builtin Action>:0)
+01-01 00:00:20.642     1     1 I init    : processing action (KeychordInit) from (<Builtin Action>:0)
+01-01 00:00:20.656     1     1 W init    : EVIOCSMASK not supported: Invalid argument
+01-01 00:00:20.727     1     1 I init    : Command 'KeychordInit' action=KeychordInit (<Builtin Action>:0) took 74ms and succeeded
+01-01 00:00:20.737     1     1 I init    : processing action (init) from (/system/etc/init/hw/init.rc:106)
+01-01 00:00:20.584   254   254 I auditd  : type=1400 audit(0.0:5): avc:  denied  { write } for  comm="id" path="pipe:[2386]" dev="pipefs" ino=2386 scontext=u:r:toolbox:s0 tcontext=u:r:init:s0 tclass=fifo_file permissive=1
+01-01 00:00:20.878     1     1 I init    : Command 'write /dev/blkio/blkio.weight 1000' action=init (/system/etc/init/hw/init.rc:257) took 1ms and failed: Unable to write to file '/dev/blkio/blkio.weight': open() failed: Permission denied
+01-01 00:00:20.898     1     1 I init    : Command 'write /dev/blkio/background/blkio.weight 200' action=init (/system/etc/init/hw/init.rc:258) took 2ms and failed: Unable to write to file '/dev/blkio/background/blkio.weight': open() failed: Permission denied
+01-01 00:00:20.928     1     1 I init    : Command 'write /dev/blkio/blkio.group_idle 0' action=init (/system/etc/init/hw/init.rc:260) took 2ms and failed: Unable to write to file '/dev/blkio/blkio.group_idle': open() failed: Permission denied
+01-01 00:00:20.948     1     1 I init    : Command 'write /dev/blkio/background/blkio.group_idle 0' action=init (/system/etc/init/hw/init.rc:261) took 3ms and failed: Unable to write to file '/dev/blkio/background/blkio.group_idle': open() failed: Permission denied
+01-01 00:00:20.812   254   254 I auditd  : type=1400 audit(0.0:6): avc:  denied  { getattr } for  comm="id" path="pipe:[2386]" dev="pipefs" ino=2386 scontext=u:r:toolbox:s0 tcontext=u:r:init:s0 tclass=fifo_file permissive=1
+01-01 00:00:21.000     1     1 W binder  : Using C Binder even though binder.impl=rust is set.
+01-01 00:00:21.052   255   255 I auditd  : type=1400 audit(0.0:7): avc:  denied  { read } for  comm="cut" name="uptime" dev="proc" ino=4026531992 scontext=u:r:toolbox:s0 tcontext=u:object_r:proc_uptime:s0 tclass=file permissive=1
+01-01 00:00:21.052   255   255 I auditd  : type=1400 audit(0.0:8): avc:  denied  { open } for  comm="cut" path="/proc/uptime" dev="proc" ino=4026531992 scontext=u:r:toolbox:s0 tcontext=u:object_r:proc_uptime:s0 tclass=file permissive=1
+01-01 00:00:21.056   255   255 I auditd  : type=1400 audit(0.0:9): avc:  denied  { getattr } for  comm="cut" path="/proc/uptime" dev="proc" ino=4026531992 scontext=u:r:toolbox:s0 tcontext=u:object_r:proc_uptime:s0 tclass=file permissive=1
+01-01 00:00:21.295     1     1 I init    : Command 'write /dev/cpu_variant:${ro.bionic.2nd_arch} ${ro.bionic.2nd_cpu_variant}' action=init (/system/etc/init/hw/init.rc:479) took 0ms and failed: property 'ro.bionic.2nd_arch' doesn't exist while expanding '/dev/cpu_variant:${ro.bionic.2nd_arch}'
+01-01 00:00:21.323     1     1 I init    : Command 'chmod 0444 /dev/cpu_variant:${ro.bionic.2nd_arch}' action=init (/system/etc/init/hw/init.rc:480) took 0ms and failed: property 'ro.bionic.2nd_arch' doesn't exist while expanding '/dev/cpu_variant:${ro.bionic.2nd_arch}'
+01-01 00:00:21.350     1     1 I init    : starting service 'logd'...
+01-01 00:00:21.364     1     1 I init    : Created socket '/dev/socket/logd', mode 666, user 1036, group 1036
+01-01 00:00:21.378     1     1 I init    : Created socket '/dev/socket/logdr', mode 666, user 1036, group 1036
+01-01 00:00:21.392     1     1 I init    : Created socket '/dev/socket/logdw', mode 222, user 1036, group 1036
+01-01 00:00:21.488     1     1 I init    : ... started service 'logd' has pid 257
+01-01 00:00:21.499     1     1 I init    : Command 'start logd' action=init (/system/etc/init/hw/init.rc:493) took 150ms and succeeded
+01-01 00:00:21.320   256   256 I auditd  : type=1400 audit(0.0:10): avc:  denied  { read } for  comm="cat" name="harness-nonce" dev="dm-4" ino=500 scontext=u:r:toolbox:s0 tcontext=u:object_r:unlabeled:s0 tclass=file permissive=1
+01-01 00:00:21.519     1     1 I init    : starting service 'lmkd'...
+01-01 00:00:21.320   256   256 I auditd  : type=1400 audit(0.0:11): avc:  denied  { open } for  comm="cat" path="/vendor/etc/harness-nonce" dev="dm-4" ino=500 scontext=u:r:toolbox:s0 tcontext=u:object_r:unlabeled:s0 tclass=file permissive=1
