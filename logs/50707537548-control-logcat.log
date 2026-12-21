@@ -1367,3 +1367,67 @@
 01-01 00:00:25.996     1     1 I init    : processing action (post-fs) from (/system/etc/init/atrace_userdebug.rc:7)
 01-01 00:00:26.014     1     1 I init    : processing action (post-fs) from (/system/etc/init/gsid.rc:8)
 01-01 00:00:26.027     1     1 I init    : processing action (post-fs) from (/system/etc/init/recovery-refresh.rc:1)
+01-01 00:00:26.042     1     1 I init    : starting service 'exec 4 (/system/bin/recovery-refresh)'...
+01-01 00:00:26.100     1     1 I init    : ... started service 'exec 4 (/system/bin/recovery-refresh)' has pid 329
+01-01 00:00:26.110     1     1 I init    : Command 'exec_background - system log -- /system/bin/recovery-refresh' action=post-fs (/system/etc/init/recovery-refresh.rc:2) took 72ms and succeeded
+01-01 00:00:26.129     1     1 I init    : processing action (post-fs) from (/system/etc/init/twrp.rc:1)
+01-01 00:00:26.142     1     1 I init    : starting service 'exec 5 (/system/bin/vndk-detect)'...
+01-01 00:00:26.202     1     1 I init    : ... started service 'exec 5 (/system/bin/vndk-detect)' has pid 330
+01-01 00:00:26.222     1     1 I init    : SVC_EXEC service 'exec 5 (/system/bin/vndk-detect)' pid 330 (uid 0 gid 0+0 context default) started; waiting...
+01-01 00:00:26.234     1     1 I init    : Command 'exec - root -- /system/bin/vndk-detect' action=post-fs (/system/etc/init/twrp.rc:2) took 94ms and succeeded
+01-01 00:00:26.216   331   331 I auditd  : type=1400 audit(0.0:69): avc:  denied  { read } for  comm="printf" path="pipe:[5772]" dev="pipefs" ino=5772 scontext=u:r:toolbox:s0 tcontext=u:r:init:s0 tclass=fifo_file permissive=1
+01-01 00:00:26.216   331   331 I printf  : type=1400 audit(0.0:69): avc:  denied  { read } for  path="pipe:[5772]" dev="pipefs" ino=5772 scontext=u:r:toolbox:s0 tcontext=u:r:init:s0 tclass=fifo_file permissive=1
+01-01 00:00:26.307   278   278 E logd    : HexToBytes: Invalid size: 13
+01-01 00:00:26.311     1     1 I init    : Service 'exec 4 (/system/bin/recovery-refresh)' (pid 329) exited with status 254 oneshot service took 0.247000 seconds in background
+01-01 00:00:26.332     1     1 I init    : Sending SIGKILL to service 'exec 4 (/system/bin/recovery-refresh)' (pid 329) process group...
+01-01 00:00:26.345     1     1 I libprocessgroup: Removed cgroup /sys/fs/cgroup/system/uid_1000/pid_329
+01-01 00:00:27.100   344   344 I auditd  : type=1400 audit(0.0:70): avc:  denied  { write } for  comm="getprop" path="pipe:[3610]" dev="pipefs" ino=3610 scontext=u:r:toolbox:s0 tcontext=u:r:init:s0 tclass=fifo_file permissive=1
+01-01 00:00:27.100   344   344 I getprop : type=1400 audit(0.0:70): avc:  denied  { write } for  path="pipe:[3610]" dev="pipefs" ino=3610 scontext=u:r:toolbox:s0 tcontext=u:r:init:s0 tclass=fifo_file permissive=1
+01-01 00:00:27.234   278   278 E logd    : HexToBytes: Invalid size: 13
+01-01 00:00:27.292   344   344 I auditd  : type=1400 audit(0.0:71): avc:  denied  { getattr } for  comm="getprop" path="pipe:[3610]" dev="pipefs" ino=3610 scontext=u:r:toolbox:s0 tcontext=u:r:init:s0 tclass=fifo_file permissive=1
+01-01 00:00:27.292   344   344 I getprop : type=1400 audit(0.0:71): avc:  denied  { getattr } for  path="pipe:[3610]" dev="pipefs" ino=3610 scontext=u:r:toolbox:s0 tcontext=u:r:init:s0 tclass=fifo_file permissive=1
+01-01 00:00:27.383   278   278 E logd    : HexToBytes: Invalid size: 13
+01-01 00:00:27.304   342   342 I auditd  : type=1400 audit(0.0:72): avc:  denied  { read } for  comm="grep" name="build.prop" dev="dm-4" ino=240 scontext=u:r:vndk_detect:s0 tcontext=u:object_r:unlabeled:s0 tclass=file permissive=1
+01-01 00:00:27.304   342   342 I grep    : type=1400 audit(0.0:72): avc:  denied  { read } for  name="build.prop" dev="dm-4" ino=240 scontext=u:r:vndk_detect:s0 tcontext=u:object_r:unlabeled:s0 tclass=file permissive=1
+01-01 00:00:27.304   342   342 I auditd  : type=1400 audit(0.0:73): avc:  denied  { open } for  comm="grep" path="/vendor/build.prop" dev="dm-4" ino=240 scontext=u:r:vndk_detect:s0 tcontext=u:object_r:unlabeled:s0 tclass=file permissive=1
+01-01 00:00:27.304   342   342 I grep    : type=1400 audit(0.0:73): avc:  denied  { open } for  path="/vendor/build.prop" dev="dm-4" ino=240 scontext=u:r:vndk_detect:s0 tcontext=u:object_r:unlabeled:s0 tclass=file permissive=1
+01-01 00:00:27.438   278   278 E logd    : HexToBytes: Invalid characters: ", /
+01-01 00:00:27.308   342   342 I auditd  : type=1400 audit(0.0:74): avc:  denied  { getattr } for  comm="grep" path="/vendor/build.prop" dev="dm-4" ino=240 scontext=u:r:vndk_detect:s0 tcontext=u:object_r:unlabeled:s0 tclass=file permissive=1
+01-01 00:00:27.308   342   342 I grep    : type=1400 audit(0.0:74): avc:  denied  { getattr } for  path="/vendor/build.prop" dev="dm-4" ino=240 scontext=u:r:vndk_detect:s0 tcontext=u:object_r:unlabeled:s0 tclass=file permissive=1
+01-01 00:00:27.468   278   278 E logd    : HexToBytes: Invalid characters: ", /
+01-01 00:00:28.318     1     1 I init    : Service 'exec 5 (/system/bin/vndk-detect)' (pid 330) exited with status 0 waiting took 2.154000 seconds
+01-01 00:00:28.327     1     1 I init    : Sending SIGKILL to service 'exec 5 (/system/bin/vndk-detect)' (pid 330) process group...
+01-01 00:00:28.338     1     1 I libprocessgroup: Removed cgroup /sys/fs/cgroup/system/uid_0/pid_330
+01-01 00:00:28.348     1     1 I init    : starting service 'exec 6 (/system/bin/twrp.sh)'...
+01-01 00:00:28.405     1     1 I init    : ... started service 'exec 6 (/system/bin/twrp.sh)' has pid 358
+01-01 00:00:28.415     1     1 I init    : SVC_EXEC service 'exec 6 (/system/bin/twrp.sh)' pid 358 (uid 0 gid 0+0 context u:r:phhsu_daemon:s0) started; waiting...
+01-01 00:00:28.426     1     1 I init    : Command 'exec u:r:phhsu_daemon:s0 root -- /system/bin/twrp.sh' action=post-fs (/system/etc/init/twrp.rc:3) took 78ms and succeeded
+01-01 00:00:28.613     1     1 I init    : Service 'exec 6 (/system/bin/twrp.sh)' (pid 358) exited with status 0 waiting took 0.241000 seconds
+01-01 00:00:28.622     1     1 I init    : Sending SIGKILL to service 'exec 6 (/system/bin/twrp.sh)' (pid 358) process group...
+01-01 00:00:28.633     1     1 I libprocessgroup: Removed cgroup /sys/fs/cgroup/system/uid_0/pid_358
+01-01 00:00:28.644     1     1 I init    : processing action (post-fs) from (/system/etc/init/vndk.rc:1)
+01-01 00:00:28.657     1     1 I init    : starting service 'exec 7 (/system/bin/vndk-detect)'...
+01-01 00:00:28.723     1     1 I init    : ... started service 'exec 7 (/system/bin/vndk-detect)' has pid 361
+01-01 00:00:28.739     1     1 I init    : SVC_EXEC service 'exec 7 (/system/bin/vndk-detect)' pid 361 (uid 0 gid 0+0 context default) started; waiting...
+01-01 00:00:28.752     1     1 I init    : Command 'exec - root -- /system/bin/vndk-detect' action=post-fs (/system/etc/init/vndk.rc:2) took 96ms and succeeded
+01-01 00:00:30.430     1     1 I init    : Service 'exec 7 (/system/bin/vndk-detect)' (pid 361) exited with status 0 waiting took 1.751000 seconds
+01-01 00:00:30.440     1     1 I init    : Sending SIGKILL to service 'exec 7 (/system/bin/vndk-detect)' (pid 361) process group...
+01-01 00:00:30.452     1     1 I libprocessgroup: Removed cgroup /sys/fs/cgroup/system/uid_0/pid_361
+01-01 00:00:30.464     1     1 I init    : starting service 'exec 8 (/system/bin/rw-system.sh)'...
+01-01 00:00:30.524     1     1 I init    : ... started service 'exec 8 (/system/bin/rw-system.sh)' has pid 383
+01-01 00:00:30.534     1     1 I init    : SVC_EXEC service 'exec 8 (/system/bin/rw-system.sh)' pid 383 (uid 0 gid 0+0 context default) started; waiting...
+01-01 00:00:30.546     1     1 I init    : Command 'exec - root -- /system/bin/rw-system.sh' action=post-fs (/system/etc/init/vndk.rc:3) took 83ms and succeeded
+01-01 00:00:30.777   266   266 W hwservicemanager: Waiting on init to shut this process down.
+01-01 00:00:31.688   289   289 I auditd  : type=1400 audit(0.0:75): avc:  denied  { write } for  comm="logcat" path="pipe:[5772]" dev="pipefs" ino=5772 scontext=u:r:logpersist:s0 tcontext=u:r:init:s0 tclass=fifo_file permissive=1
+01-01 00:00:31.688   289   289 I logcat  : type=1400 audit(0.0:75): avc:  denied  { write } for  path="pipe:[5772]" dev="pipefs" ino=5772 scontext=u:r:logpersist:s0 tcontext=u:r:init:s0 tclass=fifo_file permissive=1
+01-01 00:00:31.778   278   278 E logd    : HexToBytes: Invalid size: 13
+01-01 00:00:32.736   405   405 I auditd  : type=1400 audit(0.0:76): avc:  denied  { getattr } for  comm="mount" name="/" dev="vda1" ino=1 scontext=u:r:phhsu_daemon:s0 tcontext=u:object_r:efi_file:s0 tclass=filesystem permissive=1
+01-01 00:00:32.736   405   405 I mount   : type=1400 audit(0.0:76): avc:  denied  { getattr } for  name="/" dev="vda1" ino=1 scontext=u:r:phhsu_daemon:s0 tcontext=u:object_r:efi_file:s0 tclass=filesystem permissive=1
+01-01 00:00:32.764   405   405 I auditd  : type=1400 audit(0.0:77): avc:  denied  { getattr } for  comm="mount" name="/" dev="vda9" ino=1 scontext=u:r:phhsu_daemon:s0 tcontext=u:object_r:persist_file:s0 tclass=filesystem permissive=1
+01-01 00:00:32.764   405   405 I mount   : type=1400 audit(0.0:77): avc:  denied  { getattr } for  name="/" dev="vda9" ino=1 scontext=u:r:phhsu_daemon:s0 tcontext=u:object_r:persist_file:s0 tclass=filesystem permissive=1
+01-01 00:00:33.157   407   407 I EXT4-fs (dm-2): re-mounted 91a1c064-d3f3-55eb-8c0e-d12bb3eaea2c r/w.
+01-01 00:00:33.096   409   409 I auditd  : type=1400 audit(0.0:78): avc:  denied  { read } for  comm="pidof" scontext=u:r:toolbox:s0 tcontext=u:r:init:s0 tclass=file permissive=1
+01-01 00:00:33.096   409   409 I pidof   : type=1400 audit(0.0:78): avc:  denied  { read } for  scontext=u:r:toolbox:s0 tcontext=u:r:init:s0 tclass=file permissive=1
+01-01 00:00:33.096   409   409 I auditd  : type=1400 audit(0.0:79): avc:  denied  { read } for  comm="pidof" scontext=u:r:toolbox:s0 tcontext=u:r:vendor_init:s0 tclass=file permissive=1
+01-01 00:00:33.096   409   409 I pidof   : type=1400 audit(0.0:79): avc:  denied  { read } for  scontext=u:r:toolbox:s0 tcontext=u:r:vendor_init:s0 tclass=file permissive=1
+01-01 00:00:33.096   409   409 I auditd  : type=1400 audit(0.0:80): avc:  denied  { read } for  comm="pidof" scontext=u:r:toolbox:s0 tcontext=u:r:ueventd:s0 tclass=file permissive=1
