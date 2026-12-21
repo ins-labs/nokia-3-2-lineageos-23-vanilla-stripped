@@ -93,6 +93,11 @@ qemu_start() { # outdir
   code=$(aavmf_code)
   rm -f "$out/monitor.sock" "$out/qemu.pid" "$out/serial.log" "$out/hvc1.sock" \
         "$out/hvc-console.log" "$out/console-in.fifo" "$out/console-tap.state" "$out/console-tap.log"
+  # The header is written here, before QEMU starts, and the serial chardev opens with append=on,
+  # so line 1 is the header by ordering rather than by timing. It used to be written after the
+  # launch: QEMU opens the log with truncate, so the header only survived because it happened to
+  # arrive first, and nothing in the code or the test said so.
+  serial_header "$out"
   local machine="${QEMU_MACHINE:-virt}"
   local cpu="${QEMU_CPU:-max,pauth-impdef=on}"
   # 4096 was a default nobody had revisited. Measured on the actual runner (artifact host-env.txt,
@@ -188,7 +193,8 @@ qemu_start() { # outdir
     -device virtio-rng-pci,romfile= -device virtio-serial \
     -virtfs local,path="$out/hostshare",mount_tag=hostshare,security_model=none,multidevs=remap \
     -audiodev none,id=audio0 -device intel-hda -device hda-output,audiodev=audio0 \
-    -serial file:"$out/serial.log" \
+    -chardev file,id=serialconsole,path="$out/serial.log",append=on \
+    -serial chardev:serialconsole \
     -chardev file,id=guestconsole,path="$out/guest-console.log" \
     -device virtconsole,chardev=guestconsole \
     -chardev socket,id=harnessconsole,path="$out/hvc1.sock",server=on,wait=off,logfile="$hvc_log" \
@@ -223,7 +229,6 @@ qemu_start() { # outdir
     die "qemu exited immediately: $(tail -3 "$out/qemu-host.log" 2>/dev/null | tr '\n' ' ' | cut -c1-300)"
   fi
   log "qemu started, pid $(cat "$out/qemu.pid" 2>/dev/null || echo '?')"
-  serial_header "$out"
   if [ "${QMP_INPUT:-off}" != off ]; then
     [ -S "$qmp_dir/control.sock" ] || die "QMP socket not created: $qmp_dir/control.sock"
     milestone "$out" qmp-local-socket "$qmp_dir/control.sock (runner-local Unix socket)"
