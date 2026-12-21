@@ -210,10 +210,10 @@ boot_props() {
   append=$(awk '/^-append$/{getline; print; exit}' "$out/qemu-cmdline.txt" 2>/dev/null |
            grep -aoE 'androidboot\.(debuggable|selinux|verity)[^ ]*' | tr '\n' ',' || true)
   if timeout 10 adb -s "$ADB_SERIAL" shell 'echo ADBPROBE' 2>/dev/null | tr -d '\r' | grep -q ADBPROBE; then
-    gc=$(timeout 10 adb -s "$ADB_SERIAL" shell 'cat /proc/cmdline' 2>/dev/null | tr -d '\r' | head -1 | cut -c1-200)
-    gd=$(timeout 10 adb -s "$ADB_SERIAL" shell 'getprop ro.debuggable' 2>/dev/null | tr -d '\r' | head -1)
-    gt=$(timeout 10 adb -s "$ADB_SERIAL" shell 'getprop ro.build.type' 2>/dev/null | tr -d '\r' | head -1)
-    gs=$(timeout 10 adb -s "$ADB_SERIAL" shell 'getprop ro.secure' 2>/dev/null | tr -d '\r' | head -1)
+    gc=$(timeout 10 adb -s "$ADB_SERIAL" shell 'cat /proc/cmdline' 2>/dev/null | tr -d '\r' | head -1 | cut -c1-200 || true)
+    gd=$(timeout 10 adb -s "$ADB_SERIAL" shell 'getprop ro.debuggable' 2>/dev/null | tr -d '\r' | head -1 || true)
+    gt=$(timeout 10 adb -s "$ADB_SERIAL" shell 'getprop ro.build.type' 2>/dev/null | tr -d '\r' | head -1 || true)
+    gs=$(timeout 10 adb -s "$ADB_SERIAL" shell 'getprop ro.secure' 2>/dev/null | tr -d '\r' | head -1 || true)
     printf 'guest=reachable guest-cmdline=%s ro.debuggable=%s ro.build.type=%s ro.secure=%s host-append-debuggable=%s' \
       "${gc:-none}" "${gd:-none}" "${gt:-none}" "${gs:-none}" "${append:-none}"
   else
