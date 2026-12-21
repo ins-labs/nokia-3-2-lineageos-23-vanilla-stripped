@@ -192,6 +192,22 @@ settings_window_count() {  # $1=source; reads the attempt's dump on stdin; match
 window_titles() {  # reads the attempt's dump on stdin; every title, untruncated
   grep -aE 'Window\{' | sed 's/.*u0 //; s/}.*//' | tr '\n' ','
 }
+# The image lands in Setup Wizard and its WelcomeActivity keeps the top window, so a Settings
+# activity that is started resumes but never draws over it: run 50782473606 attempt 18 listed
+# org.lineageos.setupwizard/org.lineageos.setupwizard.WelcomeActivity above every Settings
+# window, and the 18-attempt loop ended missing with a clean set that could not exist. Clear the
+# wizard before Settings is launched, say what it read before and after, and launch once so the
+# window loop has something real to watch.
+clear_setup_wizard() {
+  say "HARNESS-WIN-WIZARD before setup_complete=$(settings get secure user_setup_complete 2>/dev/null) provisioned=$(settings get global device_provisioned 2>/dev/null) top=$(dumpsys window windows 2>/dev/null | grep -aE 'Window\{' | sed 's/.*u0 //; s/}.*//' | head -3 | tr '\n' ',') uptime=$(cut -d. -f1 /proc/uptime)"
+  settings put secure user_setup_complete 1 2>/dev/null
+  settings put global device_provisioned 1 2>/dev/null
+  pm disable-user --user 0 org.lineageos.setupwizard >/dev/null 2>&1
+  am force-stop org.lineageos.setupwizard >/dev/null 2>&1
+  say "HARNESS-WIN-WIZARD after setup_complete=$(settings get secure user_setup_complete 2>/dev/null) provisioned=$(settings get global device_provisioned 2>/dev/null) wizard_enabled=$(pm list packages -d 2>/dev/null | grep -ac org.lineageos.setupwizard) uptime=$(cut -d. -f1 /proc/uptime)"
+  say "HARNESS-WIN-AM attempt=pre-window $(/system/bin/am start -a android.settings.DEVICE_INFO_SETTINGS 2>&1 | head -2 | tr '\n' ' ')"
+}
+clear_setup_wizard
 win_state=missing
 attempt=0
 WIN_DUMP=; WIN_SOURCE=unavailable

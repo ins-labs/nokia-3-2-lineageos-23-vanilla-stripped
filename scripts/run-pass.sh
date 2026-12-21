@@ -102,6 +102,21 @@ cleanup() {
   pkill -P $$ 2>/dev/null || true
   for f in "$OUT"/*.pid; do [ -f "$f" ] && kill "$(cat "$f" 2>/dev/null)" 2>/dev/null || true; done
   qemu_stop "$OUT" || true
+  # qemu_stop sends the monitor quit, then TERM, then KILL, and does not check that the guest
+  # died. A guest that survives the pass keeps the step from ending, so the upload steps never
+  # run and the artifact is lost with the runner (run 50782473606: the pass stopped publishing
+  # at 11:31:27Z, the guest was still logging at 11:41Z). Verify, escalate, and record it.
+  qpid=$(cat "$OUT/qemu.pid" 2>/dev/null || true)
+  if [ -n "${qpid:-}" ] && kill -0 "$qpid" 2>/dev/null; then
+    kill -9 "$qpid" 2>/dev/null || true
+    sleep 1
+    if kill -0 "$qpid" 2>/dev/null; then
+      milestone "$OUT" cleanup-qemu-survived "qemu pid $qpid still alive after SIGKILL"
+    else
+      milestone "$OUT" cleanup-qemu-reaped "qemu pid $qpid survived qemu_stop, killed with SIGKILL"
+    fi
+  fi
+  pkill -9 -P $$ 2>/dev/null || true
 }
 trap cleanup EXIT
 
