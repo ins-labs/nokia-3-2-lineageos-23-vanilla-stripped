@@ -349,6 +349,19 @@ monitor_adb() {
   done
 }
 
+# The window loop's gate is a poll, not an instant. It can pass on one attempt and the animation can
+# be back before the screencap, and this stage runs minutes after that loop in any case. Re-check
+# the animation where the picture is actually taken and refuse there, so a boot animation can never
+# be carried out as a Settings frame.
+capture_gate() {  # $1=attempt $2=init.svc.bootanim ; prints the refusal and returns 1 when running
+  case "${2:-}" in
+    running)
+      say "HARNESS-WIN-capture-refused attempt=$1 reason=bootanim-running bootanim_svc=$2 uptime=$(cut -d. -f1 /proc/uptime)"
+      return 1 ;;
+  esac
+  return 0
+}
+
 n=0
 captured=no
 while [ "$n" -lt 6 ]; do
@@ -366,6 +379,7 @@ while [ "$n" -lt 6 ]; do
   # drawn one, and when a frame comes back empty this line is the difference between "the app never
   # drew" and "the capture path grabbed the wrong layer".
   say "HARNESS-WIN-SURFACE attempt=$n $(dumpsys SurfaceFlinger --list 2>/dev/null | grep -aiE 'settings|bootanim|splash' | head -5 | tr '\n' '|' | cut -c1-300)"
+  capture_gate "$n" "$(getprop init.svc.bootanim)" || continue
   rm -f /data/local/tmp/harness-win.tmp
   if ! /system/bin/screencap -p /data/local/tmp/harness-win.tmp > "$OUT" 2>&1 || [ ! -s /data/local/tmp/harness-win.tmp ]; then
     say "HARNESS-WIN-capture-failed attempt=$n"
