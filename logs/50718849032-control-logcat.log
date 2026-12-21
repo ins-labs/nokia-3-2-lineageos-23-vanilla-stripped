@@ -2503,3 +2503,75 @@
 01-01 00:00:11.626     1     1 I init    : SVC_EXEC service 'exec 2 (/system/bin/modprobe -d /system/lib/modules zram.ko)' pid 254 (uid 0 gid 0+0 context u:r:modprobe:s0) started; waiting...
 01-01 00:00:11.757   254   254 I zram    : Added device: zram0
 01-01 00:00:11.768     1     1 I init    : Service 'exec 2 (/system/bin/modprobe -d /system/lib/modules zram.ko)' (pid 254) exited with status 0 waiting took 0.154000 seconds
+01-01 00:00:11.774     1     1 I init    : Sending SIGKILL to service 'exec 2 (/system/bin/modprobe -d /system/lib/modules zram.ko)' (pid 254) process group...
+01-01 00:00:11.780     1     1 I libprocessgroup: Removed cgroup /sys/fs/cgroup/system/uid_0/pid_254
+01-01 00:00:11.786     1     1 I init    : processing action (early-init) from (/vendor/etc/init/zz-harness-serial.rc:49)
+01-01 00:00:11.794     1     1 E init    : File /system/bin/sh (labeled "u:object_r:shell_exec:s0") has incorrect label or no domain transition from u:r:init:s0 to another SELinux domain defined. Have you configured your service correctly? https://source.android.com/security/selinux/device-policy#label_new_services_and_address_denials
+01-01 00:00:11.809     1     1 I init    : starting service 'harness-ident'...
+01-01 00:00:11.792   256   256 I auditd  : type=1400 audit(0.0:4): avc:  denied  { execute_no_trans } for  comm="init" path="/system/bin/sh" dev="dm-2" ino=604 scontext=u:r:init:s0 tcontext=u:object_r:shell_exec:s0 tclass=file permissive=1
+01-01 00:00:11.831     1     1 I init    : ... started service 'harness-ident' has pid 256
+01-01 00:00:11.848     1     1 I init    : Command 'start harness-ident' action=early-init (/vendor/etc/init/zz-harness-serial.rc:50) took 55ms and succeeded
+01-01 00:00:11.854     1     1 I init    : processing action (ConnectEarlyStageSnapuserd) from (<Builtin Action>:0)
+01-01 00:00:11.861     1     1 I init    : processing action (wait_for_coldboot_done) from (<Builtin Action>:0)
+01-01 00:00:11.867     1     1 I init    : start_waiting_for_property("ro.cold_boot_done", "true"): already set
+01-01 00:00:11.873     1     1 I init    : processing action (CheckTradeInModeStatus) from (<Builtin Action>:0)
+01-01 00:00:11.881     1     1 I init    : processing action (SetMmapRndBits) from (<Builtin Action>:0)
+01-01 00:00:11.891     1     1 I init    : processing action (KeychordInit) from (<Builtin Action>:0)
+01-01 00:00:11.899     1     1 W init    : EVIOCSMASK not supported: Invalid argument
+01-01 00:00:11.908   257   257 I auditd  : type=1400 audit(0.0:5): avc:  denied  { write } for  comm="id" path="pipe:[1985]" dev="pipefs" ino=1985 scontext=u:r:toolbox:s0 tcontext=u:r:init:s0 tclass=fifo_file permissive=1
+01-01 00:00:11.966     1     1 I init    : Command 'KeychordInit' action=KeychordInit (<Builtin Action>:0) took 68ms and succeeded
+01-01 00:00:11.972     1     1 I init    : processing action (init) from (/system/etc/init/hw/init.rc:106)
+01-01 00:00:12.024     1     1 I init    : Command 'write /dev/blkio/blkio.weight 1000' action=init (/system/etc/init/hw/init.rc:257) took 0ms and failed: Unable to write to file '/dev/blkio/blkio.weight': open() failed: Permission denied
+01-01 00:00:12.039     1     1 I init    : Command 'write /dev/blkio/background/blkio.weight 200' action=init (/system/etc/init/hw/init.rc:258) took 2ms and failed: Unable to write to file '/dev/blkio/background/blkio.weight': open() failed: Permission denied
+01-01 00:00:12.012   257   257 I auditd  : type=1400 audit(0.0:6): avc:  denied  { getattr } for  comm="id" path="pipe:[1985]" dev="pipefs" ino=1985 scontext=u:r:toolbox:s0 tcontext=u:r:init:s0 tclass=fifo_file permissive=1
+01-01 00:00:12.053     1     1 I init    : Command 'write /dev/blkio/blkio.group_idle 0' action=init (/system/etc/init/hw/init.rc:260) took 1ms and failed: Unable to write to file '/dev/blkio/blkio.group_idle': open() failed: Permission denied
+01-01 00:00:12.077     1     1 I init    : Command 'write /dev/blkio/background/blkio.group_idle 0' action=init (/system/etc/init/hw/init.rc:261) took 1ms and failed: Unable to write to file '/dev/blkio/background/blkio.group_idle': open() failed: Permission denied
+01-01 00:00:12.106     1     1 W binder  : Using C Binder even though binder.impl=rust is set.
+01-01 00:00:12.128   258   258 I auditd  : type=1400 audit(0.0:7): avc:  denied  { read } for  comm="cut" name="uptime" dev="proc" ino=4026531992 scontext=u:r:toolbox:s0 tcontext=u:object_r:proc_uptime:s0 tclass=file permissive=1
+01-01 00:00:12.128   258   258 I auditd  : type=1400 audit(0.0:8): avc:  denied  { open } for  comm="cut" path="/proc/uptime" dev="proc" ino=4026531992 scontext=u:r:toolbox:s0 tcontext=u:object_r:proc_uptime:s0 tclass=file permissive=1
+01-01 00:00:12.128   258   258 I auditd  : type=1400 audit(0.0:9): avc:  denied  { getattr } for  comm="cut" path="/proc/uptime" dev="proc" ino=4026531992 scontext=u:r:toolbox:s0 tcontext=u:object_r:proc_uptime:s0 tclass=file permissive=1
+01-01 00:00:12.219     1     1 I init    : Command 'write /dev/cpu_variant:${ro.bionic.2nd_arch} ${ro.bionic.2nd_cpu_variant}' action=init (/system/etc/init/hw/init.rc:479) took 0ms and failed: property 'ro.bionic.2nd_arch' doesn't exist while expanding '/dev/cpu_variant:${ro.bionic.2nd_arch}'
+01-01 00:00:12.232     1     1 I init    : Command 'chmod 0444 /dev/cpu_variant:${ro.bionic.2nd_arch}' action=init (/system/etc/init/hw/init.rc:480) took 0ms and failed: property 'ro.bionic.2nd_arch' doesn't exist while expanding '/dev/cpu_variant:${ro.bionic.2nd_arch}'
+01-01 00:00:12.250     1     1 I init    : starting service 'logd'...
+01-01 00:00:12.258     1     1 I init    : Created socket '/dev/socket/logd', mode 666, user 1036, group 1036
+01-01 00:00:12.267     1     1 I init    : Created socket '/dev/socket/logdr', mode 666, user 1036, group 1036
+01-01 00:00:12.275     1     1 I init    : Created socket '/dev/socket/logdw', mode 222, user 1036, group 1036
+01-01 00:00:12.248   259   259 I auditd  : type=1400 audit(0.0:10): avc:  denied  { read } for  comm="cat" name="harness-nonce" dev="dm-4" ino=500 scontext=u:r:toolbox:s0 tcontext=u:object_r:unlabeled:s0 tclass=file permissive=1
+01-01 00:00:12.248   259   259 I auditd  : type=1400 audit(0.0:11): avc:  denied  { open } for  comm="cat" path="/vendor/etc/harness-nonce" dev="dm-4" ino=500 scontext=u:r:toolbox:s0 tcontext=u:object_r:unlabeled:s0 tclass=file permissive=1
+01-01 00:00:12.322     1     1 I init    : ... started service 'logd' has pid 260
+01-01 00:00:12.329     1     1 I init    : Command 'start logd' action=init (/system/etc/init/hw/init.rc:493) took 81ms and succeeded
+01-01 00:00:12.339     1     1 I init    : starting service 'lmkd'...
+01-01 00:00:12.347     1     1 I init    : Created socket '/dev/socket/lmkd', mode 660, user 1000, group 1000
+01-01 00:00:12.378     1     1 I init    : ... started service 'lmkd' has pid 262
+01-01 00:00:12.400     1     1 I init    : starting service 'servicemanager'...
+01-01 00:00:12.429     1     1 I init    : ... started service 'servicemanager' has pid 263
+01-01 00:00:12.436     1     1 I init    : Service 'harness-ident' (pid 256) exited with status 0 oneshot service took 0.616000 seconds in background
+01-01 00:00:12.443     1     1 I init    : Sending SIGKILL to service 'harness-ident' (pid 256) process group...
+01-01 00:00:12.454     1     1 I libprocessgroup: Removed cgroup /sys/fs/cgroup/system/uid_0/pid_256
+01-01 00:00:12.470     1     1 I init    : starting service 'hwservicemanager'...
+01-01 00:00:12.504     1     1 I init    : ... started service 'hwservicemanager' has pid 264
+01-01 00:00:12.514     1     1 I init    : Command 'start vndservicemanager' action=init (/system/etc/init/hw/init.rc:505) took 0ms and failed: service vndservicemanager not found
+01-01 00:00:12.516   104   104 E init    : Unable to set property 'ro.logd.kernel' from uid:1036 gid:1036 pid:260: Read-only property was already set
+01-01 00:00:12.542     1     1 I init    : processing action (init) from (/system/etc/init/hw/init.usb.rc:28)
+01-01 00:00:12.554     1     1 I init    : processing action (ro.vendor.graphics.gpu=virtio_gpu && init) from (/vendor/etc/init/hw/init.virtio.rc:44)
+01-01 00:00:12.565     1     1 I init    : processing action (ro.product.cpu.abilist64=* && init) from (/system/etc/init/hw/init.boringssl.zygote64.rc:1)
+01-01 00:00:12.574     1     1 I init    : starting service 'boringssl_self_test64'...
+01-01 00:00:12.596   263   263 I servicemanager: Starting sm instance on /dev/binder
+01-01 00:00:12.597   260   260 W logd    : libprocessgroup: A JoinCgroup action in the SystemMemoryProcess profile is used for controller memory in the cgroup v2 hierarchy and will be ignored
+01-01 00:00:12.608     1     1 I init    : ... started service 'boringssl_self_test64' has pid 270
+01-01 00:00:12.624     1     1 I init    : SVC_EXEC service 'boringssl_self_test64' pid 270 (uid 9999 gid 0+0 context default) started; waiting...
+01-01 00:00:12.625   263   263 W SELinux : Multiple same specifications for mapper/minigbm.
+01-01 00:00:12.631     1     1 I init    : Command 'exec_start boringssl_self_test64' action=ro.product.cpu.abilist64=* && init (/system/etc/init/hw/init.boringssl.zygote64.rc:2) took 58ms and succeeded
+01-01 00:00:12.651   263   263 I SELinux : SELinux: Loaded service context from:
+01-01 00:00:12.654   260   260 I logd.auditd: start
+01-01 00:00:12.660   263   263 I SELinux : /system/etc/selinux/plat_service_contexts
+01-01 00:00:12.663   260   260 I logd.klogd: 12626793184
+01-01 00:00:12.668   263   263 I SELinux : /system_ext/etc/selinux/system_ext_service_contexts
+01-01 00:00:12.683   263   263 I SELinux : /product/etc/selinux/product_service_contexts
+01-01 00:00:12.691   263   263 I SELinux : /vendor/etc/selinux/vendor_service_contexts
+01-01 00:00:12.699   263   263 I SELinux : /odm/etc/selinux/odm_service_contexts
+01-01 00:00:12.691   263   263 I SELinux : /vendor/etc/selinux/vendor_service_contexts
+01-01 00:00:12.699   263   263 I SELinux : /odm/etc/selinux/odm_service_contexts
+01-01 00:00:12.719     1     1 I init    : Service 'boringssl_self_test64' (pid 270) exited with status 0 waiting took 0.133000 seconds
+01-01 00:00:12.725   260   260 I logd    : Loaded bug_map file: /system_ext/etc/selinux/bug_map
+01-01 00:00:12.726     1     1 I init    : Sending SIGKILL to service 'boringssl_self_test64' (pid 270) process group...
