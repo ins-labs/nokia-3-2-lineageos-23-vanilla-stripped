@@ -407,6 +407,43 @@ capture_gate() {  # $1=attempt $2=settings surface present yes|no $3=init.svc.bo
   return 1
 }
 
+keep_attempt() { # n bytes png kept_guest
+  local n=$1 fbytes=$2 png=$3 kept_guest=$4
+  if cp "$png" "$kept_guest" 2>/dev/null; then
+    kept_last=$kept_guest
+    if host_share_ready && cp "$kept_guest" "$HOST_SHARE_DIR/guest-settings-attempt-$n.png" 2>/dev/null; then
+      say "HARNESS-WIN-KEPT attempt=$n path=guest-settings-attempt-$n.png bytes=$fbytes guest=$kept_guest share=host"
+    else
+      say "HARNESS-WIN-KEPT attempt=$n path=guest:$kept_guest bytes=$fbytes share=host-unwritable reason=$(host_share_reason)"
+    fi
+  elif host_share_ready && cp "$png" "$HOST_SHARE_DIR/guest-settings-attempt-$n.png" 2>/dev/null; then
+    # The guest copy failed (guest storage) but the capture itself is intact and the share
+    # answers. Export the capture rather than fail the run with a usable frame left behind:
+    # verify_win_capture grades every guest-settings-attempt-<n>.png on the share.
+    say "HARNESS-WIN-KEPT attempt=$n path=guest-settings-attempt-$n.png bytes=$fbytes guest=none share=host reason=guest-copy-failed"
+  else
+    keep_failed=yes
+    say "HARNESS-WIN-KEEP-FAIL attempt=$n bytes=$fbytes reason=guest-copy-failed path=$kept_guest"
+  fi
+  }
+
+# A share that did not answer at an attempt's turn may answer by the end of the loop, so export
+# every guest-kept attempt the share is still missing. Without this a frame kept only on the guest
+# is evidence nobody reads: verify_win_capture grades the share, and the final copy carries only
+# the accepted PNG. Takes the guest directory holding the kept attempts.
+export_kept_attempts() { # guest-dir
+  local dir=$1 g a
+  for g in "$dir"/harness-win-kept-*.png; do
+    [ -s "$g" ] || continue
+    a=${g##*/harness-win-kept-}
+    a=${a%.png}
+    [ -s "$HOST_SHARE_DIR/guest-settings-attempt-$a.png" ] && continue
+    if cp "$g" "$HOST_SHARE_DIR/guest-settings-attempt-$a.png" 2>/dev/null; then
+      say "HARNESS-WIN-KEPT-EXPORT attempt=$a path=guest-settings-attempt-$a.png guest=$g"
+    fi
+  done
+  }
+
 n=0
 captured=no
 while [ "$n" -lt 6 ]; do
@@ -460,18 +497,7 @@ while [ "$n" -lt 6 ]; do
   # A frame that lives only at a guest path the next attempt overwrites is not evidence, and
   # neither is a line that says path=none. Copy it inside the guest first, so the path printed
   # below is a path that exists even when the share does not answer.
-  kept_guest=/data/local/tmp/harness-win-kept-$n.png
-  if cp /data/local/tmp/harness-win.png "$kept_guest" 2>/dev/null; then
-    kept_last=$kept_guest
-    if host_share_ready && cp "$kept_guest" "$HOST_SHARE_DIR/guest-settings-attempt-$n.png" 2>/dev/null; then
-      say "HARNESS-WIN-KEPT attempt=$n path=guest-settings-attempt-$n.png bytes=$fbytes guest=$kept_guest share=host"
-    else
-      say "HARNESS-WIN-KEPT attempt=$n path=guest:$kept_guest bytes=$fbytes share=host-unwritable reason=$(host_share_reason)"
-    fi
-  else
-    keep_failed=yes
-    say "HARNESS-WIN-KEEP-FAIL attempt=$n bytes=$fbytes reason=guest-copy-failed path=$kept_guest"
-  fi
+  keep_attempt "$n" "$fbytes" /data/local/tmp/harness-win.png /data/local/tmp/harness-win-kept-$n.png
   case "$activity_after" in
     *com.android.settings/.Settings\$*) resumed_settings=yes ;;
     *) resumed_settings=no ;;
@@ -491,6 +517,9 @@ while [ "$n" -lt 6 ]; do
   captured=yes
   break
 done
+# The loop is over: whatever the share missed while an attempt was running, export now, before any
+# decision that can end the run.
+export_kept_attempts /data/local/tmp
 if [ "${keep_failed:-no}" = yes ]; then
   say "HARNESS-WIN-FAIL keep-path-failed attempts=$n reason=the frame could not be written to the host share or to a guest path, so no file would reach the artifact"
   say "HARNESS-WIN-END"
