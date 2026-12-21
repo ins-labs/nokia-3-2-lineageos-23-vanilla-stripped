@@ -1315,3 +1315,55 @@
 01-01 00:00:25.143     1     1 I init    : Command 'restorecon_recursive /cache' action=post-fs (/system/etc/init/hw/init.rc:614) took 88ms and succeeded
 01-01 00:00:25.169     1     1 I selinux : SELinux: Skipping restorecon on directory(/metadata)
 01-01 00:00:25.191     1     1 I selinux : SELinux: Skipping restorecon on directory(/metadata/apex)
+01-01 00:00:25.202     1     1 I init    : processing action (post-fs) from (/system/etc/init/aconfigd.rc:33)
+01-01 00:00:25.216     1     1 I init    : starting service 'system_aconfigd_platform_init'...
+01-01 00:00:25.273     1     1 I init    : ... started service 'system_aconfigd_platform_init' has pid 324
+01-01 00:00:25.287     1     1 I init    : SVC_EXEC service 'system_aconfigd_platform_init' pid 324 (uid 1000 gid 1000+0 context default) started; waiting...
+01-01 00:00:25.299     1     1 I init    : Command 'exec_start system_aconfigd_platform_init' action=post-fs (/system/etc/init/aconfigd.rc:38) took 84ms and succeeded
+01-01 00:00:25.280   323   323 I auditd  : type=1400 audit(0.0:67): avc:  denied  { getattr } for  comm="printf" path="/dev/hvc1" dev="tmpfs" ino=1064 scontext=u:r:toolbox:s0 tcontext=u:object_r:console_device:s0 tclass=chr_file permissive=1
+01-01 00:00:25.280   323   323 I printf  : type=1400 audit(0.0:67): avc:  denied  { getattr } for  path="/dev/hvc1" dev="tmpfs" ino=1064 scontext=u:r:toolbox:s0 tcontext=u:object_r:console_device:s0 tclass=chr_file permissive=1
+01-01 00:00:25.368   278   278 E logd    : HexToBytes: Invalid size: 11
+01-01 00:00:25.280   323   323 I auditd  : type=1400 audit(0.0:68): avc:  denied  { write } for  comm="printf" path="/dev/hvc1" dev="tmpfs" ino=1064 scontext=u:r:toolbox:s0 tcontext=u:object_r:console_device:s0 tclass=chr_file permissive=1
+01-01 00:00:25.280   323   323 I printf  : type=1400 audit(0.0:68): avc:  denied  { write } for  path="/dev/hvc1" dev="tmpfs" ino=1064 scontext=u:r:toolbox:s0 tcontext=u:object_r:console_device:s0 tclass=chr_file permissive=1
+01-01 00:00:25.402   278   278 E logd    : HexToBytes: Invalid size: 11
+01-01 00:00:25.535   324   324 I aconfigd_system: main: Starting aconfigd_system command: PlatformInit
+01-01 00:00:25.554   324   324 D aconfigd_system: aconfigd_rust::storage_files: create product storage files object from pb entry
+01-01 00:00:25.559   324   324 D aconfigd_system: aconfigd_rust::storage_files: create system storage files object from pb entry
+01-01 00:00:25.562   324   324 D aconfigd_system: aconfigd_rust::storage_files: create system_ext storage files object from pb entry
+01-01 00:00:25.565   324   324 D aconfigd_system: aconfigd_rust::storage_files: create vendor storage files object from pb entry
+01-01 00:00:25.566   324   324 D aconfigd_system: aconfigd_rust::aconfigd: start initialize system flags
+01-01 00:00:25.578   324   324 D aconfigd_system: aconfigd_rust::storage_files_manager: update system storage files
+01-01 00:00:25.579   324   324 D aconfigd_system: aconfigd_rust::storage_files: get all staged server overrides for container system
+01-01 00:00:25.651   324   324 D aconfigd_system: aconfigd_rust::storage_files: get all staged local overrides for container system
+01-01 00:00:25.653   324   324 D aconfigd_system: aconfigd_rust::storage_files: remove all persistent storage files for container system
+01-01 00:00:25.665   324   324 D aconfigd_system: aconfigd_rust::storage_files: create storage files object from container system
+01-01 00:00:25.670   324   324 D aconfigd_system: aconfigd_rust::storage_files: copy system storage files to persist and boot directories
+01-01 00:00:25.745   324   324 D aconfigd_system: aconfigd_rust::storage_files_manager: restaging existing server overrides
+01-01 00:00:25.746   324   324 D aconfigd_system: aconfigd_rust::storage_files_manager: restaging existing local overrides
+01-01 00:00:25.748   324   324 D aconfigd_system: aconfigd_rust::aconfigd: start initialize system_ext flags
+01-01 00:00:25.755   324   324 D aconfigd_system: aconfigd_rust::storage_files_manager: update system_ext storage files
+01-01 00:00:25.755   324   324 D aconfigd_system: aconfigd_rust::storage_files: get all staged server overrides for container system_ext
+01-01 00:00:25.775   324   324 D aconfigd_system: aconfigd_rust::storage_files: get all staged local overrides for container system_ext
+01-01 00:00:25.777   324   324 D aconfigd_system: aconfigd_rust::storage_files: remove all persistent storage files for container system_ext
+01-01 00:00:25.781   324   324 D aconfigd_system: aconfigd_rust::storage_files: create storage files object from container system_ext
+01-01 00:00:25.782   324   324 D aconfigd_system: aconfigd_rust::storage_files: copy system_ext storage files to persist and boot directories
+01-01 00:00:25.851   324   324 D aconfigd_system: aconfigd_rust::storage_files_manager: restaging existing server overrides
+01-01 00:00:25.852   324   324 D aconfigd_system: aconfigd_rust::storage_files_manager: restaging existing local overrides
+01-01 00:00:25.852   324   324 D aconfigd_system: aconfigd_rust::aconfigd: start initialize product flags
+01-01 00:00:25.859   324   324 D aconfigd_system: aconfigd_rust::storage_files_manager: no need to update product, computed digest matches with record
+01-01 00:00:25.859   324   324 D aconfigd_system: aconfigd_rust::aconfigd: start initialize vendor flags
+01-01 00:00:25.864   324   324 D aconfigd_system: aconfigd_rust::storage_files_manager: no need to update vendor, computed digest matches with record
+01-01 00:00:25.865   324   324 D aconfigd_system: aconfigd_rust::storage_files_manager: writing updated storage records /metadata/aconfig/platform_storage_records.pb
+01-01 00:00:25.868   324   324 D aconfigd_system: aconfigd_rust::storage_files_manager: no OTA flags staged, skip
+01-01 00:00:25.869   324   324 D aconfigd_system: aconfigd_rust::storage_files: apply staged server overrides for container system
+01-01 00:00:25.873   324   324 D aconfigd_system: aconfigd_rust::storage_files: apply staged local overrides for container system
+01-01 00:00:25.874   324   324 D aconfigd_system: aconfigd_rust::storage_files: apply staged server overrides for container system_ext
+01-01 00:00:25.876   324   324 D aconfigd_system: aconfigd_rust::storage_files: apply staged local overrides for container system_ext
+01-01 00:00:25.878   324   324 D aconfigd_system: aconfigd_rust::storage_files: reuse boot storage files for container product
+01-01 00:00:25.879   324   324 D aconfigd_system: aconfigd_rust::storage_files: reuse boot storage files for container vendor
+01-01 00:00:25.956     1     1 I init    : Service 'system_aconfigd_platform_init' (pid 324) exited with status 0 waiting took 0.720000 seconds
+01-01 00:00:25.968     1     1 I init    : Sending SIGKILL to service 'system_aconfigd_platform_init' (pid 324) process group...
+01-01 00:00:25.980     1     1 I libprocessgroup: Removed cgroup /sys/fs/cgroup/system/uid_1000/pid_324
+01-01 00:00:25.996     1     1 I init    : processing action (post-fs) from (/system/etc/init/atrace_userdebug.rc:7)
+01-01 00:00:26.014     1     1 I init    : processing action (post-fs) from (/system/etc/init/gsid.rc:8)
+01-01 00:00:26.027     1     1 I init    : processing action (post-fs) from (/system/etc/init/recovery-refresh.rc:1)
