@@ -426,6 +426,23 @@ esac
 # vendor is a logical partition inside super, so it cannot be edited by mounting the disk.
 # Take it from fastbootd instead: fetch it, rewrite the /data record of its fstab with
 # debugfs, and flash it back. Encryption is not part of any test this harness runs.
+# A vendor fstab that could not be patched is a named failure, not a boot. The image under test
+# marks /data metadata-encrypted and cannot do that encryption on this vendor, so it formats
+# /data, fails at `vdc cryptfs encryptFstab` with "Encryption failed", loses init_user0 and
+# reboots into recovery at ~58s of guest time. Run 50871278620 spent twenty minutes producing
+# exactly that because this path only warned and booted anyway.
+#
+# The route reasons are read back from the milestones the routes actually recorded -
+# vendor-extract-failed from lib.sh's offline LP extract, vendor-pull-failed and
+# vendor-fetch-failed from this script - so the FAIL cannot claim a route whose reason never
+# reached the artifact.
+vendor_fstab_unpatched() {
+  local routes
+  routes=$(grep -hoE 'vendor-(extract|pull|fetch)-failed' "$OUT/milestones.txt" 2>/dev/null | sort -u | paste -sd, -)
+  milestone "$OUT" vendor-fstab-unpatched "no patched vendor image; the vendor fstab is unchanged; routes=${routes:-none-recorded}"
+  die "HARNESS-VENDOR-FSTAB unpatched - the vendor image could not be obtained (${routes:-no route reason recorded in the milestones}); the image cannot encrypt and will die at ~58s"
+}
+
 if [ "${FSTAB_MODE:-patch}" = patch ]; then
   # super reads as zeros in the offline copy, so take vendor from fastbootd instead: fetch
   # the partition, edit the /data record of its fstab with debugfs, flash it back. Every
@@ -504,7 +521,7 @@ if [ "${FSTAB_MODE:-patch}" = patch ]; then
       milestone "$OUT" vendor-flash-failed "$(tail -3 "$OUT/vendor-flash.log" 2>/dev/null | tr '\n' ' ' | cut -c1-200)"
     fi
   else
-    log "warning: no patched vendor image; the vendor fstab is unchanged"
+    vendor_fstab_unpatched
   fi
 fi
 
