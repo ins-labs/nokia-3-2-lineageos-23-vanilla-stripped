@@ -163,6 +163,15 @@ real_settings_window() {
 fallback_home_window() {
   dumpsys window windows 2>/dev/null | grep -a 'com\.android\.settings/com\.android\.settings\.FallbackHome' | head -1
 }
+# The capture line describes the picture. The window verdict belongs to the window loop, not to
+# the frame, so it is carried here only as a labelled reference: which attempt decided it, what it
+# decided and at what guest uptime. Run 50732050975 printed `window_state=missing component=none`
+# beside a 47337-byte frame because the field was the loop's stored value, read as a description
+# of the capture.
+png_line() { # bytes w h hash hw_timeout bootanim uptime win_attempt win_state win_uptime component
+  printf 'HARNESS-WIN-PNG bytes=%s w=%s h=%s hash=%s hw_timeout=%s window_verdict_attempt=%s window_verdict_state=%s window_verdict_uptime=%s component=%s bootanim_svc=%s uptime=%s\n' \
+    "$1" "$2" "$3" "$4" "$5" "${8:-none}" "${9:-unknown}" "${10:-never}" "${11:-none}" "$6" "$7"
+}
 window_component() {
   printf '%s' "$1" | grep -aoE 'com\.android\.settings/[^ }]*' | head -1
 }
@@ -182,6 +191,7 @@ while [ "$attempt" -lt 18 ]; do
   fi
   sleep 10
 done
+win_checked_uptime=$(cut -d. -f1 /proc/uptime)
 say "HARNESS-WIN-WINDOW attempt=$attempt state=$win_state component=${WIN_COMPONENT:-none} hw_timeout=$(getprop ro.hw_timeout_multiplier) bootanim_svc=$(getprop init.svc.bootanim) $(real_settings_window | tr '\n' '|' | cut -c1-500)"
 say "HARNESS-WIN-ACTIVITY $(dumpsys activity activities 2>/dev/null | grep -aE 'mResumedActivity|topResumedActivity|visible=true' | head -3 | tr '\n' '|' | cut -c1-400)"
 if [ "$win_state" != found ]; then
@@ -286,7 +296,9 @@ PWH=$(od -An -tu1 -j16 -N8 "$PNG" 2>/dev/null | awk 'NF==8 {w=$1*16777216+$2*655
 PW=$(printf '%s' "$PWH" | cut -d' ' -f1); PH=$(printf '%s' "$PWH" | cut -d' ' -f2)
 PHASH=$(sha256sum "$PNG" 2>/dev/null | cut -d' ' -f1)
 [ -n "$PHASH" ] || PHASH="cksum$(cksum "$PNG" 2>/dev/null | cut -d' ' -f1)"
-say "HARNESS-WIN-PNG bytes=$PBYTES w=${PW:-0} h=${PH:-0} hash=$PHASH hw_timeout=$(getprop ro.hw_timeout_multiplier) window_state=${win_state:-missing} component=${WIN_COMPONENT:-none} bootanim_svc=$(getprop init.svc.bootanim)"
+say "$(png_line "$PBYTES" "${PW:-0}" "${PH:-0}" "$PHASH" \
+  "$(getprop ro.hw_timeout_multiplier)" "$(getprop init.svc.bootanim)" "$(cut -d. -f1 /proc/uptime)" \
+  "$attempt" "${win_state:-unknown}" "${win_checked_uptime:-never}" "${WIN_COMPONENT:-none}")"
 # Straight to the host share when it is there: no base64, no lost lines.
 mkdir -p /mnt/host 2>/dev/null
 mount -t 9p -o trans=virtio,version=9p2000.L hostshare /mnt/host 2>/dev/null
