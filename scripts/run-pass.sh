@@ -596,7 +596,15 @@ fi
     echo "png_file: ABSENT - nothing arrived at hostshare/guest-settings.png"
   fi
   echo "capture_rc: ${CAPTURE_RC:-0}"
-  echo "pixel_check: $(grep -a 'win-png-pixels' "$OUT/milestones.txt" 2>/dev/null | tail -1 | cut -c1-300 || echo 'not recorded')"
+  # A checker on the other side cannot be expected to know our milestone wording, so the verdict
+  # is printed as a token as well as with its evidence: pixel_check=pass|fail|absent.
+  if grep -qa 'win-png-pixels ' "$OUT/milestones.txt" 2>/dev/null; then
+    echo "pixel_check=pass detail=$(grep -a 'win-png-pixels ' "$OUT/milestones.txt" | tail -1 | cut -c1-240)"
+  elif grep -qa 'win-png-pixels-rejected' "$OUT/milestones.txt" 2>/dev/null; then
+    echo "pixel_check=fail detail=$(grep -a 'win-png-pixels-rejected' "$OUT/milestones.txt" | tail -1 | cut -c1-240)"
+  else
+    echo "pixel_check=absent detail=no pixel verdict recorded for this run"
+  fi
   echo "stream_gate: $(grep -a 'stream-gate ' "$OUT/milestones.txt" 2>/dev/null | tail -1 | cut -c1-300 || echo 'ABSENT - no stream-gate milestone')"
 } > "$OUT/win-evidence.txt" 2>/dev/null || true
 
