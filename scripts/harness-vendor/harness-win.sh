@@ -51,11 +51,31 @@ report_crash_targets() {
     sort -u | tail -80 > "$OUT"
 }
 
+# Wait for boot_completed, with a ceiling that a slow-but-alive boot can use and a dead one cannot.
+# The guest cannot see the host console growing, so progress is measured where the guest can see it:
+# the property count climbs as services come up. 1800s covers our slowest measured image boot (954s)
+# with room; a system that has added no property at all for five minutes is not booting slowly, it is
+# not booting, and the script stops there instead of spending the window attempts on it.
 i=0
-while [ "$i" -lt 1200 ]; do
+stall=0
+prev_props=$(getprop | wc -l)
+while [ "$i" -lt 1800 ]; do
   [ "$(getprop sys.boot_completed)" = "1" ] && break
   sleep 5
   i=$((i + 5))
+  if [ $((i % 60)) -eq 0 ]; then
+    props=$(getprop | wc -l)
+    if [ "${props:-0}" -gt "${prev_props:-0}" ]; then
+      prev_props=$props
+      stall=0
+    else
+      stall=$((stall + 60))
+    fi
+    if [ "$stall" -ge 300 ]; then
+      say "HARNESS-WIN-STALL no new property for ${stall}s at uptime=$(cut -d. -f1 /proc/uptime) props=${props:-0} boot_completed=$(getprop sys.boot_completed): stopping the capture wait rather than spending attempts on a system that is not booting"
+      exit 0
+    fi
+  fi
 done
 # adb over TCP. The image boots with persist.sys.usb.config=none and adb_enabled=0 because the
 # userdata it was given is fresh, so init never starts adbd and host adb sits on "- waiting for
