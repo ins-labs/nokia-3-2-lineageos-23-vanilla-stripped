@@ -1621,3 +1621,66 @@
 01-01 00:01:23.802  1205  1205 W libbinder.BackendUnifiedServiceManager: Thread Pool max thread count is 0. Cannot cache binder as linkToDeath cannot be implemented. serviceName: vold
 01-01 00:01:23.814  1205  1205 D vdc     : Waited 0ms for vold
 01-01 00:01:23.757   292   292 I Checkpoint: Validating checkpoint on /dev/block/vdb
+01-01 00:01:23.758   292   292 E Checkpoint: No magic
+01-01 00:01:23.822   292   292 E Checkpoint: No magic
+01-01 00:01:23.830  1205  1205 E vdc     : Command: checkpoint restoreCheckpoint /dev/block/vdb Failed: Status(-8, EX_SERVICE_SPECIFIC): '22: No magic'
+01-01 00:01:23.841     1     1 I vdc     : vdc terminated by exit(25)
+01-01 00:01:23.845     1     1 I vdc     :  
+01-01 00:01:23.852     1     1 E init    : vdc call failed with error code: 25
+01-01 00:01:23.861     1     1 I init    : [libfs_mgr] superblock s_max_mnt_count:65535,/dev/block/vdb
+01-01 00:01:23.867     1     1 I init    : [libfs_mgr] Enabling quotas on /dev/block/vdb
+01-01 00:01:24.025     1     1 I tune2fs : tune2fs 1.47.2 (1-Jan-2025)
+01-01 00:01:24.105     1     1 I EXT4-fs (vdb): mounted filesystem 8094e0e0-64bf-4ca4-a392-beaaef1085c8 r/w with ordered data mode. Quota mode: journalled.
+01-01 00:01:24.115     1     1 I init    : [libfs_mgr] check_fs(): mount(/dev/block/vdb,/data,ext4)=0: Success
+01-01 00:01:24.126     1     1 I EXT4-fs (vdb): unmounting filesystem 8094e0e0-64bf-4ca4-a392-beaaef1085c8.
+01-01 00:01:24.144     1     1 I init    : [libfs_mgr] umount_retry(): unmount(/data) succeeded
+01-01 00:01:24.150     1     1 I init    : [libfs_mgr] Running /system/bin/e2fsck on /dev/block/vdb
+01-01 00:01:24.305     1     1 I e2fsck  : e2fsck 1.47.2 (1-Jan-2025)
+01-01 00:01:24.350     1     1 I e2fsck  : Pass 1: Checking inodes, blocks, and sizes
+01-01 00:01:24.394     1     1 I e2fsck  : Pass 2: Checking directory structure
+01-01 00:01:24.402     1     1 I e2fsck  : Pass 3: Checking directory connectivity
+01-01 00:01:24.407     1     1 I e2fsck  : Pass 4: Checking reference counts
+01-01 00:01:24.473     1     1 I e2fsck  : Pass 5: Checking group summary information
+01-01 00:01:24.504     1     1 I e2fsck  : /dev/block/vdb: 12/524288 files (0.0% non-contiguous), 82077/2097152 blocks
+01-01 00:01:24.528     1     1 I init    : [libfs_mgr] fsck on /data took 447ms
+01-01 00:01:24.537     1     1 I init    : [libfs_mgr] superblock s_max_mnt_count:65535,/dev/block/vdb
+01-01 00:01:24.543     1     1 I init    : [libfs_mgr] Enabling ext4 flags encrypt on /dev/block/vdb
+01-01 00:01:24.690     1     1 I tune2fs : tune2fs 1.47.2 (1-Jan-2025)
+01-01 00:01:24.720     1     1 I init    : [libfs_mgr] Enabling ext4 verity on /dev/block/vdb
+01-01 00:01:24.870     1     1 I tune2fs : tune2fs 1.47.2 (1-Jan-2025)
+01-01 00:01:24.893     1     1 I init    : [libfs_mgr] Enabling ext4 casefold on /dev/block/vdb
+01-01 00:01:25.090     1     1 I tune2fs : tune2fs 1.47.2 (1-Jan-2025)
+01-01 00:01:25.106     1     1 I tune2fs : Setting encoding to 'utf8'
+01-01 00:01:25.129     1     1 I EXT4-fs (vdb): Using encoding defined by superblock: utf8-12.1.0 with flags 0x0
+01-01 00:01:25.146     1     1 I EXT4-fs (vdb): mounted filesystem 8094e0e0-64bf-4ca4-a392-beaaef1085c8 r/w with ordered data mode. Quota mode: journalled.
+01-01 00:01:25.154     1     1 I init    : [libfs_mgr] __mount(source=/dev/block/vdb,target=/data,type=ext4)=0: Success
+01-01 00:01:25.164     1     1 I init    : [libfs_mgr] mount_with_alternatives(): skipping fstab dup mountpoint=/data rec[8].fs_type=f2fs already mounted as ext4
+01-01 00:01:25.171     1     1 I init    : [libfs_mgr] /data is file encrypted
+01-01 00:01:25.198     1     1 I init    : Keyring created with id 171905388 in process 1
+01-01 00:01:25.204     1     1 I init    : Command 'mount_all --late' action=late-fs (/vendor/etc/init/hw/init.virtio.rc:34) took 3281ms and succeeded
+01-01 00:01:25.172   293   293 I auditd  : type=1400 audit(0.0:111): avc:  denied  { write } for  comm="logcat" path="pipe:[4375]" dev="pipefs" ino=4375 scontext=u:r:logpersist:s0 tcontext=u:r:init:s0 tclass=fifo_file permissive=1
+01-01 00:01:25.172   293   293 I logcat  : type=1400 audit(0.0:111): avc:  denied  { write } for  path="pipe:[4375]" dev="pipefs" ino=4375 scontext=u:r:logpersist:s0 tcontext=u:r:init:s0 tclass=fifo_file permissive=1
+01-01 00:01:25.242     1     1 I init    : processing action (post-fs-data) from (/system/etc/init/hw/init.rc:707)
+01-01 00:01:25.267   285   285 E logd    : HexToBytes: Invalid size: 13
+01-01 00:01:25.268     1     1 I init    : starting service 'exec 9 (/system/bin/vdc checkpoint prepareCheckpoint)'...
+01-01 00:01:25.324     1     1 I init    : ... started service 'exec 9 (/system/bin/vdc checkpoint prepareCheckpoint)' has pid 1228
+01-01 00:01:25.329     1     1 I init    : SVC_EXEC service 'exec 9 (/system/bin/vdc checkpoint prepareCheckpoint)' pid 1228 (uid 1000 gid 1000+0 context default) started; waiting...
+01-01 00:01:25.342     1     1 I init    : Command 'exec - system system -- /system/bin/vdc checkpoint prepareCheckpoint' action=post-fs-data (/system/etc/init/hw/init.rc:710) took 77ms and succeeded
+01-01 00:01:25.444   292   292 I Checkpoint: cp_prepareCheckpoint called
+01-01 00:01:25.515     1     1 I init    : Service 'exec 9 (/system/bin/vdc checkpoint prepareCheckpoint)' (pid 1228) exited with status 0 waiting took 0.224000 seconds
+01-01 00:01:25.520     1     1 I init    : Sending SIGKILL to service 'exec 9 (/system/bin/vdc checkpoint prepareCheckpoint)' (pid 1228) process group...
+01-01 00:01:25.528     1     1 I libprocessgroup: Removed cgroup /sys/fs/cgroup/system/uid_1000/pid_1228
+01-01 00:01:25.577     1     1 I init    : starting service 'exec 10 (/system/bin/vdc --wait cryptfs enablefilecrypto)'...
+01-01 00:01:25.609     1     1 I init    : ... started service 'exec 10 (/system/bin/vdc --wait cryptfs enablefilecrypto)' has pid 1231
+01-01 00:01:25.615     1     1 I init    : SVC_EXEC service 'exec 10 (/system/bin/vdc --wait cryptfs enablefilecrypto)' pid 1231 (uid 0 gid 0+0 context default) started; waiting...
+01-01 00:01:25.630     1     1 I init    : Command 'installkey /data' action=post-fs-data (/system/etc/init/hw/init.rc:719) took 72ms and succeeded
+01-01 00:01:25.788  1231  1231 W libbinder.BackendUnifiedServiceManager: Thread Pool max thread count is 0. Cannot cache binder as linkToDeath cannot be implemented. serviceName: vold
+01-01 00:01:25.798  1231  1231 D vdc     : Waited 0ms for vold
+01-01 00:01:25.742   292   292 I vold    : fscrypt_initialize_systemwide_keys
+01-01 00:01:25.745   292   292 I vold    : Creating new key in /data/unencrypted/key
+01-01 00:01:25.745   292   292 D vold    : Generating standard storage key
+01-01 00:01:25.788   292   292 D vold    : Generating "key storage" key
+01-01 00:01:25.807  1176  1176 I SELinux : SELinux: Loaded keystore2 context from:
+01-01 00:01:25.807  1176  1176 I auditd  : SELinux: Loaded keystore2 context from:
+01-01 00:01:25.808  1176  1176 I SELinux : 		/system/etc/selinux/plat_keystore2_key_contexts
+01-01 00:01:25.808  1176  1176 I auditd  : 		/system/etc/selinux/plat_keystore2_key_contexts
