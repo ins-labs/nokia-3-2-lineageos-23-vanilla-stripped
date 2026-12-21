@@ -1664,3 +1664,64 @@
 01-01 00:01:43.666     1     1 I e2fsck  : Pass 3: Checking directory connectivity
 01-01 00:01:43.676     1     1 I e2fsck  : Pass 4: Checking reference counts
 01-01 00:01:43.764     1     1 I e2fsck  : Pass 5: Checking group summary information
+01-01 00:01:43.805     1     1 I e2fsck  : /dev/block/vdb: 12/524288 files (0.0% non-contiguous), 82077/2097152 blocks
+01-01 00:01:43.832     1     1 I init    : [libfs_mgr] fsck on /data took 569ms
+01-01 00:01:43.841     1     1 I init    : [libfs_mgr] superblock s_max_mnt_count:65535,/dev/block/vdb
+01-01 00:01:43.847     1     1 I init    : [libfs_mgr] Enabling ext4 flags encrypt on /dev/block/vdb
+01-01 00:01:44.034     1     1 I tune2fs : tune2fs 1.47.2 (1-Jan-2025)
+01-01 00:01:44.070     1     1 I init    : [libfs_mgr] Enabling ext4 verity on /dev/block/vdb
+01-01 00:01:44.076   286   286 I auditd  : type=1400 audit(0.0:118): avc:  denied  { write } for  comm="logcat" path="pipe:[6649]" dev="pipefs" ino=6649 scontext=u:r:logpersist:s0 tcontext=u:r:init:s0 tclass=fifo_file permissive=1
+01-01 00:01:44.076   286   286 I logcat  : type=1400 audit(0.0:118): avc:  denied  { write } for  path="pipe:[6649]" dev="pipefs" ino=6649 scontext=u:r:logpersist:s0 tcontext=u:r:init:s0 tclass=fifo_file permissive=1
+01-01 00:01:44.190   279   279 E logd    : HexToBytes: Invalid size: 13
+01-01 00:01:44.283     1     1 I tune2fs : tune2fs 1.47.2 (1-Jan-2025)
+01-01 00:01:44.315     1     1 I init    : [libfs_mgr] Enabling ext4 casefold on /dev/block/vdb
+01-01 00:01:44.557     1     1 I tune2fs : tune2fs 1.47.2 (1-Jan-2025)
+01-01 00:01:44.572     1     1 I tune2fs : Setting encoding to 'utf8'
+01-01 00:01:44.609     1     1 I EXT4-fs (vdb): Using encoding defined by superblock: utf8-12.1.0 with flags 0x0
+01-01 00:01:44.627     1     1 I EXT4-fs (vdb): mounted filesystem c0c54fd6-7a29-498a-8244-e301c394f667 r/w with ordered data mode. Quota mode: journalled.
+01-01 00:01:44.635     1     1 I init    : [libfs_mgr] __mount(source=/dev/block/vdb,target=/data,type=ext4)=0: Success
+01-01 00:01:44.649     1     1 I init    : [libfs_mgr] mount_with_alternatives(): skipping fstab dup mountpoint=/data rec[8].fs_type=f2fs already mounted as ext4
+01-01 00:01:44.655     1     1 I init    : [libfs_mgr] /data is file encrypted
+01-01 00:01:44.695     1     1 I init    : Keyring created with id 785645549 in process 1
+01-01 00:01:44.707     1     1 I init    : Command 'mount_all --late' action=late-fs (/vendor/etc/init/hw/init.virtio.rc:34) took 4088ms and succeeded
+01-01 00:01:44.739     1     1 I init    : processing action (post-fs-data) from (/system/etc/init/hw/init.rc:707)
+01-01 00:01:44.746     1     1 I init    : starting service 'exec 9 (/system/bin/vdc checkpoint prepareCheckpoint)'...
+01-01 00:01:44.798     1     1 I init    : ... started service 'exec 9 (/system/bin/vdc checkpoint prepareCheckpoint)' has pid 1232
+01-01 00:01:44.810     1     1 I init    : SVC_EXEC service 'exec 9 (/system/bin/vdc checkpoint prepareCheckpoint)' pid 1232 (uid 1000 gid 1000+0 context default) started; waiting...
+01-01 00:01:44.833     1     1 I init    : Command 'exec - system system -- /system/bin/vdc checkpoint prepareCheckpoint' action=post-fs-data (/system/etc/init/hw/init.rc:710) took 89ms and succeeded
+01-01 00:01:45.026   285   285 I Checkpoint: cp_prepareCheckpoint called
+01-01 00:01:45.124     1     1 I init    : Service 'exec 9 (/system/bin/vdc checkpoint prepareCheckpoint)' (pid 1232) exited with status 0 waiting took 0.357000 seconds
+01-01 00:01:45.131     1     1 I init    : Sending SIGKILL to service 'exec 9 (/system/bin/vdc checkpoint prepareCheckpoint)' (pid 1232) process group...
+01-01 00:01:45.148     1     1 I libprocessgroup: Removed cgroup /sys/fs/cgroup/system/uid_1000/pid_1232
+01-01 00:01:45.211     1     1 I init    : starting service 'exec 10 (/system/bin/vdc --wait cryptfs enablefilecrypto)'...
+01-01 00:01:45.254     1     1 I init    : ... started service 'exec 10 (/system/bin/vdc --wait cryptfs enablefilecrypto)' has pid 1237
+01-01 00:01:45.265     1     1 I init    : SVC_EXEC service 'exec 10 (/system/bin/vdc --wait cryptfs enablefilecrypto)' pid 1237 (uid 0 gid 0+0 context default) started; waiting...
+01-01 00:01:45.288     1     1 I init    : Command 'installkey /data' action=post-fs-data (/system/etc/init/hw/init.rc:719) took 109ms and succeeded
+01-01 00:01:45.496  1237  1237 W libbinder.BackendUnifiedServiceManager: Thread Pool max thread count is 0. Cannot cache binder as linkToDeath cannot be implemented. serviceName: vold
+01-01 00:01:45.509  1237  1237 D vdc     : Waited 0ms for vold
+01-01 00:01:45.434   285   285 I vold    : fscrypt_initialize_systemwide_keys
+01-01 00:01:45.438   285   285 I vold    : Creating new key in /data/unencrypted/key
+01-01 00:01:45.438   285   285 D vold    : Generating standard storage key
+01-01 00:01:45.490   285   285 D vold    : Generating "key storage" key
+01-01 00:01:45.512  1182  1182 I SELinux : SELinux: Loaded keystore2 context from:
+01-01 00:01:45.513  1182  1182 I auditd  : SELinux: Loaded keystore2 context from:
+01-01 00:01:45.514  1182  1182 I SELinux : 		/system/etc/selinux/plat_keystore2_key_contexts
+01-01 00:01:45.514  1182  1182 I auditd  : 		/system/etc/selinux/plat_keystore2_key_contexts
+01-01 00:01:45.514  1182  1182 I SELinux : 		/system_ext/etc/selinux/system_ext_keystore2_key_contexts
+01-01 00:01:45.514  1182  1182 I auditd  : 		/system_ext/etc/selinux/system_ext_keystore2_key_contexts
+01-01 00:01:45.514  1182  1182 I SELinux : 		/product/etc/selinux/product_keystore2_key_contexts
+01-01 00:01:45.514  1182  1182 I auditd  : 		/product/etc/selinux/product_keystore2_key_contexts
+01-01 00:01:45.514  1182  1182 I SELinux : 		/vendor/etc/selinux/vendor_keystore2_key_contexts
+01-01 00:01:45.514  1182  1182 I auditd  : 		/vendor/etc/selinux/vendor_keystore2_key_contexts
+01-01 00:01:45.541  1182  1182 I keystore2: system/security/keystore2/src/audit_log.rs:39 - Not logging audit event for key with domain r#BLOB
+01-01 00:01:45.545  1182  1182 E keystore2: system/security/keystore2/src/error.rs:184 - system/security/keystore2/src/security_level.rs:680
+01-01 00:01:45.545  1182  1182 E keystore2: 
+01-01 00:01:45.545  1182  1182 E keystore2: Caused by:
+01-01 00:01:45.545  1182  1182 E keystore2:     0: system/security/keystore2/src/security_level.rs:674: While generating without a provided attestation key and params: [KeyParameter { tag: r#ALGORITHM, value: Algorithm(r#AES) }, KeyParameter { tag: r#KEY_SIZE, value: Integer(256) }, KeyParameter { tag: r#PURPOSE, value: KeyPurpose(r#ENCRYPT) }, KeyParameter { tag: r#PURPOSE, value: KeyPurpose(r#DECRYPT) }, KeyParameter { tag: r#BLOCK_MODE, value: BlockMode(r#GCM) }, KeyParameter { tag: r#PADDING, value: PaddingMode(r#NONE) }, KeyParameter { tag: r#MIN_MAC_LENGTH, value: Integer(128) }, KeyParameter { tag: r#NO_AUTH_REQUIRED, value: BoolValue(true) }, KeyParameter { tag: r#ROLLBACK_RESISTANCE, value: BoolValue(true) }, KeyParameter { tag: r#CREATION_DATETIME, value: DateTime(105526) }].
+01-01 00:01:45.545  1182  1182 E keystore2:     1: Error::Km(r#ROLLBACK_RESISTANCE_UNAVAILABLE)
+01-01 00:01:45.549   285   285 E vold    : keystore2 Keystore generateKey returned service specific error: -67
+01-01 00:01:45.632   285   285 E vold    : keystore2 Keystore generateKey returned service specific error: -67
+01-01 00:01:45.639   285   285 W vold    : Failed to generate rollback-resistant key.  This is expected if keystore doesn't support rollback resistance.  Falling back to non-rollback-resistant key.
+01-01 00:01:45.556   285   285 W vold    : Failed to generate rollback-resistant key.  This is expected if keystore doesn't support rollback resistance.  Falling back to non-rollback-resistant key.
+01-01 00:01:45.584  1182  1182 I keystore2: system/security/keystore2/src/audit_log.rs:39 - Not logging audit event for key with domain r#BLOB
+01-01 00:01:45.660   285   285 D vold    : Stored key /data/unencrypted/key
