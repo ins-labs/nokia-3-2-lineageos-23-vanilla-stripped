@@ -99,6 +99,11 @@ on:
         type: choice
         options: ["enforcing", "permissive"]
         default: "enforcing"
+      perf_profile:
+        description: "off = ship the image as pinned. timeout4 / timeout10 = write ro.hw_timeout_multiplier into the flashed experiment copy's build.prop (never the pinned source, never a published image) so the framework's watchdogs get that many times their window, which is the lever for emulation slowness tripping them. Every pass, TRY and digest line states the multiplier in force; a pass under a multiplier is a lab result, not a real-hardware result."
+        type: choice
+        options: ["off", "timeout4", "timeout10", "timeout4-display1024", "display1024", "dexopt-verify"]
+        default: "off"
       image_boot_seconds:
         description: "how long the flashed image gets to reach boot_completed (empty = 1800); a TCG boot of this image measures 392-954s, so 900 can kill a lane that was about to boot. Lower it to capture a crash loop's logcat quickly."
         default: "1800"
@@ -321,7 +326,7 @@ jobs:
           LOKI_TOKEN: ${{ secrets.ROM_GUEST_LOKI_TOKEN }}
           QMP_PROOF_TAP: ${{ inputs.qmp_proof_tap }}
           # Exact opt-in label avoids changing default runs and stays within workflow input limits.
-          PERF_PROFILE: ${{ inputs.variant_label == 'perf-timeout4-display1024' && 'timeout4-display1024' || 'off' }}
+          PERF_PROFILE: ${{ inputs.perf_profile != 'off' && inputs.perf_profile || (inputs.variant_label == 'perf-timeout4-display1024' && 'timeout4-display1024' || 'off') }}
           VNDK_VERSION: ${{ inputs.vndk }}
           INJECT_MODE: ${{ inputs.inject_mode }}
         run: |
@@ -389,7 +394,7 @@ jobs:
           fi
           while [ ! -s "$PASS_RC" ] && [ -s "$PASS_RC.pid" ] && kill -0 "$(cat "$PASS_RC.pid")" 2>/dev/null; do sleep 2; done
           rc=$(cat "$PASS_RC" 2>/dev/null || echo 1)
-          echo "pass finished with rc=$rc"
+          echo "pass finished with rc=$rc hw_timeout_multiplier=$(cat "$OUT/hw-timeout-multiplier.txt" 2>/dev/null || echo unknown)"""
           tail -300 "/mnt/romtest/pass-${{ matrix.variant }}.out" || true
           pkill -9 -f 'live-log.sh' || true
           pkill -9 -f 'live-post.sh' || true

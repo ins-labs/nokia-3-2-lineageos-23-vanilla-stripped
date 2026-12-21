@@ -159,6 +159,12 @@ order = ['ANR', 'app crash', 'fatal exception', 'fatal process', 'watchdog kill'
          'lowmemorykiller kill', 'selinux denial', 'process start after prior start',
          'zygote SIGKILL', 'zygote onrestart', 'crash helper']
 lines = ['# stability digest: flashed-image phase only', '']
+mult_file = out / 'hw-timeout-multiplier.txt'
+mult = mult_file.read_text().strip() if mult_file.exists() else 'unknown'
+lines.append(f'hw_timeout_multiplier={mult}'
+             + ('' if mult in ('1', 'unknown') else
+                ' (lab setting for this VM only: every timeout in this digest is multiplied, so a'
+                ' pass under it is not a real-hardware pass)'))
 if sources:
     lines.append(f'logcat sources: {", ".join(sources)} ({logcat_lines} parsed lines)')
 else:

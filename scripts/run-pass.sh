@@ -337,7 +337,7 @@ milestone "$OUT" partitions-deleted
 
 case "${PERF_PROFILE:-off}" in
   off) : ;;
-  timeout4|timeout4-display1024|dexopt-verify)
+  timeout4|timeout4-display1024|timeout10|dexopt-verify)
     [ "$VARIANT" = control ] && [ "${USERDATA_MODE:-}" = erase ] && [ "${QMP_PROOF_TAP:-off}" = off ] \
       || die "performance profile requires control + erased userdata + no fixed-coordinate tap"
     # Preserve the pinned source; the flashed copy differs only by the properties under test
@@ -348,6 +348,7 @@ case "${PERF_PROFILE:-off}" in
     PERF_PROPS=()
     case "$PERF_PROFILE" in
       timeout4|timeout4-display1024) PERF_PROPS+=('ro.hw_timeout_multiplier=4') ;;
+      timeout10) PERF_PROPS+=('ro.hw_timeout_multiplier=10') ;;
       dexopt-verify) PERF_PROPS+=('pm.dexopt.boot=verify' 'pm.dexopt.install=verify' 'pm.dexopt.bg-dexopt=verify') ;;
     esac
     if ! (
@@ -372,6 +373,17 @@ case "${PERF_PROFILE:-off}" in
     ;;
 esac
 
+# The multiplier in force, recorded once for the artifact and quoted by the digest, so a pass
+# taken under a multiplied timeout can never be read later as a real-hardware pass. It is a lab
+# setting for this VM only: it lives in the experiment copy's build.prop, never in the pinned
+# source, never in a published image.
+HW_MULT=1
+case "${PERF_PROFILE:-off}" in
+  timeout4|timeout4-display1024) HW_MULT=4 ;;
+  timeout10) HW_MULT=10 ;;
+esac
+printf '%s\n' "$HW_MULT" > "$OUT/hw-timeout-multiplier.txt"
+milestone "$OUT" hw-timeout-multiplier "value=$HW_MULT profile=${PERF_PROFILE:-off} set_in=build.prop of the flashed experiment copy lab_only=yes ships=no" 
 milestone "$OUT" flash-started "$(basename "$IMG") $(stat -c %s "$IMG") bytes, budget ${STAGE_FLASH}s"
 timeout "$STAGE_FLASH" fastboot -s "tcp:$FB_PORT" flash system "$IMG" || die "fastboot flash system failed or exceeded ${STAGE_FLASH}s"
 milestone "$OUT" flash-done
@@ -462,7 +474,7 @@ milestone "$OUT" live-publish-post-boot "publishing the console past boot_comple
 # counts that say what is in it. Every run so far has argued about which boot a serial.log line
 # belonged to; this makes the image stage's own console impossible to mistake.
 cp -f "$OUT/serial.log" "$OUT/serial-image-stage.log" 2>/dev/null || true
-milestone "$OUT" serial-image "bytes=$(stat -c %s "$OUT/serial.log" 2>/dev/null || echo 0) boots=$(grep -ac 'Booting Linux' "$OUT/serial.log" 2>/dev/null || echo 0) vendor-rc-parse=$(grep -ac 'Parsing file /vendor/etc/init/zz-harness-serial.rc' "$OUT/serial.log" 2>/dev/null || echo 0) harness-lines=$(grep -aic harness "$OUT/serial.log" 2>/dev/null || echo 0) win-lines=$(grep -ac 'HARNESS-WIN' "$OUT/serial.log" 2>/dev/null || echo 0) guest-t=$(grep -aoE '^\[ *[0-9]+\.[0-9]+\]' "$OUT/serial.log" 2>/dev/null | tail -1 | tr -d '[] ' || echo 0)"
+milestone "$OUT" serial-image "hw_timeout_multiplier=$HW_MULT bytes=$(stat -c %s "$OUT/serial.log" 2>/dev/null || echo 0) boots=$(grep -ac 'Booting Linux' "$OUT/serial.log" 2>/dev/null || echo 0) vendor-rc-parse=$(grep -ac 'Parsing file /vendor/etc/init/zz-harness-serial.rc' "$OUT/serial.log" 2>/dev/null || echo 0) harness-lines=$(grep -aic harness "$OUT/serial.log" 2>/dev/null || echo 0) win-lines=$(grep -ac 'HARNESS-WIN' "$OUT/serial.log" 2>/dev/null || echo 0) guest-t=$(grep -aoE '^\[ *[0-9]+\.[0-9]+\]' "$OUT/serial.log" 2>/dev/null | tail -1 | tr -d '[] ' || echo 0)"
 
 # The two markers the other side's route uses to say the image came up properly, plus the
 # guest's own read of the control block, taken from inside the guest.
@@ -624,7 +636,7 @@ fi
 [ "$CAPTURE_RC" -eq 0 ] || die "Settings capture did not pass; see win-png milestones"
 
 if [ ! -s "$OUT/adb-image.txt" ] || ! grep -q '^adb-ok' "$OUT/adb-image.txt"; then
-  log "pass $VARIANT: image booted, guest evidence captured, app tests skipped (no adbd in this image)"
+  log "pass $VARIANT: image booted, guest evidence captured, app tests skipped (no adbd in this image) hw_timeout_multiplier=$HW_MULT"
   exit 0
 fi
 
@@ -655,6 +667,6 @@ kill $LOGCAT_PID 2>/dev/null || true
 trap cleanup EXIT
 adb_ shell 'logcat -b all -d' > "$OUT/logcat-full.txt" 2>/dev/null || true
 
-log "pass $VARIANT finished, tests exit $TESTS_RC"
+log "pass $VARIANT finished, tests exit $TESTS_RC hw_timeout_multiplier=$HW_MULT"
 [ -f "$OUT/results.json" ] || die "tests.py produced no results"
 exit $TESTS_RC

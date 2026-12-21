@@ -25,7 +25,9 @@ observe_stability() {
       prev=$pid
     fi
     ticks=$((ticks + 1))
-    sleep 8
+    # 8s while the system is up, 30s while it is still coming up: our own polling must not take a
+    # vCPU from the framework it is measuring (see the watchdog NMI dump in run 50707537548).
+    if [ "$(getprop sys.boot_completed)" = "1" ]; then sleep 8; else sleep 30; fi
   done
 }
 observe_stability &
@@ -52,8 +54,8 @@ report_crash_targets() {
 i=0
 while [ "$i" -lt 1200 ]; do
   [ "$(getprop sys.boot_completed)" = "1" ] && break
-  sleep 2
-  i=$((i + 2))
+  sleep 5
+  i=$((i + 5))
 done
 # The control transcript: commands with their real output, so the artifact itself proves the
 # guest can be driven, not just observed.
@@ -65,7 +67,7 @@ ctl /system/bin/am start -a android.settings.DEVICE_INFO_SETTINGS
 # odsign writes to logcat, not to the kernel console, so the host cannot see its done-markers in
 # serial.log. Ask the guest for them and print them here, which puts them where the host reads.
 say "HARNESS-ODSIGN $(/system/bin/logcat -b all -d 2>/dev/null | grep -aE 'odsign\.(key|verification)\.done' | head -4 | tr '\n' '|' | cut -c1-400)"
-say "HARNESS-WIN-BOOTED boot_completed=$(getprop sys.boot_completed) waited=${i}s uptime=$(cut -d. -f1 /proc/uptime)"
+say "HARNESS-WIN-BOOTED boot_completed=$(getprop sys.boot_completed) hw_timeout=$(getprop ro.hw_timeout_multiplier) waited=${i}s uptime=$(cut -d. -f1 /proc/uptime)"
 # The image's own identity, read inside the guest. adb is refused in Trade-In Mode, so the
 # fingerprint gate cannot depend on it; this marker is the guest's word about what it runs.
 bp_hash=$(sha256sum /system/build.prop 2>/dev/null | cut -d' ' -f1)
@@ -117,7 +119,7 @@ while [ "$attempt" -lt 18 ]; do
   surface=$(real_settings_window)
   fallback=$(fallback_home_window)
   titles=$(dumpsys window windows 2>/dev/null | grep -aE 'Window\{' | sed 's/.*u0 //; s/}.*//' | head -6 | tr '\n' ',')
-  say "HARNESS-WIN-WINDOW-TRY attempt=$attempt bootanim_svc=${anim:-unset} settings_window=$([ -n "$surface" ] && echo yes || echo no) fallback_home=$([ -n "$fallback" ] && echo yes || echo no) component=$(window_component "$surface") windows=[${titles:-none}] uptime=$(cut -d. -f1 /proc/uptime)"
+  say "HARNESS-WIN-WINDOW-TRY attempt=$attempt hw_timeout=$(getprop ro.hw_timeout_multiplier) bootanim_svc=${anim:-unset} settings_window=$([ -n "$surface" ] && echo yes || echo no) fallback_home=$([ -n "$fallback" ] && echo yes || echo no) component=$(window_component "$surface") windows=[${titles:-none}] uptime=$(cut -d. -f1 /proc/uptime)"
   if [ -n "$surface" ] && [ "${anim:-}" != running ]; then
     win_state=found
     WIN_COMPONENT=$(window_component "$surface")
@@ -125,7 +127,7 @@ while [ "$attempt" -lt 18 ]; do
   fi
   sleep 10
 done
-say "HARNESS-WIN-WINDOW attempt=$attempt state=$win_state component=${WIN_COMPONENT:-none} bootanim_svc=$(getprop init.svc.bootanim) $(real_settings_window | tr '\n' '|' | cut -c1-500)"
+say "HARNESS-WIN-WINDOW attempt=$attempt state=$win_state component=${WIN_COMPONENT:-none} hw_timeout=$(getprop ro.hw_timeout_multiplier) bootanim_svc=$(getprop init.svc.bootanim) $(real_settings_window | tr '\n' '|' | cut -c1-500)"
 say "HARNESS-WIN-ACTIVITY $(dumpsys activity activities 2>/dev/null | grep -aE 'mResumedActivity|topResumedActivity|visible=true' | head -3 | tr '\n' '|' | cut -c1-400)"
 if [ "$win_state" != found ]; then
   if [ -n "$(fallback_home_window)" ]; then
@@ -217,7 +219,7 @@ PWH=$(od -An -tu1 -j16 -N8 "$PNG" 2>/dev/null | awk 'NF==8 {w=$1*16777216+$2*655
 PW=$(printf '%s' "$PWH" | cut -d' ' -f1); PH=$(printf '%s' "$PWH" | cut -d' ' -f2)
 PHASH=$(sha256sum "$PNG" 2>/dev/null | cut -d' ' -f1)
 [ -n "$PHASH" ] || PHASH="cksum$(cksum "$PNG" 2>/dev/null | cut -d' ' -f1)"
-say "HARNESS-WIN-PNG bytes=$PBYTES w=${PW:-0} h=${PH:-0} hash=$PHASH window_state=${win_state:-missing} component=${WIN_COMPONENT:-none} bootanim_svc=$(getprop init.svc.bootanim)"
+say "HARNESS-WIN-PNG bytes=$PBYTES w=${PW:-0} h=${PH:-0} hash=$PHASH hw_timeout=$(getprop ro.hw_timeout_multiplier) window_state=${win_state:-missing} component=${WIN_COMPONENT:-none} bootanim_svc=$(getprop init.svc.bootanim)"
 # Straight to the host share when it is there: no base64, no lost lines.
 mkdir -p /mnt/host 2>/dev/null
 mount -t 9p -o trans=virtio,version=9p2000.L hostshare /mnt/host 2>/dev/null

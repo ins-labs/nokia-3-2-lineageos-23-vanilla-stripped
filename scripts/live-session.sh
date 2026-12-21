@@ -65,6 +65,14 @@ while :; do
             state)
               guest "$state_cmd"
               ;;
+            guestlog*)
+              # The full log lives in the guest (logcat -f) because streaming every line to the
+              # console cost a vCPU during boot. Walk it out 400 lines at a time: `guestlog <line>`.
+              from=$(printf '%s' "$line" | awk '{print $2}')
+              from=${from:-1}
+              guest "sh -c 'f=/data/local/tmp/harness-logcat.txt; echo HARNESS-GUESTLOG start=$from total=\$(wc -l < \$f) > /dev/ttyAMA0; sed -n "${from},$((from + 399))p" \$f > /dev/ttyAMA0'"
+              printf '%s guestlog from line %s requested\n' "$(date -u '+%Y-%m-%dT%H:%M:%SZ')" "$from" >> "$OUT/live-session.out"
+              ;;
             tombstones)
               # The abort message lives in /data/tombstones, which only the guest can read.
               guest 'f=$(ls -t /data/tombstones 2>/dev/null | head -1); { echo "HARNESS-TOMBSTONE file=$f"; head -60 "/data/tombstones/$f" 2>/dev/null; } > /dev/ttyAMA0'
