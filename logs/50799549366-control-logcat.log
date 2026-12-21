@@ -1854,3 +1854,57 @@
 01-01 00:00:03.142     1     1 I EXT4-fs (vda4): mounted filesystem 0c69c04d-c08b-46cc-a0d7-e45ab3bd993a r/w with ordered data mode. Quota mode: none.
 01-01 00:00:03.149     1     1 I init    : [libfs_mgr] check_fs(): mount(/dev/block/by-name/metadata,/metadata,ext4)=0: Success
 01-01 00:00:03.162     1     1 I EXT4-fs (vda4): unmounting filesystem 0c69c04d-c08b-46cc-a0d7-e45ab3bd993a.
+01-01 00:00:03.185     1     1 I init    : [libfs_mgr] umount_retry(): unmount(/metadata) succeeded
+01-01 00:00:03.192     1     1 I init    : [libfs_mgr] Not running /system/bin/e2fsck on /dev/block/vda4 (executable not in system image)
+01-01 00:00:03.212     1     1 I init    : [libfs_mgr] fsck on /metadata took 155ms
+01-01 00:00:03.220     1     1 I init    : [libfs_mgr] superblock s_max_mnt_count:65535,/dev/block/by-name/metadata
+01-01 00:00:03.230     1     1 W EXT4-fs : Warning: mounting with data=journal disables delayed allocation, dioread_nolock, O_DIRECT and fast_commit support!
+01-01 00:00:03.281     1     1 I EXT4-fs (vda4): mounted filesystem 0c69c04d-c08b-46cc-a0d7-e45ab3bd993a r/w with journalled data mode. Quota mode: none.
+01-01 00:00:03.287     1     1 I init    : [libfs_mgr] __mount(source=/dev/block/by-name/metadata,target=/metadata,type=ext4)=0: Success
+01-01 00:00:03.304     1     1 E init    : Failed to copy /avb into /metadata/gsi/dsu/avb/: No such file or directory
+01-01 00:00:03.372     1     1 I init    : [libfs_mgr] Created logical partition system_dlkm on device /dev/block/dm-0
+01-01 00:00:03.420     1     1 I init    : [libfs_mgr] Created logical partition vendor_dlkm on device /dev/block/dm-1
+01-01 00:00:03.496     1     1 I init    : [libfs_mgr] Created logical partition system on device /dev/block/dm-2
+01-01 00:00:03.529     1     1 I init    : [libfs_mgr] Created logical partition odm on device /dev/block/dm-3
+01-01 00:00:03.576     1     1 I init    : [libfs_mgr] Created logical partition vendor on device /dev/block/dm-4
+01-01 00:00:03.583     1     1 I init    : DSU not detected, proceeding with normal boot
+01-01 00:00:03.593     1     1 I init    : AVB is not enabled, skip verity setup for '/system'
+01-01 00:00:03.603     1     1 I init    : [libfs_mgr] superblock s_max_mnt_count:65535,/dev/block/dm-2
+01-01 00:00:03.619     1     1 I EXT4-fs (dm-2): mounted filesystem 91a1c064-d3f3-55eb-8c0e-d12bb3eaea2c ro without journal. Quota mode: none.
+01-01 00:00:03.625     1     1 I init    : [libfs_mgr] __mount(source=/dev/block/dm-2,target=/system,type=ext4)=0: Success
+01-01 00:00:03.639     1     1 I init    : Switching root to '/system'
+01-01 00:00:03.660     1     1 I init    : [libfstab] Skip mounting mountpoint: /product
+01-01 00:00:03.666     1     1 I init    : [libfstab] Skip mounting mountpoint: /product
+01-01 00:00:03.673     1     1 I init    : [libfstab] Skip mounting mountpoint: /system_ext
+01-01 00:00:03.679     1     1 I init    : [libfstab] Skip mounting mountpoint: /system_ext
+01-01 00:00:03.689     1     1 I init    : AVB is not enabled, skip verity setup for '/odm'
+01-01 00:00:03.696     1     1 I init    : [libfs_mgr] superblock s_max_mnt_count:65535,/dev/block/dm-3
+01-01 00:00:03.709     1     1 I EXT4-fs (dm-3): mounted filesystem 4bd71fa4-60a6-5216-9ef1-00258e0f0150 ro without journal. Quota mode: none.
+01-01 00:00:03.716     1     1 I init    : [libfs_mgr] __mount(source=/dev/block/dm-3,target=/odm,type=ext4)=0: Success
+01-01 00:00:03.729     1     1 I init    : AVB is not enabled, skip verity setup for '/system_dlkm'
+01-01 00:00:03.736     1     1 I init    : [libfs_mgr] superblock s_max_mnt_count:65535,/dev/block/dm-0
+01-01 00:00:03.756     1     1 I EXT4-fs (dm-0): mounted filesystem b9a769a7-2107-5447-b4df-5b05124dcdd0 ro without journal. Quota mode: none.
+01-01 00:00:03.763     1     1 I init    : [libfs_mgr] __mount(source=/dev/block/dm-0,target=/system_dlkm,type=ext4)=0: Success
+01-01 00:00:03.772     1     1 I init    : AVB is not enabled, skip verity setup for '/vendor'
+01-01 00:00:03.780     1     1 I init    : [libfs_mgr] superblock s_max_mnt_count:65535,/dev/block/dm-4
+01-01 00:00:03.815     1     1 I EXT4-fs (dm-4): mounted filesystem 2b96c597-1e2f-5ee1-9851-c4a9fa9de36e ro without journal. Quota mode: none.
+01-01 00:00:03.823     1     1 I init    : [libfs_mgr] __mount(source=/dev/block/dm-4,target=/vendor,type=ext4)=0: Success
+01-01 00:00:03.833     1     1 I init    : AVB is not enabled, skip verity setup for '/vendor_dlkm'
+01-01 00:00:03.840     1     1 I init    : [libfs_mgr] superblock s_max_mnt_count:65535,/dev/block/dm-1
+01-01 00:00:03.855     1     1 I EXT4-fs (dm-1): mounted filesystem 7fc39a1d-6b52-5279-be04-368598326b8c ro without journal. Quota mode: none.
+01-01 00:00:03.863     1     1 I init    : [libfs_mgr] __mount(source=/dev/block/dm-1,target=/vendor_dlkm,type=ext4)=0: Success
+01-01 00:00:03.913     1     1 I init    : Skipped setting INIT_AVB_VERSION (not in recovery mode)
+01-01 00:00:04.437     1     1 I init    : [libfstab] Using Android DT directory /proc/device-tree/firmware/android/
+01-01 00:00:04.470     1     1 W init    : DM_DEV_STATUS failed for system_ext: No such device or address
+01-01 00:00:04.477     1     1 E init    : Could not update logical partition
+01-01 00:00:04.486     1     1 W init    : DM_DEV_STATUS failed for system_ext: No such device or address
+01-01 00:00:04.493     1     1 E init    : Could not update logical partition
+01-01 00:00:04.501     1     1 W init    : DM_DEV_STATUS failed for product: No such device or address
+01-01 00:00:04.509     1     1 E init    : Could not update logical partition
+01-01 00:00:04.517     1     1 W init    : DM_DEV_STATUS failed for product: No such device or address
+01-01 00:00:04.524     1     1 E init    : Could not update logical partition
+01-01 00:00:04.532     1     1 I init    : Opening SELinux policy
+01-01 00:00:04.548     1     1 I init    : /system/etc/selinux/plat_sepolicy_and_mapping.sha256 and /odm/etc/selinux/precompiled_sepolicy.plat_sepolicy_and_mapping.sha256 differ
+01-01 00:00:04.560     1     1 I init    : Compiling SELinux policy
+01-01 00:00:04.587     1     1 I init    : Using /system/etc/selinux/plat_sepolicy_genfs_202504.cil for genfs labels
+01-01 00:00:11.479     1     1 E init    : /system/bin/secilc: linker: Warning: failed to find generated linker configuration from "/linkerconfig/ld.config.txt"
