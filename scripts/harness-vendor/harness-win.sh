@@ -5,6 +5,30 @@
 # no fold applet, so base64 wraps itself with -w 76.
 OUT=/dev/ttyAMA0
 say() { echo "$*" > $OUT; }
+# The host share is the only route the pass accepts a frame on, so it has to be mounted before
+# anything is copied into it. Run 50827258708 captured a real 351246-byte frame and printed
+# path=none: the per-attempt copy mounted /mnt/host without creating the directory first, so the
+# mount went nowhere and cp wrote into a directory that was not there. The final copy, which does
+# mkdir first, mounted and wrote the same bytes on the same guest, which is the only reason the
+# frame survived at all. Mount's stderr is kept, because a silent mount failure is what produced
+# that line.
+HOST_SHARE_DIR="${HOST_SHARE_DIR:-/mnt/host}"
+HOST_SHARE_ERR=/data/local/tmp/harness-hostshare.err
+host_share_ready() {
+  : > "$HOST_SHARE_ERR" 2>/dev/null
+  mkdir -p "$HOST_SHARE_DIR" 2>>"$HOST_SHARE_ERR" || return 1
+  if ! mountpoint -q "$HOST_SHARE_DIR" 2>/dev/null; then
+    mount -t 9p -o trans=virtio,version=9p2000.L hostshare "$HOST_SHARE_DIR" 2>>"$HOST_SHARE_ERR" || return 1
+  fi
+  if ! : > "$HOST_SHARE_DIR/.harness-probe" 2>>"$HOST_SHARE_ERR"; then
+    return 1
+  fi
+  rm -f "$HOST_SHARE_DIR/.harness-probe" 2>/dev/null
+  return 0
+  }
+host_share_reason() {
+  head -1 "$HOST_SHARE_ERR" 2>/dev/null | tr -d '\r' | tr '\n' ' ' | cut -c1-160
+}
 # What the bootloader control block holds now: if it still says boot-fastboot the guest will
 # come back to fastbootd instead of the system, and this line is the proof either way.
 MISC=/dev/block/by-name/misc
@@ -94,11 +118,9 @@ adb_tcp() {
   # `unauthorized` until its public key is in /data/misc/adb/adb_keys, owned system:system 0640 -
   # adbd silently ignores a file with the wrong owner or mode, and the failure then looks like a
   # key problem. The host leaves the key on the 9p share the guest already writes its PNG into.
-  mkdir -p /mnt/host 2>/dev/null
-  mount -t 9p -o trans=virtio,version=9p2000.L hostshare /mnt/host 2>/dev/null
-  if [ -f /mnt/host/adbkey.pub ]; then
+  if host_share_ready && [ -f "$HOST_SHARE_DIR/adbkey.pub" ]; then
     mkdir -p /data/misc/adb
-    cat /mnt/host/adbkey.pub > /data/misc/adb/adb_keys
+    cat "$HOST_SHARE_DIR/adbkey.pub" > /data/misc/adb/adb_keys
     chown system:system /data/misc/adb/adb_keys
     chmod 0640 /data/misc/adb/adb_keys
     setprop ctl.restart adbd
@@ -296,7 +318,11 @@ while [ "$attempt" -lt 18 ]; do
   fi
 done
 say "HARNESS-WIN-WINDOW attempt=$attempt state=$win_state component=${WIN_COMPONENT:-none} via=$WIN_SOURCE hw_timeout=$(getprop ro.hw_timeout_multiplier) bootanim_svc=$(getprop init.svc.bootanim) $(printf '%s\n' "$WIN_DUMP" | real_settings_window | tr '\n' '|' | cut -c1-500)"
-say "HARNESS-WIN-ACTIVITY $(dumpsys activity activities 2>/dev/null | grep -aE 'mResumedActivity|topResumedActivity|visible=true' | head -3 | tr '\n' '|' | cut -c1-400)"
+# One line per record, bounded by count instead of by characters: the 400-character cut landed
+# mid-record on run 50810873822 (421 characters on the console, 400 carried) and dropped the
+# component the line exists to carry.
+dumpsys activity activities 2>/dev/null | grep -aE 'mResumedActivity|topResumedActivity|visible=true' | head -3 | tr -d '\r' |
+  while IFS= read -r a_line; do say "HARNESS-WIN-ACTIVITY $a_line"; done
 if [ "$win_state" != found ]; then
   if [ -n "$(printf '%s\n' "$WIN_DUMP" | fallback_home_window)" ]; then
     say "HARNESS-WIN-WINDOW-FALLBACKHOME after ${attempt} attempts: the only Settings-owned window is com.android.settings/com.android.settings.FallbackHome, the Android-is-starting placeholder, not Settings UI; the frame below is not evidence of a drawn Settings screen"
@@ -319,12 +345,39 @@ adb_diag() {
   say "HARNESS-ADB phase=$phase uptime=$(cut -d. -f1 /proc/uptime) system_server=${sys_pid:-none} adb_enabled=$enabled persistent_usb=$(getprop persist.sys.usb.config) usb_config=$(getprop sys.usb.config) usb_state=$(getprop sys.usb.state) adbd=$(getprop init.svc.adbd) bootanim=$(getprop init.svc.bootanim) tradein=$(getprop persist.adb.tradeinmode)"
 }
 
+# Read the resumed activity out of a file, not out of a pipe. `dumpsys | awk | cut` prints nothing
+# at all when timeout kills dumpsys mid-stream, and run 50827258708 printed
+# "HARNESS-WIN-SETTINGS-ACTIVITY " with nothing after it for exactly that reason: an empty marker
+# cannot be told apart from a capture that never ran. The whole line is printed; the old 200
+# character cut landed inside a resumed-activity record and dropped the component.
+ACTIVITY_DUMP=/data/local/tmp/harness-activity.txt
+parse_resumed() {
+  awk '/(^|[[:space:]])topResumedActivity[[:space:]:=]/ {print; exit}' "$1" 2>/dev/null | tr -d '\r'
+  }
+parse_resumed_other() {
+  awk '/(^|[[:space:]])mResumedActivity[[:space:]:=]/ {print; exit}' "$1" 2>/dev/null | tr -d '\r'
+  }
 resumed_activity() {
-  timeout 6 /system/bin/dumpsys activity activities 2>/dev/null |
-    awk '/(^|[[:space:]])topResumedActivity[[:space:]:=]/ && !top {top=$0}
-         /(^|[[:space:]])mResumedActivity[[:space:]:=]/ && !other {other=$0}
-         END {if (top) print top; else if (other) print other}' |
-    tr -d '\r' | cut -c1-200
+  local line
+  ACTIVITY_SRC=none
+  : > "$ACTIVITY_DUMP" 2>/dev/null
+  timeout 15 /system/bin/dumpsys activity activities > "$ACTIVITY_DUMP" 2>/dev/null
+  line=$(parse_resumed "$ACTIVITY_DUMP")
+  if [ -z "$line" ]; then
+    timeout 15 /system/bin/dumpsys activity activities > "$ACTIVITY_DUMP" 2>/dev/null
+    line=$(parse_resumed "$ACTIVITY_DUMP")
+  fi
+  [ -n "$line" ] || line=$(parse_resumed_other "$ACTIVITY_DUMP")
+  if [ -n "$line" ]; then
+    ACTIVITY_SRC=dumpsys-activity
+  else
+    line=$(timeout 8 /system/bin/dumpsys window windows 2>/dev/null | grep -m1 -E 'mCurrentFocus' | tr -d '\r')
+    [ -n "$line" ] && ACTIVITY_SRC=dumpsys-window
+  fi
+  printf '%s' "$line"
+}
+owning_activity() {
+  timeout 8 /system/bin/dumpsys window windows 2>/dev/null | grep -m1 -E 'mFocusedApp' | tr -d '\r'
 }
 settings_resumed() {
   printf '%s\n' "$1" | grep -Eq '(^|[[:space:]])com\.android\.settings/[^[:space:]}]+([[:space:]}]|$)'
@@ -353,6 +406,43 @@ capture_gate() {  # $1=attempt $2=settings surface present yes|no $3=init.svc.bo
   say "HARNESS-WIN-capture-refused attempt=$1 reason=no-settings-surface bootanim_svc=${3:-unset} uptime=$(cut -d. -f1 /proc/uptime)"
   return 1
 }
+
+keep_attempt() { # n bytes png kept_guest
+  local n=$1 fbytes=$2 png=$3 kept_guest=$4
+  if cp "$png" "$kept_guest" 2>/dev/null; then
+    kept_last=$kept_guest
+    if host_share_ready && cp "$kept_guest" "$HOST_SHARE_DIR/guest-settings-attempt-$n.png" 2>/dev/null; then
+      say "HARNESS-WIN-KEPT attempt=$n path=guest-settings-attempt-$n.png bytes=$fbytes guest=$kept_guest share=host"
+    else
+      say "HARNESS-WIN-KEPT attempt=$n path=guest:$kept_guest bytes=$fbytes share=host-unwritable reason=$(host_share_reason)"
+    fi
+  elif host_share_ready && cp "$png" "$HOST_SHARE_DIR/guest-settings-attempt-$n.png" 2>/dev/null; then
+    # The guest copy failed (guest storage) but the capture itself is intact and the share
+    # answers. Export the capture rather than fail the run with a usable frame left behind:
+    # verify_win_capture grades every guest-settings-attempt-<n>.png on the share.
+    say "HARNESS-WIN-KEPT attempt=$n path=guest-settings-attempt-$n.png bytes=$fbytes guest=none share=host reason=guest-copy-failed"
+  else
+    keep_failed=yes
+    say "HARNESS-WIN-KEEP-FAIL attempt=$n bytes=$fbytes reason=guest-copy-failed path=$kept_guest"
+  fi
+  }
+
+# A share that did not answer at an attempt's turn may answer by the end of the loop, so export
+# every guest-kept attempt the share is still missing. Without this a frame kept only on the guest
+# is evidence nobody reads: verify_win_capture grades the share, and the final copy carries only
+# the accepted PNG. Takes the guest directory holding the kept attempts.
+export_kept_attempts() { # guest-dir
+  local dir=$1 g a
+  for g in "$dir"/harness-win-kept-*.png; do
+    [ -s "$g" ] || continue
+    a=${g##*/harness-win-kept-}
+    a=${a%.png}
+    [ -s "$HOST_SHARE_DIR/guest-settings-attempt-$a.png" ] && continue
+    if cp "$g" "$HOST_SHARE_DIR/guest-settings-attempt-$a.png" 2>/dev/null; then
+      say "HARNESS-WIN-KEPT-EXPORT attempt=$a path=guest-settings-attempt-$a.png guest=$g"
+    fi
+  done
+  }
 
 n=0
 captured=no
@@ -393,18 +483,21 @@ while [ "$n" -lt 6 ]; do
     say "HARNESS-WIN-capture-failed attempt=$n could-not-move-png"
     continue
   fi
-  say "HARNESS-WIN-SETTINGS-ACTIVITY $activity_after"
+  owning_after=$(owning_activity)
+  if [ -n "$activity_after" ]; then
+    say "HARNESS-WIN-SETTINGS-ACTIVITY resumed=[$activity_after] owning=[$owning_after] src=${ACTIVITY_SRC:-none}"
+  else
+    say "HARNESS-WIN-SETTINGS-ACTIVITY-EMPTY src=${ACTIVITY_SRC:-none} owning=[$owning_after] reason=no resumed line in dumpsys activity activities and no mCurrentFocus in dumpsys window"
+  fi
   fbytes=$(wc -c < /data/local/tmp/harness-win.png 2>/dev/null || echo 0)
   # Keep every attempt before any decision. Run 50792793873 attempt 5 had the Settings activity
   # resumed and 18038 bytes and was thrown away as FRAME-EMPTY on size alone; the guest then
   # overwrote it, so the one frame that might have been the page was lost. A rejected frame is
   # still evidence and the host decides on its pixels, not on this line.
-  mount -t 9p -o trans=virtio,version=9p2000.L hostshare /mnt/host 2>/dev/null
-  if cp /data/local/tmp/harness-win.png "/mnt/host/guest-settings-attempt-$n.png" 2>/dev/null; then
-    say "HARNESS-WIN-KEPT attempt=$n path=guest-settings-attempt-$n.png bytes=$fbytes"
-  else
-    say "HARNESS-WIN-KEPT attempt=$n path=none bytes=$fbytes reason=host-share-unwritable"
-  fi
+  # A frame that lives only at a guest path the next attempt overwrites is not evidence, and
+  # neither is a line that says path=none. Copy it inside the guest first, so the path printed
+  # below is a path that exists even when the share does not answer.
+  keep_attempt "$n" "$fbytes" /data/local/tmp/harness-win.png /data/local/tmp/harness-win-kept-$n.png
   case "$activity_after" in
     *com.android.settings/.Settings\$*) resumed_settings=yes ;;
     *) resumed_settings=no ;;
@@ -424,6 +517,17 @@ while [ "$n" -lt 6 ]; do
   captured=yes
   break
 done
+# The loop is over: whatever the share missed while an attempt was running, export now, before any
+# decision that can end the run.
+export_kept_attempts /data/local/tmp
+if [ "${keep_failed:-no}" = yes ]; then
+  say "HARNESS-WIN-FAIL keep-path-failed attempts=$n reason=the frame could not be written to the host share or to a guest path, so no file would reach the artifact"
+  say "HARNESS-WIN-END"
+  report_crash_targets
+  report_input_axes
+  monitor_adb
+  exit 1
+fi
 if [ "$captured" != yes ]; then
   say "HARNESS-WIN-FAIL settings-not-resumed-or-capture-failed attempts=$n"
   say "HARNESS-WIN-END"
@@ -441,15 +545,13 @@ PWH=$(od -An -tu1 -j16 -N8 "$PNG" 2>/dev/null | awk 'NF==8 {w=$1*16777216+$2*655
 PW=$(printf '%s' "$PWH" | cut -d' ' -f1); PH=$(printf '%s' "$PWH" | cut -d' ' -f2)
 PHASH=$(sha256sum "$PNG" 2>/dev/null | cut -d' ' -f1)
 [ -n "$PHASH" ] || PHASH="cksum$(cksum "$PNG" 2>/dev/null | cut -d' ' -f1)"
-say "HARNESS-WIN-PNG bytes=$PBYTES w=${PW:-0} h=${PH:-0} hash=$PHASH hw_timeout=$(getprop ro.hw_timeout_multiplier) window_state=${win_state:-missing} component=${WIN_COMPONENT:-none} bootanim_svc=$(getprop init.svc.bootanim)"
+say "HARNESS-WIN-PNG bytes=$PBYTES w=${PW:-0} h=${PH:-0} hash=$PHASH hw_timeout=$(getprop ro.hw_timeout_multiplier) window_state=${win_state:-missing} component=${WIN_COMPONENT:-none} bootanim_svc=$(getprop init.svc.bootanim) kept=${kept_last:-none}"
 # Straight to the host share when it is there: no base64, no lost lines.
-mkdir -p /mnt/host 2>/dev/null
-mount -t 9p -o trans=virtio,version=9p2000.L hostshare /mnt/host 2>/dev/null
-if mountpoint -q /mnt/host 2>/dev/null; then
-  cp /data/local/tmp/harness-win.png /mnt/host/guest-settings.png 2>&1
-  say "HARNESS-WIN-HOSTSHARE bytes=$(wc -c < /mnt/host/guest-settings.png 2>/dev/null)"
+if host_share_ready; then
+  cp /data/local/tmp/harness-win.png "$HOST_SHARE_DIR/guest-settings.png" 2>&1
+  say "HARNESS-WIN-HOSTSHARE bytes=$(wc -c < "$HOST_SHARE_DIR/guest-settings.png" 2>/dev/null) source=guest:/data/local/tmp/harness-win.png"
 else
-  say "HARNESS-WIN-HOSTSHARE absent"
+  say "HARNESS-WIN-HOSTSHARE absent reason=$(host_share_reason)"
 fi
 # The console carries a 64-byte stub, not the picture: base64 of a PNG this size drops lines on
 # this console and once produced a truncated file that looked like a result. The 9p share is the
