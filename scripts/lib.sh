@@ -573,6 +573,22 @@ vendor_inject_harness() { # outdir
 # In this state the guest cannot answer over adb, so what it wrote to the kernel console is
 # the only record. Pull it out of serial.log by its markers, and put the lines the question
 # is actually about into the milestones so they survive in the job summary too.
+# The frame gate: pixels decide, the resumed activity is a precondition, size is only a crash
+# guard. A size floor measures PNG compressibility: run 50792793873 attempt 5 was a Settings
+# activity resumed at 18038 bytes and a blank surface on the same image is about 7 KB.
+win_frame_gate() { # png bytes resumed_settings(yes|no)
+  local png=$1 bytes=$2 resumed=$3 out rc
+  if [ "${bytes:-0}" -lt "${WIN_MIN_PNG_BYTES:-5000}" ]; then
+    printf 'reject reason=crash-guard bytes=%s min=%s' "$bytes" "${WIN_MIN_PNG_BYTES:-5000}"; return 1
+  fi
+  if [ "$resumed" != yes ]; then
+    printf 'reject reason=settings-not-resumed'; return 1
+  fi
+  out=$(/usr/bin/python3 ./scripts/check-frame.py "$png" 2>&1); rc=$?
+  printf '%s frame_exit=%s' "$(printf '%s\n' "$out" | grep '^verdict=' | tail -1)" "$rc"
+  [ "$rc" -eq 0 ]
+}
+
 verify_win_capture() { # outdir
   local out=$1 line bytes w h hash host hosthash hw hh pixels waited=0
   host="$out/hostshare/guest-settings.png"
@@ -639,11 +655,41 @@ verify_win_capture() { # outdir
   milestone "$out" win-png-host "hostshare/guest-settings.png $hh bytes $hw"
   [ "$hh" = "$bytes" ] || die "the PNG on the host is $hh bytes, the guest's is $bytes: the copy was truncated"
   [ "$hw" = "${w}x${h}" ] || die "the PNG on the host is $hw, the guest's is ${w}x${h}"
-  if ! pixels=$(/usr/bin/python3 ./check-settings-png.py "$host" 2>&1); then
-    milestone "$out" win-png-pixels-rejected "$pixels"
-    die "capture failed the screen pixel check: $pixels"
+  # Pixels decide, not size. Every capture attempt is kept on the host share, so the verdict is
+  # taken over all of them: the first frame whose pixels are a drawn page with no centred card,
+  # taken while the Settings activity was the resumed one, wins. The old rule threw away run
+  # 50792793873's attempt 5 (Settings resumed, 18038 bytes) on a 20000-byte floor while a blank
+  # surface on the same image is about 7 KB, so size could not separate them.
+  best=; best_n=; verdicts=
+  for cand in "$out"/hostshare/guest-settings-attempt-*.png "$host"; do
+    [ -s "$cand" ] || continue
+    cbytes=$(wc -c < "$cand" | tr -d ' ')
+    cresumed=yes
+    case "$cand" in
+      *attempt-*) n=$(basename "$cand" | sed 's/.*attempt-\([0-9]*\)\.png/\1/')
+                  grep -qa "HARNESS-WIN-SIZE attempt=$n bytes=[0-9]* resumed_settings=yes" "$out/serial.log" 2>/dev/null || cresumed=no ;;
+      *)          n=final ;;
+    esac
+    if gate=$(win_frame_gate "$cand" "$cbytes" "$cresumed"); then
+      printf 'HARNESS-WIN-FRAME attempt=%s bytes=%s %s\n' "$n" "$cbytes" "$gate" >> "$out/serial.log"
+      milestone "$out" "win-frame-$n" "$cbytes bytes $gate"
+      [ -n "$best" ] || { best=$cand; best_n=$n; }
+    else
+      printf 'HARNESS-WIN-FRAME attempt=%s bytes=%s %s\n' "$n" "$cbytes" "$gate" >> "$out/serial.log"
+      milestone "$out" "win-frame-$n" "$cbytes bytes $gate"
+    fi
+    verdicts="$verdicts [attempt=$n $cbytes bytes $gate]"
+  done
+  if [ -z "$best" ]; then
+    milestone "$out" win-png-pixels-rejected "$verdicts"
+    die "no capture attempt is a drawn Settings page: $verdicts"
   fi
-  milestone "$out" win-png-pixels "$pixels"
+  if [ "$best" != "$host" ]; then
+    cp -f "$best" "$host"
+    milestone "$out" win-png-chosen "attempt=$best_n copied over hostshare/guest-settings.png from the kept attempts"
+  fi
+  pixels=$(/usr/bin/python3 ./scripts/check-frame.py "$host" 2>&1) || true
+  milestone "$out" win-png-pixels "$(printf '%s' "$pixels" | grep '^verdict=' | tail -1)"
 
 }
 

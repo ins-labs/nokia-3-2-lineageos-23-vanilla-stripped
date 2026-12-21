@@ -45,7 +45,8 @@ def run_functions(windows_dump, visible_dump):
         shim.chmod(0o755)
         env = dict(os.environ, PATH=bindir.as_posix() + ":" + os.environ["PATH"],
                    DUMPSYS_WINDOWS=str(tmp / "windows.txt"),
-                   DUMPSYS_VISIBLE=str(tmp / "visible.txt"))
+                   DUMPSYS_VISIBLE=str(tmp / "visible.txt"),
+                   TMPWINERR=str(tmp / "winerr.txt"))
         cmd = ('. "$1"; window_dump; rc=$?; printf "rc=%s\\n" "$rc"; '
                'printf "via=%s\\n" "$WIN_SOURCE"; '
                'printf "count=%s\\n" "$(printf "%s\\n" "$WIN_DUMP" | settings_window_count "$WIN_SOURCE")"; '
