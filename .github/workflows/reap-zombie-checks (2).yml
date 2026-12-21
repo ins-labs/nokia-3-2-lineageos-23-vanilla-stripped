@@ -1,0 +1,54 @@
+name: reap-zombie-checks
+
+# A check run left in_progress after its publisher dies makes a dead lane read as alive: run
+# 50869361444 (#302 in moos-labs/gsi-boot-test) sat in an image wait from 18:42:24Z with budget
+# 3600s, and GitHub would only have closed it at the workflow's own 180-minute timeout - 105
+# minutes after the lane's own budget expired.
+#
+# The shape test does not work there: a job whose publisher died keeps its runner, its labels and
+# its steps, because the runner took the job and ran them. This reaper measures time and silence
+# instead, itself: past the budget the log states for the step it is in, and the last line of the
+# log identical at read A and at read B, wait_seconds apart. scripts/reap-zombie-checks.py holds
+# the exact conditions and tests/reap-zombie-checks/ holds the cases, including the slow publisher
+# that must survive.
+#
+# It closes as failure with a body that says it was closed by hand to record abandonment, and it
+# prints read A and read B per run, so the artifact carries the evidence for the close.
+#
+# workflow_dispatch only: no schedule, no push, no pull_request. The first dispatch is a dry run
+# and closes nothing.
+on:
+  workflow_dispatch:
+    inputs:
+      check_run_id:
+        description: "close this one check run only (empty = scan this repository's unfinished runs)"
+        required: false
+        default: ""
+      wait_seconds:
+        description: "how long to wait between read A and read B of the same log"
+        required: false
+        default: "300"
+      dry_run:
+        description: "true = print what would be closed and close nothing"
+        type: boolean
+        default: true
+
+permissions:
+  actions: read    # list the runs and jobs and download their logs; without it those endpoints 403
+  contents: read   # actions/checkout reads scripts/reap-zombie-checks.py
+  checks: write    # the one write: PATCH a check run to completed
+
+jobs:
+  reap:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Reap abandoned check runs
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          REPO: ${{ github.repository }}
+          CHECK_RUN_ID: ${{ inputs.check_run_id }}
+          WAIT_SECONDS: ${{ inputs.wait_seconds }}
+          DRY_RUN: ${{ inputs.dry_run }}
+        run: python3 scripts/reap-zombie-checks.py
