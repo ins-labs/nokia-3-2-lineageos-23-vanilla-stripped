@@ -571,14 +571,21 @@ verify_win_capture() { # outdir
   # so at the instant the image reports boot_completed there is nothing to read yet. Wait for it
   # instead of calling it missing: the console tap is still running, so the line will arrive.
   if [ -z "$line" ]; then
-    milestone "$out" win-png-wait "no HARNESS-WIN-PNG yet at boot_completed; waiting up to ${WIN_PNG_WAIT:-300}s"
-    while [ "$waited" -lt "${WIN_PNG_WAIT:-300}" ]; do
+    milestone "$out" win-png-wait "no HARNESS-WIN-PNG yet at boot_completed; waiting up to ${WIN_PNG_WAIT:-900}s"
+    while [ "$waited" -lt "${WIN_PNG_WAIT:-900}" ]; do
       if grep -aq '^HARNESS-WIN-FAIL ' "$out/serial.log"; then
         die "the guest could not capture a resumed Settings device-info activity"
       fi
       sleep 10; waited=$((waited + 10))
       line=$(grep -a 'HARNESS-WIN-PNG ' "$out/serial.log" 2>/dev/null | tail -1 || true)
       [ -n "$line" ] && break
+      # The guest says when its capture is finished. Until HARNESS-WIN-END there is nothing to call
+      # missing: run 50707537548 was failed 3 seconds before the guest printed its PNG, at
+      # guest-t=992 against a screencap at uptime 995, and the pass died on its own impatience.
+      if grep -aq '^HARNESS-WIN-END' "$out/serial.log"; then
+        milestone "$out" win-png-ended-without-png "the guest finished its capture sequence and printed no HARNESS-WIN-PNG"
+        break
+      fi
       case $((waited % 60)) in 0) milestone "$out" win-png-waiting "${waited}s, win-lines=$(grep -ac 'HARNESS-WIN-' "$out/serial.log" 2>/dev/null || echo 0), guest-t=$(tail -c 2000 "$out/serial.log" 2>/dev/null | grep -ao '\[ *[0-9]*\.[0-9]*\]' | tail -1 | tr -d '[] ')" ;; esac
     done
   fi
