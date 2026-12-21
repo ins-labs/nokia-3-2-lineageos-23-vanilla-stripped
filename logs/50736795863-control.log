@@ -2617,3 +2617,17 @@ console:/ $ [   13.249815][    T1] init: Sending SIGKILL to service 'boringssl_s
 [  279.462896][  T234] servicemanager: Caller(pid=1370,uid=1068,sid=u:r:secure_element:s0:c44,c260,c512,c768) Could not find android.hardware.secure_element.ISecureElement/SIM1 in the VINTF manifest. No alternative instances declared in VINTF.
 [  279.578196][  T234] servicemanager: Caller(pid=1396,uid=1000,sid=u:r:system_app:s0) Found android.hardware.graphics.allocator.IAllocator/default in device VINTF manifest.
 [  279.620809][  T234] servicemanager: Caller(pid=1396,uid=1000,sid=u:r:system_app:s0) Found mapper/minigbm_upstream in device VINTF manifest.
+[  288.172411][  T234] servicemanager: Notifying apexservice they don't (previously: do) have clients when we now have no record of a client
+[  288.193589][  T495] libbinder.AidlLazyServiceRegistrar: Process has 0 (of 1 available) client(s) in use after notification apexservice has clients: 0
+[  288.208518][  T234] servicemanager: Notifying artd they don't (previously: do) have clients when we now have no record of a client
+[  288.225441][  T495] libbinder.AidlLazyServiceRegistrar: Shutdown prevented by forcePersist override flag.
+[  288.254914][  T234] servicemanager: Caller(pid=914,uid=1082,sid=u:r:artd:s0) Unregistering artd
+[  288.269813][  T234] libbinder.BpBinder: onLastStrongRef automatically unlinking death recipients for descriptor: '(not cached)'
+[  288.402604][    T1] init: Service 'artd' (pid 914) exited with status 0 oneshot service took 105.063004 seconds in background
+[  288.426860][    T1] init: Sending SIGKILL to service 'artd' (pid 914) process group...
+[  288.446592][    T1] libprocessgroup: Removed cgroup /sys/fs/cgroup/system/uid_1082/pid_914
+[  293.441385][  T245] type=1400 audit(1789626465.348:97): avc:  denied  { read } for  comm="AnrMainProcessD" name="transactions" dev="binder" ino=1048589 scontext=u:r:system_server:s0 tcontext=u:object_r:binderfs_logs_transactions:s0 tclass=file permissive=1
+[  293.461287][  T245] type=1400 audit(1789626465.360:98): avc:  denied  { open } for  comm="AnrMainProcessD" path="/dev/binderfs/binder_logs/transactions" dev="binder" ino=1048589 scontext=u:r:system_server:s0 tcontext=u:object_r:binderfs_logs_transactions:s0 tclass=file permissive=1
+[  293.488588][  T245] logd: HexToBytes: Invalid characters: ", /
+[  293.502763][  T245] type=1400 audit(1789626465.360:99): avc:  denied  { getattr } for  comm="AnrMainProcessD" path="/dev/binderfs/binder_logs/transactions" dev="binder" ino=1048589 scontext=u:r:system_server:s0 tcontext=u:object_r:binderfs_logs_transactions:s0 tclass=file permissive=1
+[  293.522533][  T245] logd: HexToBytes: Invalid characters: ", /
