@@ -94,28 +94,44 @@ fi
 # of the animation's exit, not the end of it: run 50703535537 captured at exit=1 and still got the
 # three rings. So wait for the animation process to stop and for a Settings window that actually
 # has a surface, print the state of every attempt verbatim, and only then capture.
-has_settings_window() {
-  dumpsys window windows 2>/dev/null | grep -aA9 'Window{.*Settings' \
-    | grep -aE 'mHasSurface=true|isVisible=true' | head -3
+# com.android.settings owns two very different windows: a real Settings activity and
+# com.android.settings.FallbackHome, the "Android is starting" placeholder. A gate that only asks
+# for a window owned by the Settings package passes on the placeholder and calls it a win, so
+# FallbackHome is excluded by name and the accepted window's component is printed.
+real_settings_window() {
+  dumpsys window windows 2>/dev/null | awk '
+    /com\.android\.settings\// && !/FallbackHome/ {blk=$0; n=9; next}
+    n>0 {blk=blk "\n" $0; n--; if ($0 ~ /mHasSurface=true|isVisible=true/) {print blk; exit}}'
+}
+fallback_home_window() {
+  dumpsys window windows 2>/dev/null | grep -a 'com\.android\.settings/com\.android\.settings\.FallbackHome' | head -1
+}
+window_component() {
+  printf '%s' "$1" | grep -aoE 'com\.android\.settings/[^ }]*' | head -1
 }
 win_state=missing
 attempt=0
 while [ "$attempt" -lt 18 ]; do
   attempt=$((attempt + 1))
   anim=$(getprop init.svc.bootanim)
-  surface=$(has_settings_window)
+  surface=$(real_settings_window)
+  fallback=$(fallback_home_window)
   titles=$(dumpsys window windows 2>/dev/null | grep -aE 'Window\{' | sed 's/.*u0 //; s/}.*//' | head -6 | tr '\n' ',')
-  say "HARNESS-WIN-WINDOW-TRY attempt=$attempt bootanim_svc=${anim:-unset} settings_window=$([ -n "$surface" ] && echo yes || echo no) windows=[${titles:-none}] uptime=$(cut -d. -f1 /proc/uptime)"
+  say "HARNESS-WIN-WINDOW-TRY attempt=$attempt bootanim_svc=${anim:-unset} settings_window=$([ -n "$surface" ] && echo yes || echo no) fallback_home=$([ -n "$fallback" ] && echo yes || echo no) component=$(window_component "$surface") windows=[${titles:-none}] uptime=$(cut -d. -f1 /proc/uptime)"
   if [ -n "$surface" ] && [ "${anim:-}" != running ]; then
     win_state=found
+    WIN_COMPONENT=$(window_component "$surface")
     break
   fi
   sleep 10
 done
-say "HARNESS-WIN-WINDOW attempt=$attempt state=$win_state $(has_settings_window | tr '\n' '|' | cut -c1-500)"
+say "HARNESS-WIN-WINDOW attempt=$attempt state=$win_state component=${WIN_COMPONENT:-none} bootanim_svc=$(getprop init.svc.bootanim) $(real_settings_window | tr '\n' '|' | cut -c1-500)"
 say "HARNESS-WIN-ACTIVITY $(dumpsys activity activities 2>/dev/null | grep -aE 'mResumedActivity|topResumedActivity|visible=true' | head -3 | tr '\n' '|' | cut -c1-400)"
 if [ "$win_state" != found ]; then
-  say "HARNESS-WIN-WINDOW-MISSING after ${attempt} attempts: no Settings window with a surface and no stopped boot animation; the frame below is not evidence of a drawn Settings screen"
+  if [ -n "$(fallback_home_window)" ]; then
+    say "HARNESS-WIN-WINDOW-FALLBACKHOME after ${attempt} attempts: the only Settings-owned window is com.android.settings/com.android.settings.FallbackHome, the Android-is-starting placeholder, not Settings UI; the frame below is not evidence of a drawn Settings screen"
+  fi
+  say "HARNESS-WIN-WINDOW-MISSING after ${attempt} attempts: no real Settings window with a surface and no stopped boot animation; the frame below is not evidence of a drawn Settings screen"
 fi
 # Do not stake the picture on one moment: this image's system_server can still be settling, and a
 # frame taken too early is the boot animation. Try the page a few times, keep the first frame that
@@ -201,7 +217,7 @@ PWH=$(od -An -tu1 -j16 -N8 "$PNG" 2>/dev/null | awk 'NF==8 {w=$1*16777216+$2*655
 PW=$(printf '%s' "$PWH" | cut -d' ' -f1); PH=$(printf '%s' "$PWH" | cut -d' ' -f2)
 PHASH=$(sha256sum "$PNG" 2>/dev/null | cut -d' ' -f1)
 [ -n "$PHASH" ] || PHASH="cksum$(cksum "$PNG" 2>/dev/null | cut -d' ' -f1)"
-say "HARNESS-WIN-PNG bytes=$PBYTES w=${PW:-0} h=${PH:-0} hash=$PHASH"
+say "HARNESS-WIN-PNG bytes=$PBYTES w=${PW:-0} h=${PH:-0} hash=$PHASH window_state=${win_state:-missing} component=${WIN_COMPONENT:-none} bootanim_svc=$(getprop init.svc.bootanim)"
 # Straight to the host share when it is there: no base64, no lost lines.
 mkdir -p /mnt/host 2>/dev/null
 mount -t 9p -o trans=virtio,version=9p2000.L hostshare /mnt/host 2>/dev/null
