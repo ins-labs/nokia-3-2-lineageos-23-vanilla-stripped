@@ -749,6 +749,17 @@ live_publish() { # outdir
     local gstate="$dir/logs/$GITHUB_RUN_ID-$variant-gate-state.txt"
     cmp -s "$out/stream-gate.state" "$gstate" 2>/dev/null || { cp -f "$out/stream-gate.state" "$gstate" 2>/dev/null && grew=1; }
   fi
+  # The frame itself, the moment it lands. The artifact only exists once the job ends, so a lane
+  # held open for hours cannot hand over its own evidence: run 50714475017 satisfied all four
+  # capture conditions at 02:58 and its PNG was unreachable until the job was cancelled. Publishing
+  # it beside the console costs one small binary per lane and removes that whole class of wait.
+  local wrel="win/$GITHUB_RUN_ID-$variant.png" wsrc="$out/hostshare/guest-settings.png"
+  if [ -s "$wsrc" ]; then
+    mkdir -p "$dir/win" 2>/dev/null || true
+    if ! cmp -s "$wsrc" "$dir/$wrel" 2>/dev/null; then
+      cp -f "$wsrc" "$dir/$wrel" 2>/dev/null && grew=1
+    fi
+  fi
   [ "$grew" = 1 ] || return 0
   git -C "$dir" add -A >/dev/null 2>&1 || true
   git -C "$dir" -c user.name=live-log -c user.email=live-log@users.noreply.github.com \

@@ -95,9 +95,34 @@ qemu_start() { # outdir
         "$out/hvc-console.log" "$out/console-in.fifo" "$out/console-tap.state" "$out/console-tap.log"
   local machine="${QEMU_MACHINE:-virt}"
   local cpu="${QEMU_CPU:-max,pauth-impdef=on}"
-  local mem="${QEMU_MEM:-4096}"
-  local smp="${QEMU_SMP:-4}"
-  log "qemu: machine=$machine cpu=$cpu mem=$mem smp=$smp"
+  # 4096 was a default nobody had revisited. Measured on the actual runner (artifact host-env.txt,
+  # run 50714475017): nproc 4, MemTotal 16324036 kB = 15.57 GiB. So the guest was given 4 of 4
+  # vCPU and 4 of 15.57 GiB, and ~11.6 GiB sat idle for the whole boot.
+  # The guest can have the memory, but not the whole machine: QEMU needs the guest's RAM plus the
+  # 1 GiB translation buffer (tb-size=1024) plus ~0.3 GiB of device and QMP overhead, and the host
+  # still has to run the flash (grow-super, e2fsck, debugfs), python and the artifact upload.
+  # 12288 MB = 12 GiB guest + ~1.3 GiB QEMU = ~13.3 GiB, leaving ~2.2 GiB of 15.57 GiB for the host.
+  # The default scales down on a smaller runner so a 7 GiB box cannot be OOM-killed by a number
+  # chosen for a 16 GiB one, and QEMU_MEM still overrides everything.
+  local host_mem_kb smp mem
+  host_mem_kb=$(awk '/^MemTotal:/{print $2}' /proc/meminfo 2>/dev/null || echo 0)
+  smp="${QEMU_SMP:-4}"
+  if [ "${smp:-0}" -gt "$(nproc 2>/dev/null || echo 1)" ] 2>/dev/null; then
+    smp=$(nproc 2>/dev/null || echo 1)
+  fi
+  if [ -n "${QEMU_MEM:-}" ]; then
+    mem="$QEMU_MEM"
+  elif [ "${host_mem_kb:-0}" -ge 15000000 ] 2>/dev/null; then
+    mem=12288
+  elif [ "${host_mem_kb:-0}" -ge 7000000 ] 2>/dev/null; then
+    mem=6144
+  else
+    mem=4096
+  fi
+  log "qemu: machine=$machine cpu=$cpu mem=$mem smp=$smp host_mem_kb=${host_mem_kb:-0} host_nproc=$(nproc 2>/dev/null || echo 0)"
+  printf 'mem_mb=%s smp=%s host_mem_kb=%s host_nproc=%s source=%s\n' \
+    "$mem" "$smp" "${host_mem_kb:-0}" "$(nproc 2>/dev/null || echo 0)" \
+    "$([ -n "${QEMU_MEM:-}" ] && echo QEMU_MEM || echo default)" > "$out/qemu-resources.txt" 2>/dev/null || true
   # Keep QMP on a private Unix socket; never tunnel it or bind it on TCP.
   local qmp_args=() pointer_args=(-device usb-tablet,bus=usb-bus.0) qmp_dir="$out/qmp-private"
   if [ "${QMP_INPUT:-off}" != off ]; then
