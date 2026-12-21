@@ -238,6 +238,10 @@ while [ "$n" -lt 6 ]; do
     continue
   fi
   say "HARNESS-WIN-SCREENCAP attempt=$n uptime=$(cut -d. -f1 /proc/uptime)"
+  # Which surfaces the compositor is actually holding at this instant. A resumed activity is not a
+  # drawn one, and when a frame comes back empty this line is the difference between "the app never
+  # drew" and "the capture path grabbed the wrong layer".
+  say "HARNESS-WIN-SURFACE attempt=$n $(dumpsys SurfaceFlinger --list 2>/dev/null | grep -aiE 'settings|bootanim|splash' | head -5 | tr '\n' '|' | cut -c1-300)"
   rm -f /data/local/tmp/harness-win.tmp
   if ! /system/bin/screencap -p /data/local/tmp/harness-win.tmp > "$OUT" 2>&1 || [ ! -s /data/local/tmp/harness-win.tmp ]; then
     say "HARNESS-WIN-capture-failed attempt=$n"
@@ -253,7 +257,15 @@ while [ "$n" -lt 6 ]; do
     continue
   fi
   say "HARNESS-WIN-SETTINGS-ACTIVITY $activity_after"
-  say "HARNESS-WIN-SIZE attempt=$n bytes=$(wc -c < /data/local/tmp/harness-win.png)"
+  fbytes=$(wc -c < /data/local/tmp/harness-win.png 2>/dev/null || echo 0)
+  say "HARNESS-WIN-SIZE attempt=$n bytes=$fbytes"
+  # Window state is not content. Run 50718849032 met all four window conditions and screencapped a
+  # blank surface: 7297 bytes against 42072 and 42921 for the two drawn pages on the same image.
+  # A PNG that small is an empty frame, not a capture, so it does not end the loop.
+  if [ "${fbytes:-0}" -lt "${WIN_MIN_PNG_BYTES:-20000}" ] 2>/dev/null; then
+    say "HARNESS-WIN-FRAME-EMPTY attempt=$n bytes=$fbytes min=${WIN_MIN_PNG_BYTES:-20000} resumed=[$(resumed_activity)] - retrying, this frame is not a capture"
+    continue
+  fi
   captured=yes
   break
 done
