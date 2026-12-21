@@ -5,6 +5,30 @@
 # no fold applet, so base64 wraps itself with -w 76.
 OUT=/dev/ttyAMA0
 say() { echo "$*" > $OUT; }
+# The host share is the only route the pass accepts a frame on, so it has to be mounted before
+# anything is copied into it. Run 50827258708 captured a real 351246-byte frame and printed
+# path=none: the per-attempt copy mounted /mnt/host without creating the directory first, so the
+# mount went nowhere and cp wrote into a directory that was not there. The final copy, which does
+# mkdir first, mounted and wrote the same bytes on the same guest, which is the only reason the
+# frame survived at all. Mount's stderr is kept, because a silent mount failure is what produced
+# that line.
+HOST_SHARE_DIR="${HOST_SHARE_DIR:-/mnt/host}"
+HOST_SHARE_ERR=/data/local/tmp/harness-hostshare.err
+host_share_ready() {
+  : > "$HOST_SHARE_ERR" 2>/dev/null
+  mkdir -p "$HOST_SHARE_DIR" 2>>"$HOST_SHARE_ERR" || return 1
+  if ! mountpoint -q "$HOST_SHARE_DIR" 2>/dev/null; then
+    mount -t 9p -o trans=virtio,version=9p2000.L hostshare "$HOST_SHARE_DIR" 2>>"$HOST_SHARE_ERR" || return 1
+  fi
+  if ! : > "$HOST_SHARE_DIR/.harness-probe" 2>>"$HOST_SHARE_ERR"; then
+    return 1
+  fi
+  rm -f "$HOST_SHARE_DIR/.harness-probe" 2>/dev/null
+  return 0
+  }
+host_share_reason() {
+  head -1 "$HOST_SHARE_ERR" 2>/dev/null | tr -d '\r' | tr '\n' ' ' | cut -c1-160
+}
 # What the bootloader control block holds now: if it still says boot-fastboot the guest will
 # come back to fastbootd instead of the system, and this line is the proof either way.
 MISC=/dev/block/by-name/misc
@@ -94,11 +118,9 @@ adb_tcp() {
   # `unauthorized` until its public key is in /data/misc/adb/adb_keys, owned system:system 0640 -
   # adbd silently ignores a file with the wrong owner or mode, and the failure then looks like a
   # key problem. The host leaves the key on the 9p share the guest already writes its PNG into.
-  mkdir -p /mnt/host 2>/dev/null
-  mount -t 9p -o trans=virtio,version=9p2000.L hostshare /mnt/host 2>/dev/null
-  if [ -f /mnt/host/adbkey.pub ]; then
+  if host_share_ready && [ -f "$HOST_SHARE_DIR/adbkey.pub" ]; then
     mkdir -p /data/misc/adb
-    cat /mnt/host/adbkey.pub > /data/misc/adb/adb_keys
+    cat "$HOST_SHARE_DIR/adbkey.pub" > /data/misc/adb/adb_keys
     chown system:system /data/misc/adb/adb_keys
     chmod 0640 /data/misc/adb/adb_keys
     setprop ctl.restart adbd
@@ -399,11 +421,20 @@ while [ "$n" -lt 6 ]; do
   # resumed and 18038 bytes and was thrown away as FRAME-EMPTY on size alone; the guest then
   # overwrote it, so the one frame that might have been the page was lost. A rejected frame is
   # still evidence and the host decides on its pixels, not on this line.
-  mount -t 9p -o trans=virtio,version=9p2000.L hostshare /mnt/host 2>/dev/null
-  if cp /data/local/tmp/harness-win.png "/mnt/host/guest-settings-attempt-$n.png" 2>/dev/null; then
-    say "HARNESS-WIN-KEPT attempt=$n path=guest-settings-attempt-$n.png bytes=$fbytes"
+  # A frame that lives only at a guest path the next attempt overwrites is not evidence, and
+  # neither is a line that says path=none. Copy it inside the guest first, so the path printed
+  # below is a path that exists even when the share does not answer.
+  kept_guest=/data/local/tmp/harness-win-kept-$n.png
+  if cp /data/local/tmp/harness-win.png "$kept_guest" 2>/dev/null; then
+    kept_last=$kept_guest
+    if host_share_ready && cp "$kept_guest" "$HOST_SHARE_DIR/guest-settings-attempt-$n.png" 2>/dev/null; then
+      say "HARNESS-WIN-KEPT attempt=$n path=guest-settings-attempt-$n.png bytes=$fbytes guest=$kept_guest share=host"
+    else
+      say "HARNESS-WIN-KEPT attempt=$n path=guest:$kept_guest bytes=$fbytes share=host-unwritable reason=$(host_share_reason)"
+    fi
   else
-    say "HARNESS-WIN-KEPT attempt=$n path=none bytes=$fbytes reason=host-share-unwritable"
+    keep_failed=yes
+    say "HARNESS-WIN-KEEP-FAIL attempt=$n bytes=$fbytes reason=guest-copy-failed path=$kept_guest"
   fi
   case "$activity_after" in
     *com.android.settings/.Settings\$*) resumed_settings=yes ;;
@@ -424,6 +455,14 @@ while [ "$n" -lt 6 ]; do
   captured=yes
   break
 done
+if [ "${keep_failed:-no}" = yes ]; then
+  say "HARNESS-WIN-FAIL keep-path-failed attempts=$n reason=the frame could not be written to the host share or to a guest path, so no file would reach the artifact"
+  say "HARNESS-WIN-END"
+  report_crash_targets
+  report_input_axes
+  monitor_adb
+  exit 1
+fi
 if [ "$captured" != yes ]; then
   say "HARNESS-WIN-FAIL settings-not-resumed-or-capture-failed attempts=$n"
   say "HARNESS-WIN-END"
@@ -441,15 +480,13 @@ PWH=$(od -An -tu1 -j16 -N8 "$PNG" 2>/dev/null | awk 'NF==8 {w=$1*16777216+$2*655
 PW=$(printf '%s' "$PWH" | cut -d' ' -f1); PH=$(printf '%s' "$PWH" | cut -d' ' -f2)
 PHASH=$(sha256sum "$PNG" 2>/dev/null | cut -d' ' -f1)
 [ -n "$PHASH" ] || PHASH="cksum$(cksum "$PNG" 2>/dev/null | cut -d' ' -f1)"
-say "HARNESS-WIN-PNG bytes=$PBYTES w=${PW:-0} h=${PH:-0} hash=$PHASH hw_timeout=$(getprop ro.hw_timeout_multiplier) window_state=${win_state:-missing} component=${WIN_COMPONENT:-none} bootanim_svc=$(getprop init.svc.bootanim)"
+say "HARNESS-WIN-PNG bytes=$PBYTES w=${PW:-0} h=${PH:-0} hash=$PHASH hw_timeout=$(getprop ro.hw_timeout_multiplier) window_state=${win_state:-missing} component=${WIN_COMPONENT:-none} bootanim_svc=$(getprop init.svc.bootanim) kept=${kept_last:-none}"
 # Straight to the host share when it is there: no base64, no lost lines.
-mkdir -p /mnt/host 2>/dev/null
-mount -t 9p -o trans=virtio,version=9p2000.L hostshare /mnt/host 2>/dev/null
-if mountpoint -q /mnt/host 2>/dev/null; then
-  cp /data/local/tmp/harness-win.png /mnt/host/guest-settings.png 2>&1
-  say "HARNESS-WIN-HOSTSHARE bytes=$(wc -c < /mnt/host/guest-settings.png 2>/dev/null)"
+if host_share_ready; then
+  cp /data/local/tmp/harness-win.png "$HOST_SHARE_DIR/guest-settings.png" 2>&1
+  say "HARNESS-WIN-HOSTSHARE bytes=$(wc -c < "$HOST_SHARE_DIR/guest-settings.png" 2>/dev/null) source=guest:/data/local/tmp/harness-win.png"
 else
-  say "HARNESS-WIN-HOSTSHARE absent"
+  say "HARNESS-WIN-HOSTSHARE absent reason=$(host_share_reason)"
 fi
 # The console carries a 64-byte stub, not the picture: base64 of a PNG this size drops lines on
 # this console and once produced a truncated file that looked like a result. The 9p share is the
