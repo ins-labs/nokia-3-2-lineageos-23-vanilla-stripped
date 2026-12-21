@@ -54,10 +54,17 @@ def run_header(run_id, variant_dir, sha="deadbeef", pre=""):
 
 def main():
     check("lib.sh defines serial_header", "serial_header() {" in LIB_TEXT, "not defined")
-    check("vm.sh calls it after the qemu launch",
-          VM_TEXT.index('log "qemu started') < VM_TEXT.index("serial_header \"$out\"")
-          if "serial_header \"$out\"" in VM_TEXT else False,
-          "no call after the launch")
+    # Ordering, not timing: the header must be written before QEMU is launched, and the serial
+    # chardev must append, or QEMU's truncate on open eats the header and line 1 is a race.
+    launch = VM_TEXT.index("local qemu=(qemu-system-aarch64") if "local qemu=(qemu-system-aarch64" in VM_TEXT else -1
+    call = VM_TEXT.index('serial_header "$out"') if 'serial_header "$out"' in VM_TEXT else -1
+    check("vm.sh writes the header before the qemu launch",
+          launch != -1 and call != -1 and call < launch,
+          f"launch at {launch}, serial_header at {call}: the header is written after the launch")
+    check("the serial chardev opens the log with append=on so QEMU cannot truncate the header",
+          ",append=on" in VM_TEXT and "-serial chardev:serialconsole" in VM_TEXT
+          and "-serial file:" not in VM_TEXT,
+          "the serial log is not opened in append mode by QEMU")
 
     text, rc = run_header("50886316042", "out-control", pre="[    0.000000][    T0] Booting Linux\n")
     check("the header is appended, not written over the log",
@@ -72,6 +79,16 @@ def main():
           any(l.startswith("# serial.log run=") for l in text.splitlines()),
           f"no '# serial.log run=' line in {text[:160]!r}")
     check("it returns 0", rc == 0, f"rc={rc}")
+
+    # The real case: the header is written into the file before QEMU opens it, so the file is
+    # empty when it lands and the header must be line 1 - not merely present somewhere.
+    text0, rc0 = run_header("50886316042", "out-control", pre="")
+    check("on the log QEMU will open, the header is line 1",
+          text0.splitlines() and text0.splitlines()[0].startswith("# serial.log run="),
+          f"line 1 is not the header: {text0[:160]!r}")
+    check("line 1 carries the run id",
+          text0.splitlines() and "run=50886316042" in text0.splitlines()[0],
+          f"line 1 has no run id: {text0[:160]!r}")
 
     # A log that does not exist yet must not fail the pass.
     tmp = pathlib.Path(tempfile.mkdtemp())
