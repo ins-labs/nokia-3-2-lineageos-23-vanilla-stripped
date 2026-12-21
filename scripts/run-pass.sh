@@ -437,10 +437,26 @@ esac
 # vendor-fetch-failed from this script - so the FAIL cannot claim a route whose reason never
 # reached the artifact.
 vendor_fstab_unpatched() {
-  local routes
-  routes=$(grep -hoE 'vendor-(extract|pull|fetch)-failed' "$OUT/milestones.txt" 2>/dev/null | sort -u | paste -sd, -)
+  local routes details inhand
+  routes=$(grep -hoE 'vendor-(extract|pull|fetch)-failed' "$OUT/milestones.txt" 2>/dev/null | sort -u | paste -sd, - || true)
+  # The reason each failed route recorded, kept beside its route name so the FAIL carries the
+  # error itself and not only the label. A route that recorded nothing says so.
+  details=$(grep -hE ' vendor-(extract|pull|fetch)-failed( |$)' "$OUT/milestones.txt" 2>/dev/null \
+    | sed -E 's/^[^ ]+ +//; s/^(vendor-(extract|pull|fetch)-failed) */\1: /' \
+    | tr '\n' ' ' | cut -c1-300 || true)
+  inhand=$(grep -cE ' vendor-source( |$)' "$OUT/milestones.txt" 2>/dev/null || true)
   milestone "$OUT" vendor-fstab-unpatched "no patched vendor image; the vendor fstab is unchanged; routes=${routes:-none-recorded}"
-  die "HARNESS-VENDOR-FSTAB unpatched - the vendor image could not be obtained (${routes:-no route reason recorded in the milestones}); the image cannot encrypt and will die at ~58s"
+  # Two different facts, two different sentences: a fetch that was tried and failed names the
+  # routes and their errors; a branch that reached this point with no attempt says so and claims
+  # no error. The third case - the vendor was already in hand from the base boot, so no fetch was
+  # needed and the patch step failed on its own - is neither, and says which it is.
+  if [ -n "$routes" ]; then
+    die "HARNESS-VENDOR-FSTAB unpatched - the vendor fetch was attempted on this lane and failed (${routes}: ${details:-no error text reached the milestones}); the image was NOT flashed on this lane, so its behaviour here is unknown; on 50874966174 an unpatched image did flash, boot and die at 88.08s of guest time"
+  elif [ "${inhand:-0}" != 0 ]; then
+    die "HARNESS-VENDOR-FSTAB unpatched - no vendor fetch was attempted on this lane because the vendor image was already in hand from the base boot (vendor-source), and the patch step then failed without recording a route error; the image was NOT flashed on this lane, so its behaviour here is unknown; on 50874966174 an unpatched image did flash, boot and die at 88.08s of guest time"
+  else
+    die "HARNESS-VENDOR-FSTAB unpatched - the vendor fetch was never attempted on this lane: no vendor-extract-failed, vendor-pull-failed or vendor-fetch-failed milestone was recorded, so no route was tried and there is no error to report; the image was NOT flashed on this lane, so its behaviour here is unknown; on 50874966174 an unpatched image did flash, boot and die at 88.08s of guest time"
+  fi
 }
 
 if [ "${FSTAB_MODE:-patch}" = patch ]; then
