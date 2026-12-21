@@ -1741,3 +1741,46 @@
 01-01 00:01:39.537     1     1 I init    : Encryption policy of /data/misc set to c36868725e137146c2d8801ae6aedacb v2 modes 1/4 flags 0x2
 01-01 00:01:39.568     1     1 I init    : starting service 'exec 11 (/system/bin/vdc keymaster earlyBootEnded)'...
 01-01 00:01:39.572   263   263 W hwservicemanager: Waiting on init to shut this process down.
+01-01 00:01:39.629     1     1 I init    : ... started service 'exec 11 (/system/bin/vdc keymaster earlyBootEnded)' has pid 1235
+01-01 00:01:39.646     1     1 I init    : SVC_EXEC service 'exec 11 (/system/bin/vdc keymaster earlyBootEnded)' pid 1235 (uid 1000 gid 1000+0 context default) started; waiting...
+01-01 00:01:39.673     1     1 I init    : Command 'exec - system system -- /system/bin/vdc keymaster earlyBootEnded' action=post-fs-data (/system/etc/init/hw/init.rc:759) took 106ms and succeeded
+01-01 00:01:39.679  1233  1233 I tombstoned: tombstoned successfully initialized
+01-01 00:01:39.878   281   281 I incfs   : Initial API level of the device: 36
+01-01 00:01:39.881   281   281 I incfs   : ro.incremental.enable: 1
+01-01 00:01:39.882   281   281 I incfs   : isFsAvailable: true
+01-01 00:01:39.883   281   281 I incfs   : isFsAvailable: true
+01-01 00:01:39.884   281   281 I incfs   : IncFs_Features: v2
+01-01 00:01:39.891  1170  1189 I keystore2: system/security/keystore2/src/maintenance.rs:621 - earlyBootEnded()
+01-01 00:01:39.899  1170  1189 I keystore2: system/security/keystore2/src/maintenance.rs:235 - In early_boot_ended.
+01-01 00:01:40.049  1239  1239 I fscrypt : AES-256-XTS using implementation "xts-aes-ce"
+01-01 00:01:40.090  1170  1189 I keystore2: system/security/keystore2/src/globals.rs:82 - Touching Keystore 2.0 database for this first time since boot.
+01-01 00:01:40.090  1170  1189 I keystore2: system/security/keystore2/src/globals.rs:83 - Calling cleanup leftovers.
+01-01 00:01:40.092  1170  1239 E keystore2: system/security/keystore2/src/keystore2_main.rs:69 - [SQLITE3] 17: statement aborts at 28: database schema has changed; [CREATE TABLE IF NOT EXISTS persistent.version (
+01-01 00:01:40.092  1170  1239 E keystore2:                 id INTEGER PRIMARY KEY,
+01-01 00:01:40.092  1170  1239 E keystore2:                 version INTEGER);]
+01-01 00:01:40.110  1170  1239 I keystore2: system/security/keystore2/src/gc.rs:148 - skip GC as boot not completed
+01-01 00:01:40.111  1170  1189 I keystore2: system/security/keystore2/src/boot_level_keys.rs:62 - ro.keystore.boot_level_key.strategy not set, inferring from installed KM instances
+01-01 00:01:40.111  1170  1189 I keystore2: system/security/keystore2/src/boot_level_keys.rs:120 - In get_level_zero_key: security_level=r#SOFTWARE, deny_later_strategy=EarlyBootOnly
+01-01 00:01:40.188  1170  1189 I keystore2: system/security/keystore2/src/super_key.rs:318 - Starting boot level watcher.
+01-01 00:01:40.192  1170  1241 I keystore2: system/security/keystore2/src/super_key.rs:350 - Read keystore.boot_level value BootLevel(30)
+01-01 00:01:40.192  1170  1189 I keystore2: system/security/keystore2/src/maintenance.rs:214 - Call to earlyBootEnded succeeded for security level TRUSTED_ENVIRONMENT
+01-01 00:01:40.195  1170  1241 I keystore2: system/security/keystore2/src/super_key.rs:350 - Read keystore.boot_level value BootLevel(30)
+01-01 00:01:40.197  1170  1189 I keystore2: KeystoreCompatService::getKeyMintDevice(STRONGBOX)
+01-01 00:01:40.197  1170  1189 I keystore2: createMintDevice(STRONGBOX)
+01-01 00:01:40.197  1170  1189 I HidlServiceManagement: Cannot list manifest for android.hardware.keymaster@4.0::IKeymasterDevice without hwservicemanager
+01-01 00:01:40.197  1170  1189 I HidlServiceManagement: Cannot list manifest for android.hardware.keymaster@3.0::IKeymasterDevice without hwservicemanager
+01-01 00:01:40.198  1170  1189 I keystore2: failed to create compat KeyMint device for STRONGBOX
+01-01 00:01:40.198  1170  1189 I keystore2: system/security/keystore2/src/maintenance.rs:221 - Call to earlyBootEnded failed for StrongBox as it is not available
+01-01 00:01:40.281     1     1 I init    : Service 'exec 11 (/system/bin/vdc keymaster earlyBootEnded)' (pid 1235) exited with status 0 waiting took 0.684000 seconds
+01-01 00:01:40.290     1     1 I init    : Sending SIGKILL to service 'exec 11 (/system/bin/vdc keymaster earlyBootEnded)' (pid 1235) process group...
+01-01 00:01:40.300     1     1 I libprocessgroup: Removed cgroup /sys/fs/cgroup/system/uid_1000/pid_1235
+01-01 00:01:40.314     1     1 I init    : Encryption policy of /data/property set to c36868725e137146c2d8801ae6aedacb v2 modes 1/4 flags 0x2
+01-01 00:01:40.328   103   103 E init    : Could not load single persistent property file, trying legacy directory: Unable to read persistent property file: open() failed: No such file or directory
+01-01 00:01:40.363   103   103 I init    : Wait for property 'ro.persistent_properties.ready=true' took 39ms
+01-01 00:01:40.376     1     1 I init    : starting service 'logd-reinit'...
+01-01 00:01:40.433     1     1 I init    : ... started service 'logd-reinit' has pid 1243
+01-01 00:01:40.445     1     1 I init    : Command 'start logd-reinit' action=post-fs-data (/system/etc/init/hw/init.rc:768) took 70ms and succeeded
+01-01 00:01:40.464     1     1 I init    : Not setting encryption policy on: /data/apex
+01-01 00:01:40.503     1     1 I init    : Encryption policy of /data/apex/decompressed set to c36868725e137146c2d8801ae6aedacb v2 modes 1/4 flags 0x2
+01-01 00:01:40.527     1     1 I init    : Encryption policy of /data/app-staging set to c36868725e137146c2d8801ae6aedacb v2 modes 1/4 flags 0x2
+01-01 00:01:40.546     1     1 I init    : Encryption policy of /data/apex/ota_reserved set to c36868725e137146c2d8801ae6aedacb v2 modes 1/4 flags 0x2
