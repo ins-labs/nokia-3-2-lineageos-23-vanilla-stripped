@@ -230,7 +230,18 @@ echo $! > "$OUT/log-reader.pid"
 # until both log streams are proven live, and a stream that ends mid-attempt stops the attempt.
 # Run 50707537548 looked healthy while its guest logcat had been dead for 23 minutes; that is the
 # failure this refuses to repeat.
-trap 'die "HARNESS-STREAM-GATE attempt stopped: a log stream ended mid-attempt; see stream-gate.log"' TERM
+# The FAIL must name what actually stopped the pass. fail-fast.sh TERMs this process on the first
+# fatal line it matches in serial.log and records that line in $OUT/fatal.txt. The trap used to
+# blame the stream gate unconditionally, so run 50871278620 reported "a log stream ended
+# mid-attempt" for a pass that fail-fast had stopped on "Encryption failed" nine minutes earlier,
+# while bash held the trap until the guest gate's command substitution returned.
+on_term() {
+  if [ -s "$OUT/fatal.txt" ]; then
+    die "HARNESS-STREAM-GATE attempt stopped by fail-fast on: $(head -1 "$OUT/fatal.txt")"
+  fi
+  die "HARNESS-STREAM-GATE attempt stopped: a log stream ended mid-attempt; see stream-gate.log"
+}
+trap on_term TERM
 if ! HOST_GATE=$(./stream-gate.sh host "$OUT" 240); then
   printf '%s\n' "$HOST_GATE" >> "$OUT/stream-gate.log"
   die "$HOST_GATE - nothing was flashed and no test ran"

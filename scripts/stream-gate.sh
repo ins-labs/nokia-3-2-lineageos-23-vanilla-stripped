@@ -97,10 +97,11 @@ case "$MODE" in
     while :; do
       if r=$(host_reason); then
         printf 'HARNESS-STREAM-GATE host=live %s\n' "$r"
+        printf '%s HARNESS-STREAM-GATE host=live %s\n' "$(stamp)" "$r" >> "$LOG"
         write_state live "$(sed -n 's/.*guest=\([a-z]*\).*/\1/p' "$STATE" 2>/dev/null || echo unknown)" 0 "host:$r"
         exit 0
       fi
-      [ "$(date +%s)" -ge "$deadline" ] && { printf 'HARNESS-STREAM-GATE host=dead reason="%s"\n' "$r"; write_state dead unknown 0 "host:$r"; exit 1; }
+      [ "$(date +%s)" -ge "$deadline" ] && { printf 'HARNESS-STREAM-GATE host=dead reason="%s"\n' "$r"; printf '%s HARNESS-STREAM-GATE host=dead reason="%s"\n' "$(stamp)" "$r" >> "$LOG"; write_state dead unknown 0 "host:$r"; exit 1; }
       sleep 5
     done
     ;;
@@ -110,10 +111,11 @@ case "$MODE" in
       if r=$(guest_reason); then
         read -r s e _ <<<"$(guest_counts)"
         printf 'HARNESS-STREAM-GATE guest=live %s\n' "$r"
+        printf '%s HARNESS-STREAM-GATE guest=live %s\n' "$(stamp)" "$r" >> "$LOG"
         write_state "$(sed -n 's/.*host=\([a-z]*\).*/\1/p' "$STATE" 2>/dev/null || echo unknown)" live "$e" "guest:$r"
         exit 0
       fi
-      [ "$(date +%s)" -ge "$deadline" ] && { printf 'HARNESS-STREAM-GATE guest=dead reason="%s"\n' "$r"; write_state "$(sed -n 's/.*host=\([a-z]*\).*/\1/p' "$STATE" 2>/dev/null || echo unknown)" dead 0 "guest:$r"; exit 1; }
+      [ "$(date +%s)" -ge "$deadline" ] && { printf 'HARNESS-STREAM-GATE guest=dead reason="%s"\n' "$r"; printf '%s HARNESS-STREAM-GATE guest=dead reason="%s"\n' "$(stamp)" "$r" >> "$LOG"; write_state "$(sed -n 's/.*host=\([a-z]*\).*/\1/p' "$STATE" 2>/dev/null || echo unknown)" dead 0 "guest:$r"; exit 1; }
       sleep 5
     done
     ;;
