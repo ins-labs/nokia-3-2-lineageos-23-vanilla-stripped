@@ -2315,3 +2315,19 @@
 01-01 00:00:21.027     1     1 I libprocessgroup: Removed cgroup /sys/fs/cgroup/system/uid_0/pid_255
 01-01 00:00:21.038     1     1 I init    : processing action (early-init) from (/vendor/etc/init/zz-harness-serial.rc:49)
 01-01 00:00:21.053     1     1 E init    : File /system/bin/sh (labeled "u:object_r:shell_exec:s0") has incorrect label or no domain transition from u:r:init:s0 to another SELinux domain defined. Have you configured your service correctly? https://source.android.com/security/selinux/device-policy#label_new_services_and_address_denials
+01-01 00:00:21.077     1     1 I init    : starting service 'harness-ident'...
+01-01 00:00:21.024   257   257 I auditd  : type=1400 audit(0.0:4): avc:  denied  { execute_no_trans } for  comm="init" path="/system/bin/sh" dev="dm-2" ino=604 scontext=u:r:init:s0 tcontext=u:object_r:shell_exec:s0 tclass=file permissive=1
+01-01 00:00:21.129     1     1 I init    : ... started service 'harness-ident' has pid 257
+01-01 00:00:21.154     1     1 I init    : Command 'start harness-ident' action=early-init (/vendor/etc/init/zz-harness-serial.rc:50) took 105ms and succeeded
+01-01 00:00:21.165     1     1 I init    : processing action (ConnectEarlyStageSnapuserd) from (<Builtin Action>:0)
+01-01 00:00:21.176     1     1 I init    : processing action (wait_for_coldboot_done) from (<Builtin Action>:0)
+01-01 00:00:21.185     1     1 I init    : start_waiting_for_property("ro.cold_boot_done", "true"): already set
+01-01 00:00:21.196     1     1 I init    : processing action (CheckTradeInModeStatus) from (<Builtin Action>:0)
+01-01 00:00:21.210     1     1 I init    : processing action (SetMmapRndBits) from (<Builtin Action>:0)
+01-01 00:00:21.228     1     1 I init    : processing action (KeychordInit) from (<Builtin Action>:0)
+01-01 00:00:21.300     1     1 W init    : EVIOCSMASK not supported: Invalid argument
+01-01 00:00:21.317     1     1 I init    : Command 'KeychordInit' action=KeychordInit (<Builtin Action>:0) took 79ms and succeeded
+01-01 00:00:21.327     1     1 I init    : processing action (init) from (/system/etc/init/hw/init.rc:106)
+01-01 00:00:21.260   258   258 I auditd  : type=1400 audit(0.0:5): avc:  denied  { write } for  comm="id" path="pipe:[5215]" dev="pipefs" ino=5215 scontext=u:r:toolbox:s0 tcontext=u:r:init:s0 tclass=fifo_file permissive=1
+01-01 00:00:21.462     1     1 I init    : Command 'write /dev/blkio/blkio.weight 1000' action=init (/system/etc/init/hw/init.rc:257) took 1ms and failed: Unable to write to file '/dev/blkio/blkio.weight': open() failed: Permission denied
+01-01 00:00:21.486     1     1 I init    : Command 'write /dev/blkio/background/blkio.weight 200' action=init (/system/etc/init/hw/init.rc:258) took 5ms and failed: Unable to write to file '/dev/blkio/background/blkio.weight': open() failed: Permission denied
