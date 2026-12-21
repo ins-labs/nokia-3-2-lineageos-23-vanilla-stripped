@@ -2607,3 +2607,31 @@
 01-01 00:01:38.141     1     1 I mke2fs  :  
 01-01 00:01:38.367     1     1 I e2fsdroid: Created filesystem with 11/524288 inodes and 82071/2097152 blocks
 01-01 00:01:38.379     1     1 I init    : Calling: /system/bin/vdc checkpoint restoreCheckpoint /dev/block/vdb
+01-01 00:01:38.593   839   839 W libbinder.BackendUnifiedServiceManager: Thread Pool max thread count is 0. Cannot cache binder as linkToDeath cannot be implemented. serviceName: vold
+01-01 00:01:38.610   839   839 D vdc     : Waited 0ms for vold
+01-01 00:01:38.622   281   281 E Checkpoint: No magic
+01-01 00:01:38.635   839   839 E vdc     : Command: checkpoint restoreCheckpoint /dev/block/vdb Failed: Status(-8, EX_SERVICE_SPECIFIC): '22: No magic'
+01-01 00:01:38.651     1     1 I vdc     : vdc terminated by exit(25)
+01-01 00:01:38.659     1     1 I vdc     :  
+01-01 00:01:38.668     1     1 E init    : vdc call failed with error code: 25
+01-01 00:01:38.678     1     1 I init    : [libfs_mgr] superblock s_max_mnt_count:65535,/dev/block/vdb
+01-01 00:01:38.688     1     1 I init    : [libfs_mgr] Enabling quotas on /dev/block/vdb
+01-01 00:01:38.872     1     1 I tune2fs : tune2fs 1.47.2 (1-Jan-2025)
+01-01 00:01:38.967     1     1 I EXT4-fs (vdb): mounted filesystem 2b5a296b-d8f7-4de4-8432-3d8e73e9a123 r/w with ordered data mode. Quota mode: journalled.
+01-01 00:01:38.980     1     1 I init    : [libfs_mgr] check_fs(): mount(/dev/block/vdb,/data,ext4)=0: Success
+01-01 00:01:38.995     1     1 I EXT4-fs (vdb): unmounting filesystem 2b5a296b-d8f7-4de4-8432-3d8e73e9a123.
+01-01 00:01:39.013     1     1 I init    : [libfs_mgr] umount_retry(): unmount(/data) succeeded
+01-01 00:01:39.023     1     1 I init    : [libfs_mgr] Running /system/bin/e2fsck on /dev/block/vdb
+01-01 00:01:39.208     1     1 I e2fsck  : e2fsck 1.47.2 (1-Jan-2025)
+01-01 00:01:39.263     1     1 I e2fsck  : Pass 1: Checking inodes, blocks, and sizes
+01-01 00:01:39.327     1     1 I e2fsck  : Pass 2: Checking directory structure
+01-01 00:01:39.335     1     1 I e2fsck  : Pass 3: Checking directory connectivity
+01-01 00:01:39.343     1     1 I e2fsck  : Pass 4: Checking reference counts
+01-01 00:01:39.419     1     1 I e2fsck  : Pass 5: Checking group summary information
+01-01 00:01:39.456     1     1 I e2fsck  : /dev/block/vdb: 12/524288 files (0.0% non-contiguous), 82077/2097152 blocks
+01-01 00:01:39.475     1     1 I init    : [libfs_mgr] fsck on /data took 534ms
+01-01 00:01:39.485     1     1 I init    : [libfs_mgr] superblock s_max_mnt_count:65535,/dev/block/vdb
+01-01 00:01:39.493     1     1 I init    : [libfs_mgr] Enabling ext4 flags encrypt on /dev/block/vdb
+01-01 00:01:39.672     1     1 I tune2fs : tune2fs 1.47.2 (1-Jan-2025)
+01-01 00:01:39.701     1     1 I init    : [libfs_mgr] Enabling ext4 verity on /dev/block/vdb
+01-01 00:01:39.696   847   847 I auditd  : type=1400 audit(0.0:113): avc:  denied  { write } for  comm="getprop" path="pipe:[9177]" dev="pipefs" ino=9177 scontext=u:r:toolbox:s0 tcontext=u:r:init:s0 tclass=fifo_file permissive=1
