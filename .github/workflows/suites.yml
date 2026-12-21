@@ -1,0 +1,37 @@
+# The suites under tests/ are the only thing standing between a known failure and a silent
+# regression, and until now nothing ran them: they were hand-run, so a test could rot without
+# anyone noticing. This runs every tests/*/test_*.py on each pull request and on main, and it
+# discovers the files rather than listing them, so a new suite is enforced the moment it lands.
+name: suites
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch: {}
+permissions:
+  contents: read
+jobs:
+  suites:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - name: Run every suite under tests/
+        run: |
+          set -u
+          python3 --version
+          sh -n scripts/harness-vendor/harness-win.sh
+          found=0
+          failed=0
+          for t in tests/*/test_*.py; do
+            [ -f "$t" ] || continue
+            found=$((found + 1))
+            echo "== $t"
+            if ! python3 "$t"; then
+              echo "FAIL $t"
+              failed=$((failed + 1))
+            fi
+          done
+          echo "suites found=$found failed=$failed"
+          [ "$found" -ge 4 ] || { echo "expected at least 4 suites, found $found"; exit 1; }
+          [ "$failed" -eq 0 ]

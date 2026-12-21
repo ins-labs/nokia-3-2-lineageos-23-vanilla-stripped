@@ -203,6 +203,19 @@ settings_window_count() {  # $1=source; reads the attempt's dump on stdin; match
 window_titles() {  # reads the attempt's dump on stdin; every title, untruncated
   grep -aE 'Window\{' | sed 's/.*u0 //; s/}.*//' | tr '\n' ','
 }
+# A framework restart takes the Settings activity the pre-window start launched with it, and the
+# loop below only polls: on 50799549366 the second system_server died inside the loop (attempt 3
+# read ss=none with winerr="Can't find service: window") and every attempt after it read
+# windows=[ShellDropTarget,] settings_window=no, because nothing started Settings again. Re-arm the
+# page when the framework comes back, at most once per system_server pid and so at most once per
+# poll, so a framework that thrashes cannot turn this loop into an am-start storm.
+rearm_after_ss_change() {  # $1=attempt $2=system_server pid or none $3=settings_window yes|no
+  [ "$3" = no ] || return 0
+  case "${2:-}" in ''|none) return 0 ;; esac
+  [ -n "${prev_ss:-}" ] || return 0
+  [ "$2" = "$prev_ss" ] && return 0
+  say "HARNESS-WIN-AM attempt=$1 via=ss-change ss=$2 $(/system/bin/am start -a android.settings.DEVICE_INFO_SETTINGS 2>&1 | head -2 | tr '\n' ' ')"
+}
 # The image lands in Setup Wizard and its WelcomeActivity keeps the top window, so a Settings
 # activity that is started resumes but never draws over it: run 50782473606 attempt 18 listed
 # org.lineageos.setupwizard/org.lineageos.setupwizard.WelcomeActivity above every Settings
@@ -221,6 +234,7 @@ clear_setup_wizard() {
 clear_setup_wizard
 win_state=missing
 attempt=0
+prev_ss=
 WIN_DUMP=; WIN_SOURCE=unavailable; WIN_ERR=
 TMPWINERR=/data/local/tmp/harness-winerr.txt
 while [ "$attempt" -lt 18 ]; do
@@ -243,6 +257,10 @@ while [ "$attempt" -lt 18 ]; do
     WIN_COMPONENT=$(window_component "$surface")
     break
   fi
+  settings_window=$([ -n "$surface" ] && echo yes || echo no)
+  ss_now=$(pidof -s system_server 2>/dev/null || echo none)
+  rearm_after_ss_change "$attempt" "$ss_now" "$settings_window"
+  prev_ss=$ss_now
   sleep 10
 done
 say "HARNESS-WIN-WINDOW attempt=$attempt state=$win_state component=${WIN_COMPONENT:-none} via=$WIN_SOURCE hw_timeout=$(getprop ro.hw_timeout_multiplier) bootanim_svc=$(getprop init.svc.bootanim) $(printf '%s\n' "$WIN_DUMP" | real_settings_window | tr '\n' '|' | cut -c1-500)"
