@@ -182,6 +182,50 @@ focus_line() {  # reads a window dump on stdin ; prints its mCurrentFocus or mFo
   grep -a "$1" | head -1 | tr -d '\r' | cut -c1-160
 }
 
+# The readiness test that matters is not the boot animation. On 50829786045 the animation was
+# stopped at uptime 882, the probe at 903 showed settings_pid=none and mFocusedApp=null, and by 919
+# mFocusedApp was ActivityRecord{176648055 u0 com.android.settings/.FallbackHome t5} with the
+# settings process running: the device was in the placeholder home, so `am start` was delivered to a
+# running top-most instance instead of opening a page. That one field names the problem and it was
+# invisible until the probe printed it.
+# Attempt 5 on 50829786045 is the case that settles what readiness means: mFocusedApp named
+# com.android.launcher3/.uioverrides.QuickstepLauncher in task t6, and mCurrentFocus was still null.
+# The home app was running and no window had input focus, so a tap had nowhere to land and the
+# intent had nowhere to arrive. "A launcher is focused" is therefore not the gate; "a window whose
+# package is a launcher holds input focus" is.
+FOCUS_NOW=
+APP_NOW=
+window_focus_now() {  # one dumpsys window ; sets FOCUS_NOW and APP_NOW, empty when absent
+  local dump
+  dump=$(timeout 8 /system/bin/dumpsys window 2>/dev/null | grep -aE 'mCurrentFocus|mFocusedApp' | head -2 | tr -d '\r')
+  FOCUS_NOW=$(printf '%s\n' "$dump" | focus_line mCurrentFocus)
+  APP_NOW=$(printf '%s\n' "$dump" | focus_line mFocusedApp)
+}
+focus_window_is_launcher() {  # $1=mCurrentFocus line ; true when it names a launcher window
+  printf '%s' "${1:-}" | grep -qE 'mCurrentFocus=Window\{[^}]*com\.android\.launcher3/'
+}
+app_is_placeholder() {  # $1=mFocusedApp line ; true when the focused app is the settings placeholder
+  printf '%s' "${1:-}" | grep -q 'com\.android\.settings/\.FallbackHome'
+}
+settings_pid_now() {  # prints the settings pids comma-separated, or none
+  local p
+  p=$(pidof com.android.settings 2>/dev/null | tr ' ' ',')
+  case "$p" in '') printf 'none' ;; *) printf '%s' "$p" ;; esac
+}
+# The `is-user-unlocked` subcommand of cmd does not exist in this image, and the probe printed the shell's
+# own error text into a field that is supposed to carry state. Read the property, then dumpsys user,
+# and when neither answers say UNKNOWN and name the source that was tried.
+USER_UNLOCK_SRC=none
+user_unlocked_now() {
+  local v
+  USER_UNLOCK_SRC=none
+  v=$(getprop sys.user.0.ce_available 2>/dev/null | tr -d '\r')
+  if [ -n "$v" ]; then USER_UNLOCK_SRC=ce_available; printf '%s' "$v"; return 0; fi
+  v=$(timeout 8 /system/bin/dumpsys user 2>/dev/null | grep -m1 -aE 'State:' | tr -d '\r' | cut -c1-120)
+  if [ -n "$v" ]; then USER_UNLOCK_SRC=dumpsys_user; printf '%s' "$v"; return 0; fi
+  printf 'UNKNOWN'
+}
+
 # One dump per attempt, and one source for everything read from it. The list and the count used to
 # be taken from different calls: the list from `dumpsys window windows`, the count from whichever
 # of the two forms answered. Run 50782473606 printed settings=12/26/25/0 with the source flipping to
@@ -245,14 +289,33 @@ clear_setup_wizard() {
 maybe_start_settings() {  # $1=attempt $2=bootanim_svc $3=system_server pid $4=service_lost yes|no
   [ "${2:-}" != running ] || return 0
   case "${3:-}" in ''|none) return 0 ;; esac
+  FOCUS_NOW=; APP_NOW=
+  if [ "${started:-no}" = no ] || [ "${4:-no}" = yes ]; then
+    # Do not fire into the placeholder. Force-stopping com.android.settings is not the answer here:
+    # on 50829786045 the focused app is com.android.settings/.FallbackHome in task t5, so the
+    # package hosting it IS the device's current home task, and killing it would remove the home
+    # the device is using. Wait for a real home instead, bounded, and record every poll and the
+    # timeout, so a lane can tell "never became ready" from "became ready late".
+    waited=0
+    window_focus_now
+    while ! focus_window_is_launcher "$FOCUS_NOW" && [ "$waited" -lt "${WIN_HOME_WAIT:-300}" ]; do
+      say "HARNESS-WIN-HOME-WAIT waited=${waited}s focus=$(probe_field "$FOCUS_NOW") focused_app=$(probe_field "$APP_NOW") uptime=$(cut -d. -f1 /proc/uptime)"
+      sleep 10
+      waited=$((waited + 10))
+      window_focus_now
+    done
+    if ! focus_window_is_launcher "$FOCUS_NOW"; then
+      say "HARNESS-WIN-HOME-WAIT timed_out=yes waited=${waited}s focus=$(probe_field "$FOCUS_NOW") focused_app=$(probe_field "$APP_NOW") uptime=$(cut -d. -f1 /proc/uptime) - firing anyway, the record says no launcher window held input focus"
+    fi
+  fi
   if [ "${started:-no}" = no ]; then
-    say "HARNESS-WIN-AM attempt=$1 via=bootanim-stopped ss=$3 $(/system/bin/am start -a android.settings.DEVICE_INFO_SETTINGS 2>&1 | head -2 | tr '\n' ' ')"
+    say "HARNESS-WIN-AM attempt=$1 via=bootanim-stopped ss=$3 focus=$(probe_field "$FOCUS_NOW") focused_app=$(probe_field "$APP_NOW") $(/system/bin/am start -a android.settings.DEVICE_INFO_SETTINGS 2>&1 | head -2 | tr '\n' ' ')"
     started=yes
     service_lost=no
     return 0
   fi
   if [ "${4:-no}" = yes ]; then
-    say "HARNESS-WIN-AM attempt=$1 via=ss-return ss=$3 $(/system/bin/am start -a android.settings.DEVICE_INFO_SETTINGS 2>&1 | head -2 | tr '\n' ' ')"
+    say "HARNESS-WIN-AM attempt=$1 via=ss-return ss=$3 focus=$(probe_field "$FOCUS_NOW") focused_app=$(probe_field "$APP_NOW") $(/system/bin/am start -a android.settings.DEVICE_INFO_SETTINGS 2>&1 | head -2 | tr '\n' ' ')"
     service_lost=no
   fi
 }
@@ -262,9 +325,22 @@ attempt=0
 started=no; service_lost=no
 WIN_DUMP=; WIN_SOURCE=unavailable; WIN_ERR=
 TMPWINERR=/data/local/tmp/harness-winerr.txt
+ss_starts=0; ss_prev=
 while [ "$attempt" -lt 18 ]; do
   attempt=$((attempt + 1))
   anim=$(getprop init.svc.bootanim)
+  # Count the framework restarts the loop itself sees. 50829786045 came up with system_server 1566
+  # at uptime 273, was gone by 529, back as 3405 at 561, again as 5492 at 810, gone by 820 and back
+  # as 5874 at 848, with zygote killed twice and apexd started three times. A gate tuned on a device
+  # that restarts every few minutes measures the restarts, not the gate, so the count is recorded
+  # beside the verdict rather than left to be reconstructed from the console by hand.
+  ss_now=$(pidof -s system_server 2>/dev/null)
+  case "${ss_now:-}" in
+    ''|*[!0-9]*) : ;;
+    *) if [ -n "${ss_prev:-}" ] && [ "$ss_now" != "$ss_prev" ]; then ss_starts=$((ss_starts + 1)); fi
+       [ -n "${ss_prev:-}" ] || ss_starts=$((ss_starts + 1))
+       ss_prev=$ss_now ;;
+  esac
   maybe_start_settings "$attempt" "${anim:-unset}" "$(pidof -s system_server 2>/dev/null || echo none)" "${service_lost:-no}"
   window_dump || true
   if [ "$WIN_SOURCE" = unavailable ]; then
@@ -276,7 +352,7 @@ while [ "$attempt" -lt 18 ]; do
   fi
   surface=$(printf '%s\n' "$WIN_DUMP" | real_settings_window)
   fallback=$(printf '%s\n' "$WIN_DUMP" | fallback_home_window)
-  say "HARNESS-WIN-WINDOW-TRY attempt=$attempt via=$WIN_SOURCE ss=$(pidof -s system_server 2>/dev/null || echo none) winerr=${WIN_ERR:-none} hw_timeout=$(getprop ro.hw_timeout_multiplier) bootanim_svc=${anim:-unset} settings_window=$([ -n "$surface" ] && echo yes || echo no) fallback_home=$([ -n "$fallback" ] && echo yes || echo no) component=$(window_component "$surface") windows=[${titles:-none}] uptime=$(cut -d. -f1 /proc/uptime)"
+  say "HARNESS-WIN-WINDOW-TRY attempt=$attempt via=$WIN_SOURCE ss=$(pidof -s system_server 2>/dev/null || echo none) winerr=${WIN_ERR:-none} hw_timeout=$(getprop ro.hw_timeout_multiplier) bootanim_svc=${anim:-unset} settings_window=$([ -n "$surface" ] && echo yes || echo no) placeholder_window=$([ -n "$fallback" ] && echo yes || echo no) placeholder_focused=$(app_is_placeholder "$(printf '%s\n' "$WIN_DUMP" | focus_line mFocusedApp)" && echo yes || echo no) component=$(window_component "$surface") windows=[${titles:-none}] focused_app=$(probe_field "$(printf '%s\n' "$WIN_DUMP" | focus_line mFocusedApp)") settings_pid=$(settings_pid_now) uptime=$(cut -d. -f1 /proc/uptime)"
   say "HARNESS-WIN-WINDOWS-COUNT attempt=$attempt settings=$wc_n uptime=$(cut -d. -f1 /proc/uptime) via=$WIN_SOURCE"
   # The window dump carries the focus lines when the guest prints them; when it does not, take one
   # `dumpsys window` and read them there, and say which source answered so the line cannot be read
@@ -290,9 +366,9 @@ while [ "$attempt" -lt 18 ]; do
     probe_app=$(printf '%s\n' "$probe_policy" | focus_line mFocusedApp)
     probe_src=dumpsys_window
   fi
-  probe_unlock=$(cmd user is-user-unlocked 0 2>&1 | head -1 | tr -d '\r')
-  probe_settings=$(pidof com.android.settings 2>/dev/null | tr ' ' ',')
-  say "HARNESS-WIN-PROBE attempt=$attempt focus=$(probe_field "$probe_focus") focused_app=$(probe_field "$probe_app") user_unlocked=$(probe_field "$probe_unlock") settings_pid=$(probe_field "$probe_settings") source=$probe_src uptime=$(cut -d. -f1 /proc/uptime)"
+  probe_unlock=$(user_unlocked_now); probe_unlock_src=$USER_UNLOCK_SRC
+  probe_settings=$(settings_pid_now)
+  say "HARNESS-WIN-PROBE attempt=$attempt focus=$(probe_field "$probe_focus") focused_app=$(probe_field "$probe_app") user_unlocked=$(probe_field "$probe_unlock") user_unlocked_source=$probe_unlock_src settings_pid=$probe_settings source=$probe_src uptime=$(cut -d. -f1 /proc/uptime)"
   # A window dump that cannot find the service, or one that answers nothing at all, is a framework
   # death: remember it so the next poll re-fires the intent once the service answers again.
   case "${WIN_ERR:-}" in *"Can't find service: window"*) service_lost=yes ;; esac
@@ -304,6 +380,7 @@ while [ "$attempt" -lt 18 ]; do
   fi
   sleep 10
 done
+say "HARNESS-WIN-RESTARTS system_server_starts=$ss_starts last_pid=${ss_prev:-none} attempts=$attempt uptime=$(cut -d. -f1 /proc/uptime)"
 say "HARNESS-WIN-WINDOW attempt=$attempt state=$win_state component=${WIN_COMPONENT:-none} via=$WIN_SOURCE hw_timeout=$(getprop ro.hw_timeout_multiplier) bootanim_svc=$(getprop init.svc.bootanim) $(printf '%s\n' "$WIN_DUMP" | real_settings_window | tr '\n' '|' | cut -c1-500)"
 say "HARNESS-WIN-ACTIVITY $(dumpsys activity activities 2>/dev/null | grep -aE 'mResumedActivity|topResumedActivity|visible=true' | head -3 | tr '\n' '|' | cut -c1-400)"
 if [ "$win_state" != found ]; then
