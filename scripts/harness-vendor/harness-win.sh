@@ -90,10 +90,32 @@ if [ "$(getprop service.bootanim.exit)" = "1" ]; then
 else
   say "HARNESS-WIN-BOOTANIM-STUCK value=$(getprop service.bootanim.exit) waited=${ba}s uptime=$(cut -d. -f1 /proc/uptime)"
 fi
-# A resumed activity is not a drawn window. Ask the window manager for the Settings window and
-# print the lines that carry visibility and surface state, verbatim, before the capture.
-say "HARNESS-WIN-WINDOW $(dumpsys window windows 2>/dev/null | grep -aA7 'Window{.*Settings' | grep -aE 'Window\{|mHasSurface|isVisible|mDrawState|mViewVisibility' | head -6 | tr '\n' '|' | cut -c1-600)"
+# A resumed activity is not a drawn window, and service.bootanim.exit flipping to 1 is the START
+# of the animation's exit, not the end of it: run 50703535537 captured at exit=1 and still got the
+# three rings. So wait for the animation process to stop and for a Settings window that actually
+# has a surface, print the state of every attempt verbatim, and only then capture.
+has_settings_window() {
+  dumpsys window windows 2>/dev/null | grep -aA9 'Window{.*Settings' \
+    | grep -aE 'mHasSurface=true|isVisible=true' | head -3
+}
+win_state=missing
+attempt=0
+while [ "$attempt" -lt 18 ]; do
+  attempt=$((attempt + 1))
+  anim=$(getprop init.svc.bootanim)
+  surface=$(has_settings_window)
+  say "HARNESS-WIN-WINDOW-TRY attempt=$attempt bootanim_svc=${anim:-unset} settings_window=$([ -n "$surface" ] && echo yes || echo no) uptime=$(cut -d. -f1 /proc/uptime)"
+  if [ -n "$surface" ] && [ "${anim:-}" != running ]; then
+    win_state=found
+    break
+  fi
+  sleep 10
+done
+say "HARNESS-WIN-WINDOW attempt=$attempt state=$win_state $(has_settings_window | tr '\n' '|' | cut -c1-500)"
 say "HARNESS-WIN-ACTIVITY $(dumpsys activity activities 2>/dev/null | grep -aE 'mResumedActivity|topResumedActivity|visible=true' | head -3 | tr '\n' '|' | cut -c1-400)"
+if [ "$win_state" != found ]; then
+  say "HARNESS-WIN-WINDOW-MISSING after ${attempt} attempts: no Settings window with a surface and no stopped boot animation; the frame below is not evidence of a drawn Settings screen"
+fi
 # Do not stake the picture on one moment: this image's system_server can still be settling, and a
 # frame taken too early is the boot animation. Try the page a few times, keep the first frame that
 # is big enough to be a real screen, and say which attempt produced it.
