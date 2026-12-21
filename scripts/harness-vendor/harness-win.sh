@@ -147,6 +147,15 @@ if [ "$(getprop service.bootanim.exit)" = "1" ]; then
 else
   say "HARNESS-WIN-BOOTANIM-STUCK value=$(getprop service.bootanim.exit) waited=${ba}s uptime=$(cut -d. -f1 /proc/uptime)"
 fi
+# service.bootanim.exit is the switch above; the window loop and the capture gate read
+# init.svc.bootanim, and on run 50810873822 the two disagreed for 167 seconds: exit=1 at uptime 758
+# while init.svc.bootanim stayed running until 925. Wait on the property the rest of this script
+# reads, bounded, and say which state it ended on.
+ba2=0
+while [ "$ba2" -lt 420 ]; do
+  case "$(getprop init.svc.bootanim)" in running) sleep 1; ba2=$((ba2 + 1)) ;; *) break ;; esac
+done
+say "HARNESS-WIN-BOOTANIM-SVC state=$(getprop init.svc.bootanim) waited=${ba2}s uptime=$(cut -d. -f1 /proc/uptime)"
 # A resumed activity is not a drawn window, and service.bootanim.exit flipping to 1 is the START
 # of the animation's exit, not the end of it: run 50703535537 captured at exit=1 and still got the
 # three rings. So wait for the animation process to stop and for a Settings window that actually
@@ -267,12 +276,24 @@ while [ "$attempt" -lt 18 ]; do
   # death: remember it so the next poll re-fires the intent once the service answers again.
   case "${WIN_ERR:-}" in *"Can't find service: window"*) service_lost=yes ;; esac
   [ "$WIN_SOURCE" = unavailable ] && service_lost=yes
-  if [ -n "$surface" ] && [ "${anim:-}" != running ]; then
+  if [ -n "$surface" ]; then
     win_state=found
     WIN_COMPONENT=$(window_component "$surface")
+    [ "${anim:-}" = running ] && say "HARNESS-WIN-WINDOW-ANIM-RUNNING attempt=$attempt accepting a real Settings surface with bootanim_svc=running: the animation no longer vetoes the capture, the pixels decide"
     break
   fi
-  sleep 10
+  # Poll at one-second granularity while the animation is running, so the intent goes out the
+  # moment it stops rather than up to ten seconds later.
+  if [ "${anim:-}" = running ]; then
+    w=0
+    while [ "$w" -lt 10 ]; do
+      sleep 1
+      w=$((w + 1))
+      [ "$(getprop init.svc.bootanim)" != running ] && break
+    done
+  else
+    sleep 10
+  fi
 done
 say "HARNESS-WIN-WINDOW attempt=$attempt state=$win_state component=${WIN_COMPONENT:-none} via=$WIN_SOURCE hw_timeout=$(getprop ro.hw_timeout_multiplier) bootanim_svc=$(getprop init.svc.bootanim) $(printf '%s\n' "$WIN_DUMP" | real_settings_window | tr '\n' '|' | cut -c1-500)"
 say "HARNESS-WIN-ACTIVITY $(dumpsys activity activities 2>/dev/null | grep -aE 'mResumedActivity|topResumedActivity|visible=true' | head -3 | tr '\n' '|' | cut -c1-400)"
@@ -317,17 +338,20 @@ monitor_adb() {
   done
 }
 
-# The window loop's gate is a poll, not an instant. It can pass on one attempt and the animation can
-# be back before the screencap, and this stage runs minutes after that loop in any case. Re-check
-# the animation where the picture is actually taken and refuse there, so a boot animation can never
-# be carried out as a Settings frame.
-capture_gate() {  # $1=attempt $2=init.svc.bootanim ; prints the refusal and returns 1 when running
-  case "${2:-}" in
-    running)
-      say "HARNESS-WIN-capture-refused attempt=$1 reason=bootanim-running bootanim_svc=$2 uptime=$(cut -d. -f1 /proc/uptime)"
-      return 1 ;;
+# A real Settings surface is the only thing that decides whether a capture is worth taking. The
+# animation is not a veto. Run 50810873822 had a real Settings window at attempts 1-3 -
+# settings_window=yes, component com.android.settings/.Settings$MyDeviceInfoActivity, settings=20 -
+# under init.svc.bootanim=running for 36 seconds, and the animation outlived Settings: it stopped at
+# 925, long after the window was gone, and the lane ended with no frame at all. Whether a frame is
+# the page or an animation frame is decided on the pixels by the host (scripts/check-frame.py),
+# which is where that judgement belongs. This gate refuses only when there is no surface to
+# photograph.
+capture_gate() {  # $1=attempt $2=settings surface present yes|no $3=init.svc.bootanim ; prints the refusal and returns 1 when there is no surface
+  case "${2:-no}" in
+    yes) return 0 ;;
   esac
-  return 0
+  say "HARNESS-WIN-capture-refused attempt=$1 reason=no-settings-surface bootanim_svc=${3:-unset} uptime=$(cut -d. -f1 /proc/uptime)"
+  return 1
 }
 
 n=0
@@ -336,18 +360,26 @@ while [ "$n" -lt 6 ]; do
   n=$((n + 1))
   adb_diag "attempt-$n"
   say "HARNESS-WIN-AM attempt=$n $(/system/bin/am start -a android.settings.DEVICE_INFO_SETTINGS 2>&1 | head -2 | tr '\n' ' ')"
-  sleep 30
+  # The window loop already proved a drawn Settings surface when it found one; do not spend thirty
+  # seconds on a screen this image can lose inside half a minute.
+  if [ "${win_state:-missing}" = found ] && [ "$n" -eq 1 ]; then
+    say "HARNESS-WIN-CAPTURE-NOW attempt=$n the window loop found a real Settings surface, taking the picture without the settle delay uptime=$(cut -d. -f1 /proc/uptime)"
+  else
+    sleep 30
+  fi
   activity=$(resumed_activity)
-  if ! settings_resumed "$activity"; then
-    say "HARNESS-WIN-settings-not-resumed attempt=$n before=[$activity]"
+  surface_now=$(dumpsys window windows 2>/dev/null | real_settings_window)
+  if [ -z "$surface_now" ]; then
+    say "HARNESS-WIN-settings-not-resumed attempt=$n before=[$activity] surface=none"
     continue
   fi
+  settings_resumed "$activity" || say "HARNESS-WIN-settings-not-resumed attempt=$n before=[$activity] surface=yes - the surface is the condition, the resumed activity is recorded beside it"
   say "HARNESS-WIN-SCREENCAP attempt=$n uptime=$(cut -d. -f1 /proc/uptime)"
   # Which surfaces the compositor is actually holding at this instant. A resumed activity is not a
   # drawn one, and when a frame comes back empty this line is the difference between "the app never
   # drew" and "the capture path grabbed the wrong layer".
   say "HARNESS-WIN-SURFACE attempt=$n $(dumpsys SurfaceFlinger --list 2>/dev/null | grep -aiE 'settings|bootanim|splash' | head -5 | tr '\n' '|' | cut -c1-300)"
-  capture_gate "$n" "$(getprop init.svc.bootanim)" || continue
+  capture_gate "$n" "$([ -n "$surface_now" ] && echo yes || echo no)" "$(getprop init.svc.bootanim)" || continue
   rm -f /data/local/tmp/harness-win.tmp
   if ! /system/bin/screencap -p /data/local/tmp/harness-win.tmp > "$OUT" 2>&1 || [ ! -s /data/local/tmp/harness-win.tmp ]; then
     say "HARNESS-WIN-capture-failed attempt=$n"
@@ -355,8 +387,7 @@ while [ "$n" -lt 6 ]; do
   fi
   activity_after=$(resumed_activity)
   if ! settings_resumed "$activity_after"; then
-    say "HARNESS-WIN-settings-not-resumed attempt=$n after=[$activity_after]"
-    continue
+    say "HARNESS-WIN-settings-not-resumed attempt=$n after=[$activity_after] surface=yes keeping the frame: the capture is of the surface, the resumed activity is recorded beside it"
   fi
   if ! mv -f /data/local/tmp/harness-win.tmp /data/local/tmp/harness-win.png; then
     say "HARNESS-WIN-capture-failed attempt=$n could-not-move-png"
