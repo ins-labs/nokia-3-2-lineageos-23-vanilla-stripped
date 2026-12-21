@@ -11560,3 +11560,47 @@ HARNESS-STABILITY system_server=1575 uptime=276
 [  346.688904][  T261] servicemanager: Caller(pid=1575,uid=1000,sid=u:r:system_server:s0) Found android.frameworks.devicestate.IDeviceStateService/default in framework VINTF manifest.
 [  349.307231][  T261] servicemanager: Caller(pid=1575,uid=1000,sid=u:r:system_server:s0) Found android.frameworks.sensorservice.ISensorManager/default in framework VINTF manifest.
 [  349.510902][  T273] type=1400 audit(1779626075.288:2279): avc:  denied  { read } for  comm="InputReader" name="country" dev="sysfs" ino=27941 scontext=u:r:system_server:s0 tcontext=u:object_r:sysfs:s0 tclass=file permissive=1
+[  349.510902][  T273] type=1400 audit(1779626075.288:2279): avc:  denied  { read } for  comm="InputReader" name="country" dev="sysfs" ino=27941 scontext=u:r:system_server:s0 tcontext=u:object_r:sysfs:s0 tclass=file permissive=1
+[  349.621495][  T273] type=1400 audit(1779626075.292:2280): avc:  denied  { open } for  comm="InputReader" path="/sys/devices/pci0000:00/0000:00:05.0/usb1/1-2/1-2:1.0/0003:0627:0001.0002/country" dev="sysfs" ino=27941 scontext=u:r:system_server:s0 tcontext=u:object_r:sysfs:s0 tclass=file permissive=1
+[  349.693146][  T273] logd: HexToBytes: Invalid size: 83
+[  349.725592][  T273] type=1400 audit(1779626075.292:2281): avc:  denied  { getattr } for  comm="InputReader" path="/sys/devices/pci0000:00/0000:00:05.0/usb1/1-2/1-2:1.0/0003:0627:0001.0002/country" dev="sysfs" ino=27941 scontext=u:r:system_server:s0 tcontext=u:object_r:sysfs:s0 tclass=file permissive=1
+[  349.775973][  T273] logd: HexToBytes: Invalid size: 83
+[  351.785911][    T1] init: processing action (sys.sysctl.extra_free_kbytes=*) from (/system/etc/init/hw/init.rc:1307)
+[  351.804014][    T1] init: starting service 'exec 24 (/system/bin/extra_free_kbytes.sh 12000)'...
+[  351.907130][    T1] init: ... started service 'exec 24 (/system/bin/extra_free_kbytes.sh 12000)' has pid 2034
+[  351.931220][    T1] init: Command 'exec_background -- /system/bin/extra_free_kbytes.sh ${sys.sysctl.extra_free_kbytes}' action=sys.sysctl.extra_free_kbytes=* (/system/etc/init/hw/init.rc:1308) took 131ms and succeeded
+[  352.057319][  T273] type=1400 audit(1779626077.880:2282): avc:  denied  { getattr } for  comm="printf" path="/dev/hvc1" dev="tmpfs" ino=1075 scontext=u:r:toolbox:s0 tcontext=u:object_r:console_device:s0 tclass=chr_file permissive=1
+[  352.105290][  T273] logd: HexToBytes: Invalid size: 11
+[  352.164509][  T273] type=1400 audit(1779626077.880:2283): avc:  denied  { write } for  comm="printf" path="/dev/hvc1" dev="tmpfs" ino=1075 scontext=u:r:toolbox:s0 tcontext=u:object_r:console_device:s0 tclass=chr_file permissive=1
+[  352.209766][  T273] logd: HexToBytes: Invalid size: 11
+[  352.407941][    T1] init: processing action (persist.sys.theme=*) from (/vendor/etc/init/hw/init.virt.rc:18)
+[  352.500553][    T1] init: starting service 'vendor.grub-editenv-set-android_theme'...
+[  352.634051][    T1] init: ... started service 'vendor.grub-editenv-set-android_theme' has pid 2039
+[  352.659535][    T1] init: Command 'start vendor.grub-editenv-set-android_theme' action=persist.sys.theme=* (/vendor/etc/init/hw/init.virt.rc:19) took 170ms and succeeded
+[  352.925239][  T261] servicemanager: Caller(pid=1575,uid=1000,sid=u:r:system_server:s0) Since 'artd' could not be found trying to start it as a lazy AIDL service. (if it's not configured to be a lazy service, it may be stuck starting or still starting).
+[  352.970457][    T1] init: starting service 'artd'...
+[  353.234948][    T1] init: ... started service 'artd' has pid 2048
+[  353.253427][    T1] init: Control message: Processed ctl.interface_start for 'aidl/artd' from pid: 261 (/system/bin/servicemanager)
+[  353.322168][    T1] init: Service 'vendor.grub-editenv-set-android_theme' (pid 2039) exited with status 0 oneshot service took 0.763000 seconds in background
+[  353.345010][    T1] init: Sending SIGKILL to service 'vendor.grub-editenv-set-android_theme' (pid 2039) process group...
+[  353.383181][    T1] libprocessgroup: Removed cgroup /sys/fs/cgroup/system/uid_1000/pid_2039
+[  353.521239][  T273] type=1400 audit(1779626079.236:2284): avc:  denied  { read } for  comm="grep" path="pipe:[3634]" dev="pipefs" ino=3634 scontext=u:r:toolbox:s0 tcontext=u:r:init:s0 tclass=fifo_file permissive=1
+[  353.562623][  T273] logd: HexToBytes: Invalid size: 13
+[  353.805399][  T273] type=1400 audit(1779626079.628:2285): avc:  denied  { write } for  comm="getprop" path="pipe:[25851]" dev="pipefs" ino=25851 scontext=u:r:toolbox:s0 tcontext=u:r:init:s0 tclass=fifo_file permissive=1
+[  353.856829][  T273] logd: HexToBytes: Invalid characters: ", p
+[  353.998354][  T261] servicemanager: Caller(pid=1575,uid=1000,sid=u:r:system_server:s0) Since 'artd' could not be found trying to start it as a lazy AIDL service. (if it's not configured to be a lazy service, it may be stuck starting or still starting).
+[  354.028841][    T1] init: service 'artd' requested start, but it is already running (flags: 134, pid: 2048, started 949ms ago)
+[  354.040783][    T1] init: Control message: Processed ctl.interface_start for 'aidl/artd' from pid: 261 (/system/bin/servicemanager)
+[  354.446571][  T273] type=1400 audit(1779626080.268:2286): avc:  denied  { getattr } for  comm="getprop" path="pipe:[25851]" dev="pipefs" ino=25851 scontext=u:r:toolbox:s0 tcontext=u:r:init:s0 tclass=fifo_file permissive=1
+[  354.541504][  T273] logd: HexToBytes: Invalid characters: ", p
+[  354.933455][  T261] servicemanager: Notifying artd they do (previously: don't) have clients when service is guaranteed to be in use
+[  354.950195][  T261] libbinder.BpBinder: onLastStrongRef automatically unlinking death recipients for descriptor: '(not cached)'
+[  361.549154][    T1] init: Service 'exec 24 (/system/bin/extra_free_kbytes.sh 12000)' (pid 2034) exited with status 0 oneshot service took 9.699000 seconds in background
+[  361.613997][    T1] init: Sending SIGKILL to service 'exec 24 (/system/bin/extra_free_kbytes.sh 12000)' (pid 2034) process group...
+[  361.699284][    T1] libprocessgroup: Removed cgroup /sys/fs/cgroup/system/uid_0/pid_2034
+[  371.397399][  T273] type=1400 audit(1779626097.192:2287): avc:  denied  { read } for  comm="pidof" scontext=u:r:toolbox:s0 tcontext=u:r:init:s0 tclass=file permissive=1
+[  371.457282][  T273] type=1400 audit(1779626097.200:2288): avc:  denied  { read } for  comm="pidof" scontext=u:r:toolbox:s0 tcontext=u:r:kernel:s0 tclass=file permissive=1
+[  371.506051][  T273] type=1400 audit(1779626097.200:2289): avc:  denied  { read } for  comm="pidof" scontext=u:r:toolbox:s0 tcontext=u:r:vendor_init:s0 tclass=file permissive=1
+[  371.562628][  T273] type=1400 audit(1779626097.200:2290): avc:  denied  { read } for  comm="pidof" scontext=u:r:toolbox:s0 tcontext=u:r:ueventd:s0 tclass=file permissive=1
+[  371.597870][  T273] type=1400 audit(1779626097.212:2291): avc:  denied  { search } for  comm="pidof" name="1" dev="proc" ino=2873 scontext=u:r:toolbox:s0 tcontext=u:r:init:s0 tclass=dir permissive=1
+[  371.649918][  T273] type=1400 audit(1779626097.212:2292): avc:  denied  { open } for  comm="pidof" path="/proc/1/cmdline" dev="proc" ino=3209 scontext=u:r:toolbox:s0 tcontext=u:r:init:s0 tclass=file permissive=1
