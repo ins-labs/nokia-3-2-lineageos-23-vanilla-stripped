@@ -580,8 +580,23 @@ else
   echo "adb-ok release=$DEV_RELEASE" > "$OUT/adb-image.txt"
   [ "$DEV_RELEASE" = "$GSI_ANDROID_RELEASE" ] || die "device release $DEV_RELEASE != image release $IMAGE_RELEASE"
 fi
-if [ -n "$IMAGE_FINGERPRINT" ] && [ "$DEV_FINGERPRINT" != "$IMAGE_FINGERPRINT" ]; then
-  die "the running system is not the image under test (device $DEV_FINGERPRINT != image $IMAGE_FINGERPRINT)"
+# What the gate compares, and why it is not the fingerprint string: this VM's vendor build sets
+# ro.build.fingerprint to the virtio device build, so the guest reports
+# VirtIO/lineage_virtio_arm64only/... while the flashed GSI's own build.prop says
+# google/lineage_arm64_bvN4/generic_arm64/... Comparing those two strings can never match, with
+# or without adb, and that is what failed every lane tonight. The guest's /system/build.prop
+# sha256 is the fact that answers the question: it is the file the pass read out of the image it
+# flashed, byte for byte.
+GUEST_GATE_OK=no
+if [ -n "${GUEST_BUILDPROP_SHA:-}" ] && [ "$GUEST_BUILDPROP_SHA" != unreadable ] && [ -n "${HOST_BUILDPROP_SHA:-}" ]; then
+  if [ "$GUEST_BUILDPROP_SHA" = "$HOST_BUILDPROP_SHA" ]; then
+    GUEST_GATE_OK=yes
+    milestone "$OUT" image-identity "running /system/build.prop matches the flashed copy sha256=$HOST_BUILDPROP_SHA; guest fingerprint=$GUEST_FINGERPRINT (vendor build sets ro.build.fingerprint)"
+  else
+    die "the running system is not the image under test (guest /system/build.prop $GUEST_BUILDPROP_SHA != flashed $HOST_BUILDPROP_SHA; guest fingerprint $GUEST_FINGERPRINT, image fingerprint $IMAGE_FINGERPRINT)"
+  fi
+elif [ -n "$IMAGE_FINGERPRINT" ] && [ "$DEV_FINGERPRINT" != "$IMAGE_FINGERPRINT" ]; then
+  die "the running system is not the image under test (device $DEV_FINGERPRINT != image $IMAGE_FINGERPRINT, and no guest build.prop hash to compare)"
 fi
 
 [ "$CAPTURE_RC" -eq 0 ] || die "Settings capture did not pass; see win-png milestones"
