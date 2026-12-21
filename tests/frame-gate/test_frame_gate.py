@@ -14,21 +14,27 @@ FIX = pathlib.Path(__file__).resolve().parent / "fixtures"
 OLD_FLOOR = 20000
 
 
-def extract_gate():
+def extract_function(name):
     text = LIB.read_text()
-    start = text.index("win_frame_gate() {")
+    start = text.index(f"{name}() {{")
     end = text.index("\n}\n", start) + 3
     return text[start:end]
+
+
+def extract_gate():
+    # win_frame_gate calls frame_check, which resolves the checker once (lib.sh) - so the gate
+    # cannot be lifted out of lib.sh on its own any more. Both come along, with the real checker
+    # path and interpreter, which is also what makes these four fixtures a test of the real
+    # scripts/check-frame.py rather than of a copy of its rules.
+    return "FRAME_CHECK_PY=%r\nPYTHON_BIN=%r\n" % (str(ROOT / "scripts/check-frame.py"), sys.executable) \
+        + extract_function("frame_check") + extract_function("win_frame_gate")
 
 
 def gate(png, nbytes, resumed, min_bytes=None):
     tmp = pathlib.Path(tempfile.mkdtemp())
     try:
         (tmp / "gate.sh").write_text(extract_gate())
-        shim = tmp / "python3"
-        shim.write_text("#!/bin/sh\nexec %s \"$@\"\n" % sys.executable)
-        shim.chmod(0o755)
-        env = dict(os.environ, PATH=tmp.as_posix() + ":" + os.environ["PATH"])
+        env = dict(os.environ)
         if min_bytes is not None:
             env["WIN_MIN_PNG_BYTES"] = str(min_bytes)
         cmd = '. "$1"; win_frame_gate "$2" "$3" "$4"; echo " rc=$?"'
