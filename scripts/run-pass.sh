@@ -445,6 +445,19 @@ if ! wait_for_boot "$OUT" "$STAGE_IMAGE_BOOT" image; then
 fi
 [ -z "$LOGCAT_IMAGE_PID" ] || kill "$LOGCAT_IMAGE_PID" 2>/dev/null || true
 
+# live_publish runs inside the boot wait, so the feed stopped the moment boot_completed fired and
+# the most interesting part of a pass, what happens after boot, was never live. Keep publishing
+# from here on, in the background, until cleanup stops it.
+(
+  while [ ! -f "$OUT/live-state/stop-console-stream" ] && [ ! -f "$OUT/live-state/stop" ]; do
+    live_publish "$OUT" || true
+    sleep 15
+  done
+) &
+LIVE_PUBLISH_PID=$!
+echo "$LIVE_PUBLISH_PID" > "$OUT/live-publish.pid"
+milestone "$OUT" live-publish-post-boot "publishing the console past boot_completed, pid $LIVE_PUBLISH_PID"
+
 # One snapshot of the console as it stood at the moment the image boot was verified, and the
 # counts that say what is in it. Every run so far has argued about which boot a serial.log line
 # belonged to; this makes the image stage's own console impossible to mistake.
