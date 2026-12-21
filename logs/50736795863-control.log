@@ -9332,3 +9332,828 @@ HARNESS-PERF-CONFIG uptime=26 hw_timeout= boot_hw_timeout=10
 [  219.710105][ T1230] UprobeStatsBpfLoad: prog /sys/fs/bpf/uprobestats/prog_DisruptiveApp_uprobe_set_component_enabled_setting id 51
 [  220.456201][ T1230] BpfLoader: Platform BpfLoader loading critical for healthd ELF object /vendor/etc/bpf/filterPowerSupplyEvents.o with license Apache 2.0
 [  220.476183][ T1230] BpfLoader: No maps section could be found in elf object
+[  222.242767][ T1230] NetBpfLoad: success.
+[  222.258197][    T1] init: Service 'bpfloader' (pid 1230) exited with status 0 waiting took 12.340000 seconds
+[  222.265694][    T1] init: Sending SIGKILL to service 'bpfloader' (pid 1230) process group...
+[  222.274768][    T1] libprocessgroup: Removed cgroup /sys/fs/cgroup/system/uid_0/pid_1230
+[  222.295580][    T1] init: processing action (sys.init.perf_lsm_hooks=1 && load-bpf-programs) from (/system/etc/init/init-perfetto.rc:9)
+[  222.305654][    T1] init: processing action (sys.init.perf_lsm_hooks=1 && load-bpf-programs) from (/system/etc/init/init-perfetto.rc:9)
+[  222.314585][    T1] init: processing action (bpf-progs-loaded) from (/system/etc/init/hw/init.rc:1149)
+[  222.324159][    T1] init: starting service 'netd'...
+[  222.333702][    T1] init: Created socket '/dev/socket/dnsproxyd', mode 660, user 0, group 3003
+[  222.342918][    T1] init: Created socket '/dev/socket/mdns', mode 660, user 0, group 1000
+[  222.352853][    T1] init: Created socket '/dev/socket/fwmarkd', mode 660, user 0, group 3003
+[  222.407819][    T1] init: ... started service 'netd' has pid 1242
+[  222.416013][    T1] init: Command 'start netd' action=bpf-progs-loaded (/system/etc/init/hw/init.rc:1150) took 94ms and succeeded
+[  222.425184][    T1] init: processing action (zygote-start) from (/system/etc/init/hw/init.rc:1154)
+[  222.433002][    T1] init: start_waiting_for_property("odsign.verification.done", "1"): already set
+[  222.446440][    T1] init: starting service 'statsd'...
+[  222.459710][    T1] init: Created socket '/dev/socket/statsdw', mode 222, user 1066, group 1066
+[  222.462893][  T276] type=1400 audit(222.360:1199): avc:  denied  { write } for  comm="printf" path="/dev/hvc1" dev="tmpfs" ino=1093 scontext=u:r:toolbox:s0 tcontext=u:object_r:console_device:s0 tclass=chr_file permissive=1
+[  222.494716][  T276] logd: HexToBytes: Invalid size: 11
+[  222.555428][    T1] init: ... started service 'statsd' has pid 1244
+[  222.564097][    T1] init: Command 'start statsd' action=zygote-start (/system/etc/init/hw/init.rc:1156) took 121ms and succeeded
+[  222.575187][    T1] init: starting service 'zygote'...
+[  222.585920][    T1] init: Created socket '/dev/socket/zygote', mode 660, user 0, group 1000
+[  222.598022][    T1] init: Created socket '/dev/socket/usap_pool_primary', mode 660, user 0, group 1000
+[  222.669710][    T1] init: ... started service 'zygote' has pid 1245
+[  222.677865][    T1] init: Command 'start zygote' action=zygote-start (/system/etc/init/hw/init.rc:1157) took 104ms and succeeded
+[  222.685126][  T276] type=1400 audit(222.584:1200): avc:  denied  { getattr } for  comm="printf" path="/dev/hvc1" dev="tmpfs" ino=1093 scontext=u:r:toolbox:s0 tcontext=u:object_r:console_device:s0 tclass=chr_file permissive=1
+[  222.687859][    T1] init: Command 'start zygote_secondary' action=zygote-start (/system/etc/init/hw/init.rc:1158) took 0ms and failed: service zygote_secondary not found
+[  222.717094][    T1] init: processing action (firmware_mounts_complete) from (/system/etc/init/hw/init.rc:553)
+[  222.720084][  T276] logd: HexToBytes: Invalid size: 11
+[  222.729396][    T1] init: processing action (ro.vendor.graphics.gpu=virtio_gpu && early-boot) from (/vendor/etc/init/hw/init.virtio.rc:50)
+[  222.749710][    T1] init: starting service 'exec 16 (/vendor/bin/virtgpu_detect)'...
+[  222.809140][    T1] init: ... started service 'exec 16 (/vendor/bin/virtgpu_detect)' has pid 1246
+[  222.824561][    T1] init: SVC_EXEC service 'exec 16 (/vendor/bin/virtgpu_detect)' pid 1246 (uid 1000 gid 1003+0 context u:r:vendor_virtgpu_detect:s0) started; waiting...
+[  222.852451][    T1] init: Command 'exec u:r:vendor_virtgpu_detect:s0 system graphics -- /vendor/bin/virtgpu_detect' action=ro.vendor.graphics.gpu=virtio_gpu && early-boot (/vendor/etc/init/hw/init.virtio.rc:51) took 109ms and succeeded
+[  223.182137][    T1] init: Service 'exec 16 (/vendor/bin/virtgpu_detect)' (pid 1246) exited with status 0 waiting took 0.412000 seconds
+[  223.192559][    T1] init: Sending SIGKILL to service 'exec 16 (/vendor/bin/virtgpu_detect)' (pid 1246) process group...
+[  223.205159][    T1] libprocessgroup: Removed cgroup /sys/fs/cgroup/system/uid_1000/pid_1246
+[  223.215974][    T1] init: processing action (early-boot) from (/vendor/etc/init/hw/init.mainline.rc:9)
+[  223.268787][    T1] init: processing action (early-boot) from (/system/etc/init/installd.rc:7)
+[  223.286259][  T276] type=1400 audit(223.184:1201): avc:  denied  { write } for  comm="logcat" path="pipe:[435]" dev="pipefs" ino=435 scontext=u:r:logpersist:s0 tcontext=u:r:init:s0 tclass=fifo_file permissive=1
+[  223.320800][  T276] logd: HexToBytes: Invalid characters: ", p
+[  223.435836][    T1] init: processing action (early-boot) from (/system/etc/init/kcmdlinectrl.rc:17)
+[  223.450941][    T1] init: starting service 'exec 17 (/system/bin/kcmdlinectrl update-props)'...
+[  223.520987][    T1] init: ... started service 'exec 17 (/system/bin/kcmdlinectrl update-props)' has pid 1255
+[  223.531872][    T1] init: Command 'exec_background -- /system/bin/kcmdlinectrl update-props' action=early-boot (/system/etc/init/kcmdlinectrl.rc:18) took 83ms and succeeded
+[  223.552016][    T1] init: processing action (early-boot) from (/system/etc/init/vndk.rc:12)
+[  223.564233][    T1] init: starting service 'exec 18 (/system/bin/phh-on-data.sh)'...
+[  223.619125][    T1] init: ... started service 'exec 18 (/system/bin/phh-on-data.sh)' has pid 1256
+[  223.629802][    T1] init: SVC_EXEC service 'exec 18 (/system/bin/phh-on-data.sh)' pid 1256 (uid 0 gid 0+0 context default) started; waiting...
+[  223.640509][    T1] init: Command 'exec - root -- /system/bin/phh-on-data.sh' action=early-boot (/system/etc/init/vndk.rc:13) took 79ms and succeeded
+[  223.720582][  T276] type=1400 audit(223.616:1202): avc:  denied  { read } for  comm="grep" path="pipe:[435]" dev="pipefs" ino=435 scontext=u:r:toolbox:s0 tcontext=u:r:init:s0 tclass=fifo_file permissive=1
+[  223.756486][  T276] logd: HexToBytes: Invalid characters: ", p
+[  223.789425][  T276] type=1400 audit(223.688:1203): avc:  denied  { read } for  comm="kcmdlinectrl" name="fstab.virtio" dev="dm-4" ino=273 scontext=u:r:kcmdlinectrl:s0 tcontext=u:object_r:unlabeled:s0 tclass=file permissive=1
+[  223.819356][  T276] type=1400 audit(223.688:1204): avc:  denied  { open } for  comm="kcmdlinectrl" path="/vendor/etc/fstab.virtio" dev="dm-4" ino=273 scontext=u:r:kcmdlinectrl:s0 tcontext=u:object_r:unlabeled:s0 tclass=file permissive=1
+[  223.827661][    T1] init: Service 'exec 17 (/system/bin/kcmdlinectrl update-props)' (pid 1255) exited with status 0 oneshot service took 0.351000 seconds in background
+[  223.857472][    T1] init: Sending SIGKILL to service 'exec 17 (/system/bin/kcmdlinectrl update-props)' (pid 1255) process group...
+[  223.861415][  T276] logd: HexToBytes: Invalid characters: ", /
+[  223.881276][    T1] libprocessgroup: Removed cgroup /sys/fs/cgroup/system/uid_0/pid_1255
+[  223.902037][  T276] type=1400 audit(223.688:1205): avc:  denied  { getattr } for  comm="kcmdlinectrl" path="/vendor/etc/fstab.virtio" dev="dm-4" ino=273 scontext=u:r:kcmdlinectrl:s0 tcontext=u:object_r:unlabeled:s0 tclass=file permissive=1
+[  223.924968][  T276] logd: HexToBytes: Invalid characters: ", /
+[  224.162053][  T264] servicemanager: getDeviceHalManifest: Reloading VINTF information.
+[  224.175910][  T264] servicemanager: getDeviceHalManifest: Reading VINTF information.
+[  224.213179][  T264] servicemanager: Loaded APEX Infos from /apex/apex-info-list.xml
+[  224.330772][  T264] servicemanager: Loaded APEX Infos from /apex/apex-info-list.xml
+[  224.342305][  T264] servicemanager: getDeviceHalManifest: Successfully processed VINTF information
+[  224.353485][  T264] servicemanager: getFrameworkHalManifest: Reloading VINTF information.
+[  224.365198][  T264] servicemanager: getFrameworkHalManifest: Reading VINTF information.
+[  224.419961][  T264] servicemanager: Loaded APEX Infos from /apex/apex-info-list.xml
+[  224.448392][  T264] servicemanager: getFrameworkHalManifest: Successfully processed VINTF information
+[  224.461564][  T264] servicemanager: Caller(pid=1242,uid=0,sid=u:r:netd:s0) Found android.system.net.netd.INetd/default in framework VINTF manifest.
+[  224.770023][    T1] init: Service 'exec 18 (/system/bin/phh-on-data.sh)' (pid 1256) exited with status 0 waiting took 1.185000 seconds
+[  224.780518][    T1] init: Sending SIGKILL to service 'exec 18 (/system/bin/phh-on-data.sh)' (pid 1256) process group...
+[  224.792734][    T1] libprocessgroup: Removed cgroup /sys/fs/cgroup/system/uid_0/pid_1256
+[  224.803794][    T1] init: processing action (ro.vendor.seriallogging=* && early-boot) from (/vendor/etc/init/init.logcat-to-serial.rc:15)
+[  224.826229][    T1] init: starting service 'seriallogging'...
+[  224.907790][    T1] init: ... started service 'seriallogging' has pid 1274
+[  224.921864][    T1] init: Command 'start seriallogging' action=ro.vendor.seriallogging=* && early-boot (/vendor/etc/init/init.logcat-to-serial.rc:18) took 97ms and succeeded
+[  224.944230][    T1] init: processing action (early-boot) from (/vendor/etc/init/setup_sound_card.rc:7)
+[  224.960660][    T1] init: starting service 'vendor.setup_sound_card'...
+[  225.043678][    T1] init: ... started service 'vendor.setup_sound_card' has pid 1275
+[  225.057165][    T1] init: Command 'start vendor.setup_sound_card' action=early-boot (/vendor/etc/init/setup_sound_card.rc:8) took 102ms and succeeded
+[  225.072915][    T1] init: processing action (boot) from (/system/etc/init/hw/init.rc:1175)
+[  225.117111][    T1] init: Command 'symlink /sys/fs/f2fs/${dev.mnt.dev.data} /dev/sys/fs/by-name/userdata' action=boot (/system/etc/init/hw/init.rc:1198) took 0ms and failed: property 'dev.mnt.dev.data' doesn't exist while expanding '/sys/fs/f2fs/${dev.mnt.dev.data}'
+[  225.137805][    T1] init: Command 'symlink /sys/class/block/${dev.mnt.dev.data} /dev/sys/block/by-name/userdata' action=boot (/system/etc/init/hw/init.rc:1203) took 0ms and failed: property 'dev.mnt.dev.data' doesn't exist while expanding '/sys/class/block/${dev.mnt.dev.data}'
+[  225.159030][    T1] init: Command 'symlink /sys/class/block/${dev.mnt.rootdisk.data} /dev/sys/block/by-name/rootdisk' action=boot (/system/etc/init/hw/init.rc:1204) took 0ms and failed: property 'dev.mnt.rootdisk.data' doesn't exist while expanding '/sys/class/block/${dev.mnt.rootdisk.data}'
+[  225.218117][    T1] init: starting service 'system.bt-audio-hal'...
+[  225.245984][  T267] logd: logdr: UID=1036 GID=0 PID=1274 b tail=0 logMask=10 pid=0 start=0ns deadline=0ns
+[  225.289930][    T1] init: ... started service 'system.bt-audio-hal' has pid 1276
+[  225.307718][    T1] init: starting service 'hidl_memory'...
+[  225.392854][    T1] init: ... started service 'hidl_memory' has pid 1278
+[  225.405925][    T1] init: starting service 'vendor.bluetooth-default'...
+[  225.503006][    T1] init: ... started service 'vendor.bluetooth-default' has pid 1279
+[  225.524302][    T1] init: starting service 'vendor.hwcomposer-3.drm_upstream'...
+[  225.587019][    T1] init: ... started service 'vendor.hwcomposer-3.drm_upstream' has pid 1280
+[  225.617615][    T1] init: starting service 'vendor.audio-hal-aidl'...
+[  225.739498][    T1] init: ... started service 'vendor.audio-hal-aidl' has pid 1281
+[  225.756092][    T1] init: starting service 'vendor.audio-effect-hal-aidl'...
+[  225.837285][    T1] init: ... started service 'vendor.audio-effect-hal-aidl' has pid 1282
+[  225.869689][    T1] init: starting service 'vendor.cas-default'...
+[  225.996850][    T1] init: ... started service 'vendor.cas-default' has pid 1283
+[  226.030209][    T1] init: starting service 'vendor.drm-clearkey-service'...
+[  226.185452][    T1] init: ... started service 'vendor.drm-clearkey-service' has pid 1284
+[  226.219989][    T1] init: starting service 'vendor.memtrack-default'...
+[  226.329712][  T264] servicemanager: Caller(pid=1279,uid=1002,sid=u:r:hal_bluetooth_default:s0) Found android.hardware.bluetooth.IBluetoothHci/default in device VINTF manifest.
+[  226.382085][    T1] init: ... started service 'vendor.memtrack-default' has pid 1285
+[  226.422853][    T1] init: starting service 'vendor.power-default'...
+[  226.562807][    T1] init: ... started service 'vendor.power-default' has pid 1286
+[  226.603876][    T1] init: starting service 'vendor.power.stats-default'...
+[  226.719501][    T1] init: ... started service 'vendor.power.stats-default' has pid 1288
+[  226.757464][  T276] type=1400 audit(226.652:1206): avc:  denied  { write } for  comm="logcat" path="pipe:[435]" dev="pipefs" ino=435 scontext=u:r:logpersist:s0 tcontext=u:r:init:s0 tclass=fifo_file permissive=1
+[  226.769280][  T264] servicemanager: Caller(pid=1283,uid=1013,sid=u:r:hal_cas_default:s0) Found android.hardware.cas.IMediaCasService/default in device VINTF manifest.
+[  226.786461][    T1] init: starting service 'vendor.sensors-default'...
+[  226.801233][  T276] logd: HexToBytes: Invalid characters: ", p
+[  226.878236][  T264] servicemanager: Caller(pid=1276,uid=1041,sid=u:r:hal_audio_sysbta:s0) Found android.hardware.bluetooth.audio.IBluetoothAudioProviderFactory/sysbta in framework VINTF manifest.
+[  226.901074][  T276] type=1400 audit(226.736:1207): avc:  denied  { write } for  comm="getprop" path="pipe:[17140]" dev="pipefs" ino=17140 scontext=u:r:toolbox:s0 tcontext=u:r:init:s0 tclass=fifo_file permissive=1
+[  226.945220][  T276] logd: HexToBytes: Invalid characters: ", p
+[  226.948225][  T264] servicemanager: Caller(pid=1280,uid=1000,sid=u:r:hal_graphics_composer_default:s0) Found android.hardware.graphics.composer3.IComposer/default in device VINTF manifest.
+[  226.961165][    T1] init: ... started service 'vendor.sensors-default' has pid 1294
+[  226.968755][  T276] type=1400 audit(226.792:1208): avc:  denied  { read } for  comm="grep" path="pipe:[435]" dev="pipefs" ino=435 scontext=u:r:toolbox:s0 tcontext=u:r:init:s0 tclass=fifo_file permissive=1
+[  226.984990][  T276] logd: HexToBytes: Invalid characters: ", p
+[  227.012650][  T264] servicemanager: Caller(pid=1285,uid=9999,sid=u:r:hal_memtrack_default:s0) Found android.hardware.memtrack.IMemtrack/default in device VINTF manifest.
+[  227.126476][    T1] init: starting service 'vendor.health-cuttlefish'...
+[  227.292835][    T1] init: ... started service 'vendor.health-cuttlefish' has pid 1295
+[  227.328327][    T1] init: Command 'class_start hal' action=boot (/system/etc/init/hw/init.rc:1284) took 2112ms and succeeded
+[  227.341819][  T276] type=1400 audit(227.240:1209): avc:  denied  { open } for  comm="getprop" path="/dev/__properties__/u:object_r:aac_drc_prop:s0" dev="tmpfs" ino=48 scontext=u:r:toolbox:s0 tcontext=u:object_r:aac_drc_prop:s0 tclass=file permissive=1
+[  227.352254][    T1] init: Service 'vendor.setup_sound_card' (pid 1275) exited with status 1 oneshot service took 2.369000 seconds in background
+[  227.381203][  T276] logd: HexToBytes: Invalid characters: ", /
+[  227.404097][    T1] init: Sending SIGKILL to service 'vendor.setup_sound_card' (pid 1275) process group...
+[  227.428706][  T276] type=1400 audit(227.240:1210): avc:  denied  { getattr } for  comm="getprop" path="/dev/__properties__/u:object_r:aac_drc_prop:s0" dev="tmpfs" ino=48 scontext=u:r:toolbox:s0 tcontext=u:object_r:aac_drc_prop:s0 tclass=file permissive=1
+[  227.440061][    T1] libprocessgroup: Removed cgroup /sys/fs/cgroup/system/uid_1041/pid_1275
+[  227.468949][  T276] logd: HexToBytes: Invalid characters: ", /
+[  227.496941][  T276] type=1400 audit(227.240:1211): avc:  denied  { map } for  comm="getprop" path="/dev/__properties__/u:object_r:aac_drc_prop:s0" dev="tmpfs" ino=48 scontext=u:r:toolbox:s0 tcontext=u:object_r:aac_drc_prop:s0 tclass=file permissive=1
+[  227.506480][    T1] init: Service 'hidl_memory' (pid 1278) exited with status 0
+[  227.526608][    T1] init: Sending SIGKILL to service 'hidl_memory' (pid 1278) process group...
+[  227.540865][  T276] logd: HexToBytes: Invalid characters: ", /
+[  227.543230][    T1] libprocessgroup: Removed cgroup /sys/fs/cgroup/system/uid_1000/pid_1278
+[  227.568748][    T1] init: service 'ueventd' requested start, but it is already running (flags: 2084, pid: 106, started 212925ms ago)
+[  227.577712][  T276] type=1400 audit(227.244:1212): avc:  denied  { open } for  comm="getprop" path="/dev/__properties__/u:object_r:ab_update_gki_prop:s0" dev="tmpfs" ino=50 scontext=u:r:toolbox:s0 tcontext=u:object_r:ab_update_gki_prop:s0 tclass=file permissive=1
+[  227.582357][    T1] init: service 'apexd' requested start, but it is already running (flags: 134, pid: 918, started 118071ms ago)
+[  227.585866][  T264] servicemanager: Caller(pid=1284,uid=1013,sid=u:r:hal_drm_clearkey_aidl:s0) Found android.hardware.drm.IDrmFactory/clearkey in device VINTF manifest.
+[  227.586627][ T1292] audit_log_start: 1601 callbacks suppressed
+[  227.586734][ T1292] audit: audit_backlog=65 > audit_backlog_limit=64
+[  227.586808][ T1292] audit: audit_lost=1563 audit_rate_limit=0 audit_backlog_limit=64
+[  227.586842][ T1292] audit: backlog limit exceeded
+[  227.587438][ T1292] audit: audit_backlog=65 > audit_backlog_limit=64
+[  227.587471][ T1292] audit: audit_lost=1564 audit_rate_limit=0 audit_backlog_limit=64
+[  227.587486][ T1292] audit: backlog limit exceeded
+[  227.587527][ T1292] audit: audit_backlog=65 > audit_backlog_limit=64
+[  227.587541][ T1292] audit: audit_lost=1565 audit_rate_limit=0 audit_backlog_limit=64
+[  227.587555][ T1292] audit: backlog limit exceeded
+[  227.587586][ T1292] audit: audit_backlog=65 > audit_backlog_limit=64
+[  227.651046][  T276] logd: HexToBytes: Invalid characters: ", /
+[  227.670441][    T1] init: starting service 'audioserver'...
+[  227.745613][  T276] type=1400 audit(227.244:1213): avc:  denied  { getattr } for  comm="getprop" path="/dev/__properties__/u:object_r:ab_update_gki_prop:s0" dev="tmpfs" ino=50 scontext=u:r:toolbox:s0 tcontext=u:object_r:ab_update_gki_prop:s0 tclass=file permissive=1
+[  227.788272][  T276] logd: HexToBytes: Invalid characters: ", /
+[  227.814804][  T276] type=1400 audit(227.244:1214): avc:  denied  { map } for  comm="getprop" path="/dev/__properties__/u:object_r:ab_update_gki_prop:s0" dev="tmpfs" ino=50 scontext=u:r:toolbox:s0 tcontext=u:object_r:ab_update_gki_prop:s0 tclass=file permissive=1
+[  227.844846][  T264] servicemanager: Caller(pid=1286,uid=9999,sid=u:r:hal_power_default:s0) Found android.hardware.power.IPower/default in device VINTF manifest.
+[  227.847006][  T276] logd: HexToBytes: Invalid characters: ", /
+[  227.888944][  T264] servicemanager: Caller(pid=1288,uid=1000,sid=u:r:hal_power_stats_default:s0) Found android.hardware.power.stats.IPowerStats/default in device VINTF manifest.
+[  227.899523][    T1] init: ... started service 'audioserver' has pid 1296
+[  227.914468][  T276] type=1400 audit(227.244:1215): avc:  denied  { open } for  comm="getprop" path="/dev/__properties__/u:object_r:adaptive_haptics_prop:s0" dev="tmpfs" ino=51 scontext=u:r:toolbox:s0 tcontext=u:object_r:adaptive_haptics_prop:s0 tclass=file permissive=1
+[  227.923068][    T1] init: starting service 'credstore'...
+[  227.968806][  T276] logd: HexToBytes: Invalid size: 57
+[  228.013496][  T276] type=1400 audit(227.244:1216): avc:  denied  { getattr } for  comm="getprop" path="/dev/__properties__/u:object_r:adaptive_haptics_prop:s0" dev="tmpfs" ino=51 scontext=u:r:toolbox:s0 tcontext=u:object_r:adaptive_haptics_prop:s0 tclass=file permissive=1
+[  228.053277][    T1] init: ... started service 'credstore' has pid 1297
+[  228.065812][  T276] logd: HexToBytes: Invalid size: 57
+[  228.080050][    T1] init: starting service 'gpu'...
+[  228.081561][  T276] type=1400 audit(227.244:1217): avc:  denied  { map } for  comm="getprop" path="/dev/__properties__/u:object_r:adaptive_haptics_prop:s0" dev="tmpfs" ino=51 scontext=u:r:toolbox:s0 tcontext=u:object_r:adaptive_haptics_prop:s0 tclass=file permissive=1
+[  228.148363][  T276] logd: HexToBytes: Invalid size: 57
+[  228.178965][  T276] type=1400 audit(227.244:1218): avc:  denied  { open } for  comm="getprop" path="/dev/__properties__/u:object_r:adbd_config_prop:s0" dev="tmpfs" ino=52 scontext=u:r:toolbox:s0 tcontext=u:object_r:adbd_config_prop:s0 tclass=file permissive=1
+[  228.186415][    T1] init: ... started service 'gpu' has pid 1298
+[  228.220367][    T1] init: service 'lmkd' requested start, but it is already running (flags: 36, pid: 263, started 206066ms ago)
+[  228.250801][  T276] logd: HexToBytes: Invalid characters: ", /
+[  228.254381][    T1] init: starting service 'misctrl'...
+[  228.269627][  T264] servicemanager: Caller(pid=1294,uid=1000,sid=u:r:hal_sensors_default:s0) Found android.hardware.sensors.ISensors/default in device VINTF manifest.
+[  228.293934][  T276] type=1400 audit(227.244:1219): avc:  denied  { getattr } for  comm="getprop" path="/dev/__properties__/u:object_r:adbd_config_prop:s0" dev="tmpfs" ino=52 scontext=u:r:toolbox:s0 tcontext=u:object_r:adbd_config_prop:s0 tclass=file permissive=1
+[  228.348198][  T276] logd: HexToBytes: Invalid characters: ", /
+[  228.374062][  T276] type=1400 audit(227.244:1220): avc:  denied  { map } for  comm="getprop" path="/dev/__properties__/u:object_r:adbd_config_prop:s0" dev="tmpfs" ino=52 scontext=u:r:toolbox:s0 tcontext=u:object_r:adbd_config_prop:s0 tclass=file permissive=1
+[  228.377521][ T1295] healthd: No battery devices found
+[  228.420246][  T276] logd: HexToBytes: Invalid characters: ", /
+[  228.453290][  T276] type=1400 audit(227.244:1221): avc:  denied  { open } for  comm="getprop" path="/dev/__properties__/u:object_r:adbd_prop:s0" dev="tmpfs" ino=53 scontext=u:r:toolbox:s0 tcontext=u:object_r:adbd_prop:s0 tclass=file permissive=1
+[  228.484614][  T276] logd: HexToBytes: Invalid size: 45
+[  228.493261][    T1] init: ... started service 'misctrl' has pid 1310
+[  228.498180][  T264] servicemanager: Caller(pid=1295,uid=1000,sid=u:r:hal_health_default:s0) Found android.hardware.health.IHealth/default in device VINTF manifest.
+[  228.515735][  T276] type=1400 audit(227.244:1222): avc:  denied  { getattr } for  comm="getprop" path="/dev/__properties__/u:object_r:adbd_prop:s0" dev="tmpfs" ino=53 scontext=u:r:toolbox:s0 tcontext=u:object_r:adbd_prop:s0 tclass=file permissive=1
+[  228.525161][    T1] init: service 'servicemanager' requested start, but it is already running (flags: 2084, pid: 264, started 206253ms ago)
+[  228.550983][    T1] init: starting service 'surfaceflinger'...
+[  228.567902][  T276] logd: HexToBytes: Invalid size: 45
+[  228.597534][  T276] type=1400 audit(227.244:1223): avc:  denied  { map } for  comm="getprop" path="/dev/__properties__/u:object_r:adbd_prop:s0" dev="tmpfs" ino=53 scontext=u:r:toolbox:s0 tcontext=u:object_r:adbd_prop:s0 tclass=file permissive=1
+[  228.604874][ T1295] HealthLoop: Successfully attached the BPF filter to the uevent socket
+[  228.648926][  T276] logd: HexToBytes: Invalid size: 45
+[  228.663949][    T1] init: ... started service 'surfaceflinger' has pid 1311
+[  228.685905][  T276] type=1400 audit(227.244:1224): avc:  denied  { open } for  comm="getprop" path="/dev/__properties__/u:object_r:adbd_tradeinmode_prop:s0" dev="tmpfs" ino=54 scontext=u:r:toolbox:s0 tcontext=u:object_r:adbd_tradeinmode_prop:s0 tclass=file permissive=1
+[  228.692353][    T1] init: service 'vold' requested start, but it is already running (flags: 2052, pid: 284, started 204600ms ago)
+[  228.692400][ T1295] healthd: battery none chg=
+[  228.761144][  T276] logd: HexToBytes: Invalid size: 57
+[  228.765009][    T1] init: Command 'class_start core' action=boot (/system/etc/init/hw/init.rc:1286) took 1196ms and succeeded
+[  228.809256][  T276] type=1400 audit(227.244:1225): avc:  denied  { getattr } for  comm="getprop" path="/dev/__properties__/u:object_r:adbd_tradeinmode_prop:s0" dev="tmpfs" ino=54 scontext=u:r:toolbox:s0 tcontext=u:object_r:adbd_tradeinmode_prop:s0 tclass=file permissive=1
+[  228.812959][    T1] init: processing action (persist.sys.usb.config=* && boot) from (/system/etc/init/hw/init.usb.rc:109)
+[  228.862881][  T276] logd: HexToBytes: Invalid size: 57
+[  228.871530][    T1] init: processing action (boot) from (/system/etc/init/dumpstate.rc:1)
+[  228.905027][    T1] init: processing action (boot) from (/system/etc/init/gsid.rc:25)
+[  228.906531][  T276] type=1400 audit(227.244:1226): avc:  denied  { map } for  comm="getprop" path="/dev/__properties__/u:object_r:adbd_tradeinmode_prop:s0" dev="tmpfs" ino=54 scontext=u:r:toolbox:s0 tcontext=u:object_r:adbd_tradeinmode_prop:s0 tclass=file permissive=1
+[  228.933020][    T1] init: starting service 'exec 19 (/system/bin/gsid run-startup-tasks)'...
+[  228.977389][  T276] logd: HexToBytes: Invalid size: 57
+[  229.008765][  T276] type=1400 audit(227.244:1227): avc:  denied  { open } for  comm="getprop" path="/dev/__properties__/u:object_r:apexd_config_prop:s0" dev="tmpfs" ino=56 scontext=u:r:toolbox:s0 tcontext=u:object_r:apexd_config_prop:s0 tclass=file permissive=1
+[  229.050828][    T1] init: ... started service 'exec 19 (/system/bin/gsid run-startup-tasks)' has pid 1313
+[  229.056954][  T276] logd: HexToBytes: Invalid size: 53
+[  229.088690][    T1] init: Command 'exec_background - root root -- /system/bin/gsid run-startup-tasks' action=boot (/system/etc/init/gsid.rc:26) took 163ms and succeeded
+[  229.097069][  T276] type=1400 audit(227.244:1228): avc:  denied  { getattr } for  comm="getprop" path="/dev/__properties__/u:object_r:apexd_config_prop:s0" dev="tmpfs" ino=56 scontext=u:r:toolbox:s0 tcontext=u:object_r:apexd_config_prop:s0 tclass=file permissive=1
+[  229.132536][    T1] init: processing action (boot) from (/vendor/etc/init/zz-harness-serial.rc:52)
+[  229.167874][    T1] init: File /system/bin/sh (labeled "u:object_r:shell_exec:s0") has incorrect label or no domain transition from u:r:init:s0 to another SELinux domain defined. Have you configured your service correctly? https://source.android.com/security/selinux/device-policy#label_new_services_and_address_denials
+[  229.221696][    T1] init: starting service 'harness-ident'...
+[  229.224559][  T276] logd: HexToBytes: Invalid size: 53
+[  229.273848][  T276] type=1400 audit(227.244:1229): avc:  denied  { map } for  comm="getprop" path="/dev/__properties__/u:object_r:apexd_config_prop:s0" dev="tmpfs" ino=56 scontext=u:r:toolbox:s0 tcontext=u:object_r:apexd_config_prop:s0 tclass=file permissive=1
+[  229.302243][  T276] logd: HexToBytes: Invalid size: 53
+[  229.325138][  T276] type=1400 audit(227.256:1230): avc:  denied  { open } for  comm="getprop" path="/dev/__properties__/u:object_r:apexd_payload_metadata_prop:s0" dev="tmpfs" ino=57 scontext=u:r:toolbox:s0 tcontext=u:object_r:apexd_payload_metadata_prop:s0 tclass=file permissive=1
+[  229.355583][    T1] init: ... started service 'harness-ident' has pid 1315
+[  229.369780][    T1] init: Command 'start harness-ident' action=boot (/vendor/etc/init/zz-harness-serial.rc:53) took 209ms and succeeded
+[  229.381413][  T276] logd: HexToBytes: Invalid size: 63
+[  229.396059][  T276] type=1400 audit(227.256:1231): avc:  denied  { getattr } for  comm="getprop" path="/dev/__properties__/u:object_r:apexd_payload_metadata_prop:s0" dev="tmpfs" ino=57 scontext=u:r:toolbox:s0 tcontext=u:object_r:apexd_payload_metadata_prop:s0 tclass=file permissive=1
+[  229.401445][    T1] init: File /system/bin/sh (labeled "u:object_r:shell_exec:s0") has incorrect label or no domain transition from u:r:init:s0 to another SELinux domain defined. Have you configured your service correctly? https://source.android.com/security/selinux/device-policy#label_new_services_and_address_denials
+[  229.452852][  T276] logd: HexToBytes: Invalid size: 63
+[  229.472789][  T276] type=1400 audit(227.256:1232): avc:  denied  { map } for  comm="getprop" path="/dev/__properties__/u:object_r:apexd_payload_metadata_prop:s0" dev="tmpfs" ino=57 scontext=u:r:toolbox:s0 tcontext=u:object_r:apexd_payload_metadata_prop:s0 tclass=file permissive=1
+[  229.494202][  T276] logd: HexToBytes: Invalid size: 63
+[  229.506045][  T276] type=1400 audit(227.260:1233): avc:  denied  { open } for  comm="getprop" path="/dev/__properties__/u:object_r:apexd_private_prop:s0" dev="tmpfs" ino=58 scontext=u:r:toolbox:s0 tcontext=u:object_r:apexd_private_prop:s0 tclass=file permissive=1
+[  229.508137][    T1] init: starting service 'harness-probe'...
+[  229.524978][  T276] logd: HexToBytes: Invalid characters: ", /
+[  229.546546][  T276] type=1400 audit(227.260:1234): avc:  denied  { getattr } for  comm="getprop" path="/dev/__properties__/u:object_r:apexd_private_prop:s0" dev="tmpfs" ino=58 scontext=u:r:toolbox:s0 tcontext=u:object_r:apexd_private_prop:s0 tclass=file permissive=1
+[  229.568856][  T276] logd: HexToBytes: Invalid characters: ", /
+[  229.585855][  T276] type=1400 audit(227.260:1235): avc:  denied  { map } for  comm="getprop" path="/dev/__properties__/u:object_r:apexd_private_prop:s0" dev="tmpfs" ino=58 scontext=u:r:toolbox:s0 tcontext=u:object_r:apexd_private_prop:s0 tclass=file permissive=1
+[  229.613047][  T276] logd: HexToBytes: Invalid characters: ", /
+[  229.625752][  T276] type=1400 audit(227.260:1236): avc:  denied  { open } for  comm="getprop" path="/dev/__properties__/u:object_r:apexd_prop:s0" dev="tmpfs" ino=59 scontext=u:r:toolbox:s0 tcontext=u:object_r:apexd_prop:s0 tclass=file permissive=1
+[  229.663493][  T276] logd: HexToBytes: Invalid characters: ", /
+[  229.686216][    T1] init: ... started service 'harness-probe' has pid 1316
+[  229.687037][  T276] type=1400 audit(227.260:1237): avc:  denied  { getattr } for  comm="getprop" path="/dev/__properties__/u:object_r:apexd_prop:s0" dev="tmpfs" ino=59 scontext=u:r:toolbox:s0 tcontext=u:object_r:apexd_prop:s0 tclass=file permissive=1
+[  229.726785][    T1] init: Command 'start harness-probe' action=boot (/vendor/etc/init/zz-harness-serial.rc:54) took 328ms and succeeded
+[  229.728493][  T276] logd: HexToBytes: Invalid characters: ", /
+[  229.760167][  T276] type=1400 audit(227.260:1238): avc:  denied  { map } for  comm="getprop" path="/dev/__properties__/u:object_r:apexd_prop:s0" dev="tmpfs" ino=59 scontext=u:r:toolbox:s0 tcontext=u:object_r:apexd_prop:s0 tclass=file permissive=1
+[  229.776527][    T1] init: Service 'misctrl' (pid 1310) exited with status 1 oneshot service took 1.431000 seconds in background
+[  229.816398][  T276] logd: HexToBytes: Invalid characters: ", /
+[  229.826187][  T276] type=1400 audit(227.264:1239): avc:  denied  { open } for  comm="getprop" path="/dev/__properties__/u:object_r:appsearch_vm_prop:s0" dev="tmpfs" ino=61 scontext=u:r:toolbox:s0 tcontext=u:object_r:appsearch_vm_prop:s0 tclass=file permissive=1
+[  229.826616][    T1] init: Sending SIGKILL to service 'misctrl' (pid 1310) process group...
+[  229.840140][  T276] logd: HexToBytes: Invalid size: 53
+[  229.887208][    T1] libprocessgroup: Removed cgroup /sys/fs/cgroup/system/uid_0/pid_1310
+[  229.976353][  T276] type=1400 audit(227.264:1240): avc:  denied  { getattr } for  comm="getprop" path="/dev/__properties__/u:object_r:appsearch_vm_prop:s0" dev="tmpfs" ino=61 scontext=u:r:toolbox:s0 tcontext=u:object_r:appsearch_vm_prop:s0 tclass=file permissive=1
+[  230.045514][  T276] logd: HexToBytes: Invalid size: 53
+[  230.070875][  T276] type=1400 audit(227.264:1241): avc:  denied  { map } for  comm="getprop" path="/dev/__properties__/u:object_r:appsearch_vm_prop:s0" dev="tmpfs" ino=61 scontext=u:r:toolbox:s0 tcontext=u:object_r:appsearch_vm_prop:s0 tclass=file permissive=1
+[  230.105708][    T1] init: processing action (enable_property_trigger) from (<Builtin Action>:0)
+[  230.108789][  T276] logd: HexToBytes: Invalid size: 53
+[  230.137096][    T1] init: processing action (bootreceiver.enable=1 && ro.product.cpu.abilist64=*) from (/system/etc/init/hw/init.rc:697)
+[  230.148143][  T276] type=1400 audit(227.268:1242): avc:  denied  { open } for  comm="getprop" path="/dev/__properties__/u:object_r:audio_config_prop:s0" dev="tmpfs" ino=64 scontext=u:r:toolbox:s0 tcontext=u:object_r:audio_config_prop:s0 tclass=file permissive=1
+[  230.184338][  T276] logd: HexToBytes: Invalid size: 53
+[  230.204967][  T276] type=1400 audit(227.268:1243): avc:  denied  { getattr } for  comm="getprop" path="/dev/__properties__/u:object_r:audio_config_prop:s0" dev="tmpfs" ino=64 scontext=u:r:toolbox:s0 tcontext=u:object_r:audio_config_prop:s0 tclass=file permissive=1
+[  230.225611][    T1] init: Command 'mkdir /sys/kernel/tracing/instances/bootreceiver 0700 system system' action=bootreceiver.enable=1 && ro.product.cpu.abilist64=* (/system/etc/init/hw/init.rc:701) took 62ms and succeeded
+[  230.245152][  T276] logd: HexToBytes: Invalid size: 53
+[  230.266151][  T276] type=1400 audit(227.268:1244): avc:  denied  { map } for  comm="getprop" path="/dev/__properties__/u:object_r:audio_config_prop:s0" dev="tmpfs" ino=64 scontext=u:r:toolbox:s0 tcontext=u:object_r:audio_config_prop:s0 tclass=file permissive=1
+[  230.269909][    T1] init: Service 'exec 19 (/system/bin/gsid run-startup-tasks)' (pid 1313) exited with status 0 oneshot service took 1.288000 seconds in background
+[  230.316204][  T276] logd: HexToBytes: Invalid size: 53
+[  230.329130][  T276] type=1400 audit(227.272:1245): avc:  denied  { open } for  comm="getprop" path="/dev/__properties__/u:object_r:avf_virtualizationservice_prop:s0" dev="tmpfs" ino=66 scontext=u:r:toolbox:s0 tcontext=u:object_r:avf_virtualizationservice_prop:s0 tclass=file permissive=1
+[  230.352698][    T1] init: Sending SIGKILL to service 'exec 19 (/system/bin/gsid run-startup-tasks)' (pid 1313) process group...
+[  230.368262][  T276] logd: HexToBytes: Invalid characters: ", /
+[  230.374453][    T1] libprocessgroup: Removed cgroup /sys/fs/cgroup/system/uid_0/pid_1313
+[  230.386998][  T276] type=1400 audit(227.272:1246): avc:  denied  { getattr } for  comm="getprop" path="/dev/__properties__/u:object_r:avf_virtualizationservice_prop:s0" dev="tmpfs" ino=66 scontext=u:r:toolbox:s0 tcontext=u:object_r:avf_virtualizationservice_prop:s0 tclass=file permissive=1
+[  230.410825][    T1] init: starting service 'hidl_memory'...
+[  230.428315][  T276] logd: HexToBytes: Invalid characters: ", /
+[  230.444806][  T276] type=1400 audit(227.272:1247): avc:  denied  { map } for  comm="getprop" path="/dev/__properties__/u:object_r:avf_virtualizationservice_prop:s0" dev="tmpfs" ino=66 scontext=u:r:toolbox:s0 tcontext=u:object_r:avf_virtualizationservice_prop:s0 tclass=file permissive=1
+[  230.476141][  T276] logd: HexToBytes: Invalid characters: ", /
+[  230.494288][  T276] type=1400 audit(227.272:1248): avc:  denied  { open } for  comm="getprop" path="/dev/__properties__/u:object_r:avf_vm_traced_relay_enabled_prop:s0" dev="tmpfs" ino=67 scontext=u:r:toolbox:s0 tcontext=u:object_r:avf_vm_traced_relay_enabled_prop:s0 tclass=file permissive=1
+[  230.531896][  T276] logd: HexToBytes: Invalid characters: ", /
+[  230.543190][  T276] type=1400 audit(227.272:1249): avc:  denied  { getattr } for  comm="getprop" path="/dev/__properties__/u:object_r:avf_vm_traced_relay_enabled_prop:s0" dev="tmpfs" ino=67 scontext=u:r:toolbox:s0 tcontext=u:object_r:avf_vm_traced_relay_enabled_prop:s0 tclass=file permissive=1
+[  230.569259][  T276] logd: HexToBytes: Invalid characters: ", /
+[  230.575047][    T1] init: ... started service 'hidl_memory' has pid 1325
+[  230.585837][  T276] type=1400 audit(227.272:1250): avc:  denied  { map } for  comm="getprop" path="/dev/__properties__/u:object_r:avf_vm_traced_relay_enabled_prop:s0" dev="tmpfs" ino=67 scontext=u:r:toolbox:s0 tcontext=u:object_r:avf_vm_traced_relay_enabled_prop:s0 tclass=file permissive=1
+[  230.623987][  T276] logd: HexToBytes: Invalid characters: ", /
+[  230.635941][    T1] init: processing action (net.tcp_def_init_rwnd=*) from (/system/etc/init/hw/init.rc:1316)
+[  230.640118][  T276] type=1400 audit(227.276:1251): avc:  denied  { open } for  comm="getprop" path="/dev/__properties__/u:object_r:binder_cache_adservices_server_prop:s0" dev="tmpfs" ino=68 scontext=u:r:toolbox:s0 tcontext=u:object_r:binder_cache_adservices_server_prop:s0 tclass=file permissive=1
+[  230.652143][    T1] init: processing action (sys.usb.config=none && sys.usb.configfs=0) from (/system/etc/init/hw/init.usb.rc:32)
+[  230.682519][  T276] logd: HexToBytes: Invalid size: 71
+[  230.700147][    T1] init: processing action (ro.vendor.graphics=swiftshader) from (/vendor/etc/init/hw/init.virt.rc:42)
+[  230.701338][  T276] type=1400 audit(227.276:1252): avc:  denied  { getattr } for  comm="getprop" path="/dev/__properties__/u:object_r:binder_cache_adservices_server_prop:s0" dev="tmpfs" ino=68 scontext=u:r:toolbox:s0 tcontext=u:object_r:binder_cache_adservices_server_prop:s0 tclass=file permissive=1
+[  230.736255][    T1] init: processing action (apexd.status=ready && ro.product.cpu.abilist64=*) from (/system/etc/init/hw/init.boringssl.zygote64.rc:3)
+[  230.752080][    T1] init: starting service 'boringssl_self_test_apex64'...
+[  230.762078][  T276] logd: HexToBytes: Invalid size: 71
+[  230.782903][  T276] type=1400 audit(227.276:1253): avc:  denied  { map } for  comm="getprop" path="/dev/__properties__/u:object_r:binder_cache_adservices_server_prop:s0" dev="tmpfs" ino=68 scontext=u:r:toolbox:s0 tcontext=u:object_r:binder_cache_adservices_server_prop:s0 tclass=file permissive=1
+[  230.830069][  T276] logd: HexToBytes: Invalid size: 71
+[  230.834280][    T1] init: ... started service 'boringssl_self_test_apex64' has pid 1326
+[  230.856428][  T276] type=1400 audit(227.280:1254): avc:  denied  { open } for  comm="getprop" path="/dev/__properties__/u:object_r:bluetooth_a2dp_offload_prop:s0" dev="tmpfs" ino=73 scontext=u:r:toolbox:s0 tcontext=u:object_r:bluetooth_a2dp_offload_prop:s0 tclass=file permissive=1
+[  230.876124][    T1] init: SVC_EXEC service 'boringssl_self_test_apex64' pid 1326 (uid 9999 gid 0+0 context default) started; waiting...
+[  230.891658][    T1] init: Command 'exec_start boringssl_self_test_apex64' action=apexd.status=ready && ro.product.cpu.abilist64=* (/system/etc/init/hw/init.boringssl.zygote64.rc:4) took 142ms and succeeded
+[  230.909243][  T276] logd: HexToBytes: Invalid size: 63
+[  230.930725][  T276] type=1400 audit(227.280:1255): avc:  denied  { getattr } for  comm="getprop" path="/dev/__properties__/u:object_r:bluetooth_a2dp_offload_prop:s0" dev="tmpfs" ino=73 scontext=u:r:toolbox:s0 tcontext=u:object_r:bluetooth_a2dp_offload_prop:s0 tclass=file permissive=1
+[  230.958822][  T276] logd: HexToBytes: Invalid size: 63
+HARNESS-SCRIPT name=harness-ident pid=1315 uid=0 uptime=230[  230.972256][  T276] type=1400 audit(227.280:1256): avc:  denied  { map } for  comm="getprop" path="/dev/__properties__/u:object_r:bluetooth_a2dp_offload_prop:s0" dev="tmpfs" ino=73 scontext=u:r:toolbox:s0 tcontext=u:object_r:bluetooth_a2dp_offload_prop:s0 tclass=file permissive=1
+
+[  231.009173][  T276] logd: HexToBytes: Invalid size: 63
+[  231.024180][  T276] type=1400 audit(227.280:1257): avc:  denied  { open } for  comm="getprop" path="/dev/__properties__/u:object_r:bluetooth_audio_hal_prop:s0" dev="tmpfs" ino=74 scontext=u:r:toolbox:s0 tcontext=u:object_r:bluetooth_audio_hal_prop:s0 tclass=file permissive=1
+[  231.062292][  T276] logd: HexToBytes: Invalid characters: ", /
+[  231.080572][  T276] type=1400 audit(227.280:1258): avc:  denied  { getattr } for  comm="getprop" path="/dev/__properties__/u:object_r:bluetooth_audio_hal_prop:s0" dev="tmpfs" ino=74 scontext=u:r:toolbox:s0 tcontext=u:object_r:bluetooth_audio_hal_prop:s0 tclass=file permissive=1
+[  231.120524][  T276] logd: HexToBytes: Invalid characters: ", /
+[  231.137427][  T276] type=1400 audit(227.280:1259): avc:  denied  { map } for  comm="getprop" path="/dev/__properties__/u:object_r:bluetooth_audio_hal_prop:s0" dev="tmpfs" ino=74 scontext=u:r:toolbox:s0 tcontext=u:object_r:bluetooth_audio_hal_prop:s0 tclass=file permissive=1
+[  231.188538][  T276] logd: HexToBytes: Invalid characters: ", /
+[  231.204597][  T276] type=1400 audit(227.280:1260): avc:  denied  { open } for  comm="getprop" path="/dev/__properties__/u:object_r:bluetooth_finder_prop:s0" dev="tmpfs" ino=76 scontext=u:r:toolbox:s0 tcontext=u:object_r:bluetooth_finder_prop:s0 tclass=file permissive=1
+[  231.249615][  T276] logd: HexToBytes: Invalid size: 57
+[  231.270159][  T276] type=1400 audit(227.280:1261): avc:  denied  { getattr } for  comm="getprop" path="/dev/__properties__/u:object_r:bluetooth_finder_prop:s0" dev="tmpfs" ino=76 scontext=u:r:toolbox:s0 tcontext=u:object_r:bluetooth_finder_prop:s0 tclass=file permissive=1
+[  231.313733][  T276] logd: HexToBytes: Invalid size: 57
+[  231.327746][    T1] init: Service 'hidl_memory' (pid 1325) exited with status 0
+[  231.355181][  T276] type=1400 audit(227.280:1262): avc:  denied  { map } for  comm="getprop" path="/dev/__properties__/u:object_r:bluetooth_finder_prop:s0" dev="tmpfs" ino=76 scontext=u:r:toolbox:s0 tcontext=u:object_r:bluetooth_finder_prop:s0 tclass=file permissive=1
+[  231.382375][    T1] init: Sending SIGKILL to service 'hidl_memory' (pid 1325) process group...
+[  231.401281][    T1] libprocessgroup: Removed cgroup /sys/fs/cgroup/system/uid_1000/pid_1325
+[  231.411936][  T276] logd: HexToBytes: Invalid size: 57
+[  231.434809][  T276] type=1400 audit(227.280:1263): avc:  denied  { open } for  comm="getprop" path="/dev/__properties__/u:object_r:bluetooth_lea_prop:s0" dev="tmpfs" ino=77 scontext=u:r:toolbox:s0 tcontext=u:object_r:bluetooth_lea_prop:s0 tclass=file permissive=1
+[  231.474451][  T276] logd: HexToBytes: Invalid characters: ", /
+[  231.486489][  T276] type=1400 audit(227.280:1264): avc:  denied  { getattr } for  comm="getprop" path="/dev/__properties__/u:object_r:bluetooth_lea_prop:s0" dev="tmpfs" ino=77 scontext=u:r:toolbox:s0 tcontext=u:object_r:bluetooth_lea_prop:s0 tclass=file permissive=1
+[  231.520837][  T276] logd: HexToBytes: Invalid characters: ", /
+[  231.542119][  T276] type=1400 audit(227.280:1265): avc:  denied  { map } for  comm="getprop" path="/dev/__properties__/u:object_r:bluetooth_lea_prop:s0" dev="tmpfs" ino=77 scontext=u:r:toolbox:s0 tcontext=u:object_r:bluetooth_lea_prop:s0 tclass=file permissive=1
+[  231.596982][  T276] logd: HexToBytes: Invalid characters: ", /
+[  231.598051][    T1] init: Service 'boringssl_self_test_apex64' (pid 1326) exited with status 0 waiting took 0.823000 seconds
+[  231.622513][    T1] init: Sending SIGKILL to service 'boringssl_self_test_apex64' (pid 1326) process group...
+[  231.639859][  T276] type=1400 audit(227.288:1266): avc:  denied  { open } for  comm="getprop" path="/dev/__properties__/u:object_r:bluetooth_prop:s0" dev="tmpfs" ino=78 scontext=u:r:toolbox:s0 tcontext=u:object_r:bluetooth_prop:s0 tclass=file permissive=1
+[  231.642100][    T1] libprocessgroup: Removed cgroup /sys/fs/cgroup/system/uid_9999/pid_1326
+HARNESS-BOOT-IDENT nonce=50736795863-ffd7537f uptime=231
+[  231.684951][    T1] init: Service 'harness-ident' (pid 1315) exited with status 0 oneshot service took 2.411000 seconds in background
+[  231.693554][  T276] logd: HexToBytes: Invalid characters: ", /
+[  231.697978][    T1] init: Sending SIGKILL to service 'harness-ident' (pid 1315) process group...
+[  231.712361][  T276] type=1400 audit(227.292:1267): avc:  denied  { getattr } for  comm="getprop" path="/dev/__properties__/u:object_r:bluetooth_prop:s0" dev="tmpfs" ino=78 scontext=u:r:toolbox:s0 tcontext=u:object_r:bluetooth_prop:s0 tclass=file permissive=1
+[  231.723814][    T1] libprocessgroup: Removed cgroup /sys/fs/cgroup/system/uid_0/pid_1315
+[  231.748607][  T276] logd: HexToBytes: Invalid characters: ", /
+[  231.762234][    T1] init: processing action (security.perf_harden=1) from (/system/etc/init/init-perfetto.rc:23)
+[  231.766586][  T276] type=1400 audit(227.292:1268): avc:  denied  { map } for  comm="getprop" path="/dev/__properties__/u:object_r:bluetooth_prop:s0" dev="tmpfs" ino=78 scontext=u:r:toolbox:s0 tcontext=u:object_r:bluetooth_prop:s0 tclass=file permissive=1
+[  231.779861][    T1] init: processing action (init.svc.audioserver=running) from (/system/etc/init/audioserver.rc:43)
+[  231.804163][  T276] logd: HexToBytes: Invalid characters: ", /
+[  231.808422][    T1] init: Command 'start vendor.audio-hal' action=init.svc.audioserver=running (/system/etc/init/audioserver.rc:44) took 0ms and failed: service vendor.audio-hal not found
+[  231.817044][  T276] type=1400 audit(227.292:1269): avc:  denied  { open } for  comm="getprop" path="/dev/__properties__/u:object_r:bootanim_config_prop:s0" dev="tmpfs" ino=80 scontext=u:r:toolbox:s0 tcontext=u:object_r:bootanim_config_prop:s0 tclass=file permissive=1
+HARNESS-PROBE alive name=harness-probe pid=1316 uid=0 uptime=231
+[  231.836456][    T1] init: service 'vendor.audio-hal-aidl' requested start, but it is already running (flags: 4, pid: 1281, started 6180ms ago)
+[  231.869121][  T276] logd: HexToBytes: Invalid characters: ", /
+[  231.869543][    T1] init: service 'vendor.audio-effect-hal-aidl' requested start, but it is already running (flags: 4, pid: 1282, started 6086ms ago)
+[  231.893905][    T1] init: Service 'harness-probe' (pid 1316) exited with status 0 oneshot service took 2.308000 seconds in background
+[  231.899844][  T276] type=1400 audit(227.292:1270): avc:  denied  { getattr } for  comm="getprop" path="/dev/__properties__/u:object_r:bootanim_config_prop:s0" dev="tmpfs" ino=80 scontext=u:r:toolbox:s0 tcontext=u:object_r:bootanim_config_prop:s0 tclass=file permissive=1
+[  231.906696][    T1] init: Sending SIGKILL to service 'harness-probe' (pid 1316) process group...
+[  231.936485][  T276] logd: HexToBytes: Invalid characters: ", /
+[  231.948014][    T1] libprocessgroup: Removed cgroup /sys/fs/cgroup/system/uid_0/pid_1316
+[  231.960094][  T276] type=1400 audit(227.292:1271): avc:  denied  { map } for  comm="getprop" path="/dev/__properties__/u:object_r:bootanim_config_prop:s0" dev="tmpfs" ino=80 scontext=u:r:toolbox:s0 tcontext=u:object_r:bootanim_config_prop:s0 tclass=file permissive=1
+[  231.975610][    T1] init: Command 'start vendor.audio-hal-4-0-msd' action=init.svc.audioserver=running (/system/etc/init/audioserver.rc:47) took 0ms and failed: service vendor.audio-hal-4-0-msd not found
+[  231.992329][  T276] logd: HexToBytes: Invalid characters: ", /
+[  232.010390][    T1] init: Command 'start audio_proxy_service' action=init.svc.audioserver=running (/system/etc/init/audioserver.rc:48) took 0ms and failed: service audio_proxy_service not found
+[  232.023711][  T276] type=1400 audit(227.296:1272): avc:  denied  { open } for  comm="getprop" path="/dev/__properties__/u:object_r:bootanim_system_prop:s0" dev="tmpfs" ino=81 scontext=u:r:toolbox:s0 tcontext=u:object_r:bootanim_system_prop:s0 tclass=file permissive=1
+[  232.037375][    T1] init: processing action (ro.persistent_properties.ready=true) from (/system/etc/init/bootstat.rc:57)
+[  232.068572][  T276] logd: HexToBytes: Invalid characters: ", /
+[  232.072939][    T1] init: processing action (ro.persistent_properties.ready=true) from (/system/etc/init/bootstat.rc:61)
+[  232.088961][  T276] type=1400 audit(227.296:1273): avc:  denied  { getattr } for  comm="getprop" path="/dev/__properties__/u:object_r:bootanim_system_prop:s0" dev="tmpfs" ino=81 scontext=u:r:toolbox:s0 tcontext=u:object_r:bootanim_system_prop:s0 tclass=file permissive=1
+[  232.091612][    T1] init: starting service 'exec 20 (/system/bin/bootstat --set_system_boot_reason)'...
+[  232.133711][  T276] logd: HexToBytes: Invalid characters: ", /
+[  232.156994][  T276] type=1400 audit(227.296:1274): avc:  denied  { map } for  comm="getprop" path="/dev/__properties__/u:object_r:bootanim_system_prop:s0" dev="tmpfs" ino=81 scontext=u:r:toolbox:s0 tcontext=u:object_r:bootanim_system_prop:s0 tclass=file permissive=1
+[  232.187781][  T276] logd: HexToBytes: Invalid characters: ", /
+[  232.198099][    T1] init: ... started service 'exec 20 (/system/bin/bootstat --set_system_boot_reason)' has pid 1332
+[  232.200965][  T276] type=1400 audit(227.296:1275): avc:  denied  { open } for  comm="getprop" path="/dev/__properties__/u:object_r:bootloader_boot_reason_prop:s0" dev="tmpfs" ino=82 scontext=u:r:toolbox:s0 tcontext=u:object_r:bootloader_boot_reason_prop:s0 tclass=file permissive=1
+[  232.228524][    T1] init: Command 'exec_background - system log -- /system/bin/bootstat --set_system_boot_reason' action=ro.persistent_properties.ready=true (/system/etc/init/bootstat.rc:64) took 139ms and succeeded
+[  232.235905][  T276] logd: HexToBytes: Invalid size: 63
+[  232.260731][  T276] type=1400 audit(227.296:1276): avc:  denied  { getattr } for  comm="getprop" path="/dev/__properties__/u:object_r:bootloader_boot_reason_prop:s0" dev="tmpfs" ino=82 scontext=u:r:toolbox:s0 tcontext=u:object_r:bootloader_boot_reason_prop:s0 tclass=file permissive=1
+[  232.280686][    T1] init: processing action (bootreceiver.enable=1 && ro.product.cpu.abilist64=*) from (/system/etc/init/dmesgd.rc:7)
+[  232.308698][  T276] logd: HexToBytes: Invalid size: 63
+[  232.313984][    T1] init: Command 'rm /data/misc/dmesgd/sent_reports.txt' action=bootreceiver.enable=1 && ro.product.cpu.abilist64=* (/system/etc/init/dmesgd.rc:9) took 0ms and failed: unlink() failed: No such file or directory
+[  232.320473][  T276] type=1400 audit(227.296:1277): avc:  denied  { map } for  comm="getprop" path="/dev/__properties__/u:object_r:bootloader_boot_reason_prop:s0" dev="tmpfs" ino=82 scontext=u:r:toolbox:s0 tcontext=u:object_r:bootloader_boot_reason_prop:s0 tclass=file permissive=1
+[  232.352404][    T1] init: processing action (drm.service.enabled=true) from (/system/etc/init/drmserver_dynamic.rc:3)
+[  232.372280][  T276] logd: HexToBytes: Invalid size: 63
+[  232.385364][  T276] type=1400 audit(227.300:1278): avc:  denied  { open } for  comm="getprop" path="/dev/__properties__/u:object_r:boottime_prop:s0" dev="tmpfs" ino=84 scontext=u:r:toolbox:s0 tcontext=u:object_r:boottime_prop:s0 tclass=file permissive=1
+[  232.390130][    T1] init: starting service 'drm'...
+[  232.413820][  T276] logd: HexToBytes: Invalid size: 49
+[  232.428252][  T276] type=1400 audit(227.300:1279): avc:  denied  { getattr } for  comm="getprop" path="/dev/__properties__/u:object_r:boottime_prop:s0" dev="tmpfs" ino=84 scontext=u:r:toolbox:s0 tcontext=u:object_r:boottime_prop:s0 tclass=file permissive=1
+[  232.456477][  T276] logd: HexToBytes: Invalid size: 49
+[  232.469419][  T276] type=1400 audit(227.300:1280): avc:  denied  { map } for  comm="getprop" path="/dev/__properties__/u:object_r:boottime_prop:s0" dev="tmpfs" ino=84 scontext=u:r:toolbox:s0 tcontext=u:object_r:boottime_prop:s0 tclass=file permissive=1
+[  232.493988][  T276] logd: HexToBytes: Invalid size: 49
+[  232.504526][  T276] type=1400 audit(227.304:1281): avc:  denied  { open } for  comm="getprop" path="/dev/__properties__/u:object_r:boottime_public_prop:s0" dev="tmpfs" ino=85 scontext=u:r:toolbox:s0 tcontext=u:object_r:boottime_public_prop:s0 tclass=file permissive=1
+[  232.528712][  T276] logd: HexToBytes: Invalid characters: ", /
+[  232.541329][  T276] type=1400 audit(227.304:1282): avc:  denied  { getattr } for  comm="getprop" path="/dev/__properties__/u:object_r:boottime_public_prop:s0" dev="tmpfs" ino=85 scontext=u:r:toolbox:s0 tcontext=u:object_r:boottime_public_prop:s0 tclass=file permissive=1
+[  232.566278][  T276] logd: HexToBytes: Invalid characters: ", /
+[  232.577567][  T276] type=1400 audit(227.304:1283): avc:  denied  { map } for  comm="getprop" path="/dev/__properties__/u:object_r:boottime_public_prop:s0" dev="tmpfs" ino=85 scontext=u:r:toolbox:s0 tcontext=u:object_r:boottime_public_prop:s0 tclass=file permissive=1
+[  232.580697][    T1] init: ... started service 'drm' has pid 1335
+[  232.601618][  T276] logd: HexToBytes: Invalid characters: ", /
+[  232.618895][  T276] type=1400 audit(227.304:1284): avc:  denied  { open } for  comm="getprop" path="/dev/__properties__/u:object_r:bpf_progs_loaded_prop:s0" dev="tmpfs" ino=86 scontext=u:r:toolbox:s0 tcontext=u:object_r:bpf_progs_loaded_prop:s0 tclass=file permissive=1
+[  232.647023][  T276] logd: HexToBytes: Invalid size: 57
+[  232.652181][    T1] init: Command 'start drm' action=drm.service.enabled=true (/system/etc/init/drmserver_dynamic.rc:4) took 263ms and succeeded
+[  232.661017][  T276] type=1400 audit(227.304:1285): avc:  denied  { getattr } for  comm="getprop" path="/dev/__properties__/u:object_r:bpf_progs_loaded_prop:s0" dev="tmpfs" ino=86 scontext=u:r:toolbox:s0 tcontext=u:object_r:bpf_progs_loaded_prop:s0 tclass=file permissive=1
+[  232.694946][  T276] logd: HexToBytes: Invalid size: 57
+[  232.696335][    T1] init: processing action (persist.heapprofd.enable= && traced.lazy.heapprofd=) from (/system/etc/init/heapprofd.rc:49)
+[  232.707060][  T276] type=1400 audit(227.304:1286): avc:  denied  { map } for  comm="getprop" path="/dev/__properties__/u:object_r:bpf_progs_loaded_prop:s0" dev="tmpfs" ino=86 scontext=u:r:toolbox:s0 tcontext=u:object_r:bpf_progs_loaded_prop:s0 tclass=file permissive=1
+[  232.738225][  T276] logd: HexToBytes: Invalid size: 57
+[  232.750981][  T276] type=1400 audit(227.304:1287): avc:  denied  { open } for  comm="getprop" path="/dev/__properties__/u:object_r:build_attestation_prop:s0" dev="tmpfs" ino=88 scontext=u:r:toolbox:s0 tcontext=u:object_r:build_attestation_prop:s0 tclass=file permissive=1
+[  232.754258][    T1] init: processing action (security.perf_harden=1) from (/system/etc/init/init-perfetto.rc:23)
+[  232.776367][  T276] logd: HexToBytes: Invalid characters: ", /
+[  232.790043][    T1] init: processing action (kcmdline.binder=*) from (/system/etc/init/kcmdlinectrl.rc:20)
+[  232.795979][  T276] type=1400 audit(227.304:1288): avc:  denied  { getattr } for  comm="getprop" path="/dev/__properties__/u:object_r:build_attestation_prop:s0" dev="tmpfs" ino=88 scontext=u:r:toolbox:s0 tcontext=u:object_r:build_attestation_prop:s0 tclass=file permissive=1
+[  232.802700][    T1] init: start_waiting_for_property("kcmdline.loaded", "1"): already set
+[  232.807782][  T276] logd: HexToBytes: Invalid characters: ", /
+[  232.828455][    T1] init: starting service 'exec 21 (/system/bin/kcmdlinectrl store binder c)'...
+[  232.868363][  T276] type=1400 audit(227.304:1289): avc:  denied  { map } for  comm="getprop" path="/dev/__properties__/u:object_r:build_attestation_prop:s0" dev="tmpfs" ino=88 scontext=u:r:toolbox:s0 tcontext=u:object_r:build_attestation_prop:s0 tclass=file permissive=1
+[  232.902738][  T276] logd: HexToBytes: Invalid characters: ", /
+[  232.921788][  T276] type=1400 audit(227.304:1290): avc:  denied  { open } for  comm="getprop" path="/dev/__properties__/u:object_r:build_bootimage_prop:s0" dev="tmpfs" ino=89 scontext=u:r:toolbox:s0 tcontext=u:object_r:build_bootimage_prop:s0 tclass=file permissive=1
+[  232.953136][  T276] logd: HexToBytes: Invalid characters: ", /
+[  232.960574][    T1] init: ... started service 'exec 21 (/system/bin/kcmdlinectrl store binder c)' has pid 1337
+[  232.985379][  T276] type=1400 audit(227.304:1291): avc:  denied  { getattr } for  comm="getprop" path="/dev/__properties__/u:object_r:build_bootimage_prop:s0" dev="tmpfs" ino=89 scontext=u:r:toolbox:s0 tcontext=u:object_r:build_bootimage_prop:s0 tclass=file permissive=1
+[  233.012094][    T1] init: SVC_EXEC service 'exec 21 (/system/bin/kcmdlinectrl store binder c)' pid 1337 (uid 0 gid 0+0 context default) started; waiting...
+[  233.049113][    T1] init: Command 'exec -- /system/bin/kcmdlinectrl store binder ${kcmdline.binder:-c}' action=kcmdline.binder=* (/system/etc/init/kcmdlinectrl.rc:22) took 223ms and succeeded
+[  233.065015][  T276] logd: HexToBytes: Invalid characters: ", /
+[  233.117598][  T276] type=1400 audit(227.304:1292): avc:  denied  { map } for  comm="getprop" path="/dev/__properties__/u:object_r:build_bootimage_prop:s0" dev="tmpfs" ino=89 scontext=u:r:toolbox:s0 tcontext=u:object_r:build_bootimage_prop:s0 tclass=file permissive=1
+[  233.124530][    T1] init: Service 'exec 20 (/system/bin/bootstat --set_system_boot_reason)' (pid 1332) exited with status 0 oneshot service took 0.991000 seconds in background
+[  233.174534][  T276] logd: HexToBytes: Invalid characters: ", /
+[  233.176091][    T1] init: Sending SIGKILL to service 'exec 20 (/system/bin/bootstat --set_system_boot_reason)' (pid 1332) process group...
+[  233.192762][  T276] type=1400 audit(227.304:1293): avc:  denied  { open } for  comm="getprop" path="/dev/__properties__/u:object_r:build_config_prop:s0" dev="tmpfs" ino=90 scontext=u:r:toolbox:s0 tcontext=u:object_r:build_config_prop:s0 tclass=file permissive=1
+[  233.224534][    T1] libprocessgroup: Removed cgroup /sys/fs/cgroup/system/uid_1000/pid_1332
+[  233.268614][  T276] logd: HexToBytes: Invalid size: 53
+[  233.312625][  T276] type=1400 audit(227.304:1294): avc:  denied  { getattr } for  comm="getprop" path="/dev/__properties__/u:object_r:build_config_prop:s0" dev="tmpfs" ino=90 scontext=u:r:toolbox:s0 tcontext=u:object_r:build_config_prop:s0 tclass=file permissive=1
+[  233.361205][  T276] logd: HexToBytes: Invalid size: 53
+[  233.392739][  T276] type=1400 audit(227.304:1295): avc:  denied  { map } for  comm="getprop" path="/dev/__properties__/u:object_r:build_config_prop:s0" dev="tmpfs" ino=90 scontext=u:r:toolbox:s0 tcontext=u:object_r:build_config_prop:s0 tclass=file permissive=1
+[  233.436496][  T276] logd: HexToBytes: Invalid size: 53
+[  233.460346][  T276] type=1400 audit(227.308:1296): avc:  denied  { open } for  comm="getprop" path="/dev/__properties__/u:object_r:camera2_extensions_prop:s0" dev="tmpfs" ino=94 scontext=u:r:toolbox:s0 tcontext=u:object_r:camera2_extensions_prop:s0 tclass=file permissive=1
+[  233.482836][  T264] servicemanager: Caller(pid=1282,uid=1041,sid=u:r:hal_audio_default:s0) Found android.hardware.audio.effect.IFactory/default in device VINTF manifest.
+[  233.500613][  T276] logd: HexToBytes: Invalid size: 59
+[  233.540805][  T276] type=1400 audit(227.308:1297): avc:  denied  { getattr } for  comm="getprop" path="/dev/__properties__/u:object_r:camera2_extensions_prop:s0" dev="tmpfs" ino=94 scontext=u:r:toolbox:s0 tcontext=u:object_r:camera2_extensions_prop:s0 tclass=file permissive=1
+[  233.580635][  T276] logd: HexToBytes: Invalid size: 59
+[  233.593847][  T264] servicemanager: Caller(pid=1281,uid=1041,sid=u:r:hal_audio_default:s0) Found android.hardware.audio.core.IConfig/default in device VINTF manifest.
+[  233.600172][  T276] type=1400 audit(227.308:1298): avc:  denied  { map } for  comm="getprop" path="/dev/__properties__/u:object_r:camera2_extensions_prop:s0" dev="tmpfs" ino=94 scontext=u:r:toolbox:s0 tcontext=u:object_r:camera2_extensions_prop:s0 tclass=file permissive=1
+[  233.655742][  T264] servicemanager: Caller(pid=1281,uid=1041,sid=u:r:hal_audio_default:s0) Found android.hardware.audio.core.IModule/default in device VINTF manifest.
+[  233.656307][  T276] logd: HexToBytes: Invalid size: 59
+[  233.688814][    T1] init: Service 'exec 21 (/system/bin/kcmdlinectrl store binder c)' (pid 1337) exited with status 0 waiting took 0.802000 seconds
+[  233.691244][  T264] servicemanager: Caller(pid=1281,uid=1041,sid=u:r:hal_audio_default:s0) Found android.hardware.audio.core.IModule/r_submix in device VINTF manifest.
+[  233.700346][  T276] type=1400 audit(227.312:1299): avc:  denied  { open } for  comm="getprop" path="/dev/__properties__/u:object_r:camera_calibration_prop:s0" dev="tmpfs" ino=95 scontext=u:r:toolbox:s0 tcontext=u:object_r:camera_calibration_prop:s0 tclass=file permissive=1
+[  233.726203][  T264] servicemanager: Caller(pid=1281,uid=1041,sid=u:r:hal_audio_default:s0) Found android.hardware.bluetooth.audio.IBluetoothAudioProviderFactory/default in device VINTF manifest.
+[  233.739969][    T1] init: Sending SIGKILL to service 'exec 21 (/system/bin/kcmdlinectrl store binder c)' (pid 1337) process group...
+[  233.760756][  T276] logd: HexToBytes: Invalid size: 59
+[  233.785720][  T264] servicemanager: Caller(pid=1281,uid=1041,sid=u:r:hal_audio_default:s0) Found android.hardware.audio.core.IModule/bluetooth in device VINTF manifest.
+[  233.792276][  T276] type=1400 audit(227.312:1300): avc:  denied  { getattr } for  comm="getprop" path="/dev/__properties__/u:object_r:camera_calibration_prop:s0" dev="tmpfs" ino=95 scontext=u:r:toolbox:s0 tcontext=u:object_r:camera_calibration_prop:s0 tclass=file permissive=1
+[  233.826145][    T1] libprocessgroup: Removed cgroup /sys/fs/cgroup/system/uid_0/pid_1337
+[  233.856043][    T1] init: processing action (debug.atrace.user_initiated= && persist.traced.enable=1) from (/system/etc/init/perfetto.rc:64)
+[  233.875441][    T1] init: starting service 'traced_probes'...
+[  233.897174][  T276] logd: HexToBytes: Invalid size: 59
+[  233.932458][  T276] type=1400 audit(227.312:1301): avc:  denied  { map } for  comm="getprop" path="/dev/__properties__/u:object_r:camera_calibration_prop:s0" dev="tmpfs" ino=95 scontext=u:r:toolbox:s0 tcontext=u:object_r:camera_calibration_prop:s0 tclass=file permissive=1
+[  233.958457][  T276] logd: HexToBytes: Invalid size: 59
+[  233.977358][  T276] type=1400 audit(227.312:1302): avc:  denied  { open } for  comm="getprop" path="/dev/__properties__/u:object_r:camerax_extensions_prop:s0" dev="tmpfs" ino=97 scontext=u:r:toolbox:s0 tcontext=u:object_r:camerax_extensions_prop:s0 tclass=file permissive=1
+[  234.004268][    T1] init: ... started service 'traced_probes' has pid 1340
+[  234.017956][    T1] init: Command 'start traced_probes' action=debug.atrace.user_initiated= && persist.traced.enable=1 (/system/etc/init/perfetto.rc:65) took 145ms and succeeded
+[  234.042742][  T276] logd: HexToBytes: Invalid size: 59
+[  234.046644][    T1] init: processing action (persist.traced.enable=1) from (/system/etc/init/perfetto.rc:76)
+[  234.079137][  T276] type=1400 audit(227.316:1303): avc:  denied  { getattr } for  comm="getprop" path="/dev/__properties__/u:object_r:camerax_extensions_prop:s0" dev="tmpfs" ino=97 scontext=u:r:toolbox:s0 tcontext=u:object_r:camerax_extensions_prop:s0 tclass=file permissive=1
+[  234.093766][    T1] init: starting service 'traced'...
+[  234.117975][    T1] init: Created socket '/dev/socket/traced_consumer', mode 666, user 0, group 0
+[  234.136424][    T1] init: Created socket '/dev/socket/traced_producer', mode 666, user 0, group 0
+[  234.153648][  T276] logd: HexToBytes: Invalid size: 59
+[  234.171512][   T50] kauditd_printk_skb: 1624 callbacks suppressed
+[  234.171589][   T50] audit: type=1400 audit(231.800:1569): avc:  denied  { write } for  pid=1330 comm="printf" path="/dev/hvc1" dev="tmpfs" ino=1093 scontext=u:r:toolbox:s0 tcontext=u:object_r:console_device:s0 tclass=chr_file permissive=1
+[  234.244692][  T276] type=1400 audit(227.316:1304): avc:  denied  { map } for  comm="getprop" path="/dev/__properties__/u:object_r:camerax_extensions_prop:s0" dev="tmpfs" ino=97 scontext=u:r:toolbox:s0 tcontext=u:object_r:camerax_extensions_prop:s0 tclass=file permissive=1
+[  234.279605][   T50] audit: type=1400 audit(232.164:1570): avc:  denied  { getattr } for  pid=1330 comm="printf" path="/dev/hvc1" dev="tmpfs" ino=1093 scontext=u:r:toolbox:s0 tcontext=u:object_r:console_device:s0 tclass=chr_file permissive=1
+[  234.297107][    T1] init: ... started service 'traced' has pid 1343
+[  234.301999][  T276] logd: HexToBytes: Invalid size: 59
+[  234.302485][  T276] type=1400 audit(227.316:1305): avc:  denied  { open } for  comm="getprop" path="/dev/__properties__/u:object_r:charger_config_prop:s0" dev="tmpfs" ino=98 scontext=u:r:toolbox:s0 tcontext=u:object_r:charger_config_prop:s0 tclass=file permissive=1
+[  234.302793][  T276] logd: HexToBytes: Invalid size: 55
+[  234.303543][  T276] type=1400 audit(227.316:1306): avc:  denied  { getattr } for  comm="getprop" path="/dev/__properties__/u:object_r:charger_config_prop:s0" dev="tmpfs" ino=98 scontext=u:r:toolbox:s0 tcontext=u:object_r:charger_config_prop:s0 tclass=file permissive=1
+[  234.303867][  T276] logd: HexToBytes: Invalid size: 55
+[  234.304153][  T276] type=1400 audit(227.316:1307): avc:  denied  { map } for  comm="getprop" path="/dev/__properties__/u:object_r:charger_config_prop:s0" dev="tmpfs" ino=98 scontext=u:r:toolbox:s0 tcontext=u:object_r:charger_config_prop:s0 tclass=file permissive=1
+[  234.304370][  T276] logd: HexToBytes: Invalid size: 55
+[  234.304593][  T276] type=1400 audit(227.320:1308): avc:  denied  { open } for  comm="getprop" path="/dev/__properties__/u:object_r:charger_prop:s0" dev="tmpfs" ino=99 scontext=u:r:toolbox:s0 tcontext=u:object_r:charger_prop:s0 tclass=file permissive=1
+[  234.304918][  T276] logd: HexToBytes: Invalid characters: ", /
+[  234.305259][  T276] type=1400 audit(227.320:1309): avc:  denied  { getattr } for  comm="getprop" path="/dev/__properties__/u:object_r:charger_prop:s0" dev="tmpfs" ino=99 scontext=u:r:toolbox:s0 tcontext=u:object_r:charger_prop:s0 tclass=file permissive=1
+[  234.324350][    T1] init: Command 'start traced' action=persist.traced.enable=1 (/system/etc/init/perfetto.rc:95) took 233ms and succeeded
+[  234.328222][  T276] logd: HexToBytes: Invalid characters: ", /
+[  234.339775][   T50] audit: type=1400 audit(232.216:1571): avc:  denied  { read } for  pid=1334 comm="printf" path="pipe:[436]" dev="pipefs" ino=436 scontext=u:r:toolbox:s0 tcontext=u:r:init:s0 tclass=fifo_file permissive=1
+[  234.394362][    T1] init: service 'traced_probes' requested start, but it is already running (flags: 132, pid: 1340, started 483ms ago)
+[  234.410118][  T276] type=1400 audit(227.320:1310): avc:  denied  { map } for  comm="getprop" path="/dev/__properties__/u:object_r:charger_prop:s0" dev="tmpfs" ino=99 scontext=u:r:toolbox:s0 tcontext=u:object_r:charger_prop:s0 tclass=file permissive=1
+[  234.483994][    T1] init: Command 'start traced_probes' action=persist.traced.enable=1 (/system/etc/init/perfetto.rc:96) took 90ms and succeeded
+[  234.486027][  T276] logd: HexToBytes: Invalid characters: ", /
+[  234.512473][    T1] init: processing action (ro.persistent_properties.ready=true) from (/system/etc/init/perfetto.rc:129)
+[  234.518699][  T276] type=1400 audit(227.320:1311): avc:  denied  { open } for  comm="getprop" path="/dev/__properties__/u:object_r:charger_status_prop:s0" dev="tmpfs" ino=100 scontext=u:r:toolbox:s0 tcontext=u:object_r:charger_status_prop:s0 tclass=file permissive=1
+[  234.572704][    T1] init: processing action (persist.debug.perfetto.persistent_sysui_tracing_for_bugreport=) from (/system/etc/init/perfetto.rc:188)
+[  234.582305][  T276] logd: HexToBytes: Invalid size: 55
+[  234.636165][    T1] init: processing action (persist.traced_perf.enable= && sys.init.perf_lsm_hooks=1 && traced.lazy.traced_perf=) from (/system/etc/init/traced_perf.rc:44)
+[  234.659726][  T276] type=1400 audit(227.320:1312): avc:  denied  { getattr } for  comm="getprop" path="/dev/__properties__/u:object_r:charger_status_prop:s0" dev="tmpfs" ino=100 scontext=u:r:toolbox:s0 tcontext=u:object_r:charger_status_prop:s0 tclass=file permissive=1
+[  234.709330][  T276] logd: HexToBytes: Invalid size: 55
+[  234.725075][    T1] init: processing action (persist.sys.phh.mainkeys=*) from (/system/etc/init/vndk.rc:29)
+[  234.734867][  T276] type=1400 audit(227.320:1313): avc:  denied  { map } for  comm="getprop" path="/dev/__properties__/u:object_r:charger_status_prop:s0" dev="tmpfs" ino=100 scontext=u:r:toolbox:s0 tcontext=u:object_r:charger_status_prop:s0 tclass=file permissive=1
+[  234.772131][    T1] init: processing action (persist.bluetooth.system_audio_hal.enabled=*) from (/system/etc/init/vndk.rc:96)
+[  234.780880][  T276] logd: HexToBytes: Invalid size: 55
+[  234.805393][    T1] init: starting service 'exec 22 (/system/bin/phh-prop-handler.sh persist.bluetooth.system_audio_hal.enabled)'...
+[  234.808892][  T276] type=1400 audit(227.320:1314): avc:  denied  { open } for  comm="getprop" path="/dev/__properties__/u:object_r:codec2_config_prop:s0" dev="tmpfs" ino=101 scontext=u:r:toolbox:s0 tcontext=u:object_r:codec2_config_prop:s0 tclass=file permissive=1
+[  234.899922][  T276] logd: HexToBytes: Invalid characters: ", /
+[  234.945224][  T276] type=1400 audit(227.320:1315): avc:  denied  { getattr } for  comm="getprop" path="/dev/__properties__/u:object_r:codec2_config_prop:s0" dev="tmpfs" ino=101 scontext=u:r:toolbox:s0 tcontext=u:object_r:codec2_config_prop:s0 tclass=file permissive=1
+[  234.982992][    T1] init: ... started service 'exec 22 (/system/bin/phh-prop-handler.sh persist.bluetooth.system_audio_hal.enabled)' has pid 1346
+[  234.988109][  T276] logd: HexToBytes: Invalid characters: ", /
+[  235.015653][    T1] init: SVC_EXEC service 'exec 22 (/system/bin/phh-prop-handler.sh persist.bluetooth.system_audio_hal.enabled)' pid 1346 (uid 0 gid 0+0 context u:r:phhsu_daemon:s0) started; waiting...
+[  235.037736][  T276] type=1400 audit(227.320:1316): avc:  denied  { map } for  comm="getprop" path="/dev/__properties__/u:object_r:codec2_config_prop:s0" dev="tmpfs" ino=101 scontext=u:r:toolbox:s0 tcontext=u:object_r:codec2_config_prop:s0 tclass=file permissive=1
+[  235.057314][    T1] init: Command 'exec u:r:phhsu_daemon:s0 root -- /system/bin/phh-prop-handler.sh persist.bluetooth.system_audio_hal.enabled' action=persist.bluetooth.system_audio_hal.enabled=* (/system/etc/init/vndk.rc:97) took 252ms and succeeded
+[  235.081023][  T276] logd: HexToBytes: Invalid characters: ", /
+[  235.107837][   T50] audit: type=1400 audit(233.512:1572): avc:  denied  { read } for  pid=1337 comm="kcmdlinectrl" name="fstab.virtio" dev="dm-4" ino=273 scontext=u:r:kcmdlinectrl:s0 tcontext=u:object_r:unlabeled:s0 tclass=file permissive=1
+[  235.120898][  T276] type=1400 audit(227.324:1317): avc:  denied  { open } for  comm="getprop" path="/dev/__properties__/u:object_r:cold_boot_done_prop:s0" dev="tmpfs" ino=102 scontext=u:r:toolbox:s0 tcontext=u:object_r:cold_boot_done_prop:s0 tclass=file permissive=1
+[  235.152003][   T50] audit: type=1400 audit(233.512:1573): avc:  denied  { open } for  pid=1337 comm="kcmdlinectrl" path="/vendor/etc/fstab.virtio" dev="dm-4" ino=273 scontext=u:r:kcmdlinectrl:s0 tcontext=u:object_r:unlabeled:s0 tclass=file permissive=1
+[  235.180675][  T276] logd: HexToBytes: Invalid size: 55
+[  235.211576][   T50] audit: type=1400 audit(233.512:1574): avc:  denied  { getattr } for  pid=1337 comm="kcmdlinectrl" path="/vendor/etc/fstab.virtio" dev="dm-4" ino=273 scontext=u:r:kcmdlinectrl:s0 tcontext=u:object_r:unlabeled:s0 tclass=file permissive=1
+[  235.220365][  T276] type=1400 audit(227.324:1318): avc:  denied  { getattr } for  comm="getprop" path="/dev/__properties__/u:object_r:cold_boot_done_prop:s0" dev="tmpfs" ino=102 scontext=u:r:toolbox:s0 tcontext=u:object_r:cold_boot_done_prop:s0 tclass=file permissive=1
+[  235.282404][  T276] logd: HexToBytes: Invalid size: 55
+[  235.319940][  T276] type=1400 audit(227.324:1319): avc:  denied  { map } for  comm="getprop" path="/dev/__properties__/u:object_r:cold_boot_done_prop:s0" dev="tmpfs" ino=102 scontext=u:r:toolbox:s0 tcontext=u:object_r:cold_boot_done_prop:s0 tclass=file permissive=1
+[  235.358224][  T276] logd: HexToBytes: Invalid size: 55
+[  235.388782][  T276] type=1400 audit(227.324:1320): avc:  denied  { open } for  comm="getprop" path="/dev/__properties__/u:object_r:composd_vm_art_prop:s0" dev="tmpfs" ino=103 scontext=u:r:toolbox:s0 tcontext=u:object_r:composd_vm_art_prop:s0 tclass=file permissive=1
+[  235.429699][  T276] logd: HexToBytes: Invalid size: 55
+[  235.447000][  T276] type=1400 audit(227.324:1321): avc:  denied  { getattr } for  comm="getprop" path="/dev/__properties__/u:object_r:composd_vm_art_prop:s0" dev="tmpfs" ino=103 scontext=u:r:toolbox:s0 tcontext=u:object_r:composd_vm_art_prop:s0 tclass=file permissive=1
+[  235.470359][  T276] logd: HexToBytes: Invalid size: 55
+[  235.476272][    T1] init: starting service 'hidl_memory'...
+[  235.485556][  T276] type=1400 audit(227.324:1322): avc:  denied  { map } for  comm="getprop" path="/dev/__properties__/u:object_r:composd_vm_art_prop:s0" dev="tmpfs" ino=103 scontext=u:r:toolbox:s0 tcontext=u:object_r:composd_vm_art_prop:s0 tclass=file permissive=1
+[  235.516871][  T276] logd: HexToBytes: Invalid size: 55
+[  235.530217][  T276] type=1400 audit(227.324:1323): avc:  denied  { open } for  comm="getprop" path="/dev/__properties__/u:object_r:composd_vm_vendor_prop:s0" dev="tmpfs" ino=104 scontext=u:r:toolbox:s0 tcontext=u:object_r:composd_vm_vendor_prop:s0 tclass=file permissive=1
+[  235.554731][  T276] logd: HexToBytes: Invalid characters: ", /
+[  235.566538][  T276] type=1400 audit(227.324:1324): avc:  denied  { getattr } for  comm="getprop" path="/dev/__properties__/u:object_r:composd_vm_vendor_prop:s0" dev="tmpfs" ino=104 scontext=u:r:toolbox:s0 tcontext=u:object_r:composd_vm_vendor_prop:s0 tclass=file permissive=1
+[  235.594522][  T276] logd: HexToBytes: Invalid characters: ", /
+[  235.607658][  T276] type=1400 audit(227.324:1325): avc:  denied  { map } for  comm="getprop" path="/dev/__properties__/u:object_r:composd_vm_vendor_prop:s0" dev="tmpfs" ino=104 scontext=u:r:toolbox:s0 tcontext=u:object_r:composd_vm_vendor_prop:s0 tclass=file permissive=1
+[  235.628511][  T276] logd: HexToBytes: Invalid characters: ", /
+[  235.642558][  T276] type=1400 audit(227.328:1326): avc:  denied  { open } for  comm="getprop" path="/dev/__properties__/u:object_r:cpu_variant_prop:s0" dev="tmpfs" ino=107 scontext=u:r:toolbox:s0 tcontext=u:object_r:cpu_variant_prop:s0 tclass=file permissive=1
+[  235.681186][  T276] logd: HexToBytes: Invalid characters: ", /
+[  235.702654][  T276] type=1400 audit(227.328:1327): avc:  denied  { getattr } for  comm="getprop" path="/dev/__properties__/u:object_r:cpu_variant_prop:s0" dev="tmpfs" ino=107 scontext=u:r:toolbox:s0 tcontext=u:object_r:cpu_variant_prop:s0 tclass=file permissive=1
+[  235.727910][    T1] init: ... started service 'hidl_memory' has pid 1357
+[  235.789505][  T276] logd: HexToBytes: Invalid characters: ", /
+[  235.848640][  T276] type=1400 audit(227.328:1328): avc:  denied  { map } for  comm="getprop" path="/dev/__properties__/u:object_r:cpu_variant_prop:s0" dev="tmpfs" ino=107 scontext=u:r:toolbox:s0 tcontext=u:object_r:cpu_variant_prop:s0 tclass=file permissive=1
+[  235.920479][  T276] logd: HexToBytes: Invalid characters: ", /
+[  235.964359][  T276] type=1400 audit(227.328:1329): avc:  denied  { open } for  comm="getprop" path="/dev/__properties__/u:object_r:crashrecovery_prop:s0" dev="tmpfs" ino=108 scontext=u:r:toolbox:s0 tcontext=u:object_r:crashrecovery_prop:s0 tclass=file permissive=1
+[  236.013044][  T276] logd: HexToBytes: Invalid characters: ", /
+[  236.040368][  T276] type=1400 audit(227.328:1330): avc:  denied  { getattr } for  comm="getprop" path="/dev/__properties__/u:object_r:crashrecovery_prop:s0" dev="tmpfs" ino=108 scontext=u:r:toolbox:s0 tcontext=u:object_r:crashrecovery_prop:s0 tclass=file permissive=1
+[  236.080347][  T276] logd: HexToBytes: Invalid characters: ", /
+[  236.108813][  T276] type=1400 audit(227.328:1331): avc:  denied  { map } for  comm="getprop" path="/dev/__properties__/u:object_r:crashrecovery_prop:s0" dev="tmpfs" ino=108 scontext=u:r:toolbox:s0 tcontext=u:object_r:crashrecovery_prop:s0 tclass=file permissive=1
+[  236.115025][  T264] servicemanager: Caller(pid=1296,uid=1041,sid=u:r:audioserver:s0) Found android.hardware.audio.core.IModule/default in device VINTF manifest.
+[  236.153943][  T276] logd: HexToBytes: Invalid characters: ", /
+[  236.177382][  T276] type=1400 audit(227.328:1332): avc:  denied  { open } for  comm="getprop" path="/dev/__properties__/u:object_r:ctl_adbd_prop:s0" dev="tmpfs" ino=109 scontext=u:r:toolbox:s0 tcontext=u:object_r:ctl_adbd_prop:s0 tclass=file permissive=1
+[  236.211881][  T276] logd: HexToBytes: Invalid size: 49
+[  236.226634][  T276] type=1400 audit(227.328:1333): avc:  denied  { getattr } for  comm="getprop" path="/dev/__properties__/u:object_r:ctl_adbd_prop:s0" dev="tmpfs" ino=109 scontext=u:r:toolbox:s0 tcontext=u:object_r:ctl_adbd_prop:s0 tclass=file permissive=1
+[  236.268178][  T276] logd: HexToBytes: Invalid size: 49
+[  236.285743][  T276] type=1400 audit(227.328:1334): avc:  denied  { map } for  comm="getprop" path="/dev/__properties__/u:object_r:ctl_adbd_prop:s0" dev="tmpfs" ino=109 scontext=u:r:toolbox:s0 tcontext=u:object_r:ctl_adbd_prop:s0 tclass=file permissive=1
+[  236.320841][  T276] logd: HexToBytes: Invalid size: 49
+[  236.341825][  T276] type=1400 audit(227.328:1335): avc:  denied  { open } for  comm="getprop" path="/dev/__properties__/u:object_r:ctl_apex_load_prop:s0" dev="tmpfs" ino=110 scontext=u:r:toolbox:s0 tcontext=u:object_r:ctl_apex_load_prop:s0 tclass=file permissive=1
+[  236.361371][  T264] servicemanager: Caller(pid=1296,uid=1041,sid=u:r:audioserver:s0) Found android.hardware.audio.effect.IFactory/default in device VINTF manifest.
+[  236.365282][  T276] logd: HexToBytes: Invalid characters: ", /
+[  236.450631][    T1] init: Service 'hidl_memory' (pid 1357) exited with status 0
+[  236.488101][    T1] init: Sending SIGKILL to service 'hidl_memory' (pid 1357) process group...
+[  236.521568][  T276] type=1400 audit(227.328:1336): avc:  denied  { getattr } for  comm="getprop" path="/dev/__properties__/u:object_r:ctl_apex_load_prop:s0" dev="tmpfs" ino=110 scontext=u:r:toolbox:s0 tcontext=u:object_r:ctl_apex_load_prop:s0 tclass=file permissive=1
+[  236.572482][    T1] libprocessgroup: Removed cgroup /sys/fs/cgroup/system/uid_1000/pid_1357
+[  236.587224][   T50] audit: type=1400 audit(234.456:1575): avc:  denied  { write } for  pid=1344 comm="getprop" path="pipe:[19545]" dev="pipefs" ino=19545 scontext=u:r:toolbox:s0 tcontext=u:r:init:s0 tclass=fifo_file permissive=1
+[  236.631694][  T276] logd: HexToBytes: Invalid characters: ", /
+[  236.656262][   T50] audit: type=1400 audit(234.472:1576): avc:  denied  { getattr } for  pid=1341 comm="printf" path="/dev/hvc1" dev="tmpfs" ino=1093 scontext=u:r:toolbox:s0 tcontext=u:object_r:console_device:s0 tclass=chr_file permissive=1
+[  236.661052][  T276] type=1400 audit(227.328:1337): avc:  denied  { map } for  comm="getprop" path="/dev/__properties__/u:object_r:ctl_apex_load_prop:s0" dev="tmpfs" ino=110 scontext=u:r:toolbox:s0 tcontext=u:object_r:ctl_apex_load_prop:s0 tclass=file permissive=1
+[  236.680934][   T50] audit: type=1400 audit(234.472:1577): avc:  denied  { write } for  pid=1341 comm="printf" path="/dev/hvc1" dev="tmpfs" ino=1093 scontext=u:r:toolbox:s0 tcontext=u:object_r:console_device:s0 tclass=chr_file permissive=1
+[  236.721054][  T276] logd: HexToBytes: Invalid characters: ", /
+[  236.730599][   T50] audit: type=1400 audit(234.920:1578): avc:  denied  { getattr } for  pid=1344 comm="getprop" path="pipe:[19545]" dev="pipefs" ino=19545 scontext=u:r:toolbox:s0 tcontext=u:r:init:s0 tclass=fifo_file permissive=1
+[  236.770789][  T276] type=1400 audit(227.328:1338): avc:  denied  { open } for  comm="getprop" path="/dev/__properties__/u:object_r:ctl_apexd_prop:s0" dev="tmpfs" ino=111 scontext=u:r:toolbox:s0 tcontext=u:object_r:ctl_apexd_prop:s0 tclass=file permissive=1
+[  236.800923][  T276] logd: HexToBytes: Invalid characters: ", /
+[  236.815828][  T276] type=1400 audit(227.328:1339): avc:  denied  { getattr } for  comm="getprop" path="/dev/__properties__/u:object_r:ctl_apexd_prop:s0" dev="tmpfs" ino=111 scontext=u:r:toolbox:s0 tcontext=u:object_r:ctl_apexd_prop:s0 tclass=file permissive=1
+[  236.843271][  T276] logd: HexToBytes: Invalid characters: ", /
+[  236.857983][  T276] type=1400 audit(227.328:1340): avc:  denied  { map } for  comm="getprop" path="/dev/__properties__/u:object_r:ctl_apexd_prop:s0" dev="tmpfs" ino=111 scontext=u:r:toolbox:s0 tcontext=u:object_r:ctl_apexd_prop:s0 tclass=file permissive=1
+[  236.885720][  T276] logd: HexToBytes: Invalid characters: ", /
+[  236.901798][  T276] type=1400 audit(227.328:1341): avc:  denied  { open } for  comm="getprop" path="/dev/__properties__/u:object_r:ctl_artd_pre_reboot_prop:s0" dev="tmpfs" ino=112 scontext=u:r:toolbox:s0 tcontext=u:object_r:ctl_artd_pre_reboot_prop:s0 tclass=file permissive=1
+[  236.929991][  T276] logd: HexToBytes: Invalid characters: ", /
+[  236.944798][  T276] type=1400 audit(227.328:1342): avc:  denied  { getattr } for  comm="getprop" path="/dev/__properties__/u:object_r:ctl_artd_pre_reboot_prop:s0" dev="tmpfs" ino=112 scontext=u:r:toolbox:s0 tcontext=u:object_r:ctl_artd_pre_reboot_prop:s0 tclass=file permissive=1
+[  236.987405][  T276] logd: HexToBytes: Invalid characters: ", /
+[  237.017331][  T276] type=1400 audit(227.328:1343): avc:  denied  { map } for  comm="getprop" path="/dev/__properties__/u:object_r:ctl_artd_pre_reboot_prop:s0" dev="tmpfs" ino=112 scontext=u:r:toolbox:s0 tcontext=u:object_r:ctl_artd_pre_reboot_prop:s0 tclass=file permissive=1
+[  237.062812][  T264] servicemanager: Caller(pid=1296,uid=1041,sid=u:r:audioserver:s0) Found android.hardware.audio.effect.IFactory/default in device VINTF manifest.
+[  237.079790][  T276] logd: HexToBytes: Invalid characters: ", /
+[  237.102026][  T276] type=1400 audit(227.328:1344): avc:  denied  { open } for  comm="getprop" path="/dev/__properties__/u:object_r:ctl_bootanim_prop:s0" dev="tmpfs" ino=113 scontext=u:r:toolbox:s0 tcontext=u:object_r:ctl_bootanim_prop:s0 tclass=file permissive=1
+[  237.105081][  T264] servicemanager: Caller(pid=1296,uid=1041,sid=u:r:audioserver:s0) Found android.hardware.audio.core.IModule/default in device VINTF manifest.
+[  237.130601][  T276] logd: HexToBytes: Invalid size: 53
+[  237.175126][  T276] type=1400 audit(227.328:1345): avc:  denied  { getattr } for  comm="getprop" path="/dev/__properties__/u:object_r:ctl_bootanim_prop:s0" dev="tmpfs" ino=113 scontext=u:r:toolbox:s0 tcontext=u:object_r:ctl_bootanim_prop:s0 tclass=file permissive=1
+[  237.218057][  T276] logd: HexToBytes: Invalid size: 53
+[  237.229261][  T276] type=1400 audit(227.328:1346): avc:  denied  { map } for  comm="getprop" path="/dev/__properties__/u:object_r:ctl_bootanim_prop:s0" dev="tmpfs" ino=113 scontext=u:r:toolbox:s0 tcontext=u:object_r:ctl_bootanim_prop:s0 tclass=file permissive=1
+[  237.254733][  T276] logd: HexToBytes: Invalid size: 53
+[  237.271006][  T276] type=1400 audit(227.328:1347): avc:  denied  { open } for  comm="getprop" path="/dev/__properties__/u:object_r:ctl_bugreport_prop:s0" dev="tmpfs" ino=114 scontext=u:r:toolbox:s0 tcontext=u:object_r:ctl_bugreport_prop:s0 tclass=file permissive=1
+[  237.294213][  T276] logd: HexToBytes: Invalid characters: ", /
+[  237.307753][  T276] type=1400 audit(227.328:1348): avc:  denied  { getattr } for  comm="getprop" path="/dev/__properties__/u:object_r:ctl_bugreport_prop:s0" dev="tmpfs" ino=114 scontext=u:r:toolbox:s0 tcontext=u:object_r:ctl_bugreport_prop:s0 tclass=file permissive=1
+[  237.330245][  T276] logd: HexToBytes: Invalid characters: ", /
+[  237.343113][  T276] type=1400 audit(227.328:1349): avc:  denied  { map } for  comm="getprop" path="/dev/__properties__/u:object_r:ctl_bugreport_prop:s0" dev="tmpfs" ino=114 scontext=u:r:toolbox:s0 tcontext=u:object_r:ctl_bugreport_prop:s0 tclass=file permissive=1
+[  237.382762][  T264] servicemanager: Caller(pid=1311,uid=1000,sid=u:r:surfaceflinger:s0) Found android.hardware.graphics.allocator.IAllocator/default in device VINTF manifest.
+[  237.395496][  T276] logd: HexToBytes: Invalid characters: ", /
+[  237.428839][  T264] servicemanager: Caller(pid=1311,uid=1000,sid=u:r:surfaceflinger:s0) Since 'android.hardware.graphics.allocator.IAllocator/default' could not be found trying to start it as a lazy AIDL service. (if it's not configured to be a lazy service, it may be stuck starting or still starting).
+[  237.458213][  T276] type=1400 audit(227.328:1350): avc:  denied  { open } for  comm="getprop" path="/dev/__properties__/u:object_r:ctl_console_prop:s0" dev="tmpfs" ino=115 scontext=u:r:toolbox:s0 tcontext=u:object_r:ctl_console_prop:s0 tclass=file permissive=1
+[  237.473599][    T1] init: Control message: Could not find 'aidl/android.hardware.graphics.allocator.IAllocator/default' for ctl.interface_start from pid: 264 (/system/bin/servicemanager)
+[  237.483812][  T276] logd: HexToBytes: Invalid characters: ", /
+[  237.515387][ T1378] servicemanager: Caller(pid=1311,uid=1000,sid=u:r:surfaceflinger:s0) Tried to start aidl service android.hardware.graphics.allocator.IAllocator/default as a lazy service, but was unable to. Usually this happens when a service is not installed, but if the service is intended to be used as a lazy service, then it may be configured incorrectly.
+[  237.523374][  T276] type=1400 audit(227.328:1351): avc:  denied  { getattr } for  comm="getprop" path="/dev/__properties__/u:object_r:ctl_console_prop:s0" dev="tmpfs" ino=115 scontext=u:r:toolbox:s0 tcontext=u:object_r:ctl_console_prop:s0 tclass=file permissive=1
+[  237.582256][  T276] logd: HexToBytes: Invalid characters: ", /
+[  237.594592][  T276] type=1400 audit(227.344:1352): avc:  denied  { map } for  comm="getprop" path="/dev/__properties__/u:object_r:ctl_console_prop:s0" dev="tmpfs" ino=115 scontext=u:r:toolbox:s0 tcontext=u:object_r:ctl_console_prop:s0 tclass=file permissive=1
+[  237.617477][  T276] logd: HexToBytes: Invalid characters: ", /
+[  237.630414][  T276] type=1400 audit(227.344:1353): avc:  denied  { open } for  comm="getprop" path="/dev/__properties__/u:object_r:ctl_default_prop:s0" dev="tmpfs" ino=116 scontext=u:r:toolbox:s0 tcontext=u:object_r:ctl_default_prop:s0 tclass=file permissive=1
+[  237.654379][  T276] logd: HexToBytes: Invalid characters: ", /
+[  237.668911][  T276] type=1400 audit(227.344:1354): avc:  denied  { getattr } for  comm="getprop" path="/dev/__properties__/u:object_r:ctl_default_prop:s0" dev="tmpfs" ino=116 scontext=u:r:toolbox:s0 tcontext=u:object_r:ctl_default_prop:s0 tclass=file permissive=1
+[  237.693084][  T276] logd: HexToBytes: Invalid characters: ", /
+[  237.706514][  T276] type=1400 audit(227.348:1355): avc:  denied  { map } for  comm="getprop" path="/dev/__properties__/u:object_r:ctl_default_prop:s0" dev="tmpfs" ino=116 scontext=u:r:toolbox:s0 tcontext=u:object_r:ctl_default_prop:s0 tclass=file permissive=1
+[  237.730763][  T276] logd: HexToBytes: Invalid characters: ", /
+[  237.742789][  T276] type=1400 audit(227.348:1356): avc:  denied  { open } for  comm="getprop" path="/dev/__properties__/u:object_r:ctl_dumpstate_prop:s0" dev="tmpfs" ino=117 scontext=u:r:toolbox:s0 tcontext=u:object_r:ctl_dumpstate_prop:s0 tclass=file permissive=1
+[  237.765883][  T276] logd: HexToBytes: Invalid characters: ", /
+[  237.779932][  T276] type=1400 audit(227.348:1357): avc:  denied  { getattr } for  comm="getprop" path="/dev/__properties__/u:object_r:ctl_dumpstate_prop:s0" dev="tmpfs" ino=117 scontext=u:r:toolbox:s0 tcontext=u:object_r:ctl_dumpstate_prop:s0 tclass=file permissive=1
+[  237.806546][  T276] logd: HexToBytes: Invalid characters: ", /
+[  237.819752][  T276] type=1400 audit(227.348:1358): avc:  denied  { map } for  comm="getprop" path="/dev/__properties__/u:object_r:ctl_dumpstate_prop:s0" dev="tmpfs" ino=117 scontext=u:r:toolbox:s0 tcontext=u:object_r:ctl_dumpstate_prop:s0 tclass=file permissive=1
+[  237.852086][  T276] logd: HexToBytes: Invalid characters: ", /
+[  237.864090][  T276] type=1400 audit(227.348:1359): avc:  denied  { open } for  comm="getprop" path="/dev/__properties__/u:object_r:ctl_fuse_prop:s0" dev="tmpfs" ino=118 scontext=u:r:toolbox:s0 tcontext=u:object_r:ctl_fuse_prop:s0 tclass=file permissive=1
+[  237.886587][  T276] logd: HexToBytes: Invalid size: 49
+[  237.898635][  T276] type=1400 audit(227.348:1360): avc:  denied  { getattr } for  comm="getprop" path="/dev/__properties__/u:object_r:ctl_fuse_prop:s0" dev="tmpfs" ino=118 scontext=u:r:toolbox:s0 tcontext=u:object_r:ctl_fuse_prop:s0 tclass=file permissive=1
+[  237.921164][  T276] logd: HexToBytes: Invalid size: 49
+[  237.933411][  T276] type=1400 audit(227.356:1361): avc:  denied  { map } for  comm="getprop" path="/dev/__properties__/u:object_r:ctl_fuse_prop:s0" dev="tmpfs" ino=118 scontext=u:r:toolbox:s0 tcontext=u:object_r:ctl_fuse_prop:s0 tclass=file permissive=1
+[  237.956432][  T276] logd: HexToBytes: Invalid size: 49
+[  237.967833][  T276] type=1400 audit(227.356:1362): avc:  denied  { open } for  comm="getprop" path="/dev/__properties__/u:object_r:ctl_gsid_prop:s0" dev="tmpfs" ino=119 scontext=u:r:toolbox:s0 tcontext=u:object_r:ctl_gsid_prop:s0 tclass=file permissive=1
+[  237.994168][  T276] logd: HexToBytes: Invalid size: 49
+[  238.006826][  T276] type=1400 audit(227.356:1363): avc:  denied  { getattr } for  comm="getprop" path="/dev/__properties__/u:object_r:ctl_gsid_prop:s0" dev="tmpfs" ino=119 scontext=u:r:toolbox:s0 tcontext=u:object_r:ctl_gsid_prop:s0 tclass=file permissive=1
+[  238.032387][  T276] logd: HexToBytes: Invalid size: 49
+[  238.045837][  T276] type=1400 audit(227.356:1364): avc:  denied  { map } for  comm="getprop" path="/dev/__properties__/u:object_r:ctl_gsid_prop:s0" dev="tmpfs" ino=119 scontext=u:r:toolbox:s0 tcontext=u:object_r:ctl_gsid_prop:s0 tclass=file permissive=1
+[  238.070926][  T276] logd: HexToBytes: Invalid size: 49
+[  238.081920][  T276] type=1400 audit(227.356:1365): avc:  denied  { open } for  comm="getprop" path="/dev/__properties__/u:object_r:ctl_interface_restart_prop:s0" dev="tmpfs" ino=120 scontext=u:r:toolbox:s0 tcontext=u:object_r:ctl_interface_restart_prop:s0 tclass=file permissive=1
+[  238.103652][  T276] logd: HexToBytes: Invalid characters: ", /
+[  238.115415][  T276] type=1400 audit(227.356:1366): avc:  denied  { getattr } for  comm="getprop" path="/dev/__properties__/u:object_r:ctl_interface_restart_prop:s0" dev="tmpfs" ino=120 scontext=u:r:toolbox:s0 tcontext=u:object_r:ctl_interface_restart_prop:s0 tclass=file permissive=1
+[  238.140406][  T276] logd: HexToBytes: Invalid characters: ", /
+[  238.151878][  T276] type=1400 audit(227.356:1367): avc:  denied  { map } for  comm="getprop" path="/dev/__properties__/u:object_r:ctl_interface_restart_prop:s0" dev="tmpfs" ino=120 scontext=u:r:toolbox:s0 tcontext=u:object_r:ctl_interface_restart_prop:s0 tclass=file permissive=1
+[  238.174919][  T276] logd: HexToBytes: Invalid characters: ", /
+[  238.186050][  T276] type=1400 audit(227.356:1368): avc:  denied  { open } for  comm="getprop" path="/dev/__properties__/u:object_r:ctl_interface_start_prop:s0" dev="tmpfs" ino=121 scontext=u:r:toolbox:s0 tcontext=u:object_r:ctl_interface_start_prop:s0 tclass=file permissive=1
+[  238.210061][  T276] logd: HexToBytes: Invalid characters: ", /
+[  238.222796][  T276] type=1400 audit(227.356:1369): avc:  denied  { getattr } for  comm="getprop" path="/dev/__properties__/u:object_r:ctl_interface_start_prop:s0" dev="tmpfs" ino=121 scontext=u:r:toolbox:s0 tcontext=u:object_r:ctl_interface_start_prop:s0 tclass=file permissive=1
+[  238.246857][  T276] logd: HexToBytes: Invalid characters: ", /
+[  238.258446][  T276] type=1400 audit(227.356:1370): avc:  denied  { map } for  comm="getprop" path="/dev/__properties__/u:object_r:ctl_interface_start_prop:s0" dev="tmpfs" ino=121 scontext=u:r:toolbox:s0 tcontext=u:object_r:ctl_interface_start_prop:s0 tclass=file permissive=1
+[  238.260400][    T1] init: Sending SIGKILL to service 'audioserver' (pid 1296) process group...
+[  238.287553][  T276] logd: HexToBytes: Invalid characters: ", /
+[  238.305706][  T276] type=1400 audit(227.356:1371): avc:  denied  { open } for  comm="getprop" path="/dev/__properties__/u:object_r:ctl_interface_stop_prop:s0" dev="tmpfs" ino=122 scontext=u:r:toolbox:s0 tcontext=u:object_r:ctl_interface_stop_prop:s0 tclass=file permissive=1
+[  238.325621][  T276] logd: HexToBytes: Invalid size: 59
+[  238.337625][  T276] type=1400 audit(227.356:1372): avc:  denied  { getattr } for  comm="getprop" path="/dev/__properties__/u:object_r:ctl_interface_stop_prop:s0" dev="tmpfs" ino=122 scontext=u:r:toolbox:s0 tcontext=u:object_r:ctl_interface_stop_prop:s0 tclass=file permissive=1
+[  238.358971][  T276] logd: HexToBytes: Invalid size: 59
+[  238.372487][  T276] type=1400 audit(227.356:1373): avc:  denied  { map } for  comm="getprop" path="/dev/__properties__/u:object_r:ctl_interface_stop_prop:s0" dev="tmpfs" ino=122 scontext=u:r:toolbox:s0 tcontext=u:object_r:ctl_interface_stop_prop:s0 tclass=file permissive=1
+[  238.397410][  T276] logd: HexToBytes: Invalid size: 59
+[  238.402953][    T1] libprocessgroup: Removed cgroup /sys/fs/cgroup/system/uid_1041/pid_1296
+[  238.425115][    T1] init: Control message: Processed ctl.restart for 'audioserver' from pid: 1383 (setprop ctl.restart audioserver)
+[  238.430907][  T276] type=1400 audit(227.356:1374): avc:  denied  { open } for  comm="getprop" path="/dev/__properties__/u:object_r:ctl_mdnsd_prop:s0" dev="tmpfs" ino=123 scontext=u:r:toolbox:s0 tcontext=u:object_r:ctl_mdnsd_prop:s0 tclass=file permissive=1
+[  238.437248][    T1] init: Service 'audioserver' (pid 1296) received SIGKILL
+[  238.459895][  T276] logd: HexToBytes: Invalid characters: ", /
+[  238.467165][    T1] init: Sending SIGKILL to service 'audioserver' (pid 1296) process group...
+[  238.491164][  T276] type=1400 audit(227.360:1375): avc:  denied  { getattr } for  comm="getprop" path="/dev/__properties__/u:object_r:ctl_mdnsd_prop:s0" dev="tmpfs" ino=123 scontext=u:r:toolbox:s0 tcontext=u:object_r:ctl_mdnsd_prop:s0 tclass=file permissive=1
+[  238.495136][  T264] servicemanager: Caller(pid=1311,uid=1000,sid=u:r:surfaceflinger:s0) Since 'android.hardware.graphics.allocator.IAllocator/default' could not be found trying to start it as a lazy AIDL service. (if it's not configured to be a lazy service, it may be stuck starting or still starting).
+[  238.499359][    T1] libprocessgroup: Failed to write 1 to /sys/fs/cgroup/system/uid_1041/pid_1296/cgroup.kill: No such file or directory
+[  238.500521][    T1] libprocessgroup: Failed to open /sys/fs/cgroup/system/uid_1041/pid_1296/cgroup.procs: No such file or directory
+[  238.501479][    T1] init: Command 'restart vendor.audio-hal' action=onrestart (<Service 'audioserver' onrestart>:1) took 0ms and failed: service vendor.audio-hal not found
+[  238.501846][    T1] init: Sending SIGKILL to service 'vendor.audio-hal-aidl' (pid 1281) process group...
+[  238.522374][    T1] libprocessgroup: Removed cgroup /sys/fs/cgroup/system/uid_1041/pid_1281
+[  238.523053][  T276] logd: HexToBytes: Invalid characters: ", /
+[  238.523542][  T276] type=1400 audit(227.360:1376): avc:  denied  { map } for  comm="getprop" path="/dev/__properties__/u:object_r:ctl_mdnsd_prop:s0" dev="tmpfs" ino=123 scontext=u:r:toolbox:s0 tcontext=u:object_r:ctl_mdnsd_prop:s0 tclass=file permissive=1
+[  238.527842][  T276] logd: HexToBytes: Invalid characters: ", /
+[  238.528273][  T276] type=1400 audit(227.360:1377): avc:  denied  { open } for  comm="getprop" path="/dev/__properties__/u:object_r:ctl_mediatranscoding_prop:s0" dev="tmpfs" ino=124 scontext=u:r:toolbox:s0 tcontext=u:object_r:ctl_mediatranscoding_prop:s0 tclass=file permissive=1
+[  238.530536][  T276] logd: HexToBytes: Invalid size: 61
+[  238.530980][  T276] type=1400 audit(227.360:1378): avc:  denied  { getattr } for  comm="getprop" path="/dev/__properties__/u:object_r:ctl_mediatranscoding_prop:s0" dev="tmpfs" ino=124 scontext=u:r:toolbox:s0 tcontext=u:object_r:ctl_mediatranscoding_prop:s0 tclass=file permissive=1
+[  238.535023][  T276] logd: HexToBytes: Invalid size: 61
+[  238.567737][    T1] init: Command 'restart vendor.audio-hal-aidl' action=onrestart (<Service 'audioserver' onrestart>:2) took 61ms and succeeded
+[  238.628599][  T276] type=1400 audit(227.360:1379): avc:  denied  { map } for  comm="getprop" path="/dev/__properties__/u:object_r:ctl_mediatranscoding_prop:s0" dev="tmpfs" ino=124 scontext=u:r:toolbox:s0 tcontext=u:object_r:ctl_mediatranscoding_prop:s0 tclass=file permissive=1
+[  238.634247][    T1] init: Sending SIGKILL to service 'vendor.audio-effect-hal-aidl' (pid 1282) process group...
+[  238.845811][  T276] logd: HexToBytes: Invalid size: 61
+[  238.963001][  T276] type=1400 audit(227.360:1380): avc:  denied  { open } for  comm="getprop" path="/dev/__properties__/u:object_r:ctl_odsign_prop:s0" dev="tmpfs" ino=125 scontext=u:r:toolbox:s0 tcontext=u:object_r:ctl_odsign_prop:s0 tclass=file permissive=1
+[  238.989222][    T1] libprocessgroup: Removed cgroup /sys/fs/cgroup/system/uid_1041/pid_1282
+[  239.023729][  T276] logd: HexToBytes: Invalid size: 51
+[  239.034978][    T1] init: Command 'restart vendor.audio-effect-hal-aidl' action=onrestart (<Service 'audioserver' onrestart>:3) took 399ms and succeeded
+[  239.050598][  T276] type=1400 audit(227.360:1381): avc:  denied  { getattr } for  comm="getprop" path="/dev/__properties__/u:object_r:ctl_odsign_prop:s0" dev="tmpfs" ino=125 scontext=u:r:toolbox:s0 tcontext=u:object_r:ctl_odsign_prop:s0 tclass=file permissive=1
+[  239.051083][    T1] init: Command 'restart vendor.audio-hal-4-0-msd' action=onrestart (<Service 'audioserver' onrestart>:4) took 1ms and failed: service vendor.audio-hal-4-0-msd not found
+[  239.065540][  T276] logd: HexToBytes: Invalid size: 51
+[  239.073732][    T1] init: Command 'restart audio_proxy_service' action=onrestart (<Service 'audioserver' onrestart>:5) took 0ms and failed: service audio_proxy_service not found
+[  239.121581][  T276] type=1400 audit(227.360:1382): avc:  denied  { map } for  comm="getprop" path="/dev/__properties__/u:object_r:ctl_odsign_prop:s0" dev="tmpfs" ino=125 scontext=u:r:toolbox:s0 tcontext=u:object_r:ctl_odsign_prop:s0 tclass=file permissive=1
+[  239.145180][  T276] logd: HexToBytes: Invalid size: 51
+[  239.147531][    T1] init: Service 'vendor.audio-hal-aidl' (pid 1281) received SIGKILL
+[  239.157146][  T276] type=1400 audit(227.360:1383): avc:  denied  { open } for  comm="getprop" path="/dev/__properties__/u:object_r:ctl_prefetch_prop:s0" dev="tmpfs" ino=126 scontext=u:r:toolbox:s0 tcontext=u:object_r:ctl_prefetch_prop:s0 tclass=file permissive=1
+[  239.189625][  T276] logd: HexToBytes: Invalid size: 53
+[  239.200924][  T276] type=1400 audit(227.360:1384): avc:  denied  { getattr } for  comm="getprop" path="/dev/__properties__/u:object_r:ctl_prefetch_prop:s0" dev="tmpfs" ino=126 scontext=u:r:toolbox:s0 tcontext=u:object_r:ctl_prefetch_prop:s0 tclass=file permissive=1
+[  239.206542][    T1] init: Sending SIGKILL to service 'vendor.audio-hal-aidl' (pid 1281) process group...
+[  239.225527][  T276] logd: HexToBytes: Invalid size: 53
+[  239.252060][  T276] type=1400 audit(227.360:1385): avc:  denied  { map } for  comm="getprop" path="/dev/__properties__/u:object_r:ctl_prefetch_prop:s0" dev="tmpfs" ino=126 scontext=u:r:toolbox:s0 tcontext=u:object_r:ctl_prefetch_prop:s0 tclass=file permissive=1
+[  239.256524][    T1] libprocessgroup: Failed to write 1 to /sys/fs/cgroup/system/uid_1041/pid_1281/cgroup.kill: No such file or directory
+[  239.290347][  T276] logd: HexToBytes: Invalid size: 53
+[  239.300703][    T1] libprocessgroup: Failed to open /sys/fs/cgroup/system/uid_1041/pid_1281/cgroup.procs: No such file or directory
+[  239.308955][  T276] type=1400 audit(227.360:1386): avc:  denied  { open } for  comm="getprop" path="/dev/__properties__/u:object_r:ctl_restart_prop:s0" dev="tmpfs" ino=127 scontext=u:r:toolbox:s0 tcontext=u:object_r:ctl_restart_prop:s0 tclass=file permissive=1
+[  239.323502][    T1] init: Service 'vendor.audio-effect-hal-aidl' (pid 1282) received SIGKILL
+[  239.340443][    T1] init: Sending SIGKILL to service 'vendor.audio-effect-hal-aidl' (pid 1282) process group...
+[  239.349118][  T276] logd: HexToBytes: Invalid characters: ", /
+[  239.351947][    T1] libprocessgroup: Failed to write 1 to /sys/fs/cgroup/system/uid_1041/pid_1282/cgroup.kill: No such file or directory
+[  239.372304][    T1] libprocessgroup: Failed to open /sys/fs/cgroup/system/uid_1041/pid_1282/cgroup.procs: No such file or directory
+[  239.372480][  T276] type=1400 audit(227.360:1387): avc:  denied  { getattr } for  comm="getprop" path="/dev/__properties__/u:object_r:ctl_restart_prop:s0" dev="tmpfs" ino=127 scontext=u:r:toolbox:s0 tcontext=u:object_r:ctl_restart_prop:s0 tclass=file permissive=1
+[  239.380698][    T1] init: Control message: Could not find 'aidl/android.hardware.graphics.allocator.IAllocator/default' for ctl.interface_start from pid: 264 (/system/bin/servicemanager)
+[  239.395967][  T276] logd: HexToBytes: Invalid characters: ", /
+[  239.424833][ T1388] servicemanager: Caller(pid=1311,uid=1000,sid=u:r:surfaceflinger:s0) Tried to start aidl service android.hardware.graphics.allocator.IAllocator/default as a lazy service, but was unable to. Usually this happens when a service is not installed, but if the service is intended to be used as a lazy service, then it may be configured incorrectly.
+[  239.428042][    T1] init: starting service 'audioserver'...
+[  239.439861][  T276] type=1400 audit(227.360:1388): avc:  denied  { map } for  comm="getprop" path="/dev/__properties__/u:object_r:ctl_restart_prop:s0" dev="tmpfs" ino=127 scontext=u:r:toolbox:s0 tcontext=u:object_r:ctl_restart_prop:s0 tclass=file permissive=1
+[  239.498964][  T276] logd: HexToBytes: Invalid characters: ", /
+[  239.510084][  T276] type=1400 audit(227.360:1389): avc:  denied  { open } for  comm="getprop" path="/dev/__properties__/u:object_r:ctl_rildaemon_prop:s0" dev="tmpfs" ino=128 scontext=u:r:toolbox:s0 tcontext=u:object_r:ctl_rildaemon_prop:s0 tclass=file permissive=1
+[  239.531591][  T276] logd: HexToBytes: Invalid characters: ", /
+[  239.542075][  T276] type=1400 audit(227.360:1390): avc:  denied  { getattr } for  comm="getprop" path="/dev/__properties__/u:object_r:ctl_rildaemon_prop:s0" dev="tmpfs" ino=128 scontext=u:r:toolbox:s0 tcontext=u:object_r:ctl_rildaemon_prop:s0 tclass=file permissive=1
+[  239.546586][    T1] init: ... started service 'audioserver' has pid 1390
+[  239.579238][    T1] init: starting service 'vendor.audio-hal-aidl'...
+[  239.593107][  T276] logd: HexToBytes: Invalid characters: ", /
+[  239.622965][  T264] servicemanager: Caller(pid=1311,uid=1000,sid=u:r:surfaceflinger:s0) Since 'android.hardware.graphics.allocator.IAllocator/default' could not be found trying to start it as a lazy AIDL service. (if it's not configured to be a lazy service, it may be stuck starting or still starting).
+[  239.624232][  T276] type=1400 audit(227.360:1391): avc:  denied  { map } for  comm="getprop" path="/dev/__properties__/u:object_r:ctl_rildaemon_prop:s0" dev="tmpfs" ino=128 scontext=u:r:toolbox:s0 tcontext=u:object_r:ctl_rildaemon_prop:s0 tclass=file permissive=1
+[  239.692135][  T276] logd: HexToBytes: Invalid characters: ", /
+[  239.712618][  T276] type=1400 audit(227.360:1392): avc:  denied  { open } for  comm="getprop" path="/dev/__properties__/u:object_r:ctl_sigstop_prop:s0" dev="tmpfs" ino=129 scontext=u:r:toolbox:s0 tcontext=u:object_r:ctl_sigstop_prop:s0 tclass=file permissive=1
+[  239.736632][    T1] init: ... started service 'vendor.audio-hal-aidl' has pid 1392
+[  239.744477][  T276] logd: HexToBytes: Invalid characters: ", /
+[  239.765127][  T276] type=1400 audit(227.360:1393): avc:  denied  { getattr } for  comm="getprop" path="/dev/__properties__/u:object_r:ctl_sigstop_prop:s0" dev="tmpfs" ino=129 scontext=u:r:toolbox:s0 tcontext=u:object_r:ctl_sigstop_prop:s0 tclass=file permissive=1
+[  239.766106][    T1] init: starting service 'vendor.audio-effect-hal-aidl'...
+[  239.766584][  T276] logd: HexToBytes: Invalid characters: ", /
+[  239.811824][  T276] type=1400 audit(227.360:1394): avc:  denied  { map } for  comm="getprop" path="/dev/__properties__/u:object_r:ctl_sigstop_prop:s0" dev="tmpfs" ino=129 scontext=u:r:toolbox:s0 tcontext=u:object_r:ctl_sigstop_prop:s0 tclass=file permissive=1
+[  239.836012][  T276] logd: HexToBytes: Invalid characters: ", /
+[  239.846213][  T276] type=1400 audit(227.360:1395): avc:  denied  { open } for  comm="getprop" path="/dev/__properties__/u:object_r:ctl_snapuserd_prop:s0" dev="tmpfs" ino=130 scontext=u:r:toolbox:s0 tcontext=u:object_r:ctl_snapuserd_prop:s0 tclass=file permissive=1
+[  239.868784][  T276] logd: HexToBytes: Invalid characters: ", /
+[  239.879889][  T276] type=1400 audit(227.360:1396): avc:  denied  { getattr } for  comm="getprop" path="/dev/__properties__/u:object_r:ctl_snapuserd_prop:s0" dev="tmpfs" ino=130 scontext=u:r:toolbox:s0 tcontext=u:object_r:ctl_snapuserd_prop:s0 tclass=file permissive=1
+[  239.908544][    T1] init: ... started service 'vendor.audio-effect-hal-aidl' has pid 1394
+[  239.911278][  T276] logd: HexToBytes: Invalid characters: ", /
+[  239.932388][  T276] type=1400 audit(227.360:1397): avc:  denied  { map } for  comm="getprop" path="/dev/__properties__/u:object_r:ctl_snapuserd_prop:s0" dev="tmpfs" ino=130 scontext=u:r:toolbox:s0 tcontext=u:object_r:ctl_snapuserd_prop:s0 tclass=file permissive=1
+[  239.933985][    T1] init: Control message: Could not find 'aidl/android.hardware.graphics.allocator.IAllocator/default' for ctl.interface_start from pid: 264 (/system/bin/servicemanager)
+[  239.958695][  T276] logd: HexToBytes: Invalid characters: ", /
+[  239.959681][  T276] type=1400 audit(227.360:1398): avc:  denied  { open } for  comm="getprop" path="/dev/__properties__/u:object_r:ctl_start_prop:s0" dev="tmpfs" ino=131 scontext=u:r:toolbox:s0 tcontext=u:object_r:ctl_start_prop:s0 tclass=file permissive=1
+[  239.984972][ T1393] servicemanager: Caller(pid=1311,uid=1000,sid=u:r:surfaceflinger:s0) Tried to start aidl service android.hardware.graphics.allocator.IAllocator/default as a lazy service, but was unable to. Usually this happens when a service is not installed, but if the service is intended to be used as a lazy service, then it may be configured incorrectly.
+[  239.986800][  T276] logd: HexToBytes: Invalid characters: ", /
+[  239.987929][  T276] type=1400 audit(227.360:1399): avc:  denied  { getattr } for  comm="getprop" path="/dev/__properties__/u:object_r:ctl_start_prop:s0" dev="tmpfs" ino=131 scontext=u:r:toolbox:s0 tcontext=u:object_r:ctl_start_prop:s0 tclass=file permissive=1
+[  240.065546][  T276] logd: HexToBytes: Invalid characters: ", /
+[  240.076954][  T276] type=1400 audit(227.360:1400): avc:  denied  { map } for  comm="getprop" path="/dev/__properties__/u:object_r:ctl_start_prop:s0" dev="tmpfs" ino=131 scontext=u:r:toolbox:s0 tcontext=u:object_r:ctl_start_prop:s0 tclass=file permissive=1
+[  240.098521][  T276] logd: HexToBytes: Invalid characters: ", /
+[  240.099067][    T1] init: Control message: Could not find 'system.bt-audio-hal
+[  240.108795][  T276] type=1400 audit(227.368:1401): avc:  denied  { open } for  comm="getprop" path="/dev/__properties__/u:object_r:ctl_stop_prop:s0" dev="tmpfs" ino=132 scontext=u:r:toolbox:s0 tcontext=u:object_r:ctl_stop_prop:s0 tclass=file permissive=1
+[  240.135757][    T1] init: vendor.audio-hal-aidl' for ctl.restart from pid: 1391 (setprop ctl.restart system.bt-audio-hal
+[  240.146333][  T276] logd: HexToBytes: Invalid size: 49
+[  240.160629][  T276] type=1400 audit(227.368:1402): avc:  denied  { getattr } for  comm="getprop" path="/dev/__properties__/u:object_r:ctl_stop_prop:s0" dev="tmpfs" ino=132 scontext=u:r:toolbox:s0 tcontext=u:object_r:ctl_stop_prop:s0 tclass=file permissive=1
+[  240.166992][    T1] init: vendor.audio-hal-aidl)
+[  240.193085][  T276] logd: HexToBytes: Invalid size: 49
+[  240.206923][  T276] type=1400 audit(227.368:1403): avc:  denied  { map } for  comm="getprop" path="/dev/__properties__/u:object_r:ctl_stop_prop:s0" dev="tmpfs" ino=132 scontext=u:r:toolbox:s0 tcontext=u:object_r:ctl_stop_prop:s0 tclass=file permissive=1
+[  240.228955][  T276] logd: HexToBytes: Invalid size: 49
+[  240.248464][  T276] type=1400 audit(227.368:1404): avc:  denied  { open } for  comm="getprop" path="/dev/__properties__/u:object_r:ctl_uprobestats_prop:s0" dev="tmpfs" ino=133 scontext=u:r:toolbox:s0 tcontext=u:object_r:ctl_uprobestats_prop:s0 tclass=file permissive=1
+[  240.271443][  T276] logd: HexToBytes: Invalid characters: ", /
+[  240.281891][  T276] type=1400 audit(227.368:1405): avc:  denied  { getattr } for  comm="getprop" path="/dev/__properties__/u:object_r:ctl_uprobestats_prop:s0" dev="tmpfs" ino=133 scontext=u:r:toolbox:s0 tcontext=u:object_r:ctl_uprobestats_prop:s0 tclass=file permissive=1
+[  240.305137][  T276] logd: HexToBytes: Invalid characters: ", /
+[  240.316141][  T276] type=1400 audit(227.368:1406): avc:  denied  { map } for  comm="getprop" path="/dev/__properties__/u:object_r:ctl_uprobestats_prop:s0" dev="tmpfs" ino=133 scontext=u:r:toolbox:s0 tcontext=u:object_r:ctl_uprobestats_prop:s0 tclass=file permissive=1
+[  240.336014][  T276] logd: HexToBytes: Invalid characters: ", /
+[  240.346136][  T276] type=1400 audit(227.368:1407): avc:  denied  { open } for  comm="getprop" path="/dev/__properties__/u:object_r:custom_version_prop:s0" dev="tmpfs" ino=134 scontext=u:r:toolbox:s0 tcontext=u:object_r:custom_version_prop:s0 tclass=file permissive=1
+[  240.366198][   T50] kauditd_printk_skb: 1 callbacks suppressed
+[  240.366449][   T50] audit: type=1400 audit(237.192:1580): avc:  denied  { write } for  pid=310 comm="grep" path="pipe:[436]" dev="pipefs" ino=436 scontext=u:r:toolbox:s0 tcontext=u:r:init:s0 tclass=fifo_file permissive=1
+[  240.403881][  T276] logd: HexToBytes: Invalid size: 55
+[  240.416283][   T50] audit: type=1400 audit(237.204:1581): avc:  denied  { read } for  pid=310 comm="grep" path="pipe:[435]" dev="pipefs" ino=435 scontext=u:r:toolbox:s0 tcontext=u:r:init:s0 tclass=fifo_file permissive=1
+[  240.441581][  T276] type=1400 audit(227.368:1408): avc:  denied  { getattr } for  comm="getprop" path="/dev/__properties__/u:object_r:custom_version_prop:s0" dev="tmpfs" ino=134 scontext=u:r:toolbox:s0 tcontext=u:object_r:custom_version_prop:s0 tclass=file permissive=1
+[  240.468033][  T276] logd: HexToBytes: Invalid size: 55
+[  240.481066][  T276] type=1400 audit(227.368:1409): avc:  denied  { map } for  comm="getprop" path="/dev/__properties__/u:object_r:custom_version_prop:s0" dev="tmpfs" ino=134 scontext=u:r:toolbox:s0 tcontext=u:object_r:custom_version_prop:s0 tclass=file permissive=1
+[  240.501259][  T276] logd: HexToBytes: Invalid size: 55
+[  240.513711][  T276] type=1400 audit(227.376:1410): avc:  denied  { open } for  comm="getprop" path="/dev/__properties__/u:object_r:dck_prop:s0" dev="tmpfs" ino=139 scontext=u:r:toolbox:s0 tcontext=u:object_r:dck_prop:s0 tclass=file permissive=1
+[  240.534794][  T276] logd: HexToBytes: Invalid characters: ", /
+[  240.558013][  T276] type=1400 audit(227.380:1411): avc:  denied  { getattr } for  comm="getprop" path="/dev/__properties__/u:object_r:dck_prop:s0" dev="tmpfs" ino=139 scontext=u:r:toolbox:s0 tcontext=u:object_r:dck_prop:s0 tclass=file permissive=1
+[  240.580530][  T276] logd: HexToBytes: Invalid characters: ", /
+[  240.592932][  T276] type=1400 audit(227.380:1412): avc:  denied  { map } for  comm="getprop" path="/dev/__properties__/u:object_r:dck_prop:s0" dev="tmpfs" ino=139 scontext=u:r:toolbox:s0 tcontext=u:object_r:dck_prop:s0 tclass=file permissive=1
+[  240.601846][    T1] init: starting service 'hidl_memory'...
+[  240.618885][  T276] logd: HexToBytes: Invalid characters: ", /
+[  240.643818][  T276] type=1400 audit(227.380:1413): avc:  denied  { open } for  comm="getprop" path="/dev/__properties__/u:object_r:debug_tracing_desktop_mode_visible_tasks_prop:s0" dev="tmpfs" ino=141 scontext=u:r:toolbox:s0 tcontext=u:object_r:debug_tracing_desktop_mode_visible_tasks_prop:s0 tclass=file permissive=1
+[  240.682911][  T276] logd: HexToBytes: Invalid size: 81
+[  240.686048][  T264] servicemanager: Caller(pid=1311,uid=1000,sid=u:r:surfaceflinger:s0) Since 'android.hardware.graphics.allocator.IAllocator/default' could not be found trying to start it as a lazy AIDL service. (if it's not configured to be a lazy service, it may be stuck starting or still starting).
+[  240.695702][  T276] type=1400 audit(227.384:1414): avc:  denied  { getattr } for  comm="getprop" path="/dev/__properties__/u:object_r:debug_tracing_desktop_mode_visible_tasks_prop:s0" dev="tmpfs" ino=141 scontext=u:r:toolbox:s0 tcontext=u:object_r:debug_tracing_desktop_mode_visible_tasks_prop:s0 tclass=file permissive=1
+[  240.757223][    T1] init: ... started service 'hidl_memory' has pid 1399
+[  240.793474][    T1] init: Control message: Could not find 'vendor.audio-hal-2-0' for ctl.restart from pid: 1397 (setprop ctl.restart vendor.audio-hal-2-0)
+[  240.801407][  T276] logd: HexToBytes: Invalid size: 81
+[  240.822553][    T1] init: Control message: Could not find 'aidl/android.hardware.graphics.allocator.IAllocator/default' for ctl.interface_start from pid: 264 (/system/bin/servicemanager)
+[  240.834140][  T276] type=1400 audit(227.384:1415): avc:  denied  { map } for  comm="getprop" path="/dev/__properties__/u:object_r:debug_tracing_desktop_mode_visible_tasks_prop:s0" dev="tmpfs" ino=141 scontext=u:r:toolbox:s0 tcontext=u:object_r:debug_tracing_desktop_mode_visible_tasks_prop:s0 tclass=file permissive=1
+[  240.860150][ T1401] servicemanager: Caller(pid=1311,uid=1000,sid=u:r:surfaceflinger:s0) Tried to start aidl service android.hardware.graphics.allocator.IAllocator/default as a lazy service, but was unable to. Usually this happens when a service is not installed, but if the service is intended to be used as a lazy service, then it may be configured incorrectly.
+[  240.916578][  T276] logd: HexToBytes: Invalid size: 81
+[  240.944588][  T276] type=1400 audit(227.384:1416): avc:  denied  { open } for  comm="getprop" path="/dev/__properties__/u:object_r:debugfs_restriction_prop:s0" dev="tmpfs" ino=142 scontext=u:r:toolbox:s0 tcontext=u:object_r:debugfs_restriction_prop:s0 tclass=file permissive=1
+[  240.996819][  T276] logd: HexToBytes: Invalid characters: ", /
+[  241.036316][  T276] type=1400 audit(227.388:1417): avc:  denied  { getattr } for  comm="getprop" path="/dev/__properties__/u:object_r:debugfs_restriction_prop:s0" dev="tmpfs" ino=142 scontext=u:r:toolbox:s0 tcontext=u:object_r:debugfs_restriction_prop:s0 tclass=file permissive=1
+[  241.068784][  T276] logd: HexToBytes: Invalid characters: ", /
+[  241.092047][  T276] type=1400 audit(227.388:1418): avc:  denied  { map } for  comm="getprop" path="/dev/__properties__/u:object_r:debugfs_restriction_prop:s0" dev="tmpfs" ino=142 scontext=u:r:toolbox:s0 tcontext=u:object_r:debugfs_restriction_prop:s0 tclass=file permissive=1
+[  241.113926][  T276] logd: HexToBytes: Invalid characters: ", /
+[  241.137024][  T276] type=1400 audit(227.388:1419): avc:  denied  { open } for  comm="getprop" path="/dev/__properties__/u:object_r:device_config_activity_manager_native_boot_prop:s0" dev="tmpfs" ino=146 scontext=u:r:toolbox:s0 tcontext=u:object_r:device_config_activity_manager_native_boot_prop:s0 tclass=file permissive=1
+[  241.184730][  T276] logd: HexToBytes: Invalid size: 83
+[  241.208692][  T276] type=1400 audit(227.388:1420): avc:  denied  { getattr } for  comm="getprop" path="/dev/__properties__/u:object_r:device_config_activity_manager_native_boot_prop:s0" dev="tmpfs" ino=146 scontext=u:r:toolbox:s0 tcontext=u:object_r:device_config_activity_manager_native_boot_prop:s0 tclass=file permissive=1
+[  241.242945][  T276] logd: HexToBytes: Invalid size: 83
+[  241.264712][  T276] type=1400 audit(227.388:1421): avc:  denied  { map } for  comm="getprop" path="/dev/__properties__/u:object_r:device_config_activity_manager_native_boot_prop:s0" dev="tmpfs" ino=146 scontext=u:r:toolbox:s0 tcontext=u:object_r:device_config_activity_manager_native_boot_prop:s0 tclass=file permissive=1
+[  241.300159][  T276] logd: HexToBytes: Invalid size: 83
+[  241.322723][  T276] type=1400 audit(227.388:1422): avc:  denied  { open } for  comm="getprop" path="/dev/__properties__/u:object_r:device_config_boot_count_prop:s0" dev="tmpfs" ino=147 scontext=u:r:toolbox:s0 tcontext=u:object_r:device_config_boot_count_prop:s0 tclass=file permissive=1
+[  241.368588][    T1] init: Control message: Could not find 'audio-hal-2-0' for ctl.restart from pid: 1402 (setprop ctl.restart audio-hal-2-0)
+[  241.416170][  T276] logd: HexToBytes: Invalid size: 65
+[  241.455655][  T276] type=1400 audit(227.392:1423): avc:  denied  { getattr } for  comm="getprop" path="/dev/__properties__/u:object_r:device_config_boot_count_prop:s0" dev="tmpfs" ino=147 scontext=u:r:toolbox:s0 tcontext=u:object_r:device_config_boot_count_prop:s0 tclass=file permissive=1
+[  241.480778][  T276] logd: HexToBytes: Invalid size: 65
+[  241.493452][    T1] init: Service 'hidl_memory' (pid 1399) exited with status 0
+[  241.514413][  T276] type=1400 audit(227.392:1424): avc:  denied  { map } for  comm="getprop" path="/dev/__properties__/u:object_r:device_config_boot_count_prop:s0" dev="tmpfs" ino=147 scontext=u:r:toolbox:s0 tcontext=u:object_r:device_config_boot_count_prop:s0 tclass=file permissive=1
+[  241.543091][    T1] init: Sending SIGKILL to service 'hidl_memory' (pid 1399) process group...
+[  241.556015][  T276] logd: HexToBytes: Invalid size: 65
+[  241.578318][    T1] libprocessgroup: Removed cgroup /sys/fs/cgroup/system/uid_1000/pid_1399
+[  241.590430][  T276] type=1400 audit(227.392:1425): avc:  denied  { open } for  comm="getprop" path="/dev/__properties__/u:object_r:device_config_camera_native_prop:s0" dev="tmpfs" ino=148 scontext=u:r:toolbox:s0 tcontext=u:object_r:device_config_camera_native_prop:s0 tclass=file permissive=1
+[  241.620159][  T276] logd: HexToBytes: Invalid characters: ", /
+[  241.636541][    T1] init: Service 'exec 22 (/system/bin/phh-prop-handler.sh persist.bluetooth.system_audio_hal.enabled)' (pid 1346) exited with status 1 waiting took 6.779000 seconds
+[  241.644144][  T276] type=1400 audit(227.392:1426): avc:  denied  { getattr } for  comm="getprop" path="/dev/__properties__/u:object_r:device_config_camera_native_prop:s0" dev="tmpfs" ino=148 scontext=u:r:toolbox:s0 tcontext=u:object_r:device_config_camera_native_prop:s0 tclass=file permissive=1
+[  241.659035][    T1] init: Sending SIGKILL to service 'exec 22 (/system/bin/phh-prop-handler.sh persist.bluetooth.system_audio_hal.enabled)' (pid 1346) process group...
+[  241.684087][  T276] logd: HexToBytes: Invalid characters: ", /
+[  241.704794][    T1] libprocessgroup: Removed cgroup /sys/fs/cgroup/system/uid_0/pid_1346
+[  241.723523][   T50] audit: type=1400 audit(239.696:1582): avc:  denied  { getattr } for  pid=1389 comm="printf" path="/dev/hvc1" dev="tmpfs" ino=1093 scontext=u:r:toolbox:s0 tcontext=u:object_r:console_device:s0 tclass=chr_file permissive=1
+[  241.729344][    T1] init: processing action (hidl_memory.disabled=true) from (/system_ext/etc/init/android.hidl.allocator@1.0-service.rc:6)
+[  241.765832][    T1] init: processing action (hwservicemanager.disabled=true) from (/system_ext/etc/init/hwservicemanager.rc:14)
+[  241.769329][  T276] type=1400 audit(227.392:1427): avc:  denied  { map } for  comm="getprop" path="/dev/__properties__/u:object_r:device_config_camera_native_prop:s0" dev="tmpfs" ino=148 scontext=u:r:toolbox:s0 tcontext=u:object_r:device_config_camera_native_prop:s0 tclass=file permissive=1
+[  241.771703][   T50] audit: type=1400 audit(239.704:1583): avc:  denied  { write } for  pid=1389 comm="printf" path="/dev/hvc1" dev="tmpfs" ino=1093 scontext=u:r:toolbox:s0 tcontext=u:object_r:console_device:s0 tclass=chr_file permissive=1
+[  241.771755][   T50] audit: type=1400 audit(240.096:1584): avc:  denied  { write } for  pid=309 comm="logcat" path="pipe:[435]" dev="pipefs" ino=435 scontext=u:r:logpersist:s0 tcontext=u:r:init:s0 tclass=fifo_file permissive=1
+[  241.778522][    T1] init: Sending SIGKILL to service 'hwservicemanager' (pid 265) process group...
+[  241.796546][    T1] libprocessgroup: Removed cgroup /sys/fs/cgroup/system/uid_1000/pid_265
+[  241.839696][  T264] servicemanager: Caller(pid=1311,uid=1000,sid=u:r:surfaceflinger:s0) Since 'android.hardware.graphics.allocator.IAllocator/default' could not be found trying to start it as a lazy AIDL service. (if it's not configured to be a lazy service, it may be stuck starting or still starting).
+[  241.857714][    T1] init: Command 'stop hwservicemanager' action=hwservicemanager.disabled=true (/system_ext/etc/init/hwservicemanager.rc:15) took 79ms and succeeded
+[  241.896139][  T276] logd: HexToBytes: Invalid characters: ", /
+[  241.898698][    T1] init: Service 'hwservicemanager' (pid 265) received SIGKILL
+[  241.932998][  T276] type=1400 audit(227.392:1428): avc:  denied  { open } for  comm="getprop" path="/dev/__properties__/u:object_r:device_config_configuration_prop:s0" dev="tmpfs" ino=149 scontext=u:r:toolbox:s0 tcontext=u:object_r:device_config_configuration_prop:s0 tclass=file permissive=1
+[  241.948869][    T1] init: Sending SIGKILL to service 'hwservicemanager' (pid 265) process group...
+[  241.973581][    T1] libprocessgroup: Failed to write 1 to /sys/fs/cgroup/system/uid_1000/pid_265/cgroup.kill: No such file or directory
+[  241.976986][  T276] logd: HexToBytes: Invalid characters: ", /
+[  241.985484][    T1] libprocessgroup: Failed to open /sys/fs/cgroup/system/uid_1000/pid_265/cgroup.procs: No such file or directory
+[  242.028870][  T276] type=1400 audit(227.396:1429): avc:  denied  { getattr } for  comm="getprop" path="/dev/__properties__/u:object_r:device_config_configuration_prop:s0" dev="tmpfs" ino=149 scontext=u:r:toolbox:s0 tcontext=u:object_r:device_config_configuration_prop:s0 tclass=file permissive=1
+[  242.044917][    T1] init: Control message: Could not find 'aidl/android.hardware.graphics.allocator.IAllocator/default' for ctl.interface_start from pid: 264 (/system/bin/servicemanager)
+[  242.073345][  T276] logd: HexToBytes: Invalid characters: ", /
+[  242.093238][  T276] type=1400 audit(227.396:1430): avc:  denied  { map } for  comm="getprop" path="/dev/__properties__/u:object_r:device_config_configuration_prop:s0" dev="tmpfs" ino=149 scontext=u:r:toolbox:s0 tcontext=u:object_r:device_config_configuration_prop:s0 tclass=file permissive=1
+[  242.104844][    T1] init: processing action (apex.all.ready=true) from (/apex/com.android.hardware.wpa_supplicant/etc/com.android.hardware.hostapd.rc:9)
+[  242.121444][ T1407] servicemanager: Caller(pid=1311,uid=1000,sid=u:r:surfaceflinger:s0) Tried to start aidl service android.hardware.graphics.allocator.IAllocator/default as a lazy service, but was unable to. Usually this happens when a service is not installed, but if the service is intended to be used as a lazy service, then it may be configured incorrectly.
+[  242.166982][    T1] init: processing action (nonencrypted) from (/system/etc/init/hw/init.rc:1288)
+[  242.174879][  T276] logd: HexToBytes: Invalid characters: ", /
+[  242.180345][    T1] init: service 'zygote' requested start, but it is already running (flags: 4, pid: 1245, started 19561ms ago)
+[  242.201910][    T1] init: starting service 'cameraserver'...
+[  242.211708][  T276] type=1400 audit(227.396:1431): avc:  denied  { open } for  comm="getprop" path="/dev/__properties__/u:object_r:device_config_connectivity_prop:s0" dev="tmpfs" ino=150 scontext=u:r:toolbox:s0 tcontext=u:object_r:device_config_connectivity_prop:s0 tclass=file permissive=1
+[  242.213047][  T276] logd: HexToBytes: Invalid size: 67
+[  242.264127][  T276] type=1400 audit(227.396:1432): avc:  denied  { getattr } for  comm="getprop" path="/dev/__properties__/u:object_r:device_config_connectivity_prop:s0" dev="tmpfs" ino=150 scontext=u:r:toolbox:s0 tcontext=u:object_r:device_config_connectivity_prop:s0 tclass=file permissive=1
+[  242.306200][  T276] logd: HexToBytes: Invalid size: 67
+[  242.312824][    T1] init: ... started service 'cameraserver' has pid 1409
+[  242.344400][    T1] init: service 'drm' requested start, but it is already running (flags: 132, pid: 1335, started 9889ms ago)
+[  242.349962][  T276] type=1400 audit(227.396:1433): avc:  denied  { map } for  comm="getprop" path="/dev/__properties__/u:object_r:device_config_connectivity_prop:s0" dev="tmpfs" ino=150 scontext=u:r:toolbox:s0 tcontext=u:object_r:device_config_connectivity_prop:s0 tclass=file permissive=1
+[  242.359871][    T1] init: starting service 'idmap2d'...
+[  242.417052][  T276] logd: HexToBytes: Invalid size: 67
