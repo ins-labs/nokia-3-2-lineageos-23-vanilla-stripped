@@ -670,8 +670,26 @@ fi
 ./stream-gate.sh guest "$OUT" 30 >/dev/null || die "$(./stream-gate.sh guest "$OUT" 0) - the capture cannot be claimed on a partial guest log"
 milestone "$OUT" stream-gate-precapture "$(./stream-gate.sh state "$OUT")"
 
+# What the host side says about adb, in the forms that settle a transport argument: the device
+# list, the device state, and the guest's own adbd service and port through a shell.
+if command -v adb >/dev/null 2>&1; then
+  {
+    echo "== adb devices -l"
+    timeout 20 adb devices -l 2>&1 || true
+    echo "== adb -s ${ADB_SERIAL:-127.0.0.1:5555} get-state"
+    timeout 20 adb -s "${ADB_SERIAL:-127.0.0.1:5555}" get-state 2>&1 || true
+    echo "== adb -s ${ADB_SERIAL:-127.0.0.1:5555} shell getprop"
+    timeout 20 adb -s "${ADB_SERIAL:-127.0.0.1:5555}" shell 'getprop init.svc.adbd; getprop service.adb.tcp.port; getprop ro.adb.secure' 2>&1 || true
+  } > "$OUT/adb-transport-probe.txt" 2>&1
+  milestone "$OUT" adb-transport-probe "$(tr '\n' ' ' < "$OUT/adb-transport-probe.txt" | cut -c1-300)"
+fi
+
 [ "$CAPTURE_RC" -eq 0 ] || die "Settings capture did not pass; see win-png milestones"
 
+if [ -z "${TEST_APK_URL:-}" ]; then
+  log "pass $VARIANT: image booted, guest evidence captured; no test APK configured, so the app-test stage is skipped hw_timeout_multiplier=$HW_MULT $(./stream-gate.sh state "$OUT")"
+  exit 0
+fi
 if [ ! -s "$OUT/adb-image.txt" ] || ! grep -q '^adb-ok' "$OUT/adb-image.txt"; then
   log "pass $VARIANT: image booted, guest evidence captured, app tests skipped (no adbd in this image) hw_timeout_multiplier=$HW_MULT $(./stream-gate.sh state "$OUT")"
   exit 0

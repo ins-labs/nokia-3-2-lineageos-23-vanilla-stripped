@@ -57,6 +57,24 @@ while [ "$i" -lt 1200 ]; do
   sleep 5
   i=$((i + 5))
 done
+# adb over TCP. The image boots with persist.sys.usb.config=none and adb_enabled=0 because the
+# userdata it was given is fresh, so init never starts adbd and host adb sits on "- waiting for
+# device -". QEMU already forwards tcp:127.0.0.1:5555 to the guest, so the missing piece is adbd
+# listening: setting service.adb.tcp.port and starting the service is what `adb tcpip 5555` does
+# on a real device. It changes no persisted USB setting and exists only inside this disposable VM;
+# nothing here is written into an image. Off unless the lane is a live runner.
+adb_tcp() {
+  [ -f /vendor/etc/harness-adb-tcp.on ] || { say "HARNESS-ADB-TCP off"; return 0; }
+  say "HARNESS-ADB-TCP before port=$(getprop service.adb.tcp.port) adbd=$(getprop init.svc.adbd) secure=$(getprop ro.adb.secure) debuggable=$(getprop ro.debuggable) usb_config=$(getprop sys.usb.config) persist_usb=$(getprop persist.sys.usb.config)"
+  setprop service.adb.tcp.port 5555
+  setprop ctl.start adbd 2>&1 | head -2 | sed 's/^/HARNESS-ADB-TCP ctl> /' > $OUT
+  sleep 5
+  say "HARNESS-ADB-TCP after port=$(getprop service.adb.tcp.port) adbd=$(getprop init.svc.adbd)"
+  { netstat -ltn 2>/dev/null || cat /proc/net/tcp /proc/net/tcp6 2>/dev/null; } | grep -iE '5555|15B3' | head -6 | sed 's/^/HARNESS-ADB-LISTEN /' > $OUT
+  say "HARNESS-ADB-TCP done"
+}
+adb_tcp
+
 # The control transcript: commands with their real output, so the artifact itself proves the
 # guest can be driven, not just observed.
 ctl() { say "CTL$ $*"; "$@" 2>&1 | head -6 | sed 's/^/CTL> /' > $OUT; }

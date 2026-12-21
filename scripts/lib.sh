@@ -538,6 +538,16 @@ vendor_inject_harness() { # outdir
   debugfs -w -R "rm /etc/harness-win.on" "$img" >/dev/null 2>&1 || true
   debugfs -w -R "write $out/harness-win.on /etc/harness-win.on" "$img" >/dev/null 2>&1 || true
   debugfs -w -R "set_inode_field /etc/harness-win.on mode 0100644" "$img" >/dev/null 2>&1 || true
+  # adb over the TCP path QEMU already forwards (hostfwd tcp:127.0.0.1:5555-:5555). Live runners
+  # only: they are the lanes Round 2 needs adb on, and the ones where a person may want to drive
+  # the guest. Off for one-shot evidence lanes, whose verdicts must not depend on it.
+  debugfs -w -R 'rm /etc/harness-adb-tcp.on' "$img" >/dev/null 2>&1 || true
+  if [ "${LIVE_MINUTES:-0}" -gt 0 ] 2>/dev/null; then
+    printf 'on\n' > "$out/harness-adb-tcp.on"
+    debugfs -w -R "write $out/harness-adb-tcp.on /etc/harness-adb-tcp.on" "$img" >> "$out/harness-inject-adb-tcp.log" 2>&1
+    debugfs -w -R "set_inode_field /etc/harness-adb-tcp.on mode 0100644" "$img" >/dev/null 2>&1 || true
+    milestone "$out" harness-adb-tcp-switch "live lane: adbd will be started on TCP 5555 in the guest"
+  fi
   debugfs -w -R 'rm /etc/harness-input-observe.on' "$img" >/dev/null 2>&1 || true
   if [ "${QMP_PROOF_TAP:-off}" != off ]; then
     printf 'on\n' > "$out/harness-input-observe.on"
