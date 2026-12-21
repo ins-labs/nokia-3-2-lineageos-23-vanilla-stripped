@@ -1686,3 +1686,58 @@
 01-01 00:01:38.588   282   282 I logcat  : type=1400 audit(0.0:116): avc:  denied  { write } for  path="pipe:[1344]" dev="pipefs" ino=1344 scontext=u:r:logpersist:s0 tcontext=u:r:init:s0 tclass=fifo_file permissive=1
 01-01 00:01:38.689   275   275 E logd    : HexToBytes: Invalid size: 13
 01-01 00:01:38.722     1     1 I init    : starting service 'exec 10 (/system/bin/vdc --wait cryptfs enablefilecrypto)'...
+01-01 00:01:38.765     1     1 I init    : ... started service 'exec 10 (/system/bin/vdc --wait cryptfs enablefilecrypto)' has pid 1226
+01-01 00:01:38.774     1     1 I init    : SVC_EXEC service 'exec 10 (/system/bin/vdc --wait cryptfs enablefilecrypto)' pid 1226 (uid 0 gid 0+0 context default) started; waiting...
+01-01 00:01:38.795     1     1 I init    : Command 'installkey /data' action=post-fs-data (/system/etc/init/hw/init.rc:719) took 97ms and succeeded
+01-01 00:01:38.981  1226  1226 W libbinder.BackendUnifiedServiceManager: Thread Pool max thread count is 0. Cannot cache binder as linkToDeath cannot be implemented. serviceName: vold
+01-01 00:01:39.001  1226  1226 D vdc     : Waited 0ms for vold
+01-01 00:01:38.941   281   281 I vold    : fscrypt_initialize_systemwide_keys
+01-01 00:01:38.943   281   281 I vold    : Creating new key in /data/unencrypted/key
+01-01 00:01:38.944   281   281 D vold    : Generating standard storage key
+01-01 00:01:38.999   281   281 D vold    : Generating "key storage" key
+01-01 00:01:39.019  1170  1170 I SELinux : SELinux: Loaded keystore2 context from:
+01-01 00:01:39.019  1170  1170 I auditd  : SELinux: Loaded keystore2 context from:
+01-01 00:01:39.020  1170  1170 I SELinux : 		/system/etc/selinux/plat_keystore2_key_contexts
+01-01 00:01:39.020  1170  1170 I auditd  : 		/system/etc/selinux/plat_keystore2_key_contexts
+01-01 00:01:39.020  1170  1170 I SELinux : 		/system_ext/etc/selinux/system_ext_keystore2_key_contexts
+01-01 00:01:39.020  1170  1170 I auditd  : 		/system_ext/etc/selinux/system_ext_keystore2_key_contexts
+01-01 00:01:39.020  1170  1170 I SELinux : 		/product/etc/selinux/product_keystore2_key_contexts
+01-01 00:01:39.020  1170  1170 I auditd  : 		/product/etc/selinux/product_keystore2_key_contexts
+01-01 00:01:39.020  1170  1170 I SELinux : 		/vendor/etc/selinux/vendor_keystore2_key_contexts
+01-01 00:01:39.020  1170  1170 I auditd  : 		/vendor/etc/selinux/vendor_keystore2_key_contexts
+01-01 00:01:39.043  1170  1170 I keystore2: system/security/keystore2/src/audit_log.rs:39 - Not logging audit event for key with domain r#BLOB
+01-01 00:01:39.047  1170  1170 E keystore2: system/security/keystore2/src/error.rs:184 - system/security/keystore2/src/security_level.rs:680
+01-01 00:01:39.047  1170  1170 E keystore2: 
+01-01 00:01:39.047  1170  1170 E keystore2: Caused by:
+01-01 00:01:39.047  1170  1170 E keystore2:     0: system/security/keystore2/src/security_level.rs:674: While generating without a provided attestation key and params: [KeyParameter { tag: r#ALGORITHM, value: Algorithm(r#AES) }, KeyParameter { tag: r#KEY_SIZE, value: Integer(256) }, KeyParameter { tag: r#PURPOSE, value: KeyPurpose(r#ENCRYPT) }, KeyParameter { tag: r#PURPOSE, value: KeyPurpose(r#DECRYPT) }, KeyParameter { tag: r#BLOCK_MODE, value: BlockMode(r#GCM) }, KeyParameter { tag: r#PADDING, value: PaddingMode(r#NONE) }, KeyParameter { tag: r#MIN_MAC_LENGTH, value: Integer(128) }, KeyParameter { tag: r#NO_AUTH_REQUIRED, value: BoolValue(true) }, KeyParameter { tag: r#ROLLBACK_RESISTANCE, value: BoolValue(true) }, KeyParameter { tag: r#CREATION_DATETIME, value: DateTime(99028) }].
+01-01 00:01:39.047  1170  1170 E keystore2:     1: Error::Km(r#ROLLBACK_RESISTANCE_UNAVAILABLE)
+01-01 00:01:39.051   281   281 E vold    : keystore2 Keystore generateKey returned service specific error: -67
+01-01 00:01:39.059   281   281 W vold    : Failed to generate rollback-resistant key.  This is expected if keystore doesn't support rollback resistance.  Falling back to non-rollback-resistant key.
+01-01 00:01:39.123   281   281 E vold    : keystore2 Keystore generateKey returned service specific error: -67
+01-01 00:01:39.130   281   281 W vold    : Failed to generate rollback-resistant key.  This is expected if keystore doesn't support rollback resistance.  Falling back to non-rollback-resistant key.
+01-01 00:01:39.083  1170  1170 I keystore2: system/security/keystore2/src/audit_log.rs:39 - Not logging audit event for key with domain r#BLOB
+01-01 00:01:39.153   281   281 D vold    : Stored key /data/unencrypted/key
+01-01 00:01:39.161   281   281 D vold    : Installed fscrypt key with ref c36868725e137146c2d8801ae6aedacb to /data
+01-01 00:01:39.186   281   281 I vold    : Wrote system DE key reference to:/data/unencrypted/ref
+01-01 00:01:39.186   281   281 D vold    : Generating standard storage key
+01-01 00:01:39.187   281   281 D vold    : Installed fscrypt key with ref 44b076f8043c703c4692d2ebb05a55df to /data
+01-01 00:01:39.194   281   281 I vold    : Wrote per boot key reference to:/data/unencrypted/per_boot_ref
+01-01 00:01:39.275     1     1 I init    : Service 'exec 10 (/system/bin/vdc --wait cryptfs enablefilecrypto)' (pid 1226) exited with status 0 waiting took 0.532000 seconds
+01-01 00:01:39.282     1     1 I init    : Sending SIGKILL to service 'exec 10 (/system/bin/vdc --wait cryptfs enablefilecrypto)' (pid 1226) process group...
+01-01 00:01:39.292     1     1 I libprocessgroup: Removed cgroup /sys/fs/cgroup/system/uid_0/pid_1226
+01-01 00:01:39.312     1     1 I init    : Encryption policy of /data/bootchart set to c36868725e137146c2d8801ae6aedacb v2 modes 1/4 flags 0x2
+01-01 00:01:39.321     1     1 I fscrypt : AES-256-CBC-CTS using implementation "cts-cbc-aes-ce"
+01-01 00:01:39.331     1     1 I init    : Command 'copy /data/system/entropy.dat /dev/urandom' action=post-fs-data (/system/etc/init/hw/init.rc:727) took 0ms and failed: Could not read input file '/data/system/entropy.dat': open() failed: No such file or directory
+01-01 00:01:39.350     1     1 I init    : Encryption policy of /data/vendor set to c36868725e137146c2d8801ae6aedacb v2 modes 1/4 flags 0x2
+01-01 00:01:39.368     1     1 I init    : Encryption policy of /data/anr set to c36868725e137146c2d8801ae6aedacb v2 modes 1/4 flags 0x2
+01-01 00:01:39.381     1     1 I init    : Encryption policy of /data/tombstones set to c36868725e137146c2d8801ae6aedacb v2 modes 1/4 flags 0x2
+01-01 00:01:39.401     1     1 I init    : starting service 'tombstoned'...
+01-01 00:01:39.414     1     1 I init    : Created socket '/dev/socket/tombstoned_crash', mode 666, user 1000, group 1000
+01-01 00:01:39.426     1     1 I init    : Created socket '/dev/socket/tombstoned_intercept', mode 666, user 1000, group 1000
+01-01 00:01:39.436     1     1 I init    : Created socket '/dev/socket/tombstoned_java_trace', mode 666, user 1000, group 1000
+01-01 00:01:39.494     1     1 I init    : ... started service 'tombstoned' has pid 1233
+01-01 00:01:39.507     1     1 I init    : Command 'start tombstoned' action=post-fs-data (/system/etc/init/hw/init.rc:737) took 107ms and succeeded
+01-01 00:01:39.522     1     1 I init    : Switched to default mount namespace
+01-01 00:01:39.537     1     1 I init    : Encryption policy of /data/misc set to c36868725e137146c2d8801ae6aedacb v2 modes 1/4 flags 0x2
+01-01 00:01:39.568     1     1 I init    : starting service 'exec 11 (/system/bin/vdc keymaster earlyBootEnded)'...
+01-01 00:01:39.572   263   263 W hwservicemanager: Waiting on init to shut this process down.
