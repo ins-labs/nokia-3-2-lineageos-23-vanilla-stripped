@@ -1344,3 +1344,51 @@
 01-01 00:00:22.572   322   322 D aconfigd_system: aconfigd_rust::storage_files: get all staged local overrides for container system_ext
 01-01 00:00:22.573   322   322 D aconfigd_system: aconfigd_rust::storage_files: remove all persistent storage files for container system_ext
 01-01 00:00:22.575   322   322 D aconfigd_system: aconfigd_rust::storage_files: create storage files object from container system_ext
+01-01 00:00:22.576   322   322 D aconfigd_system: aconfigd_rust::storage_files: copy system_ext storage files to persist and boot directories
+01-01 00:00:22.628   322   322 D aconfigd_system: aconfigd_rust::storage_files_manager: restaging existing server overrides
+01-01 00:00:22.628   322   322 D aconfigd_system: aconfigd_rust::storage_files_manager: restaging existing local overrides
+01-01 00:00:22.628   322   322 D aconfigd_system: aconfigd_rust::aconfigd: start initialize product flags
+01-01 00:00:22.634   322   322 D aconfigd_system: aconfigd_rust::storage_files_manager: no need to update product, computed digest matches with record
+01-01 00:00:22.635   322   322 D aconfigd_system: aconfigd_rust::aconfigd: start initialize vendor flags
+01-01 00:00:22.638   322   322 D aconfigd_system: aconfigd_rust::storage_files_manager: no need to update vendor, computed digest matches with record
+01-01 00:00:22.639   322   322 D aconfigd_system: aconfigd_rust::storage_files_manager: writing updated storage records /metadata/aconfig/platform_storage_records.pb
+01-01 00:00:22.642   322   322 D aconfigd_system: aconfigd_rust::storage_files_manager: no OTA flags staged, skip
+01-01 00:00:22.644   322   322 D aconfigd_system: aconfigd_rust::storage_files: apply staged server overrides for container system
+01-01 00:00:22.648   322   322 D aconfigd_system: aconfigd_rust::storage_files: apply staged local overrides for container system
+01-01 00:00:22.649   322   322 D aconfigd_system: aconfigd_rust::storage_files: apply staged server overrides for container system_ext
+01-01 00:00:22.650   322   322 D aconfigd_system: aconfigd_rust::storage_files: apply staged local overrides for container system_ext
+01-01 00:00:22.651   322   322 D aconfigd_system: aconfigd_rust::storage_files: reuse boot storage files for container product
+01-01 00:00:22.653   322   322 D aconfigd_system: aconfigd_rust::storage_files: reuse boot storage files for container vendor
+01-01 00:00:22.744     1     1 I init    : Service 'system_aconfigd_platform_init' (pid 322) exited with status 0 waiting took 0.842000 seconds
+01-01 00:00:22.753     1     1 I init    : Sending SIGKILL to service 'system_aconfigd_platform_init' (pid 322) process group...
+01-01 00:00:22.762     1     1 I libprocessgroup: Removed cgroup /sys/fs/cgroup/system/uid_1000/pid_322
+01-01 00:00:22.775     1     1 I init    : processing action (post-fs) from (/system/etc/init/atrace_userdebug.rc:7)
+01-01 00:00:22.787     1     1 I init    : processing action (post-fs) from (/system/etc/init/gsid.rc:8)
+01-01 00:00:22.800     1     1 I init    : processing action (post-fs) from (/system/etc/init/recovery-refresh.rc:1)
+01-01 00:00:22.815     1     1 I init    : starting service 'exec 4 (/system/bin/recovery-refresh)'...
+01-01 00:00:22.875     1     1 I init    : ... started service 'exec 4 (/system/bin/recovery-refresh)' has pid 327
+01-01 00:00:22.888     1     1 I init    : Command 'exec_background - system log -- /system/bin/recovery-refresh' action=post-fs (/system/etc/init/recovery-refresh.rc:2) took 74ms and succeeded
+01-01 00:00:22.912     1     1 I init    : processing action (post-fs) from (/system/etc/init/twrp.rc:1)
+01-01 00:00:22.927     1     1 I init    : starting service 'exec 5 (/system/bin/vndk-detect)'...
+01-01 00:00:22.989     1     1 I init    : ... started service 'exec 5 (/system/bin/vndk-detect)' has pid 328
+01-01 00:00:23.001     1     1 I init    : SVC_EXEC service 'exec 5 (/system/bin/vndk-detect)' pid 328 (uid 0 gid 0+0 context default) started; waiting...
+01-01 00:00:23.014     1     1 I init    : Command 'exec - root -- /system/bin/vndk-detect' action=post-fs (/system/etc/init/twrp.rc:2) took 88ms and succeeded
+01-01 00:00:23.128     1     1 I init    : Service 'exec 4 (/system/bin/recovery-refresh)' (pid 327) exited with status 254 oneshot service took 0.288000 seconds in background
+01-01 00:00:23.152     1     1 I init    : Sending SIGKILL to service 'exec 4 (/system/bin/recovery-refresh)' (pid 327) process group...
+01-01 00:00:23.166     1     1 I libprocessgroup: Removed cgroup /sys/fs/cgroup/system/uid_1000/pid_327
+01-01 00:00:23.168   331   331 I auditd  : type=1400 audit(0.0:69): avc:  denied  { read } for  comm="printf" path="pipe:[6649]" dev="pipefs" ino=6649 scontext=u:r:toolbox:s0 tcontext=u:r:init:s0 tclass=fifo_file permissive=1
+01-01 00:00:23.168   331   331 I printf  : type=1400 audit(0.0:69): avc:  denied  { read } for  path="pipe:[6649]" dev="pipefs" ino=6649 scontext=u:r:toolbox:s0 tcontext=u:r:init:s0 tclass=fifo_file permissive=1
+01-01 00:00:23.317   279   279 E logd    : HexToBytes: Invalid size: 13
+01-01 00:00:23.728   339   339 I auditd  : type=1400 audit(0.0:70): avc:  denied  { write } for  comm="getprop" path="pipe:[894]" dev="pipefs" ino=894 scontext=u:r:toolbox:s0 tcontext=u:r:init:s0 tclass=fifo_file permissive=1
+01-01 00:00:23.728   339   339 I getprop : type=1400 audit(0.0:70): avc:  denied  { write } for  path="pipe:[894]" dev="pipefs" ino=894 scontext=u:r:toolbox:s0 tcontext=u:r:init:s0 tclass=fifo_file permissive=1
+01-01 00:00:23.844   279   279 E logd    : HexToBytes: Invalid characters: ", p
+01-01 00:00:23.932   339   339 I auditd  : type=1400 audit(0.0:71): avc:  denied  { getattr } for  comm="getprop" path="pipe:[894]" dev="pipefs" ino=894 scontext=u:r:toolbox:s0 tcontext=u:r:init:s0 tclass=fifo_file permissive=1
+01-01 00:00:23.932   339   339 I getprop : type=1400 audit(0.0:71): avc:  denied  { getattr } for  path="pipe:[894]" dev="pipefs" ino=894 scontext=u:r:toolbox:s0 tcontext=u:r:init:s0 tclass=fifo_file permissive=1
+01-01 00:00:24.079   279   279 E logd    : HexToBytes: Invalid characters: ", p
+01-01 00:00:24.232   340   340 I auditd  : type=1400 audit(0.0:72): avc:  denied  { read } for  comm="grep" name="build.prop" dev="dm-4" ino=240 scontext=u:r:vndk_detect:s0 tcontext=u:object_r:unlabeled:s0 tclass=file permissive=1
+01-01 00:00:24.232   340   340 I grep    : type=1400 audit(0.0:72): avc:  denied  { read } for  name="build.prop" dev="dm-4" ino=240 scontext=u:r:vndk_detect:s0 tcontext=u:object_r:unlabeled:s0 tclass=file permissive=1
+01-01 00:00:24.232   340   340 I auditd  : type=1400 audit(0.0:73): avc:  denied  { open } for  comm="grep" path="/vendor/build.prop" dev="dm-4" ino=240 scontext=u:r:vndk_detect:s0 tcontext=u:object_r:unlabeled:s0 tclass=file permissive=1
+01-01 00:00:24.232   340   340 I grep    : type=1400 audit(0.0:73): avc:  denied  { open } for  path="/vendor/build.prop" dev="dm-4" ino=240 scontext=u:r:vndk_detect:s0 tcontext=u:object_r:unlabeled:s0 tclass=file permissive=1
+01-01 00:00:24.345   279   279 E logd    : HexToBytes: Invalid characters: ", /
+01-01 00:00:24.236   340   340 I auditd  : type=1400 audit(0.0:74): avc:  denied  { getattr } for  comm="grep" path="/vendor/build.prop" dev="dm-4" ino=240 scontext=u:r:vndk_detect:s0 tcontext=u:object_r:unlabeled:s0 tclass=file permissive=1
+01-01 00:00:24.236   340   340 I grep    : type=1400 audit(0.0:74): avc:  denied  { getattr } for  path="/vendor/build.prop" dev="dm-4" ino=240 scontext=u:r:vndk_detect:s0 tcontext=u:object_r:unlabeled:s0 tclass=file permissive=1
