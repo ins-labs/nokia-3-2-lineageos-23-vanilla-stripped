@@ -19613,3 +19613,86 @@ HARNESS-WIN-WINDOW-TRY attempt=14 hw_timeout= bootanim_svc=stopped settings_wind
 [  954.290778][    T1] init: File /system/bin/sh (labeled "u:object_r:shell_exec:s0") has incorrect label or no domain transition from u:r:init:s0 to another SELinux domain defined. Have you configured your service correctly? https://source.android.com/security/selinux/device-policy#label_new_services_and_address_denials
 [  954.323356][    T1] init: starting service 'harness-input-observe'...
 [  954.496230][ T7163] apexd: destroyCeSnapshotsNotSpecified() received by ApexService user_id : 0 retain_rollback_ids : []
+[  954.756542][    T1] init: ... started service 'harness-input-observe' has pid 7242
+[  954.781088][  T277] type=1400 audit(1797831202.383:9858): avc:  denied  { execute_no_trans } for  comm="init" path="/system/bin/sh" dev="dm-2" ino=604 scontext=u:r:init:s0 tcontext=u:object_r:shell_exec:s0 tclass=file permissive=1
+[  954.790980][    T1] init: Command 'start harness-input-observe' action=sys.boot_completed=1 (/vendor/etc/init/zz-harness-serial.rc:68) took 513ms and succeeded
+[  954.847336][    T1] init: Service 'profcollectctl_set_property' (pid 7232) exited with status 0 oneshot service took 1.627000 seconds in background
+[  954.862123][    T1] init: Sending SIGKILL to service 'profcollectctl_set_property' (pid 7232) process group...
+[  955.121910][  T277] logd: HexToBytes: Invalid characters: ", /
+[  955.181693][  T277] type=1400 audit(1797831202.463:9859): avc:  denied  { write } for  comm="grep" path="pipe:[80290]" dev="pipefs" ino=80290 scontext=u:r:toolbox:s0 tcontext=u:r:init:s0 tclass=fifo_file permissive=1
+[  955.262380][  T277] logd: HexToBytes: Invalid characters: ", p
+[  955.327039][    T1] libprocessgroup: Removed cgroup /sys/fs/cgroup/system/uid_0/pid_7232
+[  955.396064][    T1] init: processing action (bootreceiver.enable=1 && dmesgd.start=1 && ro.product.cpu.abilist64=*) from (/system/etc/init/dmesgd.rc:12)
+[  955.440299][    T1] init: starting service 'dmesgd'...
+[  955.596646][    T1] init: ... started service 'dmesgd' has pid 7249
+[  955.615080][    T1] init: Command 'start dmesgd' action=bootreceiver.enable=1 && dmesgd.start=1 && ro.product.cpu.abilist64=* (/system/etc/init/dmesgd.rc:13) took 191ms and succeeded
+[  955.648811][    T1] init: Service 'harness-input-observe' (pid 7242) exited with status 0 oneshot service took 1.296000 seconds in background
+[  955.658326][  T277] type=1400 audit(1797831203.251:9860): avc:  denied  { getattr } for  comm="head" path="pipe:[78260]" dev="pipefs" ino=78260 scontext=u:r:toolbox:s0 tcontext=u:r:init:s0 tclass=fifo_file permissive=1
+[  955.666844][    T1] init: Sending SIGKILL to service 'harness-input-observe' (pid 7242) process group...
+[  955.690468][  T277] logd: HexToBytes: Invalid characters: ", p
+[  955.705217][    T1] libprocessgroup: Removed cgroup /sys/fs/cgroup/system/uid_0/pid_7242
+[  955.726598][  T277] type=1400 audit(1797831203.295:9861): avc:  denied  { call } for  comm="dumpsys" scontext=u:r:init:s0 tcontext=u:r:servicemanager:s0 tclass=binder permissive=1
+[  955.735579][    T1] init: processing action (sys.user.0.ce_available=true) from (/system/etc/init/wifi.rc:21)
+[  955.770812][    T1] selinux: SELinux: Skipping restorecon on directory(/data/misc_ce/0/apexdata/com.android.wifi)
+[  957.197460][  T277] type=1400 audit(1797831204.799:9862): avc:  denied  { execute_no_trans } for  comm="sh" path="/system/bin/dumpsys" dev="dm-2" ino=331 scontext=u:r:init:s0 tcontext=u:object_r:system_file:s0 tclass=file permissive=1
+[  957.220601][  T277] logd: HexToBytes: Invalid size: 21
+[  957.423739][  T273] logd: Skipping entries from slow reader, pid 4978, fd 14, from LogBuffer::Prune()
+[  957.978443][  T277] type=1400 audit(1797831205.571:9863): avc:  denied  { transfer } for  comm="servicemanager" scontext=u:r:servicemanager:s0 tcontext=u:r:init:s0 tclass=binder permissive=1
+[  958.192452][  T277] type=1400 audit(1797831205.795:9864): avc:  denied  { read } for  comm="pidof" scontext=u:r:toolbox:s0 tcontext=u:r:init:s0 tclass=file permissive=1
+[  958.195074][ T7266] audit: audit_lost=9436 audit_rate_limit=5 audit_backlog_limit=64
+[  958.220991][ T7266] audit: rate limit exceeded
+[  958.246377][  T277] type=1400 audit(1797831205.795:9865): avc:  denied  { read } for  comm="pidof" scontext=u:r:toolbox:s0 tcontext=u:r:kernel:s0 tclass=file permissive=1
+[  958.304448][  T277] type=1400 audit(1797831205.799:9866): avc:  denied  { read } for  comm="pidof" scontext=u:r:toolbox:s0 tcontext=u:r:vendor_init:s0 tclass=file permissive=1
+[  958.331773][  T277] type=1400 audit(1797831205.799:9867): avc:  denied  { sys_ptrace } for  comm="pidof" capability=19  scontext=u:r:toolbox:s0 tcontext=u:r:toolbox:s0 tclass=capability permissive=1
+[  959.152122][  T277] type=1400 audit(1797831206.755:10045): avc:  denied  { write } for  comm="printf" path="pipe:[81137]" dev="pipefs" ino=81137 scontext=u:r:toolbox:s0 tcontext=u:r:init:s0 tclass=fifo_file permissive=1
+[  959.214714][  T277] logd: HexToBytes: Invalid characters: ", p
+[  959.247368][  T277] type=1400 audit(1797831206.771:10046): avc:  denied  { read } for  comm="grep" path="pipe:[81137]" dev="pipefs" ino=81137 scontext=u:r:toolbox:s0 tcontext=u:r:init:s0 tclass=fifo_file permissive=1
+[  959.275083][  T277] logd: HexToBytes: Invalid characters: ", p
+[  959.563624][  T277] type=1400 audit(1797831207.163:10047): avc:  denied  { getattr } for  comm="printf" path="pipe:[81137]" dev="pipefs" ino=81137 scontext=u:r:toolbox:s0 tcontext=u:r:init:s0 tclass=fifo_file permissive=1
+[  959.595222][  T277] logd: HexToBytes: Invalid characters: ", p
+[  960.276720][  T277] type=1400 audit(1797831207.879:10048): avc:  denied  { read } for  comm="cut" name="uptime" dev="proc" ino=4026531992 scontext=u:r:toolbox:s0 tcontext=u:object_r:proc_uptime:s0 tclass=file permissive=1
+HARNESS-WIN-WINDOW-TRY attempt=15 hw_timeout= bootanim_svc=stopped settings_window=no fallback_home=yes component= windows=[ScreenDecorOverlayBottom,ScreenDecorOverlay,Application Not Responding: com.android.systemui,ShellDropTarget,com.android.settings/com.android.settings.FallbackHome,] uptime=960
+[  960.312552][  T277] type=1400 audit(1797831207.879:10049): avc:  denied  { open } for  comm="cut" path="/proc/uptime" dev="proc" ino=4026531992 scontext=u:r:toolbox:s0 tcontext=u:object_r:proc_uptime:s0 tclass=file permissive=1
+[  960.350547][  T277] logd: HexToBytes: Invalid characters: ", /
+[  960.363265][  T277] type=1400 audit(1797831207.883:10050): avc:  denied  { getattr } for  comm="cut" path="/proc/uptime" dev="proc" ino=4026531992 scontext=u:r:toolbox:s0 tcontext=u:object_r:proc_uptime:s0 tclass=file permissive=1
+[  960.394571][  T277] logd: HexToBytes: Invalid characters: ", /
+[  961.508775][  T277] type=1400 audit(1797831209.111:10051): avc:  denied  { getattr } for  comm="printf" path="/dev/hvc1" dev="tmpfs" ino=1082 scontext=u:r:toolbox:s0 tcontext=u:object_r:console_device:s0 tclass=chr_file permissive=1
+[  961.530309][  T277] logd: HexToBytes: Invalid size: 11
+[  961.546692][  T277] type=1400 audit(1797831209.111:10052): avc:  denied  { write } for  comm="printf" path="/dev/hvc1" dev="tmpfs" ino=1082 scontext=u:r:toolbox:s0 tcontext=u:object_r:console_device:s0 tclass=chr_file permissive=1
+[  961.568304][  T277] logd: HexToBytes: Invalid size: 11
+[  961.622201][  T273] logd: Skipping entries from slow reader, pid 4978, fd 14, from LogBuffer::Prune()
+[  961.664119][  T273] logd: Skipping entries from slow reader, pid 4978, fd 14, from LogBuffer::Prune()
+[  961.980750][  T277] type=1400 audit(1797831209.583:10053): avc:  denied  { write } for  comm="logcat" path="pipe:[59417]" dev="pipefs" ino=59417 scontext=u:r:logpersist:s0 tcontext=u:r:init:s0 tclass=fifo_file permissive=1
+[  962.016483][  T277] logd: HexToBytes: Invalid characters: ", p
+[  962.030472][  T277] type=1400 audit(1797831209.587:10054): avc:  denied  { read } for  comm="printf" path="pipe:[59417]" dev="pipefs" ino=59417 scontext=u:r:toolbox:s0 tcontext=u:r:init:s0 tclass=fifo_file permissive=1
+[  962.058473][  T277] logd: HexToBytes: Invalid characters: ", p
+[  964.093464][  T277] type=1400 audit(1797831211.691:10055): avc:  denied  { getattr } for  comm="printf" path="/dev/hvc1" dev="tmpfs" ino=1082 scontext=u:r:toolbox:s0 tcontext=u:object_r:console_device:s0 tclass=chr_file permissive=1
+[  964.122127][  T277] logd: HexToBytes: Invalid size: 11
+[  964.141132][  T277] type=1400 audit(1797831211.699:10056): avc:  denied  { write } for  comm="printf" path="/dev/hvc1" dev="tmpfs" ino=1082 scontext=u:r:toolbox:s0 tcontext=u:object_r:console_device:s0 tclass=chr_file permissive=1
+[  964.170651][  T277] logd: HexToBytes: Invalid size: 11
+[  964.184867][  T277] type=1400 audit(1797831211.727:10057): avc:  denied  { read } for  comm="printf" path="pipe:[59417]" dev="pipefs" ino=59417 scontext=u:r:toolbox:s0 tcontext=u:r:init:s0 tclass=fifo_file permissive=1
+[  964.222092][  T277] logd: HexToBytes: Invalid characters: ", p
+[  964.830873][  T277] type=1400 audit(1797831212.411:10058): avc:  denied  { getattr } for  comm="printf" path="/dev/hvc1" dev="tmpfs" ino=1082 scontext=u:r:toolbox:s0 tcontext=u:object_r:console_device:s0 tclass=chr_file permissive=1
+[  964.860007][  T277] logd: HexToBytes: Invalid size: 11
+[  964.865151][ T7350] audit: audit_lost=9613 audit_rate_limit=5 audit_backlog_limit=64
+[  964.874944][  T277] type=1400 audit(1797831212.411:10059): avc:  denied  { write } for  comm="printf" path="/dev/hvc1" dev="tmpfs" ino=1082 scontext=u:r:toolbox:s0 tcontext=u:object_r:console_device:s0 tclass=chr_file permissive=1
+[  964.878193][ T7350] audit: rate limit exceeded
+[  964.930212][  T277] logd: HexToBytes: Invalid size: 11
+[  965.716397][   T80] binder: undelivered transaction 123042, process died.
+[  966.608023][  T277] type=1400 audit(1797831214.207:10061): avc:  denied  { getattr } for  comm="printf" path="/dev/hvc1" dev="tmpfs" ino=1082 scontext=u:r:toolbox:s0 tcontext=u:object_r:console_device:s0 tclass=chr_file permissive=1
+[  966.648117][  T277] logd: HexToBytes: Invalid size: 11
+[  966.666318][  T277] type=1400 audit(1797831214.231:10062): avc:  denied  { write } for  comm="printf" path="/dev/hvc1" dev="tmpfs" ino=1082 scontext=u:r:toolbox:s0 tcontext=u:object_r:console_device:s0 tclass=chr_file permissive=1
+[  966.690155][  T277] logd: HexToBytes: Invalid size: 11
+[  966.702451][  T277] type=1400 audit(1797831214.271:10063): avc:  denied  { read } for  comm="printf" path="pipe:[59417]" dev="pipefs" ino=59417 scontext=u:r:toolbox:s0 tcontext=u:r:init:s0 tclass=fifo_file permissive=1
+[  966.727328][  T277] logd: HexToBytes: Invalid characters: ", p
+[  967.364759][  T277] type=1400 audit(1797831214.967:10064): avc:  denied  { write } for  comm="pidof" path="pipe:[79661]" dev="pipefs" ino=79661 scontext=u:r:toolbox:s0 tcontext=u:r:init:s0 tclass=fifo_file permissive=1
+[  967.409973][  T277] logd: HexToBytes: Invalid characters: ", p
+[  967.652214][  T277] type=1400 audit(1797831215.255:10065): avc:  denied  { getattr } for  comm="pidof" path="pipe:[79661]" dev="pipefs" ino=79661 scontext=u:r:toolbox:s0 tcontext=u:r:init:s0 tclass=fifo_file permissive=1
+[  967.674546][ T7381] audit: audit_lost=9614 audit_rate_limit=5 audit_backlog_limit=64
+[  967.684556][  T277] logd: HexToBytes: Invalid characters: ", p
+[  967.695402][ T7381] audit: rate limit exceeded
+[  967.705707][  T277] type=1400 audit(1797831215.275:10066): avc:  denied  { read } for  comm="pidof" scontext=u:r:toolbox:s0 tcontext=u:r:init:s0 tclass=file permissive=1
+[  967.734832][  T277] type=1400 audit(1797831215.275:10067): avc:  denied  { read } for  comm="pidof" scontext=u:r:toolbox:s0 tcontext=u:r:kernel:s0 tclass=file permissive=1
+[  967.755639][  T277] type=1400 audit(1797831215.279:10068): avc:  denied  { read } for  comm="pidof" scontext=u:r:toolbox:s0 tcontext=u:r:vendor_init:s0 tclass=file permissive=1
+[  967.776368][  T277] type=1400 audit(1797831215.279:10069): avc:  denied  { sys_ptrace } for  comm="pidof" capability=19  scontext=u:r:toolbox:s0 tcontext=u:r:toolbox:s0 tclass=capability permissive=1
+[  967.796390][  T277] type=1400 audit(1797831215.279:10070): avc:  denied  { read } for  comm="pidof" scontext=u:r:toolbox:s0 tcontext=u:r:ueventd:s0 tclass=file permissive=1
