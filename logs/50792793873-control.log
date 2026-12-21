@@ -14195,3 +14195,302 @@ HARNESS-STABILITY system_server=1575 uptime=276
 [  543.927977][ T1619] 0 pages HighMem/MovableOnly
 [  543.938506][ T1619] 95201 pages reserved
 [  543.948915][ T1619] 4096 pages cma reserved
+[  543.968616][ T1619] Memory allocations:
+[  543.975736][ T1619]          0 B        0 init/main.c:1477 func:do_initcalls
+[  543.985430][ T1619]          0 B        0 init/do_mounts.c:186 func:mount_root_generic
+[  543.991377][ T1619]          0 B        0 init/do_mounts.c:158 func:do_mount_root
+[  543.997363][ T1619]          0 B        0 init/do_mounts.c:352 func:mount_nodev_root
+[  544.008710][ T1619]          0 B        0 init/do_mounts_rd.c:241 func:rd_load_image
+[  544.016657][ T1619]          0 B        0 init/do_mounts_rd.c:72 func:identify_ramdisk_image
+[  544.022481][ T1619]          0 B        0 init/initramfs.c:507 func:unpack_to_rootfs
+[  544.028450][ T1619]          0 B        0 init/initramfs.c:508 func:unpack_to_rootfs
+[  544.037649][ T1619]          0 B        0 init/initramfs.c:509 func:unpack_to_rootfs
+[  544.044720][ T1619]          0 B        0 init/initramfs.c:101 func:find_link
+[  544.062111][ T1619] sysrq: Show backtrace of all active CPUs
+[  544.069052][ T1619] NMI backtrace for cpu 1
+[  544.069388][ T1619] CPU: 1 UID: 1000 PID: 1619 Comm: watchdog Not tainted 6.12.81-4k-g4f6bf47200d9 #1 c9bff6041b8c2a922d146f7758c7fccdd82d104c
+[  544.069607][ T1619] Hardware name: QEMU QEMU Virtual Machine, BIOS 2024.02-2ubuntu0.10 09/23/2026
+[  544.072186][ T1619] Call trace:
+[  544.072260][ T1619]  dump_backtrace+0xec/0x128
+[  544.073092][ T1619]  show_stack+0x18/0x28
+[  544.073111][ T1619]  __dump_stack+0x28/0x3c
+[  544.073129][ T1619]  dump_stack_lvl+0x7c/0xa8
+[  544.073146][ T1619]  dump_stack+0x18/0x30
+[  544.073162][ T1619]  nmi_cpu_backtrace+0x104/0x17c
+[  544.073182][ T1619]  nmi_trigger_cpumask_backtrace+0x90/0x1c8
+[  544.073199][ T1619]  arch_trigger_cpumask_backtrace+0x18/0x28
+[  544.073216][ T1619]  sysrq_handle_showallcpus+0x1c/0x2c
+[  544.073239][ T1619]  __handle_sysrq+0x180/0x18c
+[  544.073343][ T1619]  write_sysrq_trigger+0x10c/0x218
+[  544.073361][ T1619]  proc_reg_write+0xc0/0x138
+[  544.073384][ T1619]  vfs_write+0x1a4/0x458
+[  544.073402][ T1619]  ksys_write+0x70/0xe0
+[  544.073418][ T1619]  __arm64_sys_write+0x1c/0x2c
+[  544.073434][ T1619]  invoke_syscall+0x58/0x10c
+[  544.073450][ T1619]  el0_svc_common+0xa8/0xdc
+[  544.073466][ T1619]  do_el0_svc+0x1c/0x28
+[  544.073481][ T1619]  el0_svc+0x4c/0xd8
+[  544.073498][ T1619]  el0t_64_sync_handler+0x70/0xbc
+[  544.073515][ T1619]  el0t_64_sync+0x1bc/0x1c0
+[  544.186913][ T1619] Sending NMI from CPU 1 to CPUs 0,2-3:
+[  544.190743][    C2] NMI backtrace for cpu 2
+[  544.190898][    C2] CPU: 2 UID: 1000 PID: 1374 Comm: surfaceflinger Not tainted 6.12.81-4k-g4f6bf47200d9 #1 c9bff6041b8c2a922d146f7758c7fccdd82d104c
+[  544.190944][    C2] Hardware name: QEMU QEMU Virtual Machine, BIOS 2024.02-2ubuntu0.10 09/23/2026
+[  544.191023][    C2] pstate: 60001000 (nZCv daif -PAN -UAO -TCO -DIT +SSBS BTYPE=--)
+[  544.191089][    C2] pc : 00000078c2f3bebc
+[  544.191107][    C2] lr : 00000078c2f3bebc
+[  544.191121][    C2] sp : 00000078bd3f4c00
+[  544.191143][    C2] x29: 00000078bd3f4c30 x28: 00000078bd3f5390 x27: 00000078bd3f4fa0
+[  544.191243][    C2] x26: 0000000000000020 x25: 00000078bd3f8d80 x24: ffffffffffffe000
+[  544.191284][    C2] x23: fffffffffffff000 x22: b40000798e2c8be8 x21: 00000078bd3f8d80
+[  544.191322][    C2] x20: 00000078bd3f4d48 x19: b40000798e2bdeb0 x18: 00000078bc738000
+[  544.191362][    C2] x17: b40000798e23c2d0 x16: 0000000000000005 x15: 0000000000000600
+[  544.191398][    C2] x14: 000000000000012e x13: b40000798e23c2b0 x12: 0000000000000200
+[  544.191435][    C2] x11: 0000000000000001 x10: b40000798e23c2d0 x9 : 1a506399f34698b7
+[  544.191495][    C2] x8 : 1a506399f34698b7 x7 : 0000000000000012 x6 : 8e289be0b4000079
+[  544.191529][    C2] x5 : 0000000000000470 x4 : 0000000000000002 x3 : ffffffffffffe000
+[  544.191565][    C2] x2 : fffffffffffff000 x1 : 00000078bd3f4c08 x0 : 00000078bd3f4f98
+[  544.191650][    C3] NMI backtrace for cpu 3
+[  544.191690][    C3] CPU: 3 UID: 0 PID: 3009 Comm: printf Not tainted 6.12.81-4k-g4f6bf47200d9 #1 c9bff6041b8c2a922d146f7758c7fccdd82d104c
+[  544.191724][    C3] Hardware name: QEMU QEMU Virtual Machine, BIOS 2024.02-2ubuntu0.10 09/23/2026
+[  544.191738][    C3] pstate: 00001000 (nzcv daif -PAN -UAO -TCO -DIT +SSBS BTYPE=--)
+[  544.191764][    C3] pc : 0000007197e93fd4
+[  544.191775][    C3] lr : 0000007197e93f94
+[  544.191784][    C3] sp : 0000007fd5fa12a0
+[  544.191792][    C3] x29: 0000007fd5fa13b0 x28: 0000007196b00010 x27: 0000007197ffb000
+[  544.191852][    C3] x26: 0000000000000009 x25: 0000007197ffb000 x24: 0000007197ffb588
+[  544.191895][    C3] x23: 0000007197e3f6e3 x22: 0000007196b00027 x21: 0000000000000007
+[  544.191938][    C3] x20: 0000000000001000 x19: 0000007196c8e218 x18: 0000007197228000
+[  544.191977][    C3] x17: 0000007197f14640 x16: 0000007197fe6ff0 x15: 0000000000000031
+[  544.192017][    C3] x14: 0000000000000000 x13: 0000000000000016 x12: 0000000000001007
+[  544.192057][    C3] x11: 0000000000000000 x10: 000000000000003f x9 : 0000000000000017
+[  544.192099][    C3] x8 : 0000000000000010 x7 : 7f7f7f7f7f7f7f7f x6 : 731f63646b686065
+[  544.192140][    C3] x5 : 0000000000000000 x4 : 0000000000000038 x3 : 742064656c696166
+[  544.192247][    C3] x2 : 0000000000000011 x1 : 0000000000000000 x0 : 0000007196b00010
+[  544.192302][    C0] NMI backtrace for cpu 0
+[  544.192345][    C0] CPU: 0 UID: 1000 PID: 1351 Comm: binder:1312_1 Not tainted 6.12.81-4k-g4f6bf47200d9 #1 c9bff6041b8c2a922d146f7758c7fccdd82d104c
+[  544.192411][    C0] Hardware name: QEMU QEMU Virtual Machine, BIOS 2024.02-2ubuntu0.10 09/23/2026
+[  544.192446][    C0] pstate: 61400005 (nZCv daif +PAN -UAO -TCO +DIT -SSBS BTYPE=--)
+[  544.192484][    C0] pc : fpsimd_restore_current_state+0x174/0x354
+[  544.192568][    C0] lr : do_notify_resume+0xc0/0x26c
+[  544.192602][    C0] sp : ffffffc084bf3dc0
+[  544.192621][    C0] x29: ffffffc084bf3dd0 x28: ffffff80d8aa1440 x27: 0000000000000000
+[  544.192674][    C0] x26: 00000000000000e0 x25: 0000000000000020 x24: 0000000000000004
+[  544.192711][    C0] x23: 00000000000000c0 x22: ffffffe767c7adf0 x21: 0000000000000041
+[  544.192751][    C0] x20: ffffff80d8aa1440 x19: ffffffc084bf3eb0 x18: ffffffe767c8cb80
+[  544.192787][    C0] x17: 00000000d2dc9ceb x16: 0000000000000000 x15: ffffffc084bf3c78
+[  544.192845][    C0] x14: 0c58000000000000 x13: 000000010f787000 x12: 0000000080487202
+[  544.192886][    C0] x11: 0000007b5df02090 x10: ffffff80d8aa1440 x9 : 0000000000000020
+[  544.192926][    C0] x8 : 0000000000000000 x7 : 0000000000000100 x6 : 00000078cddf86f8
+[  544.192965][    C0] x5 : 00000078cddf86f8 x4 : 0000000000000008 x3 : b4000079ade09910
+[  544.193006][    C0] x2 : 0000000000000000 x1 : 0000000004000008 x0 : ffffffc084bf3eb0
+[  544.193049][    C0] Call trace:
+[  544.193066][    C0]  fpsimd_restore_current_state+0x174/0x354
+[  544.193098][    C0]  do_notify_resume+0xc0/0x26c
+[  544.193118][    C0]  el0_svc+0x84/0xd8
+[  544.193140][    C0]  el0t_64_sync_handler+0x70/0xbc
+[  544.193160][    C0]  el0t_64_sync+0x1bc/0x1c0
+[  544.873661][  T273] type=1400 audit(1779626270.692:3896): avc:  denied  { getattr } for  comm="printf" path="/dev/hvc1" dev="tmpfs" ino=1075 scontext=u:r:toolbox:s0 tcontext=u:object_r:console_device:s0 tclass=chr_file permissive=1
+[  544.891025][  T273] logd: HexToBytes: Invalid size: 11
+[  544.901908][  T273] type=1400 audit(1779626270.700:3897): avc:  denied  { write } for  comm="printf" path="/dev/hvc1" dev="tmpfs" ino=1075 scontext=u:r:toolbox:s0 tcontext=u:object_r:console_device:s0 tclass=chr_file permissive=1
+[  544.921729][  T273] logd: HexToBytes: Invalid size: 11
+[  545.211748][  T273] type=1400 audit(1779626271.036:3898): avc:  denied  { write } for  comm="getprop" path="pipe:[36520]" dev="pipefs" ino=36520 scontext=u:r:toolbox:s0 tcontext=u:r:init:s0 tclass=fifo_file permissive=1
+[  545.229267][  T273] logd: HexToBytes: Invalid characters: ", p
+[  545.434690][  T273] type=1400 audit(1779626271.260:3899): avc:  denied  { getattr } for  comm="getprop" path="pipe:[36520]" dev="pipefs" ino=36520 scontext=u:r:toolbox:s0 tcontext=u:r:init:s0 tclass=fifo_file permissive=1
+[  545.466357][  T273] logd: HexToBytes: Invalid characters: ", p
+[  545.478703][  T273] type=1400 audit(1779626271.260:3900): avc:  denied  { write } for  comm="getprop" path="pipe:[36520]" dev="pipefs" ino=36520 scontext=u:r:toolbox:s0 tcontext=u:r:init:s0 tclass=fifo_file permissive=1
+[  545.503562][  T273] logd: HexToBytes: Invalid characters: ", p
+[  545.586149][  T273] type=1400 audit(1779626271.408:3901): avc:  denied  { read } for  comm="printf" path="pipe:[3635]" dev="pipefs" ino=3635 scontext=u:r:toolbox:s0 tcontext=u:r:init:s0 tclass=fifo_file permissive=1
+[  545.609411][  T273] logd: HexToBytes: Invalid size: 13
+[  546.722385][  T273] type=1400 audit(1779626272.548:3902): avc:  denied  { write } for  comm="logcat" path="pipe:[3634]" dev="pipefs" ino=3634 scontext=u:r:logpersist:s0 tcontext=u:r:init:s0 tclass=fifo_file permissive=1
+[  546.745686][  T273] logd: HexToBytes: Invalid size: 13
+[  547.207872][   T31] binder: send failed reply for transaction 38386 to 2680:2831
+[  547.217970][ T2831] binder_alloc: 1575: binder_alloc_buf, no vma
+[  547.223231][   T31] binder: send failed reply for transaction 38382 to 2680:2827
+[  547.236862][ T2831] binder: cannot allocate buffer: vma cleared, target dead or dying
+[  547.237154][ T2831] binder: 2680:2831 transaction async to 1575:0 failed 38571/29189/-3, code 265 size 92-0 line 3612
+[  547.258026][   T31] binder: send failed reply for transaction 38389 to 2665:2990
+[  547.284597][   T31] binder: send failed reply for transaction 38400 to 2665:2665
+[  547.307892][   T31] binder: send failed reply for transaction 38428 to 2995:2995
+[  547.329390][   T31] binder: send failed reply for transaction 38455 to 3012:3012
+[  547.667380][  T261] servicemanager: Caller(pid=1406,uid=1047,sid=u:r:cameraserver:s0) Since 'activity' could not be found trying to start it as a lazy AIDL service. (if it's not configured to be a lazy service, it may be stuck starting or still starting).
+[  547.772447][    T1] init: Control message: Could not find 'aidl/activity' for ctl.interface_start from pid: 261 (/system/bin/servicemanager)
+[  547.812715][ T3044] servicemanager: Caller(pid=1406,uid=1047,sid=u:r:cameraserver:s0) Tried to start aidl service activity as a lazy service, but was unable to. Usually this happens when a service is not installed, but if the service is intended to be used as a lazy service, then it may be configured incorrectly.
+[  548.176022][ T2665] binder: 2665:2665 cannot find target node
+[  548.192539][ T2665] binder: 2665:2665 transaction call to 0:0 failed 38649/29189/-22, code 2 size 188-8 line 3436
+[  548.407427][    T1] init: Service 'zygote' (pid 1247) received SIGKILL
+[  548.417464][    T1] init: Sending SIGKILL to service 'zygote' (pid 1247) process group...
+[  548.443057][    T1] libprocessgroup: Removed cgroup /sys/fs/cgroup/system/uid_0/pid_1247
+[  548.575169][    T1] init: starting service 'exec 25 (/system/bin/vdc volume abort_fuse)'...
+[  548.725923][    T1] init: ... started service 'exec 25 (/system/bin/vdc volume abort_fuse)' has pid 3047
+[  548.743391][    T1] init: Command 'exec_background - system system -- /system/bin/vdc volume abort_fuse' action=onrestart (<Service 'zygote' onrestart>:1) took 182ms and succeeded
+[  548.777781][    T1] init: Command 'write /sys/power/state on' action=onrestart (<Service 'zygote' onrestart>:2) took 8ms and failed: Unable to write to file '/sys/power/state': Unable to write file contents: Invalid argument
+[  548.827021][    T1] init: Sending SIGKILL to service 'audioserver' (pid 1390) process group...
+[  548.910120][  T261] servicemanager: Caller(pid=1406,uid=1047,sid=u:r:cameraserver:s0) Since 'activity' could not be found trying to start it as a lazy AIDL service. (if it's not configured to be a lazy service, it may be stuck starting or still starting).
+[  548.999340][    T1] libprocessgroup: Removed cgroup /sys/fs/cgroup/system/uid_1041/pid_1390
+[  549.026052][    T1] init: Command 'restart audioserver' action=onrestart (<Service 'zygote' onrestart>:4) took 199ms and succeeded
+[  549.042015][    T1] init: Sending SIGKILL to service 'cameraserver' (pid 1406) process group...
+[  549.285740][    T1] libprocessgroup: Removed cgroup /sys/fs/cgroup/system/uid_1047/pid_1406
+[  549.315465][    T1] init: Command 'restart cameraserver' action=onrestart (<Service 'zygote' onrestart>:5) took 273ms and succeeded
+[  549.338958][    T1] init: Sending SIGKILL to service 'media' (pid 1415) process group...
+[  549.452898][    T1] libprocessgroup: Removed cgroup /sys/fs/cgroup/system/uid_1013/pid_1415
+[  549.477245][    T1] init: Command 'restart media' action=onrestart (<Service 'zygote' onrestart>:6) took 137ms and succeeded
+[  549.501351][    T1] init: Command 'restart --only-if-running media.tuner' action=onrestart (<Service 'zygote' onrestart>:7) took 0ms and failed: service media.tuner not found
+[  549.546122][    T1] init: Sending SIGKILL to service 'netd' (pid 1244) process group...
+[  549.681411][    T1] libprocessgroup: Removed cgroup /sys/fs/cgroup/system/uid_0/pid_1244
+[  549.711395][    T1] init: Command 'restart netd' action=onrestart (<Service 'zygote' onrestart>:8) took 165ms and succeeded
+[  549.721280][    T1] init: Sending SIGKILL to service 'wificond' (pid 1424) process group...
+[  549.865996][    T1] libprocessgroup: Removed cgroup /sys/fs/cgroup/system/uid_1010/pid_1424
+[  549.879514][    T1] init: Command 'restart wificond' action=onrestart (<Service 'zygote' onrestart>:9) took 158ms and succeeded
+[  549.902302][    T1] init: Service 'netd' (pid 1244) received SIGKILL
+[  549.913700][    T1] init: Sending SIGKILL to service 'netd' (pid 1244) process group...
+[  549.938455][    T1] libprocessgroup: Failed to write 1 to /sys/fs/cgroup/system/uid_0/pid_1244/cgroup.kill: No such file or directory
+[  549.953570][    T1] libprocessgroup: Failed to open /sys/fs/cgroup/system/uid_0/pid_1244/cgroup.procs: No such file or directory
+[  549.963985][    T1] init: Command 'restart zygote_secondary' action=onrestart (<Service 'netd' onrestart>:2) took 0ms and failed: service zygote_secondary not found
+[  549.987037][    T1] init: Service 'audioserver' (pid 1390) received SIGKILL
+[  550.007457][    T1] init: Sending SIGKILL to service 'audioserver' (pid 1390) process group...
+[  550.019539][    T1] libprocessgroup: Failed to write 1 to /sys/fs/cgroup/system/uid_1041/pid_1390/cgroup.kill: No such file or directory
+[  550.030448][    T1] libprocessgroup: Failed to open /sys/fs/cgroup/system/uid_1041/pid_1390/cgroup.procs: No such file or directory
+[  550.306468][    T1] init: Command 'restart vendor.audio-hal' action=onrestart (<Service 'audioserver' onrestart>:1) took 0ms and failed: service vendor.audio-hal not found
+[  550.324789][    T1] init: Sending SIGKILL to service 'vendor.audio-hal-aidl' (pid 1393) process group...
+[  550.401042][    T1] libprocessgroup: Removed cgroup /sys/fs/cgroup/system/uid_1041/pid_1393
+[  550.421876][    T1] init: Command 'restart vendor.audio-hal-aidl' action=onrestart (<Service 'audioserver' onrestart>:2) took 97ms and succeeded
+[  550.434597][    T1] init: Sending SIGKILL to service 'vendor.audio-effect-hal-aidl' (pid 1394) process group...
+[  550.495351][    T1] libprocessgroup: Removed cgroup /sys/fs/cgroup/system/uid_1041/pid_1394
+[  550.513594][    T1] init: Command 'restart vendor.audio-effect-hal-aidl' action=onrestart (<Service 'audioserver' onrestart>:3) took 79ms and succeeded
+[  550.533348][    T1] init: Command 'restart vendor.audio-hal-4-0-msd' action=onrestart (<Service 'audioserver' onrestart>:4) took 0ms and failed: service vendor.audio-hal-4-0-msd not found
+[  550.550493][    T1] init: Command 'restart audio_proxy_service' action=onrestart (<Service 'audioserver' onrestart>:5) took 0ms and failed: service audio_proxy_service not found
+[  550.577069][    T1] init: Service 'vendor.audio-hal-aidl' (pid 1393) received SIGKILL
+[  550.587563][    T1] init: Sending SIGKILL to service 'vendor.audio-hal-aidl' (pid 1393) process group...
+[  550.598078][    T1] libprocessgroup: Failed to write 1 to /sys/fs/cgroup/system/uid_1041/pid_1393/cgroup.kill: No such file or directory
+[  550.608051][    T1] libprocessgroup: Failed to open /sys/fs/cgroup/system/uid_1041/pid_1393/cgroup.procs: No such file or directory
+[  550.635577][    T1] init: Service 'vendor.audio-effect-hal-aidl' (pid 1394) received SIGKILL
+[  550.646349][    T1] init: Sending SIGKILL to service 'vendor.audio-effect-hal-aidl' (pid 1394) process group...
+[  550.666021][    T1] libprocessgroup: Failed to write 1 to /sys/fs/cgroup/system/uid_1041/pid_1394/cgroup.kill: No such file or directory
+[  550.676210][    T1] libprocessgroup: Failed to open /sys/fs/cgroup/system/uid_1041/pid_1394/cgroup.procs: No such file or directory
+[  550.695949][    T1] init: Service 'cameraserver' (pid 1406) received SIGKILL
+[  550.706138][    T1] init: Sending SIGKILL to service 'cameraserver' (pid 1406) process group...
+[  550.725597][    T1] libprocessgroup: Failed to write 1 to /sys/fs/cgroup/system/uid_1047/pid_1406/cgroup.kill: No such file or directory
+[  550.741442][    T1] libprocessgroup: Failed to open /sys/fs/cgroup/system/uid_1047/pid_1406/cgroup.procs: No such file or directory
+[  550.765410][    T1] init: Service 'media' (pid 1415) received SIGKILL
+[  550.774173][    T1] init: Sending SIGKILL to service 'media' (pid 1415) process group...
+[  550.789549][    T1] libprocessgroup: Failed to write 1 to /sys/fs/cgroup/system/uid_1013/pid_1415/cgroup.kill: No such file or directory
+[  550.801244][    T1] libprocessgroup: Failed to open /sys/fs/cgroup/system/uid_1013/pid_1415/cgroup.procs: No such file or directory
+[  550.823585][    T1] init: Service 'wificond' (pid 1424) received SIGKILL
+[  550.833101][    T1] init: Sending SIGKILL to service 'wificond' (pid 1424) process group...
+[  550.845598][    T1] libprocessgroup: Failed to write 1 to /sys/fs/cgroup/system/uid_1010/pid_1424/cgroup.kill: No such file or directory
+[  550.865115][    T1] libprocessgroup: Failed to open /sys/fs/cgroup/system/uid_1010/pid_1424/cgroup.procs: No such file or directory
+[  550.903129][    T1] init: Untracked process (pid: 2920 name: (crash_dump64) ppid: 1 pgrp: 2893 state: Z) exited with status 0
+[  550.913531][    T1] init: Untracked process (pid: 2920 name: (crash_dump64) ppid: 1 pgrp: 2893 state: Z) did not have an associated service entry and will not be reaped
+[  550.933921][    T1] init: Untracked process (pid: 2969 name: (system_server) ppid: 1 pgrp: 1247 state: Z) received SIGKILL
+[  550.943847][    T1] init: Untracked process (pid: 2969 name: (system_server) ppid: 1 pgrp: 1247 state: Z) did not have an associated service entry and will not be reaped
+[  550.963200][    T1] init: Untracked process (pid: 2665 name: (ndroid.systemui) ppid: 1 pgrp: 1247 state: Z) received SIGKILL
+[  550.973392][    T1] init: Untracked process (pid: 2665 name: (ndroid.systemui) ppid: 1 pgrp: 1247 state: Z) did not have an associated service entry and will not be reaped
+[  550.994209][    T1] init: Untracked process (pid: 2680 name: (ssioncontroller) ppid: 1 pgrp: 1247 state: Z) received SIGKILL
+[  551.003510][    T1] init: Untracked process (pid: 2680 name: (ssioncontroller) ppid: 1 pgrp: 1247 state: Z) did not have an associated service entry and will not be reaped
+[  551.026813][    T1] init: Untracked process (pid: 2738 name: (webview_zygote) ppid: 1 pgrp: 1247 state: Z) received SIGKILL
+[  551.036906][    T1] init: Untracked process (pid: 2738 name: (webview_zygote) ppid: 1 pgrp: 1247 state: Z) did not have an associated service entry and will not be reaped
+[  551.057773][    T1] init: Untracked process (pid: 2788 name: (rkstack.process) ppid: 1 pgrp: 1247 state: Z) received SIGKILL
+[  551.068063][    T1] init: Untracked process (pid: 2788 name: (rkstack.process) ppid: 1 pgrp: 1247 state: Z) did not have an associated service entry and will not be reaped
+[  551.089716][    T1] init: Untracked process (pid: 2995 name: (com.android.se) ppid: 1 pgrp: 1247 state: Z) received SIGKILL
+[  551.099347][    T1] init: Untracked process (pid: 2995 name: (com.android.se) ppid: 1 pgrp: 1247 state: Z) did not have an associated service entry and will not be reaped
+[  551.126395][    T1] init: Untracked process (pid: 3012 name: (re-initialized>) ppid: 1 pgrp: 1247 state: Z) received SIGKILL
+[  551.138792][    T1] init: Untracked process (pid: 3012 name: (re-initialized>) ppid: 1 pgrp: 1247 state: Z) did not have an associated service entry and will not be reaped
+[  551.161298][    T1] init: Service 'exec 25 (/system/bin/vdc volume abort_fuse)' (pid 3047) exited with status 0 oneshot service took 2.539000 seconds in background
+[  551.179550][    T1] init: Sending SIGKILL to service 'exec 25 (/system/bin/vdc volume abort_fuse)' (pid 3047) process group...
+[  551.193580][    T1] libprocessgroup: Removed cgroup /sys/fs/cgroup/system/uid_1000/pid_3047
+[  551.207862][    T1] init: Untracked process (pid: 1254 name: (iptables-restor) ppid: 1 pgrp: 1244 state: Z) received SIGKILL
+[  551.217461][    T1] init: Untracked process (pid: 1254 name: (iptables-restor) ppid: 1 pgrp: 1244 state: Z) did not have an associated service entry and will not be reaped
+[  551.241746][    T1] init: Untracked process (pid: 1255 name: (ip6tables-resto) ppid: 1 pgrp: 1244 state: Z) received SIGKILL
+[  551.252153][    T1] init: Untracked process (pid: 1255 name: (ip6tables-resto) ppid: 1 pgrp: 1244 state: Z) did not have an associated service entry and will not be reaped
+[  551.274111][    T1] init: Control message: Could not find 'aidl/activity' for ctl.interface_start from pid: 261 (/system/bin/servicemanager)
+[  551.291027][    T1] init: processing action (init.svc.media=*) from (/system/etc/init/mediaserver_dynamic.rc:1)
+[  551.292654][ T3050] servicemanager: Caller(pid=1406,uid=1047,sid=u:r:cameraserver:s0) Tried to start aidl service activity as a lazy service, but was unable to. Usually this happens when a service is not installed, but if the service is intended to be used as a lazy service, then it may be configured incorrectly.
+[  551.314544][    T1] init: starting service 'zygote'...
+[  551.366784][    T1] init: Created socket '/dev/socket/zygote', mode 660, user 0, group 1000
+[  551.388109][    T1] init: Created socket '/dev/socket/usap_pool_primary', mode 660, user 0, group 1000
+[  551.481563][    T1] init: ... started service 'zygote' has pid 3061
+[  551.494293][    T1] init: starting service 'audioserver'...
+[  551.566361][    T1] init: ... started service 'audioserver' has pid 3062
+[  551.578716][    T1] init: starting service 'cameraserver'...
+[  551.643639][    T1] init: ... started service 'cameraserver' has pid 3063
+[  551.667707][    T1] init: starting service 'media'...
+[  551.766567][    T1] init: ... started service 'media' has pid 3064
+[  551.930112][    T1] init: starting service 'netd'...
+[  551.952047][    T1] init: Created socket '/dev/socket/dnsproxyd', mode 660, user 0, group 3003
+[  551.975346][    T1] init: Created socket '/dev/socket/mdns', mode 660, user 0, group 1000
+[  551.999689][    T1] init: Created socket '/dev/socket/fwmarkd', mode 660, user 0, group 3003
+[  552.182509][    T1] init: ... started service 'netd' has pid 3066
+[  552.206968][    T1] init: starting service 'wificond'...
+[  552.327007][    T1] init: ... started service 'wificond' has pid 3067
+[  552.359180][    T1] init: starting service 'vendor.audio-hal-aidl'...
+[  552.446400][    T1] init: ... started service 'vendor.audio-hal-aidl' has pid 3069
+[  552.463050][    T1] init: starting service 'vendor.audio-effect-hal-aidl'...
+[  552.593468][    T1] init: ... started service 'vendor.audio-effect-hal-aidl' has pid 3070
+[  552.615585][    T1] init: processing action (init.svc.media=*) from (/system/etc/init/mediaserver_dynamic.rc:1)
+[  552.650002][    T1] init: processing action (init.svc.audioserver=running) from (/system/etc/init/audioserver.rc:43)
+[  552.661609][    T1] init: Command 'start vendor.audio-hal' action=init.svc.audioserver=running (/system/etc/init/audioserver.rc:44) took 0ms and failed: service vendor.audio-hal not found
+[  552.685896][    T1] init: service 'vendor.audio-hal-aidl' requested start, but it is already running (flags: 4, pid: 3069, started 294ms ago)
+[  552.701718][    T1] init: service 'vendor.audio-effect-hal-aidl' requested start, but it is already running (flags: 4, pid: 3070, started 191ms ago)
+[  552.713690][    T1] init: Command 'start vendor.audio-hal-4-0-msd' action=init.svc.audioserver=running (/system/etc/init/audioserver.rc:47) took 0ms and failed: service vendor.audio-hal-4-0-msd not found
+[  552.741466][    T1] init: Command 'start audio_proxy_service' action=init.svc.audioserver=running (/system/etc/init/audioserver.rc:48) took 0ms and failed: service audio_proxy_service not found
+[  552.769668][    T1] init: processing action (init.svc.media=*) from (/system/etc/init/mediaserver_dynamic.rc:1)
+[  553.106953][  T261] servicemanager: Caller(pid=3067,uid=1010,sid=u:r:wificond:s0) Could not find android.hardware.net.nlinterceptor.IInterceptor/default in the VINTF manifest. No alternative instances declared in VINTF.
+[  553.390108][  T273] type=1400 audit(1779626279.212:3903): avc:  denied  { read } for  comm="printf" path="pipe:[3635]" dev="pipefs" ino=3635 scontext=u:r:toolbox:s0 tcontext=u:r:init:s0 tclass=fifo_file permissive=1
+[  553.438335][  T273] logd: HexToBytes: Invalid size: 13
+[  555.253653][  T261] servicemanager: Caller(pid=3066,uid=0,sid=u:r:netd:s0) Found android.system.net.netd.INetd/default in framework VINTF manifest.
+[  555.542351][  T273] type=1400 audit(1779626281.368:3904): avc:  denied  { write } for  comm="grep" path="pipe:[3635]" dev="pipefs" ino=3635 scontext=u:r:toolbox:s0 tcontext=u:r:init:s0 tclass=fifo_file permissive=1
+[  555.577751][  T273] logd: HexToBytes: Invalid size: 13
+[  555.595119][  T273] type=1400 audit(1779626281.408:3905): avc:  denied  { write } for  comm="logcat" path="pipe:[3634]" dev="pipefs" ino=3634 scontext=u:r:logpersist:s0 tcontext=u:r:init:s0 tclass=fifo_file permissive=1
+[  555.627245][  T273] logd: HexToBytes: Invalid size: 13
+[  556.917860][  T273] type=1400 audit(1779626282.740:3906): avc:  denied  { getattr } for  comm="getprop" path="pipe:[39395]" dev="pipefs" ino=39395 scontext=u:r:toolbox:s0 tcontext=u:r:init:s0 tclass=fifo_file permissive=1
+[  556.949561][  T273] logd: HexToBytes: Invalid characters: ", p
+[  556.968692][  T261] servicemanager: Caller(pid=3069,uid=1041,sid=u:r:hal_audio_default:s0) Found android.hardware.audio.core.IConfig/default in device VINTF manifest.
+[  557.027106][  T261] servicemanager: Caller(pid=3069,uid=1041,sid=u:r:hal_audio_default:s0) Found android.hardware.audio.core.IModule/default in device VINTF manifest.
+[  557.082999][  T261] servicemanager: Caller(pid=3069,uid=1041,sid=u:r:hal_audio_default:s0) Found android.hardware.audio.core.IModule/r_submix in device VINTF manifest.
+[  557.130781][  T261] servicemanager: Caller(pid=3069,uid=1041,sid=u:r:hal_audio_default:s0) Found android.hardware.bluetooth.audio.IBluetoothAudioProviderFactory/default in device VINTF manifest.
+[  557.171161][  T261] servicemanager: Caller(pid=3069,uid=1041,sid=u:r:hal_audio_default:s0) Found android.hardware.audio.core.IModule/bluetooth in device VINTF manifest.
+[  557.220097][  T261] servicemanager: Caller(pid=3070,uid=1041,sid=u:r:hal_audio_default:s0) Found android.hardware.audio.effect.IFactory/default in device VINTF manifest.
+[  558.807910][  T261] servicemanager: Caller(pid=3062,uid=1041,sid=u:r:audioserver:s0) Found android.hardware.audio.core.IModule/default in device VINTF manifest.
+[  558.865838][  T261] servicemanager: Caller(pid=3062,uid=1041,sid=u:r:audioserver:s0) Found android.hardware.audio.effect.IFactory/default in device VINTF manifest.
+[  559.142602][  T261] servicemanager: Caller(pid=3062,uid=1041,sid=u:r:audioserver:s0) Found android.hardware.audio.effect.IFactory/default in device VINTF manifest.
+[  559.200081][  T261] servicemanager: Caller(pid=3062,uid=1041,sid=u:r:audioserver:s0) Found android.hardware.audio.core.IModule/default in device VINTF manifest.
+[  561.034536][  T261] servicemanager: Caller(pid=3062,uid=1041,sid=u:r:audioserver:s0) Found android.hardware.audio.effect.IFactory/default in device VINTF manifest.
+[  561.094460][  T261] servicemanager: Caller(pid=3062,uid=1041,sid=u:r:audioserver:s0) Found android.hardware.audio.core.IModule/default in device VINTF manifest.
+[  561.364401][  T261] servicemanager: Caller(pid=3062,uid=1041,sid=u:r:audioserver:s0) Found android.system.suspend.ISystemSuspend/default in framework VINTF manifest.
+[  563.706976][  T261] servicemanager: Caller(pid=3062,uid=1041,sid=u:r:audioserver:s0) Found android.hardware.audio.effect.IFactory/default in device VINTF manifest.
+[  563.735035][  T261] servicemanager: Caller(pid=3062,uid=1041,sid=u:r:audioserver:s0) Found android.hardware.audio.core.IModule/default in device VINTF manifest.
+[  563.785461][  T261] servicemanager: Caller(pid=3062,uid=1041,sid=u:r:audioserver:s0) Since 'activity' could not be found trying to start it as a lazy AIDL service. (if it's not configured to be a lazy service, it may be stuck starting or still starting).
+[  563.845338][    T1] init: Control message: Could not find 'aidl/activity' for ctl.interface_start from pid: 261 (/system/bin/servicemanager)
+[  563.874378][ T3162] servicemanager: Caller(pid=3062,uid=1041,sid=u:r:audioserver:s0) Tried to start aidl service activity as a lazy service, but was unable to. Usually this happens when a service is not installed, but if the service is intended to be used as a lazy service, then it may be configured incorrectly.
+[  564.713039][  T273] type=1400 audit(1779626290.532:3907): avc:  denied  { read } for  comm="pidof" scontext=u:r:toolbox:s0 tcontext=u:r:init:s0 tclass=file permissive=1
+[  564.749429][  T273] type=1400 audit(1779626290.532:3908): avc:  denied  { read } for  comm="pidof" scontext=u:r:toolbox:s0 tcontext=u:r:kernel:s0 tclass=file permissive=1
+[  564.789647][  T273] type=1400 audit(1779626290.536:3909): avc:  denied  { read } for  comm="pidof" scontext=u:r:toolbox:s0 tcontext=u:r:vendor_init:s0 tclass=file permissive=1
+[  564.845524][  T273] type=1400 audit(1779626290.536:3910): avc:  denied  { sys_ptrace } for  comm="pidof" capability=19  scontext=u:r:toolbox:s0 tcontext=u:r:toolbox:s0 tclass=capability permissive=1
+[  564.860774][  T261] servicemanager: Caller(pid=3062,uid=1041,sid=u:r:audioserver:s0) Since 'activity' could not be found trying to start it as a lazy AIDL service. (if it's not configured to be a lazy service, it may be stuck starting or still starting).
+[  564.867933][  T273] type=1400 audit(1779626290.536:3911): avc:  denied  { read } for  comm="pidof" scontext=u:r:toolbox:s0 tcontext=u:r:ueventd:s0 tclass=file permissive=1
+[  564.914086][  T273] type=1400 audit(1779626290.536:3912): avc:  denied  { search } for  comm="pidof" name="1" dev="proc" ino=2873 scontext=u:r:toolbox:s0 tcontext=u:r:init:s0 tclass=dir permissive=1
+[  564.939053][  T273] type=1400 audit(1779626290.536:3913): avc:  denied  { open } for  comm="pidof" path="/proc/1/cmdline" dev="proc" ino=3209 scontext=u:r:toolbox:s0 tcontext=u:r:init:s0 tclass=file permissive=1
+[  564.967776][  T273] logd: HexToBytes: Invalid size: 17
+[  564.981510][  T273] type=1400 audit(1779626290.536:3914): avc:  denied  { search } for  comm="pidof" name="2" dev="proc" ino=5454 scontext=u:r:toolbox:s0 tcontext=u:r:kernel:s0 tclass=dir permissive=1
+[  565.009720][    T1] init: Control message: Could not find 'aidl/activity' for ctl.interface_start from pid: 261 (/system/bin/servicemanager)
+[  565.021162][  T273] type=1400 audit(1779626290.536:3915): avc:  denied  { open } for  comm="pidof" path="/proc/2/cmdline" dev="proc" ino=5546 scontext=u:r:toolbox:s0 tcontext=u:r:kernel:s0 tclass=file permissive=1
+[  565.026463][ T3166] servicemanager: Caller(pid=3062,uid=1041,sid=u:r:audioserver:s0) Tried to start aidl service activity as a lazy service, but was unable to. Usually this happens when a service is not installed, but if the service is intended to be used as a lazy service, then it may be configured incorrectly.
+[  565.089091][  T273] logd: HexToBytes: Invalid size: 17
+[  565.109665][  T273] type=1400 audit(1779626290.540:3916): avc:  denied  { search } for  comm="pidof" name="105" dev="proc" ino=2906 scontext=u:r:toolbox:s0 tcontext=u:r:vendor_init:s0 tclass=dir permissive=1
+[  565.150368][  T273] type=1400 audit(1779626290.540:3917): avc:  denied  { open } for  comm="pidof" path="/proc/105/cmdline" dev="proc" ino=2914 scontext=u:r:toolbox:s0 tcontext=u:r:vendor_init:s0 tclass=file permissive=1
+[  565.190615][  T273] logd: HexToBytes: Invalid size: 19
+[  565.211752][  T273] type=1400 audit(1779626290.540:3918): avc:  denied  { search } for  comm="pidof" name="106" dev="proc" ino=2917 scontext=u:r:toolbox:s0 tcontext=u:r:ueventd:s0 tclass=dir permissive=1
+[  565.261618][  T273] type=1400 audit(1779626290.540:3919): avc:  denied  { open } for  comm="pidof" path="/proc/106/cmdline" dev="proc" ino=2924 scontext=u:r:toolbox:s0 tcontext=u:r:ueventd:s0 tclass=file permissive=1
+[  565.298349][  T273] logd: HexToBytes: Invalid size: 19
+[  565.321773][  T273] type=1400 audit(1779626290.540:3920): avc:  denied  { read } for  comm="pidof" scontext=u:r:toolbox:s0 tcontext=u:r:prng_seeder:s0 tclass=file permissive=1
+[  565.373776][  T273] type=1400 audit(1779626290.540:3921): avc:  denied  { read } for  comm="pidof" scontext=u:r:toolbox:s0 tcontext=u:r:logd:s0 tclass=file permissive=1
+[  565.400523][  T273] type=1400 audit(1779626290.540:3922): avc:  denied  { read } for  comm="pidof" scontext=u:r:toolbox:s0 tcontext=u:r:lmkd:s0 tclass=file permissive=1
+[  565.429981][  T273] type=1400 audit(1779626290.540:3923): avc:  denied  { read } for  comm="pidof" scontext=u:r:toolbox:s0 tcontext=u:r:servicemanager:s0 tclass=file permissive=1
+[  565.454634][  T273] type=1400 audit(1779626290.540:3924): avc:  denied  { read } for  comm="pidof" scontext=u:r:toolbox:s0 tcontext=u:r:vold:s0 tclass=file permissive=1
+[  565.479841][  T273] type=1400 audit(1779626290.540:3925): avc:  denied  { read } for  comm="pidof" scontext=u:r:toolbox:s0 tcontext=u:r:logpersist:s0 tclass=file permissive=1
+[  565.503733][  T273] type=1400 audit(1779626290.540:3926): avc:  denied  { read } for  comm="pidof" scontext=u:r:toolbox:s0 tcontext=u:r:system_suspend:s0 tclass=file permissive=1
+[  565.539549][  T273] type=1400 audit(1779626290.540:3927): avc:  denied  { read } for  comm="pidof" scontext=u:r:toolbox:s0 tcontext=u:r:keystore:s0 tclass=file permissive=1
+HARNESS-STABILITY system_server=none uptime=565
+[  565.563115][  T273] type=1400 audit(1779626290.540:3928): avc:  denied  { read } for  comm="pidof" scontext=u:r:toolbox:s0 tcontext=u:r:hal_keymint_default:s0 tclass=file permissive=1
+[  565.592368][  T273] type=1400 audit(1779626290.540:3929): avc:  denied  { read } for  comm="pidof" scontext=u:r:toolbox:s0 tcontext=u:r:suspend_blocker:s0 tclass=file permissive=1
