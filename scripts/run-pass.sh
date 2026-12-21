@@ -185,6 +185,29 @@ if [ "$MODE" != probe ]; then
   wait_for_boot "$OUT" "$STAGE_BASE_BOOT" base-vm || die "the base VM never reached boot_completed within ${STAGE_BASE_BOOT}s (see serial.log)"
 fi
 
+# A healthy base boot fires the ro.debuggable=1 actions in its first eleven seconds: 3 of them in
+# 50758454986 (first at t=6.4) and 5 in 50746900288 (first at t=11.4). Zero of them after minutes
+# of serial is not a slow boot, it is a different boot: 50773208489 ran 632 seconds with none,
+# started adbd only at t=544, and then failed the adb window as if the host were at fault. So the
+# count and the first occurrence are evidence in the artifact, and zero fails the stage here rather
+# than after the adb window.
+debuggable_state() {
+  local out=$1 count first last
+  count=$(grep -ac 'ro\.debuggable=1' "$out/serial.log" 2>/dev/null || true)
+  first=$(grep -a 'ro\.debuggable=1' "$out/serial.log" 2>/dev/null | head -1 |
+          sed -nE 's/^\[[[:space:]]*([0-9]+\.[0-9]+)\].*/\1/p')
+  last=$(grep -aoE '^\[[[:space:]]*[0-9]+\.[0-9]+\]' "$out/serial.log" 2>/dev/null | tail -1 | tr -dc '0-9.')
+  printf 'debuggable-actions=%s first-debuggable=%s serial-last=%s' "${count:-0}" "${first:-none}" "${last:-none}"
+}
+DBG_STATE=$(debuggable_state "$OUT")
+milestone "$OUT" base-debuggable "$DBG_STATE"
+DBG_COUNT=$(printf '%s' "$DBG_STATE" | sed -nE 's/.*debuggable-actions=([0-9]+).*/\1/p')
+DBG_LAST=$(printf '%s' "$DBG_STATE" | sed -nE 's/.*serial-last=([0-9.]+|none).*/\1/p')
+if [ "${DBG_COUNT:-0}" -eq 0 ] && [ "${DBG_LAST:-none}" != none ] &&
+   awk "BEGIN{exit !(${DBG_LAST} >= 120)}"; then
+  die "the base VM fired no ro.debuggable=1 action in ${DBG_LAST}s of serial: healthy base boots fire them in their first eleven seconds, so this is a different boot, not a slow one; state: $DBG_STATE"
+fi
+
 ADB_READY=no
 for _ in $(seq 1 "${STAGE_ADB_TRIES:-18}"); do
   case "$ADB_SERIAL" in *:*) timeout 10 adb connect "$ADB_SERIAL" >/dev/null 2>&1 || true ;; esac
