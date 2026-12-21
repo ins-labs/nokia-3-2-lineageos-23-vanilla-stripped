@@ -575,6 +575,31 @@ else
   milestone "$OUT" win-png-skipped "capture is off"
 fi
 
+# An artifact has to answer the race's own questions without a person remembering which file to
+# open: the window verdict, the frame line, the file itself and the pixel decision, each present
+# or explicitly absent. A run that never printed one of them says so here rather than staying
+# silent, because silence is what let a blank frame and a serial.log-only gate line both pass for
+# evidence tonight.
+{
+  echo "# win evidence, run ${GITHUB_RUN_ID:-local} variant=$(basename "$OUT" | sed 's/^out-//')"
+  wl=$(grep -a 'HARNESS-WIN-WINDOW attempt=' "$OUT/serial.log" 2>/dev/null | tail -1 || true)
+  pl=$(grep -a 'HARNESS-WIN-PNG ' "$OUT/serial.log" 2>/dev/null | tail -1 || true)
+  el=$(grep -a 'HARNESS-WIN-FRAME-EMPTY' "$OUT/serial.log" 2>/dev/null | tail -1 || true)
+  sl=$(grep -a 'HARNESS-WIN-SURFACE' "$OUT/serial.log" 2>/dev/null | tail -1 || true)
+  echo "window_line: ${wl:-ABSENT - the guest never printed HARNESS-WIN-WINDOW}"
+  echo "png_line: ${pl:-ABSENT - the guest never printed HARNESS-WIN-PNG}"
+  echo "frame_empty: ${el:-none}"
+  echo "surfaces: ${sl:-ABSENT}"
+  if [ -s "$OUT/hostshare/guest-settings.png" ]; then
+    echo "png_file: hostshare/guest-settings.png bytes=$(wc -c < "$OUT/hostshare/guest-settings.png") sha256=$(sha256sum "$OUT/hostshare/guest-settings.png" | cut -d' ' -f1)"
+  else
+    echo "png_file: ABSENT - nothing arrived at hostshare/guest-settings.png"
+  fi
+  echo "capture_rc: ${CAPTURE_RC:-0}"
+  echo "pixel_check: $(grep -a 'win-png-pixels' "$OUT/milestones.txt" 2>/dev/null | tail -1 | cut -c1-300 || echo 'not recorded')"
+  echo "stream_gate: $(grep -a 'stream-gate ' "$OUT/milestones.txt" 2>/dev/null | tail -1 | cut -c1-300 || echo 'ABSENT - no stream-gate milestone')"
+} > "$OUT/win-evidence.txt" 2>/dev/null || true
+
 # What init said about our own services, and why an exec failed when it did. init prints
 # `failed (2)` for ENOENT on the binary and `failed (13)` for EACCES, so the next run names the
 # cause instead of us guessing at it.
