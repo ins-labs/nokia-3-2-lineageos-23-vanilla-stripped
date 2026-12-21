@@ -31,6 +31,35 @@ observe_stability() {
   done
 }
 observe_stability &
+# Goal: name why the framework disappears, not only that it did. On run 50746900288 the host
+# could not ask over adb - all 44 `adb shell getprop` calls returned `error: closed` - so this
+# samples the console and carries the evidence out through the 9p share the screenshot already
+# uses. Two seconds is tighter than the 12-second gap the 8s observe_stability loop let through
+# (system_server present at uptime 1500, gone at 1512); every sample is recorded with its uptime
+# and pid list, and a change of pid set triggers a dump. The dump runs on this loop, so the
+# sampling gap it causes is measured and printed rather than silently lost.
+sample_system_server() {
+  mount -t 9p -o trans=virtio,version=9p2000.L hostshare /mnt/host 2>/dev/null
+  ss_prev=unset
+  while :; do
+    ss_up=$(cut -d. -f1 /proc/uptime)
+    ss_pids=$(pidof system_server 2>/dev/null | tr ' ' ',')
+    [ -n "$ss_pids" ] || ss_pids=none
+    echo "$(date -u +%FT%TZ) uptime=$ss_up pids=$ss_pids" >> /mnt/host/ss-samples.txt 2>/dev/null
+    if [ "$ss_prev" != unset ] && [ "$ss_pids" != "$ss_prev" ]; then
+      ss_t0=$(cut -d. -f1 /proc/uptime)
+      say "HARNESS-SS-TRANSITION uptime=$ss_up before=$ss_prev after=$ss_pids"
+      logcat -d -b all > "/mnt/host/ss-dump-$ss_up-logcat.txt" 2>/dev/null
+      dmesg > "/mnt/host/ss-dump-$ss_up-dmesg.txt" 2>/dev/null
+      logcat -d -b all -s init > "/mnt/host/ss-dump-$ss_up-init.txt" 2>/dev/null
+      ss_t1=$(cut -d. -f1 /proc/uptime)
+      say "HARNESS-SS-DUMP uptime=$ss_up files=logcat,dmesg,init gap_s=$((ss_t1 - ss_t0))"
+    fi
+    ss_prev=$ss_pids
+    sleep 2
+  done
+}
+sample_system_server &
 say "HARNESS-PERF-CONFIG uptime=$(cut -d. -f1 /proc/uptime) hw_timeout=$(getprop ro.hw_timeout_multiplier) boot_hw_timeout=$(getprop ro.boot.hw_timeout_multiplier)"
 
 
