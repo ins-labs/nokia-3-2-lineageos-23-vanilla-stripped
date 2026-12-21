@@ -223,6 +223,7 @@ qemu_start() { # outdir
     die "qemu exited immediately: $(tail -3 "$out/qemu-host.log" 2>/dev/null | tr '\n' ' ' | cut -c1-300)"
   fi
   log "qemu started, pid $(cat "$out/qemu.pid" 2>/dev/null || echo '?')"
+  serial_header "$out"
   if [ "${QMP_INPUT:-off}" != off ]; then
     [ -S "$qmp_dir/control.sock" ] || die "QMP socket not created: $qmp_dir/control.sock"
     milestone "$out" qmp-local-socket "$qmp_dir/control.sock (runner-local Unix socket)"

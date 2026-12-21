@@ -11,6 +11,19 @@ mkdir -p "$WORK"
 # Milestones: one line per stage, appended to $OUT/milestones.txt and printed, so a partial
 # log or the uploaded artifact says exactly how far a pass got. Stage budgets make a hang
 # fail fast with the stage named, instead of sitting inside one long boot wait.
+# The serial log names its own run. A log that cannot say which run produced it makes every
+# claim drawn from it a claim about *a* log: run 50886316042's serial.log held the run id zero
+# times, so the suite's run-id-match could not pass on it, and neither could a reader who came
+# to the artifact without the run page open. QEMU opens the file itself with -serial file:, so
+# this appends once the file exists rather than writing before the launch.
+serial_header() { # outdir
+  local out=$1
+  [ -d "$out" ] || return 0
+  printf '# serial.log run=%s variant=%s head=%s host=%s\n' \
+    "${GITHUB_RUN_ID:-local}" "$(basename "$out")" "${GITHUB_SHA:-unknown}" \
+    "$(date -u '+%Y-%m-%dT%H:%M:%SZ')" >> "$out/serial.log" 2>/dev/null || true
+}
+
 milestone() { # outdir name [detail]
   local out=$1 name=$2 detail=${3:-} line
   line="$(date -u '+%Y-%m-%dT%H:%M:%SZ') ${name}${detail:+ ${detail}}"
