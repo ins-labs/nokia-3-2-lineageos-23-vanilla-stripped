@@ -396,6 +396,7 @@ jobs:
           PREFRAME: ${{ steps.harness-pass.outputs.preframe }}
           PREUPLOAD: ${{ steps.qmp-before.outcome }}
           PREUPLOAD_ID: ${{ steps.qmp-before.outputs.artifact-id }}
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           OUT="/mnt/romtest/out-${{ matrix.variant }}"
           PASS_RC="/mnt/romtest/pass-${{ matrix.variant }}.rc"
@@ -421,6 +422,12 @@ jobs:
           pkill -9 -f 'fail-fast.sh' || true
           pkill -9 -f 'cloudflared' || true
           cp -f "/mnt/romtest/pass-${{ matrix.variant }}.out" "/mnt/romtest/out-${{ matrix.variant }}/pass-stdout.txt" 2>/dev/null || true
+          # One last publish, after the pass has exited: the publisher that runs inside the pass
+          # stops when the pass does, so without this the pass-tail misses the EXIT-trap reason
+          # and the survivors line, and the full pass log misses the last write. Only this call
+          # sets LIVE_PUBLISH_PASS_LOG, so the whole log lands once instead of on every cycle.
+          PASS_LOG="/mnt/romtest/pass-${{ matrix.variant }}.out" LIVE_PUBLISH_PASS_LOG=1 \
+            bash -c 'source ./scripts/lib.sh; live_publish "/mnt/romtest/out-${{ matrix.variant }}"' || true
           # The helpers are dead and the artifacts are about to upload, but the job's verdict is
           # the pass's verdict: a boot that never arrived, a missing PNG or a mismatched hash has
           # to turn the run red. 124 is the ceiling firing, which is a failure too.
