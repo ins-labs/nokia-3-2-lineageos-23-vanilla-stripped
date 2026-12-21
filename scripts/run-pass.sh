@@ -230,18 +230,7 @@ echo $! > "$OUT/log-reader.pid"
 # until both log streams are proven live, and a stream that ends mid-attempt stops the attempt.
 # Run 50707537548 looked healthy while its guest logcat had been dead for 23 minutes; that is the
 # failure this refuses to repeat.
-# The FAIL must name what actually stopped the pass. fail-fast.sh TERMs this process on the first
-# fatal line it matches in serial.log and records that line in $OUT/fatal.txt. The trap used to
-# blame the stream gate unconditionally, so run 50871278620 reported "a log stream ended
-# mid-attempt" for a pass that fail-fast had stopped on "Encryption failed" nine minutes earlier,
-# while bash held the trap until the guest gate's command substitution returned.
-on_term() {
-  if [ -s "$OUT/fatal.txt" ]; then
-    die "HARNESS-STREAM-GATE attempt stopped by fail-fast on: $(head -1 "$OUT/fatal.txt")"
-  fi
-  die "HARNESS-STREAM-GATE attempt stopped: a log stream ended mid-attempt; see stream-gate.log"
-}
-trap on_term TERM
+trap 'die "HARNESS-STREAM-GATE attempt stopped: a log stream ended mid-attempt; see stream-gate.log"' TERM
 if ! HOST_GATE=$(./stream-gate.sh host "$OUT" 240); then
   printf '%s\n' "$HOST_GATE" >> "$OUT/stream-gate.log"
   die "$HOST_GATE - nothing was flashed and no test ran"
@@ -390,12 +379,20 @@ fi
 # dd it out of the mapper and pull it over adb. Same file the fetch would have produced.
 if [ "${FSTAB_MODE:-patch}" = patch ] && [ ! -s "$OUT/vendor.img" ]; then
   milestone "$OUT" vendor-pull
-  timeout 300 adb -s "$ADB_SERIAL" shell 'dd if=/dev/block/mapper/vendor of=/data/local/tmp/vendor.img bs=1M 2>&1 | tail -1' > "$OUT/vendor-pull.log" 2>&1 || true
-  timeout 300 adb -s "$ADB_SERIAL" pull /data/local/tmp/vendor.img "$OUT/vendor.img" >> "$OUT/vendor-pull.log" 2>&1 || true
-  if [ -s "$OUT/vendor.img" ]; then
-    milestone "$OUT" vendor-pulled "$(stat -c %s "$OUT/vendor.img") bytes over adb from /dev/block/mapper/vendor"
+  # Take the bytes straight off the guest's block device into the host file. The old route
+  # wrote /data/local/tmp/vendor.img inside the guest and pulled it afterwards; on run
+  # 50871278620 that produced 0 bytes and the only surviving error was the pull's "failed to
+  # stat remote object", because the guest-side dd had already failed - /data/local/tmp did
+  # not exist yet one second after adb answered. exec-out has no guest-side path to miss, and
+  # the exit status below is the dd's own rather than the pull's.
+  pull_rc=0
+  timeout 300 adb -s "$ADB_SERIAL" exec-out dd if=/dev/block/mapper/vendor bs=1M \
+    > "$OUT/vendor.img" 2> "$OUT/vendor-pull.log" || pull_rc=$?
+  if [ "$pull_rc" -eq 0 ] && [ -s "$OUT/vendor.img" ]; then
+    milestone "$OUT" vendor-pulled "$(stat -c %s "$OUT/vendor.img") bytes over adb exec-out from /dev/block/mapper/vendor"
   else
-    milestone "$OUT" vendor-pull-failed "$(tail -2 "$OUT/vendor-pull.log" 2>/dev/null | tr '\n' ' ' | cut -c1-220)"
+    rm -f "$OUT/vendor.img"
+    milestone "$OUT" vendor-pull-failed "rc=$pull_rc $(tail -2 "$OUT/vendor-pull.log" 2>/dev/null | tr '\n' ' ' | cut -c1-220)"
   fi
 fi
 milestone "$OUT" reboot-to-fastbootd "budget ${STAGE_FASTBOOT}s"
@@ -426,6 +423,16 @@ esac
 # vendor is a logical partition inside super, so it cannot be edited by mounting the disk.
 # Take it from fastbootd instead: fetch it, rewrite the /data record of its fstab with
 # debugfs, and flash it back. Encryption is not part of any test this harness runs.
+# A vendor fstab that could not be patched is a named failure, not a boot. The image under
+# test marks /data metadata-encrypted and cannot do that encryption on this vendor, so it
+# formats /data, fails at `vdc cryptfs encryptFstab` with "Encryption failed", loses
+# init_user0 and reboots into recovery at ~58s of guest time. Run 50871278620 spent twenty
+# minutes producing exactly that because this branch only warned and booted anyway.
+vendor_fstab_unpatched() {
+  milestone "$OUT" vendor-fstab-unpatched "no patched vendor image; the vendor fstab is unchanged"
+  die "HARNESS-VENDOR-FSTAB unpatched - the vendor image could not be obtained (extract/pull/fetch all failed); the image cannot encrypt and will die at ~58s"
+}
+
 if [ "${FSTAB_MODE:-patch}" = patch ]; then
   # super reads as zeros in the offline copy, so take vendor from fastbootd instead: fetch
   # the partition, edit the /data record of its fstab with debugfs, flash it back. Every
@@ -504,7 +511,7 @@ if [ "${FSTAB_MODE:-patch}" = patch ]; then
       milestone "$OUT" vendor-flash-failed "$(tail -3 "$OUT/vendor-flash.log" 2>/dev/null | tr '\n' ' ' | cut -c1-200)"
     fi
   else
-    log "warning: no patched vendor image; the vendor fstab is unchanged"
+    vendor_fstab_unpatched
   fi
 fi
 
