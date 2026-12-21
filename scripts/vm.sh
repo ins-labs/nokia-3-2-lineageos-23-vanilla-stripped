@@ -25,7 +25,10 @@ read_image_adb_props() { # outdir
   local diag="$out/adb-image-transport.log" props="$out/device-props.txt"
   : > "$diag"
   : > "$props"
-  offset=$(stat -c %s "$out/serial.log" 2>/dev/null || echo 0)
+  # Fresh means after the flash, not after this call: the guest prints its ADB-ready sample
+  # once, and a pass that waited for it must still be able to read it. image-serial-offset.txt
+  # is the serial length at flash-done, so a sample printed during that wait still counts.
+  offset=$(cat "$out/image-serial-offset.txt" 2>/dev/null || stat -c %s "$out/serial.log" 2>/dev/null || echo 0)
   deadline=$((SECONDS + 120))
   while [ "$SECONDS" -lt "$deadline" ]; do
     guest=$(tail -c +$((offset + 1)) "$out/serial.log" 2>/dev/null | tr -d '\r' | grep -a '^HARNESS-ADB phase=monitor ' | tail -1 || true)
