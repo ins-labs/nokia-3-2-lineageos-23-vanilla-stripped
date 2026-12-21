@@ -908,3 +908,68 @@
 01-01 00:00:17.133     1     1 I init    : processing action (ro.product.cpu.abilist64=* && early-init) from (/vendor/etc/boringssl_self_test.zygote64.rc:1)
 01-01 00:00:17.152     1     1 I init    : starting service 'boringssl_self_test64_vendor'...
 01-01 00:00:17.192     1     1 I init    : ... started service 'boringssl_self_test64_vendor' has pid 252
+01-01 00:00:17.200     1     1 I init    : SVC_EXEC service 'boringssl_self_test64_vendor' pid 252 (uid 0 gid 0+0 context default) started; waiting...
+01-01 00:00:17.208     1     1 I init    : Command 'exec_start boringssl_self_test64_vendor' action=ro.product.cpu.abilist64=* && early-init (/vendor/etc/boringssl_self_test.zygote64.rc:2) took 66ms and succeeded
+01-01 00:00:17.432     1     1 I init    : Service 'boringssl_self_test64_vendor' (pid 252) exited with status 0 waiting took 0.261000 seconds
+01-01 00:00:17.439     1     1 I init    : Sending SIGKILL to service 'boringssl_self_test64_vendor' (pid 252) process group...
+01-01 00:00:17.448     1     1 I libprocessgroup: Removed cgroup /sys/fs/cgroup/system/uid_0/pid_252
+01-01 00:00:17.458     1     1 I init    : processing action (ro.boot.seriallogging=* && early-init) from (/vendor/etc/init/init.logcat-to-serial.rc:9)
+01-01 00:00:17.475     1     1 I init    : processing action (early-init) from (/vendor/etc/init/zram.rc:7)
+01-01 00:00:17.485     1     1 I init    : starting service 'exec 2 (/system/bin/modprobe -d /system/lib/modules zram.ko)'...
+01-01 00:00:17.517     1     1 I init    : ... started service 'exec 2 (/system/bin/modprobe -d /system/lib/modules zram.ko)' has pid 253
+01-01 00:00:17.524     1     1 I init    : SVC_EXEC service 'exec 2 (/system/bin/modprobe -d /system/lib/modules zram.ko)' pid 253 (uid 0 gid 0+0 context u:r:modprobe:s0) started; waiting...
+01-01 00:00:17.538     1     1 I init    : Command 'exec u:r:modprobe:s0 -- /system/bin/modprobe -d /system/lib/modules zram.ko' action=early-init (/vendor/etc/init/zram.rc:8) took 56ms and succeeded
+01-01 00:00:17.747   253   253 I zram    : Added device: zram0
+01-01 00:00:17.763     1     1 I init    : Service 'exec 2 (/system/bin/modprobe -d /system/lib/modules zram.ko)' (pid 253) exited with status 0 waiting took 0.263000 seconds
+01-01 00:00:17.771     1     1 I init    : Sending SIGKILL to service 'exec 2 (/system/bin/modprobe -d /system/lib/modules zram.ko)' (pid 253) process group...
+01-01 00:00:17.784     1     1 I libprocessgroup: Removed cgroup /sys/fs/cgroup/system/uid_0/pid_253
+01-01 00:00:17.793     1     1 I init    : processing action (early-init) from (/vendor/etc/init/zz-harness-serial.rc:49)
+01-01 00:00:17.803     1     1 E init    : File /system/bin/sh (labeled "u:object_r:shell_exec:s0") has incorrect label or no domain transition from u:r:init:s0 to another SELinux domain defined. Have you configured your service correctly? https://source.android.com/security/selinux/device-policy#label_new_services_and_address_denials
+01-01 00:00:17.821     1     1 I init    : starting service 'harness-ident'...
+01-01 00:00:17.855     1     1 I init    : ... started service 'harness-ident' has pid 255
+01-01 00:00:17.780   255   255 I auditd  : type=1400 audit(0.0:4): avc:  denied  { execute_no_trans } for  comm="init" path="/system/bin/sh" dev="dm-2" ino=604 scontext=u:r:init:s0 tcontext=u:object_r:shell_exec:s0 tclass=file permissive=1
+01-01 00:00:17.780   255   255 I init    : type=1400 audit(0.0:4): avc:  denied  { execute_no_trans } for  path="/system/bin/sh" dev="dm-2" ino=604 scontext=u:r:init:s0 tcontext=u:object_r:shell_exec:s0 tclass=file permissive=1
+01-01 00:00:19.448   263   263 I hwservicemanager: Loaded APEX Infos from /bootstrap-apex/apex-info-list.xml
+01-01 00:00:17.864     1     1 I init    : Command 'start harness-ident' action=early-init (/vendor/etc/init/zz-harness-serial.rc:50) took 63ms and succeeded
+01-01 00:00:17.889     1     1 I init    : processing action (ConnectEarlyStageSnapuserd) from (<Builtin Action>:0)
+01-01 00:00:17.898     1     1 I init    : processing action (wait_for_coldboot_done) from (<Builtin Action>:0)
+01-01 00:00:17.907     1     1 I init    : start_waiting_for_property("ro.cold_boot_done", "true"): already set
+01-01 00:00:17.920     1     1 I init    : processing action (CheckTradeInModeStatus) from (<Builtin Action>:0)
+01-01 00:00:17.930     1     1 I init    : processing action (SetMmapRndBits) from (<Builtin Action>:0)
+01-01 00:00:17.948     1     1 I init    : processing action (KeychordInit) from (<Builtin Action>:0)
+01-01 00:00:17.961     1     1 W init    : EVIOCSMASK not supported: Invalid argument
+01-01 00:00:18.035     1     1 I init    : Command 'KeychordInit' action=KeychordInit (<Builtin Action>:0) took 78ms and succeeded
+01-01 00:00:18.047     1     1 I init    : processing action (init) from (/system/etc/init/hw/init.rc:106)
+01-01 00:00:17.972   256   256 I auditd  : type=1400 audit(0.0:5): avc:  denied  { write } for  comm="id" path="pipe:[3939]" dev="pipefs" ino=3939 scontext=u:r:toolbox:s0 tcontext=u:r:init:s0 tclass=fifo_file permissive=1
+01-01 00:00:17.972   256   256 I id      : type=1400 audit(0.0:5): avc:  denied  { write } for  path="pipe:[3939]" dev="pipefs" ino=3939 scontext=u:r:toolbox:s0 tcontext=u:r:init:s0 tclass=fifo_file permissive=1
+01-01 00:00:18.131     1     1 I init    : Command 'write /dev/blkio/blkio.weight 1000' action=init (/system/etc/init/hw/init.rc:257) took 1ms and failed: Unable to write to file '/dev/blkio/blkio.weight': open() failed: Permission denied
+01-01 00:00:18.146     1     1 I init    : Command 'write /dev/blkio/background/blkio.weight 200' action=init (/system/etc/init/hw/init.rc:258) took 1ms and failed: Unable to write to file '/dev/blkio/background/blkio.weight': open() failed: Permission denied
+01-01 00:00:18.170     1     1 I init    : Command 'write /dev/blkio/blkio.group_idle 0' action=init (/system/etc/init/hw/init.rc:260) took 1ms and failed: Unable to write to file '/dev/blkio/blkio.group_idle': open() failed: Permission denied
+01-01 00:00:18.186     1     1 I init    : Command 'write /dev/blkio/background/blkio.group_idle 0' action=init (/system/etc/init/hw/init.rc:261) took 1ms and failed: Unable to write to file '/dev/blkio/background/blkio.group_idle': open() failed: Permission denied
+01-01 00:00:18.148   256   256 I auditd  : type=1400 audit(0.0:6): avc:  denied  { getattr } for  comm="id" path="pipe:[3939]" dev="pipefs" ino=3939 scontext=u:r:toolbox:s0 tcontext=u:r:init:s0 tclass=fifo_file permissive=1
+01-01 00:00:18.148   256   256 I id      : type=1400 audit(0.0:6): avc:  denied  { getattr } for  path="pipe:[3939]" dev="pipefs" ino=3939 scontext=u:r:toolbox:s0 tcontext=u:r:init:s0 tclass=fifo_file permissive=1
+01-01 00:00:19.478   263   263 I hwservicemanager: Loaded APEX Infos from /bootstrap-apex/apex-info-list.xml
+01-01 00:00:19.479   263   263 I hwservicemanager: getDeviceHalManifest: Successfully processed VINTF information
+01-01 00:00:19.481   263   263 I hwservicemanager: getFrameworkHalManifest: Successfully processed VINTF information
+01-01 00:00:19.482   263   263 I hwservicemanager: getTransport: Cannot find entry android.hidl.manager@1.2::IServiceManager/default in either framework or device VINTF manifest.
+01-01 00:00:19.487   263   263 I hwservicemanager: HIDL is not supported on this device so hwservicemanager is not needed
+01-01 00:00:19.492   263   263 W hwservicemanager: Waiting on init to shut this process down.
+01-01 00:00:18.235     1     1 W binder  : Using C Binder even though binder.impl=rust is set.
+01-01 00:00:18.409     1     1 I init    : Command 'write /dev/cpu_variant:${ro.bionic.2nd_arch} ${ro.bionic.2nd_cpu_variant}' action=init (/system/etc/init/hw/init.rc:479) took 0ms and failed: property 'ro.bionic.2nd_arch' doesn't exist while expanding '/dev/cpu_variant:${ro.bionic.2nd_arch}'
+01-01 00:00:18.427     1     1 I init    : Command 'chmod 0444 /dev/cpu_variant:${ro.bionic.2nd_arch}' action=init (/system/etc/init/hw/init.rc:480) took 0ms and failed: property 'ro.bionic.2nd_arch' doesn't exist while expanding '/dev/cpu_variant:${ro.bionic.2nd_arch}'
+01-01 00:00:18.360   257   257 I auditd  : type=1400 audit(0.0:7): avc:  denied  { read } for  comm="cut" name="uptime" dev="proc" ino=4026531992 scontext=u:r:toolbox:s0 tcontext=u:object_r:proc_uptime:s0 tclass=file permissive=1
+01-01 00:00:18.360   257   257 I cut     : type=1400 audit(0.0:7): avc:  denied  { read } for  name="uptime" dev="proc" ino=4026531992 scontext=u:r:toolbox:s0 tcontext=u:object_r:proc_uptime:s0 tclass=file permissive=1
+01-01 00:00:18.449     1     1 I init    : starting service 'logd'...
+01-01 00:00:18.360   257   257 I auditd  : type=1400 audit(0.0:8): avc:  denied  { open } for  comm="cut" path="/proc/uptime" dev="proc" ino=4026531992 scontext=u:r:toolbox:s0 tcontext=u:object_r:proc_uptime:s0 tclass=file permissive=1
+01-01 00:00:18.360   257   257 I cut     : type=1400 audit(0.0:8): avc:  denied  { open } for  path="/proc/uptime" dev="proc" ino=4026531992 scontext=u:r:toolbox:s0 tcontext=u:object_r:proc_uptime:s0 tclass=file permissive=1
+01-01 00:00:18.482     1     1 I init    : Created socket '/dev/socket/logd', mode 666, user 1036, group 1036
+01-01 00:00:18.360   257   257 I auditd  : type=1400 audit(0.0:9): avc:  denied  { getattr } for  comm="cut" path="/proc/uptime" dev="proc" ino=4026531992 scontext=u:r:toolbox:s0 tcontext=u:object_r:proc_uptime:s0 tclass=file permissive=1
+01-01 00:00:18.360   257   257 I cut     : type=1400 audit(0.0:9): avc:  denied  { getattr } for  path="/proc/uptime" dev="proc" ino=4026531992 scontext=u:r:toolbox:s0 tcontext=u:object_r:proc_uptime:s0 tclass=file permissive=1
+01-01 00:00:18.515     1     1 I init    : Created socket '/dev/socket/logdr', mode 666, user 1036, group 1036
+01-01 00:00:18.540     1     1 I init    : Created socket '/dev/socket/logdw', mode 222, user 1036, group 1036
+01-01 00:00:18.595     1     1 I init    : ... started service 'logd' has pid 259
+01-01 00:00:18.608     1     1 I init    : Command 'start logd' action=init (/system/etc/init/hw/init.rc:493) took 160ms and succeeded
+01-01 00:00:18.627     1     1 I init    : starting service 'lmkd'...
+01-01 00:00:18.643     1     1 I init    : Created socket '/dev/socket/lmkd', mode 660, user 1000, group 1000
+01-01 00:00:18.604   258   258 I auditd  : type=1400 audit(0.0:10): avc:  denied  { read } for  comm="cat" name="harness-nonce" dev="dm-4" ino=500 scontext=u:r:toolbox:s0 tcontext=u:object_r:unlabeled:s0 tclass=file permissive=1
+01-01 00:00:18.604   258   258 I cat     : type=1400 audit(0.0:10): avc:  denied  { read } for  name="harness-nonce" dev="dm-4" ino=500 scontext=u:r:toolbox:s0 tcontext=u:object_r:unlabeled:s0 tclass=file permissive=1
