@@ -14,6 +14,18 @@ VARIANT=${1:?control|candidate}
 IMG=${2:?path to raw ext4 system image}
 MODE=${3:-full}
 [ "$MODE" = full ] || die "the probe and stock lanes were built on the base Android's adb and went with it; use stage: full"
+# One change per lane, named by the label, so an effect is attributable to one thing.
+if [ -z "${PERF_PROFILE:-}" ] || [ "${PERF_PROFILE}" = off ]; then
+  case "${VARIANT_LABEL:-}" in
+    perf-timeout4) PERF_PROFILE=timeout4 ;;
+    perf-display1024) PERF_PROFILE=display1024 ;;
+    perf-dexopt-verify) PERF_PROFILE=dexopt-verify ;;
+    perf-timeout4-display1024) PERF_PROFILE=timeout4-display1024 ;;
+    *) PERF_PROFILE=off ;;
+  esac
+fi
+export PERF_PROFILE
+
 OUT="$WORK/out-$VARIANT"
 rm -rf "$OUT"; mkdir -p "$OUT"
 printf 'host_utc\tmilestone\tphase\tguest_uptime_s\n' > "$OUT/phase-clocks.tsv"
@@ -55,7 +67,9 @@ log "image says: release=$IMAGE_RELEASE fingerprint=$IMAGE_FINGERPRINT"
 log "preparing the VM"
 fetch_verified "$VM_URL" "$WORK/vm.zip" "$VM_SIZE" "$VM_SHA256"
 if [ ! -f "$WORK/vm/LineageOS_on_arm64.utm/Data/vda.qcow2" ]; then
-  unzip -o -q "$WORK/vm.zip" -d "$WORK/vm" && rm -f "$WORK/vm.zip"
+  # Keep the zip: the cache stores it, and fetch_verified re-checks the pinned SHA256 on every
+  # run, so a restored cache entry either matches the pin or fails the run.
+  unzip -o -q "$WORK/vm.zip" -d "$WORK/vm"
 fi
 VMDATA="$WORK/vm/LineageOS_on_arm64.utm/Data"
 cp -f "$VMDATA/efi_vars.fd" "$OUT/efi_vars.fd"
@@ -316,25 +330,42 @@ for p in product product_a product_b system_ext system_ext_a system_ext_b; do
 done
 milestone "$OUT" partitions-deleted
 
-if [ "${PERF_PROFILE:-off}" = timeout4-display1024 ]; then
-  [ "$VARIANT" = control ] && [ "${USERDATA_MODE:-}" = erase ] && [ "${QMP_PROOF_TAP:-off}" = off ] \
-    || die "performance profile requires control + erased userdata + no fixed-coordinate tap"
-  # Preserve the pinned source; the flashed copy differs only by the test property and ext4 metadata.
-  PERF_IMG="$OUT/system-perf.img"
-  cp --reflink=auto --sparse=always "$IMG" "$PERF_IMG"
-  PERF_MNT=$(mktemp -d "$OUT/perf-system.XXXXXX")
-  if ! (
-    sudo mount -o loop,rw,nosuid,nodev,noexec "$PERF_IMG" "$PERF_MNT" || exit 1
-    trap 'sudo umount "$PERF_MNT"' EXIT
-    sudo python3 ./set-perf-build-prop.py "$PERF_MNT/system/build.prop" || exit 1
-    sudo grep -Fx 'ro.hw_timeout_multiplier=4' "$PERF_MNT/system/build.prop" || exit 1
-  ); then
-    die "failed to write timeout property into the experiment copy"
-  fi
-  rmdir "$PERF_MNT" || die "experiment copy still mounted"
-  milestone "$OUT" perf-profile "timeout4-display1024; flashed_copy_sha256=$(sha256sum "$PERF_IMG" | cut -d' ' -f1)"
-  IMG=$PERF_IMG
-fi
+case "${PERF_PROFILE:-off}" in
+  off) : ;;
+  timeout4|timeout4-display1024|dexopt-verify)
+    [ "$VARIANT" = control ] && [ "${USERDATA_MODE:-}" = erase ] && [ "${QMP_PROOF_TAP:-off}" = off ] \
+      || die "performance profile requires control + erased userdata + no fixed-coordinate tap"
+    # Preserve the pinned source; the flashed copy differs only by the properties under test
+    # and ext4 metadata, and its hash is recorded so the copy is identifiable.
+    PERF_IMG="$OUT/system-perf.img"
+    cp --reflink=auto --sparse=always "$IMG" "$PERF_IMG"
+    PERF_MNT=$(mktemp -d "$OUT/perf-system.XXXXXX")
+    PERF_PROPS=()
+    case "$PERF_PROFILE" in
+      timeout4|timeout4-display1024) PERF_PROPS+=('ro.hw_timeout_multiplier=4') ;;
+      dexopt-verify) PERF_PROPS+=('pm.dexopt.boot=verify' 'pm.dexopt.install=verify' 'pm.dexopt.bg-dexopt=verify') ;;
+    esac
+    if ! (
+      sudo mount -o loop,rw,nosuid,nodev,noexec "$PERF_IMG" "$PERF_MNT" || exit 1
+      trap 'sudo umount "$PERF_MNT"' EXIT
+      sudo python3 ./set-perf-build-prop.py "$PERF_MNT/system/build.prop" "${PERF_PROPS[@]}" || exit 1
+      for prop in "${PERF_PROPS[@]}"; do
+        sudo grep -Fx "$prop" "$PERF_MNT/system/build.prop" || exit 1
+      done
+    ); then
+      die "failed to write ${PERF_PROFILE} properties into the experiment copy"
+    fi
+    rmdir "$PERF_MNT" || die "experiment copy still mounted"
+    milestone "$OUT" perf-profile "${PERF_PROFILE} props=${PERF_PROPS[*]} flashed_copy_sha256=$(sha256sum "$PERF_IMG" | cut -d' ' -f1)"
+    IMG=$PERF_IMG
+    ;;
+  display1024)
+    milestone "$OUT" perf-profile "display1024 (WindowManager size and density only; the image is the pinned source)"
+    ;;
+  *)
+    die "unknown PERF_PROFILE '$PERF_PROFILE'"
+    ;;
+esac
 
 milestone "$OUT" flash-started "$(basename "$IMG") $(stat -c %s "$IMG") bytes, budget ${STAGE_FLASH}s"
 timeout "$STAGE_FLASH" fastboot -s "tcp:$FB_PORT" flash system "$IMG" || die "fastboot flash system failed or exceeded ${STAGE_FLASH}s"
@@ -424,7 +455,8 @@ done
 MISC_LINE=$(grep -a 'HARNESS-MISC ' "$OUT/serial.log" 2>/dev/null | tail -1 || true)
 [ -n "$MISC_LINE" ] && milestone "$OUT" misc-in-guest "$(printf '%s' "$MISC_LINE" | cut -c1-160)"
 
-if [ "${PERF_PROFILE:-off}" = timeout4-display1024 ] && [ "${QMP_INPUT:-off}" != off ]; then
+case "${PERF_PROFILE:-off}" in timeout4-display1024|display1024)
+if [ "${QMP_INPUT:-off}" != off ]; then
   # First evidence is the actual QEMU framebuffer, ahead of waiting on the guest screencap.
   stamp=$(date -u +%Y%m%dT%H%M%SZ)
   if qmp_frame=$(/usr/bin/python3 ./qmp-display.py "$OUT" shot "image-boot-$stamp.ppm"); then
@@ -435,6 +467,8 @@ if [ "${PERF_PROFILE:-off}" = timeout4-display1024 ] && [ "${QMP_INPUT:-off}" !=
     milestone "$OUT" perf-qmp-frame-unavailable "local framebuffer capture failed; keep guest evidence separate"
   fi
 fi
+;;
+esac
 
 CAPTURE_RC=0
 if [ "${WINCAP:-on}" = on ]; then

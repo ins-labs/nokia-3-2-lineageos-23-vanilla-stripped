@@ -73,6 +73,9 @@ on:
       qemu_mem:
         description: "guest RAM in MiB (empty = 4096)"
         default: ""
+      qemu_smp:
+        description: "guest vCPU count for QEMU (empty = 4). One change per lane, so pass this alone."
+        default: ""
       runs_on:
         description: "runner label: ubuntu-24.04 (pinned - ubuntu-latest moved to a newer image whose edk2 never leaves the banner on this VM), ubuntu-latest, or ubuntu-24.04-arm (native arm64)"
         default: "ubuntu-24.04"
@@ -133,6 +136,16 @@ jobs:
           sudo mkdir -p /mnt/romtest
           sudo chown "$(id -u):$(id -g)" /mnt/romtest
           df -h / /mnt
+      # Both pinned downloads are 1-2 GB and identical on every run. The cache is keyed on the
+      # pins file, and both consumers still verify the pinned SHA256 after a restore, so a stale
+      # or wrong cache entry fails the run instead of quietly changing what is under test.
+      - name: Restore pinned inputs
+        uses: actions/cache@v4
+        with:
+          path: |
+            /mnt/romtest/source.img.xz
+            /mnt/romtest/vm.zip
+          key: romtest-inputs-${{ hashFiles('scripts/pins.env') }}
 
       - name: Reproduce the strip
         if: inputs.stage == 'full' || inputs.stage == 'strip'
@@ -278,7 +291,12 @@ jobs:
           source scripts/pins.env
           mkdir -p "$ROM_WORK"
           if [ "$VARIANT" = control ]; then
-            curl -fL --retry 6 --retry-delay 5 -o "$ROM_WORK/source.img.xz" "$GSI_ASSET_URL"
+            if [ -f "$ROM_WORK/source.img.xz" ] \
+               && echo "$GSI_ASSET_SHA256  $ROM_WORK/source.img.xz" | sha256sum -c - >/dev/null 2>&1; then
+              echo "cached source.img.xz matches the pinned SHA256"
+            else
+              curl -fL --retry 6 --retry-delay 5 -o "$ROM_WORK/source.img.xz" "$GSI_ASSET_URL"
+            fi
             echo "$GSI_ASSET_SHA256  $ROM_WORK/source.img.xz" | sha256sum -c -
             xz -dc "$ROM_WORK/source.img.xz" > "$ROM_WORK/base.img"
             echo "$GSI_RAW_SHA256  $ROM_WORK/base.img" | sha256sum -c -
@@ -305,6 +323,8 @@ jobs:
           QEMU_MACHINE: ${{ inputs.qemu_machine }}
           QEMU_CPU: ${{ inputs.qemu_cpu }}
           QEMU_MEM: ${{ inputs.qemu_mem }}
+          QEMU_SMP: ${{ inputs.qemu_smp }}
+          VARIANT_LABEL: ${{ inputs.variant_label }}
           USERDATA_MODE: ${{ inputs.userdata_mode }}
           FSTAB_MODE: ${{ inputs.fstab_mode }}
           WINCAP: ${{ inputs.wincap }}
