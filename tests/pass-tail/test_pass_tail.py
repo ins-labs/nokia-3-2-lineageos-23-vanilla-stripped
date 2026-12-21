@@ -102,11 +102,12 @@ def main():
 
     lane.publish(final=True, cap=100)
     capped = lane.show("pass.log")
-    assert capped is not None and capped.startswith(grown[:100]), "the capped log does not start with the log's first 100 bytes"
+    assert capped is not None and capped.startswith(grown[-100:]), "the capped log does not keep the log's last 100 bytes"
     marker = [l for l in capped.splitlines() if "HARNESS-PASSLOG-FEED-TRUNCATED" in l]
     assert marker, "a capped pass log does not say it was capped"
-    assert "100" in marker[0] and str(len(grown)) in marker[0], f"the cap marker does not name the numbers: {marker[0]}"
-    print(f"ok cap: {len(capped.encode())} bytes on the branch, marker names cap 100 and the real {len(grown)}")
+    assert "the last 100 of" in marker[0] and str(len(grown)) in marker[0], f"the cap marker does not name the numbers: {marker[0]}"
+    assert "artifact pass-control as pass-control.out" in marker[0], f"the marker does not name a file the artifact holds: {marker[0]}"
+    print(f"ok cap: {len(capped.encode())} bytes, keeps the log's last 100, marker names artifact pass-control / pass-control.out")
 
     print("pass-tail: all checks passed")
     return 0
