@@ -603,6 +603,76 @@ frame_check() { # png: prints the checker's own lines; returns its exit code, 4 
 # The frame gate: pixels decide, the resumed activity is a precondition, size is only a crash
 # guard. A size floor measures PNG compressibility: run 50792793873 attempt 5 was a Settings
 # activity resumed at 18038 bytes and a blank surface on the same image is about 7 KB.
+# The host's frame line, in one place so a test can read it without a device. bytes and sha256
+# come from the file itself and the verdict from the same check-frame.py the suite uses;
+# source=host says which side judged it, because the guest image has no PNG decoder and a
+# guest-side line can only ever say verdict=unknown. Before this, the host line carried bytes and
+# a verdict but no hash, so a frame in a report could not be tied to the bytes a reader opened.
+win_frame_line() { # png attempt gate
+  local png=$1 n=$2 gate=$3 bytes hash
+  if [ -s "$png" ]; then
+    bytes=$(wc -c < "$png" | tr -d ' ')
+    hash=$(sha256sum "$png" 2>/dev/null | cut -d' ' -f1)
+  else
+    bytes=0
+    hash=none
+  fi
+  printf 'attempt=%s bytes=%s sha256=%s source=host %s' "$n" "$bytes" "${hash:-unreadable}" "$gate"
+}
+
+# One evidence reference, resolved: a path, optionally with #PATTERN meaning "a line matching
+# PATTERN inside that file". Prints PRESENT with the evidence or ABSENT with the reason, never a
+# bare path, because a path in a report that is not in the artifact is the defect this exists to
+# catch.
+evidence_ref_state() { # outdir ref
+  local out=$1 ref=$2 f pat n b
+  case "$ref" in
+    *'#'*) f=${ref%%#*}; pat=${ref#*#} ;;
+    *)     f=$ref; pat= ;;
+  esac
+  f="$out/$f"
+  if [ ! -f "$f" ]; then printf 'ABSENT no file %s' "$(basename "$f")"; return 0; fi
+  if [ -n "$pat" ]; then
+    n=$(grep -ac -- "$pat" "$f" 2>/dev/null || true)
+    if [ "${n:-0}" -gt 0 ]; then printf 'PRESENT %s line(s) in %s' "$n" "$(basename "$f")"
+    else printf 'ABSENT no %s line in %s' "$pat" "$(basename "$f")"; fi
+    return 0
+  fi
+  b=$(wc -c < "$f" 2>/dev/null | tr -d ' ')
+  if [ "${b:-0}" -gt 0 ]; then printf 'PRESENT %sB' "$b"; else printf 'ABSENT empty file'; fi
+}
+
+# Every lane has to say where its four pieces of evidence are and whether they are there. One
+# line, stable keys, so a reader (or a check) can diff it between lanes instead of reading prose.
+win_evidence_paths() { # outdir
+  local out=$1 spec key ref st detail="" present=0 total=0
+  for spec in \
+    focus:serial.log#HARNESS-WIN-FOCUS \
+    frame:hostshare/guest-settings.png \
+    anr:serial.log#HARNESS-WIN-ANR \
+    logcat-host:logcat-image.txt \
+    logcat-guest:guest-logcat; do
+    key=${spec%%:*}; ref=${spec#*:}; total=$((total + 1))
+    st=$(evidence_ref_state "$out" "$ref")
+    case "$st" in PRESENT*) present=$((present + 1)) ;; esac
+    detail="$detail $key=[$st]"
+  done
+  printf 'evidence-paths present=%s/%s focus=serial.log#HARNESS-WIN-FOCUS frame=hostshare/guest-settings.png anr=serial.log#HARNESS-WIN-ANR logcat-host=logcat-image.txt logcat-guest=guest-logcat detail=[%s ]\n' \
+    "$present" "$total" "$detail"
+}
+
+# The guest writes its own logcat to /data/local/tmp/harness-logs/logcat and that copy dies with
+# the guest. The host stream (logcat-image.txt) survives a death but cannot say what the guest
+# last managed to write, so pull the guest's copy while the guest is still up.
+pull_guest_logcat() { # outdir
+  local out=$1 dest="$1/guest-logcat" rc=0 n
+  mkdir -p "$dest" 2>/dev/null || true
+  timeout 120 adb -s "${ADB_SERIAL:-127.0.0.1:5555}" pull /data/local/tmp/harness-logs/logcat "$dest/" \
+    > "$out/guest-logcat-pull.log" 2>&1 || rc=$?
+  n=$(find "$dest" -type f 2>/dev/null | wc -l | tr -d ' ')
+  milestone "$out" guest-logcat-pulled "rc=$rc files=${n:-0} dest=guest-logcat/ $(tail -1 "$out/guest-logcat-pull.log" 2>/dev/null | cut -c1-120)"
+}
+
 win_frame_gate() { # png bytes resumed_settings(yes|no)
   local png=$1 bytes=$2 resumed=$3 out rc verdict
   if [ "${bytes:-0}" -lt "${WIN_MIN_PNG_BYTES:-5000}" ]; then
@@ -708,11 +778,11 @@ verify_win_capture() { # outdir
                   grep -qa "HARNESS-WIN-SIZE attempt=[0-9]* bytes=$cbytes resumed_settings=yes" "$out/serial.log" 2>/dev/null || cresumed=no ;;
     esac
     if gate=$(win_frame_gate "$cand" "$cbytes" "$cresumed"); then
-      printf 'HARNESS-WIN-FRAME attempt=%s bytes=%s %s\n' "$n" "$cbytes" "$gate" >> "$out/serial.log"
+      printf 'HARNESS-WIN-FRAME %s\n' "$(win_frame_line "$cand" "$n" "$gate")" >> "$out/serial.log"
       milestone "$out" "win-frame-$n" "$cbytes bytes $gate"
       [ -n "$best" ] || { best=$cand; best_n=$n; }
     else
-      printf 'HARNESS-WIN-FRAME attempt=%s bytes=%s %s\n' "$n" "$cbytes" "$gate" >> "$out/serial.log"
+      printf 'HARNESS-WIN-FRAME %s\n' "$(win_frame_line "$cand" "$n" "$gate")" >> "$out/serial.log"
       milestone "$out" "win-frame-$n" "$cbytes bytes $gate"
     fi
     verdicts="$verdicts [attempt=$n $cbytes bytes $gate]"
