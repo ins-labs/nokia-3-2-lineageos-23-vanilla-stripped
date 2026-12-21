@@ -1684,3 +1684,85 @@
 01-01 00:01:25.807  1176  1176 I auditd  : SELinux: Loaded keystore2 context from:
 01-01 00:01:25.808  1176  1176 I SELinux : 		/system/etc/selinux/plat_keystore2_key_contexts
 01-01 00:01:25.808  1176  1176 I auditd  : 		/system/etc/selinux/plat_keystore2_key_contexts
+01-01 00:01:25.808  1176  1176 I SELinux : 		/system_ext/etc/selinux/system_ext_keystore2_key_contexts
+01-01 00:01:25.808  1176  1176 I auditd  : 		/system_ext/etc/selinux/system_ext_keystore2_key_contexts
+01-01 00:01:25.808  1176  1176 I SELinux : 		/product/etc/selinux/product_keystore2_key_contexts
+01-01 00:01:25.808  1176  1176 I auditd  : 		/product/etc/selinux/product_keystore2_key_contexts
+01-01 00:01:25.808  1176  1176 I SELinux : 		/vendor/etc/selinux/vendor_keystore2_key_contexts
+01-01 00:01:25.808  1176  1176 I auditd  : 		/vendor/etc/selinux/vendor_keystore2_key_contexts
+01-01 00:01:25.830  1176  1176 I keystore2: system/security/keystore2/src/audit_log.rs:39 - Not logging audit event for key with domain r#BLOB
+01-01 00:01:25.833  1176  1176 E keystore2: system/security/keystore2/src/error.rs:184 - system/security/keystore2/src/security_level.rs:680
+01-01 00:01:25.833  1176  1176 E keystore2: 
+01-01 00:01:25.833  1176  1176 E keystore2: Caused by:
+01-01 00:01:25.833  1176  1176 E keystore2:     0: system/security/keystore2/src/security_level.rs:674: While generating without a provided attestation key and params: [KeyParameter { tag: r#ALGORITHM, value: Algorithm(r#AES) }, KeyParameter { tag: r#KEY_SIZE, value: Integer(256) }, KeyParameter { tag: r#PURPOSE, value: KeyPurpose(r#ENCRYPT) }, KeyParameter { tag: r#PURPOSE, value: KeyPurpose(r#DECRYPT) }, KeyParameter { tag: r#BLOCK_MODE, value: BlockMode(r#GCM) }, KeyParameter { tag: r#PADDING, value: PaddingMode(r#NONE) }, KeyParameter { tag: r#MIN_MAC_LENGTH, value: Integer(128) }, KeyParameter { tag: r#NO_AUTH_REQUIRED, value: BoolValue(true) }, KeyParameter { tag: r#ROLLBACK_RESISTANCE, value: BoolValue(true) }, KeyParameter { tag: r#CREATION_DATETIME, value: DateTime(85816) }].
+01-01 00:01:25.833  1176  1176 E keystore2:     1: Error::Km(r#ROLLBACK_RESISTANCE_UNAVAILABLE)
+01-01 00:01:25.836   292   292 E vold    : keystore2 Keystore generateKey returned service specific error: -67
+01-01 00:01:25.842   292   292 W vold    : Failed to generate rollback-resistant key.  This is expected if keystore doesn't support rollback resistance.  Falling back to non-rollback-resistant key.
+01-01 00:01:25.900   292   292 E vold    : keystore2 Keystore generateKey returned service specific error: -67
+01-01 00:01:25.906   292   292 W vold    : Failed to generate rollback-resistant key.  This is expected if keystore doesn't support rollback resistance.  Falling back to non-rollback-resistant key.
+01-01 00:01:25.863  1176  1176 I keystore2: system/security/keystore2/src/audit_log.rs:39 - Not logging audit event for key with domain r#BLOB
+01-01 00:01:25.924   292   292 D vold    : Stored key /data/unencrypted/key
+01-01 00:01:25.931   292   292 D vold    : Installed fscrypt key with ref 222045196e6071b971533d1a84b836df to /data
+01-01 00:01:25.941   292   292 I vold    : Wrote system DE key reference to:/data/unencrypted/ref
+01-01 00:01:25.941   292   292 D vold    : Generating standard storage key
+01-01 00:01:25.943   292   292 D vold    : Installed fscrypt key with ref 8ae2909d01552444ecc70d084166e8df to /data
+01-01 00:01:25.948   292   292 I vold    : Wrote per boot key reference to:/data/unencrypted/per_boot_ref
+01-01 00:01:26.021     1     1 I init    : Service 'exec 10 (/system/bin/vdc --wait cryptfs enablefilecrypto)' (pid 1231) exited with status 0 waiting took 0.428000 seconds
+01-01 00:01:26.026     1     1 I init    : Sending SIGKILL to service 'exec 10 (/system/bin/vdc --wait cryptfs enablefilecrypto)' (pid 1231) process group...
+01-01 00:01:26.034     1     1 I libprocessgroup: Removed cgroup /sys/fs/cgroup/system/uid_0/pid_1231
+01-01 00:01:26.057     1     1 I init    : Encryption policy of /data/bootchart set to 222045196e6071b971533d1a84b836df v2 modes 1/4 flags 0x2
+01-01 00:01:26.066     1     1 I fscrypt : AES-256-CBC-CTS using implementation "cts-cbc-aes-ce"
+01-01 00:01:26.074     1     1 I init    : Command 'copy /data/system/entropy.dat /dev/urandom' action=post-fs-data (/system/etc/init/hw/init.rc:727) took 0ms and failed: Could not read input file '/data/system/entropy.dat': open() failed: No such file or directory
+01-01 00:01:26.091     1     1 I init    : Encryption policy of /data/vendor set to 222045196e6071b971533d1a84b836df v2 modes 1/4 flags 0x2
+01-01 00:01:26.106     1     1 I init    : Encryption policy of /data/anr set to 222045196e6071b971533d1a84b836df v2 modes 1/4 flags 0x2
+01-01 00:01:26.116     1     1 I init    : Encryption policy of /data/tombstones set to 222045196e6071b971533d1a84b836df v2 modes 1/4 flags 0x2
+01-01 00:01:26.131     1     1 I init    : starting service 'tombstoned'...
+01-01 00:01:26.146     1     1 I init    : Created socket '/dev/socket/tombstoned_crash', mode 666, user 1000, group 1000
+01-01 00:01:26.154     1     1 I init    : Created socket '/dev/socket/tombstoned_intercept', mode 666, user 1000, group 1000
+01-01 00:01:26.164     1     1 I init    : Created socket '/dev/socket/tombstoned_java_trace', mode 666, user 1000, group 1000
+01-01 00:01:26.227     1     1 I init    : ... started service 'tombstoned' has pid 1237
+01-01 00:01:26.236     1     1 I init    : Command 'start tombstoned' action=post-fs-data (/system/etc/init/hw/init.rc:737) took 106ms and succeeded
+01-01 00:01:26.248     1     1 I init    : Switched to default mount namespace
+01-01 00:01:26.266     1     1 I init    : Encryption policy of /data/misc set to 222045196e6071b971533d1a84b836df v2 modes 1/4 flags 0x2
+01-01 00:01:26.213   274   274 W hwservicemanager: Waiting on init to shut this process down.
+01-01 00:01:26.285     1     1 I init    : starting service 'exec 11 (/system/bin/vdc keymaster earlyBootEnded)'...
+01-01 00:01:26.329     1     1 I init    : ... started service 'exec 11 (/system/bin/vdc keymaster earlyBootEnded)' has pid 1239
+01-01 00:01:26.338     1     1 I init    : SVC_EXEC service 'exec 11 (/system/bin/vdc keymaster earlyBootEnded)' pid 1239 (uid 1000 gid 1000+0 context default) started; waiting...
+01-01 00:01:26.358     1     1 I init    : Command 'exec - system system -- /system/bin/vdc keymaster earlyBootEnded' action=post-fs-data (/system/etc/init/hw/init.rc:759) took 73ms and succeeded
+01-01 00:01:26.348  1237  1237 I tombstoned: tombstoned successfully initialized
+01-01 00:01:26.467   292   292 I incfs   : Initial API level of the device: 36
+01-01 00:01:26.469   292   292 I incfs   : ro.incremental.enable: 1
+01-01 00:01:26.470   292   292 I incfs   : isFsAvailable: true
+01-01 00:01:26.470   292   292 I incfs   : isFsAvailable: true
+01-01 00:01:26.471   292   292 I incfs   : IncFs_Features: v2
+01-01 00:01:26.478  1176  1192 I keystore2: system/security/keystore2/src/maintenance.rs:621 - earlyBootEnded()
+01-01 00:01:26.484  1176  1192 I keystore2: system/security/keystore2/src/maintenance.rs:235 - In early_boot_ended.
+01-01 00:01:26.622  1192  1192 I fscrypt : AES-256-XTS using implementation "xts-aes-ce"
+01-01 00:01:26.668  1176  1192 E keystore2: system/security/keystore2/src/keystore2_main.rs:69 - [SQLITE3] 17: statement aborts at 28: database schema has changed; [CREATE TABLE IF NOT EXISTS persistent.version (
+01-01 00:01:26.668  1176  1192 E keystore2:                 id INTEGER PRIMARY KEY,
+01-01 00:01:26.668  1176  1192 E keystore2:                 version INTEGER);]
+01-01 00:01:26.677  1176  1192 I keystore2: system/security/keystore2/src/globals.rs:82 - Touching Keystore 2.0 database for this first time since boot.
+01-01 00:01:26.678  1176  1192 I keystore2: system/security/keystore2/src/globals.rs:83 - Calling cleanup leftovers.
+01-01 00:01:26.691  1176  1241 I keystore2: system/security/keystore2/src/gc.rs:148 - skip GC as boot not completed
+01-01 00:01:26.693  1176  1192 I keystore2: system/security/keystore2/src/boot_level_keys.rs:62 - ro.keystore.boot_level_key.strategy not set, inferring from installed KM instances
+01-01 00:01:26.694  1176  1192 I keystore2: system/security/keystore2/src/boot_level_keys.rs:120 - In get_level_zero_key: security_level=r#SOFTWARE, deny_later_strategy=EarlyBootOnly
+01-01 00:01:26.756  1176  1192 I keystore2: system/security/keystore2/src/super_key.rs:318 - Starting boot level watcher.
+01-01 00:01:26.759  1176  1244 I keystore2: system/security/keystore2/src/super_key.rs:350 - Read keystore.boot_level value BootLevel(30)
+01-01 00:01:26.761  1176  1192 I keystore2: system/security/keystore2/src/maintenance.rs:214 - Call to earlyBootEnded succeeded for security level TRUSTED_ENVIRONMENT
+01-01 00:01:26.764  1176  1192 I keystore2: KeystoreCompatService::getKeyMintDevice(STRONGBOX)
+01-01 00:01:26.765  1176  1192 I keystore2: createMintDevice(STRONGBOX)
+01-01 00:01:26.765  1176  1192 I HidlServiceManagement: Cannot list manifest for android.hardware.keymaster@4.0::IKeymasterDevice without hwservicemanager
+01-01 00:01:26.765  1176  1192 I HidlServiceManagement: Cannot list manifest for android.hardware.keymaster@3.0::IKeymasterDevice without hwservicemanager
+01-01 00:01:26.765  1176  1192 I keystore2: failed to create compat KeyMint device for STRONGBOX
+01-01 00:01:26.766  1176  1192 I keystore2: system/security/keystore2/src/maintenance.rs:221 - Call to earlyBootEnded failed for StrongBox as it is not available
+01-01 00:01:26.766  1176  1244 I keystore2: system/security/keystore2/src/super_key.rs:350 - Read keystore.boot_level value BootLevel(30)
+01-01 00:01:26.838     1     1 I init    : Service 'exec 11 (/system/bin/vdc keymaster earlyBootEnded)' (pid 1239) exited with status 0 waiting took 0.533000 seconds
+01-01 00:01:26.845     1     1 I init    : Sending SIGKILL to service 'exec 11 (/system/bin/vdc keymaster earlyBootEnded)' (pid 1239) process group...
+01-01 00:01:26.856     1     1 I libprocessgroup: Removed cgroup /sys/fs/cgroup/system/uid_1000/pid_1239
+01-01 00:01:26.866     1     1 I init    : Encryption policy of /data/property set to 222045196e6071b971533d1a84b836df v2 modes 1/4 flags 0x2
+01-01 00:01:26.876   103   103 E init    : Could not load single persistent property file, trying legacy directory: Unable to read persistent property file: open() failed: No such file or directory
+01-01 00:01:26.828  1243  1243 I auditd  : type=1400 audit(0.0:112): avc:  denied  { read } for  comm="pidof" scontext=u:r:toolbox:s0 tcontext=u:r:init:s0 tclass=file permissive=1
+01-01 00:01:26.828  1243  1243 I pidof   : type=1400 audit(0.0:112): avc:  denied  { read } for  scontext=u:r:toolbox:s0 tcontext=u:r:init:s0 tclass=file permissive=1
+01-01 00:01:26.909   103   103 I init    : Wait for property 'ro.persistent_properties.ready=true' took 35ms
+01-01 00:01:26.937     1     1 I init    : starting service 'logd-reinit'...
+01-01 00:01:26.828  1243  1243 I auditd  : type=1400 audit(0.0:113): avc:  denied  { read } for  comm="pidof" scontext=u:r:toolbox:s0 tcontext=u:r:kernel:s0 tclass=file permissive=1
