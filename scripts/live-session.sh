@@ -65,6 +65,14 @@ while :; do
             state)
               guest "$state_cmd"
               ;;
+            sh\ *)
+              # One shell line in the guest's own root console, output on that console where the
+              # pass records it. This is the channel Round 2 needs: pm install, input tap,
+              # dumpsys cpuinfo, all of it on a disposable VM with no adb.
+              cmd=${line#sh }
+              guest "$cmd"
+              printf '%s sh issued: %s\n' "$(date -u '+%Y-%m-%dT%H:%M:%SZ')" "$cmd" >> "$OUT/live-session.out"
+              ;;
             guestlog*)
               # The full log lives in the guest (logcat -f) because streaming every line to the
               # console cost a vCPU during boot. Walk it out 400 lines at a time: `guestlog <line>`.
