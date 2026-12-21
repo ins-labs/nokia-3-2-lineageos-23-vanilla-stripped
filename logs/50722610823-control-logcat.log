@@ -4791,3 +4791,33 @@ If you have enabled significant logging, look into using the -G option to increa
 01-01 00:00:19.080     1     1 I init    : ... started service 'boringssl_self_test64_vendor' has pid 251
 01-01 00:00:19.089     1     1 I init    : SVC_EXEC service 'boringssl_self_test64_vendor' pid 251 (uid 0 gid 0+0 context default) started; waiting...
 01-01 00:00:19.099     1     1 I init    : Command 'exec_start boringssl_self_test64_vendor' action=ro.product.cpu.abilist64=* && early-init (/vendor/etc/boringssl_self_test.zygote64.rc:2) took 71ms and succeeded
+01-01 00:00:19.338     1     1 I init    : Service 'boringssl_self_test64_vendor' (pid 251) exited with status 0 waiting took 0.287000 seconds
+01-01 00:00:19.348     1     1 I init    : Sending SIGKILL to service 'boringssl_self_test64_vendor' (pid 251) process group...
+01-01 00:00:19.360     1     1 I libprocessgroup: Removed cgroup /sys/fs/cgroup/system/uid_0/pid_251
+01-01 00:00:19.373     1     1 I init    : processing action (ro.boot.seriallogging=* && early-init) from (/vendor/etc/init/init.logcat-to-serial.rc:9)
+01-01 00:00:19.387     1     1 I init    : processing action (early-init) from (/vendor/etc/init/zram.rc:7)
+01-01 00:00:19.399     1     1 I init    : starting service 'exec 2 (/system/bin/modprobe -d /system/lib/modules zram.ko)'...
+01-01 00:00:19.438     1     1 I init    : ... started service 'exec 2 (/system/bin/modprobe -d /system/lib/modules zram.ko)' has pid 252
+01-01 00:00:19.448     1     1 I init    : SVC_EXEC service 'exec 2 (/system/bin/modprobe -d /system/lib/modules zram.ko)' pid 252 (uid 0 gid 0+0 context u:r:modprobe:s0) started; waiting...
+01-01 00:00:19.465     1     1 I init    : Command 'exec u:r:modprobe:s0 -- /system/bin/modprobe -d /system/lib/modules zram.ko' action=early-init (/vendor/etc/init/zram.rc:8) took 68ms and succeeded
+01-01 00:00:19.663   252   252 I zram    : Added device: zram0
+01-01 00:00:19.681     1     1 I init    : Service 'exec 2 (/system/bin/modprobe -d /system/lib/modules zram.ko)' (pid 252) exited with status 0 waiting took 0.262000 seconds
+01-01 00:00:19.690     1     1 I init    : Sending SIGKILL to service 'exec 2 (/system/bin/modprobe -d /system/lib/modules zram.ko)' (pid 252) process group...
+01-01 00:00:19.702     1     1 I libprocessgroup: Removed cgroup /sys/fs/cgroup/system/uid_0/pid_252
+01-01 00:00:19.713     1     1 I init    : processing action (early-init) from (/vendor/etc/init/zz-harness-serial.rc:49)
+01-01 00:00:19.726     1     1 E init    : File /system/bin/sh (labeled "u:object_r:shell_exec:s0") has incorrect label or no domain transition from u:r:init:s0 to another SELinux domain defined. Have you configured your service correctly? https://source.android.com/security/selinux/device-policy#label_new_services_and_address_denials
+01-01 00:00:19.750     1     1 I init    : starting service 'harness-ident'...
+01-01 00:00:19.797     1     1 I init    : ... started service 'harness-ident' has pid 254
+01-01 00:00:19.830     1     1 I init    : Command 'start harness-ident' action=early-init (/vendor/etc/init/zz-harness-serial.rc:50) took 108ms and succeeded
+01-01 00:00:19.841     1     1 I init    : processing action (ConnectEarlyStageSnapuserd) from (<Builtin Action>:0)
+01-01 00:00:19.850     1     1 I init    : processing action (wait_for_coldboot_done) from (<Builtin Action>:0)
+01-01 00:00:19.859     1     1 I init    : start_waiting_for_property("ro.cold_boot_done", "true"): already set
+01-01 00:00:19.870     1     1 I init    : processing action (CheckTradeInModeStatus) from (<Builtin Action>:0)
+01-01 00:00:19.881     1     1 I init    : processing action (SetMmapRndBits) from (<Builtin Action>:0)
+01-01 00:00:19.899     1     1 I init    : processing action (KeychordInit) from (<Builtin Action>:0)
+01-01 00:00:19.913     1     1 W init    : EVIOCSMASK not supported: Invalid argument
+01-01 00:00:19.990     1     1 I init    : Command 'KeychordInit' action=KeychordInit (<Builtin Action>:0) took 82ms and succeeded
+01-01 00:00:20.002     1     1 I init    : processing action (init) from (/system/etc/init/hw/init.rc:106)
+01-01 00:00:20.116     1     1 I init    : Command 'write /dev/blkio/blkio.weight 1000' action=init (/system/etc/init/hw/init.rc:257) took 1ms and failed: Unable to write to file '/dev/blkio/blkio.weight': open() failed: Permission denied
+01-01 00:00:20.136     1     1 I init    : Command 'write /dev/blkio/background/blkio.weight 200' action=init (/system/etc/init/hw/init.rc:258) took 2ms and failed: Unable to write to file '/dev/blkio/background/blkio.weight': open() failed: Permission denied
+01-01 00:00:20.160     1     1 I init    : Command 'write /dev/blkio/blkio.group_idle 0' action=init (/system/etc/init/hw/init.rc:260) took 1ms and failed: Unable to write to file '/dev/blkio/blkio.group_idle': open() failed: Permission denied
