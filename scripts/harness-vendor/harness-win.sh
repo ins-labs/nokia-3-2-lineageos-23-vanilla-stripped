@@ -204,6 +204,20 @@ png_line() { # bytes w h hash hw_timeout bootanim uptime win_attempt win_state w
 window_component() {
   printf '%s' "$1" | grep -aoE 'com\.android\.settings/[^ }]*' | head -1
 }
+
+settings_window_count() {
+  # The window list printed beside this is `head -6`, so a Settings window can be missing from it
+  # while it exists in the window manager: a truncated list is not an absence. Count the matching
+  # lines instead of listing them, because a number cannot be truncated. `dumpsys window windows`
+  # is the first form; on an image where that prints nothing at all, `dumpsys window visible-apps`
+  # is the fallback. The method used is printed with the count, so a reader can tell which answered.
+  dump=$(dumpsys window windows 2>/dev/null)
+  if [ -n "$dump" ]; then
+    printf '%s windows\n' "$(printf '%s\n' "$dump" | grep -ac 'com\.android\.settings')"
+  else
+    printf '%s visible-apps\n' "$(dumpsys window visible-apps 2>/dev/null | grep -ac 'com\.android\.settings')"
+  fi
+}
 win_state=missing
 attempt=0
 while [ "$attempt" -lt 18 ]; do
@@ -213,6 +227,10 @@ while [ "$attempt" -lt 18 ]; do
   fallback=$(fallback_home_window)
   titles=$(dumpsys window windows 2>/dev/null | grep -aE 'Window\{' | sed 's/.*u0 //; s/}.*//' | head -6 | tr '\n' ',')
   say "HARNESS-WIN-WINDOW-TRY attempt=$attempt hw_timeout=$(getprop ro.hw_timeout_multiplier) bootanim_svc=${anim:-unset} settings_window=$([ -n "$surface" ] && echo yes || echo no) fallback_home=$([ -n "$fallback" ] && echo yes || echo no) component=$(window_component "$surface") windows=[${titles:-none}] uptime=$(cut -d. -f1 /proc/uptime)"
+  wc_out=$(settings_window_count)
+  wc_n=${wc_out%% *}; wc_via=${wc_out##* }
+  [ -n "$wc_n" ] || { wc_n=0; wc_via=none; }
+  say "HARNESS-WIN-WINDOWS-COUNT attempt=$attempt settings=$wc_n uptime=$(cut -d. -f1 /proc/uptime) via=$wc_via"
   if [ -n "$surface" ] && [ "${anim:-}" != running ]; then
     win_state=found
     WIN_COMPONENT=$(window_component "$surface")
