@@ -6613,3 +6613,333 @@ HARNESS-PERF-CONFIG uptime=25 hw_timeout= boot_hw_timeout=10
 [  120.791925][    T1] init: ... started service 'exec 10 (/system/bin/vdc --wait cryptfs enablefilecrypto)' has pid 1246
 [  120.801236][    T1] init: SVC_EXEC service 'exec 10 (/system/bin/vdc --wait cryptfs enablefilecrypto)' pid 1246 (uid 0 gid 0+0 context default) started; waiting...
 [  120.826066][    T1] init: Command 'installkey /data' action=post-fs-data (/system/etc/init/hw/init.rc:719) took 100ms and succeeded
+[  121.063373][ T1246] libbinder.BackendUnifiedServiceManager: Thread Pool max thread count is 0. Cannot cache binder as linkToDeath cannot be implemented. serviceName: vold
+[  121.081236][ T1246] vdc: Waited 0ms for vold
+[  121.216520][  T283] vold: keystore2 Keystore generateKey returned service specific error: -67
+[  121.230305][  T283] vold: Failed to generate rollback-resistant key.  This is expected if keystore doesn't support rollback resistance.  Falling back to non-rollback-resistant key.
+[  121.705321][    T1] init: Service 'exec 10 (/system/bin/vdc --wait cryptfs enablefilecrypto)' (pid 1246) exited with status 0 waiting took 0.923000 seconds
+[  121.722249][    T1] init: Sending SIGKILL to service 'exec 10 (/system/bin/vdc --wait cryptfs enablefilecrypto)' (pid 1246) process group...
+[  121.759363][    T1] libprocessgroup: Removed cgroup /sys/fs/cgroup/system/uid_0/pid_1246
+[  121.828982][    T1] init: Encryption policy of /data/bootchart set to 0ca5926870685e44028f4292453bfac3 v2 modes 1/4 flags 0x2
+[  121.848439][    T1] init: Command 'mkdir /data/bootchart 0755 shell shell encryption=Require' action=post-fs-data (/system/etc/init/hw/init.rc:723) took 69ms and succeeded
+[  121.880550][    T1] fscrypt: AES-256-CBC-CTS using implementation "cts-cbc-aes-ce"
+[  121.903867][    T1] init: Command 'copy /data/system/entropy.dat /dev/urandom' action=post-fs-data (/system/etc/init/hw/init.rc:727) took 1ms and failed: Could not read input file '/data/system/entropy.dat': open() failed: No such file or directory
+[  121.943296][    T1] init: Encryption policy of /data/vendor set to 0ca5926870685e44028f4292453bfac3 v2 modes 1/4 flags 0x2
+[  121.972812][    T1] init: Encryption policy of /data/anr set to 0ca5926870685e44028f4292453bfac3 v2 modes 1/4 flags 0x2
+[  121.986594][    T1] init: Encryption policy of /data/tombstones set to 0ca5926870685e44028f4292453bfac3 v2 modes 1/4 flags 0x2
+[  122.011483][    T1] init: starting service 'tombstoned'...
+[  122.035886][    T1] init: Created socket '/dev/socket/tombstoned_crash', mode 666, user 1000, group 1000
+[  122.037869][  T276] type=1400 audit(121.920:116): avc:  denied  { getattr } for  comm="printf" path="/dev/hvc1" dev="tmpfs" ino=1088 scontext=u:r:toolbox:s0 tcontext=u:object_r:console_device:s0 tclass=chr_file permissive=1
+[  122.058352][    T1] init: Created socket '/dev/socket/tombstoned_intercept', mode 666, user 1000, group 1000
+[  122.104452][    T1] init: Created socket '/dev/socket/tombstoned_java_trace', mode 666, user 1000, group 1000
+[  122.110440][  T276] logd: HexToBytes: Invalid size: 11
+[  122.145223][  T276] type=1400 audit(121.924:117): avc:  denied  { write } for  comm="printf" path="/dev/hvc1" dev="tmpfs" ino=1088 scontext=u:r:toolbox:s0 tcontext=u:object_r:console_device:s0 tclass=chr_file permissive=1
+[  122.176308][  T276] logd: HexToBytes: Invalid size: 11
+[  122.284910][    T1] init: ... started service 'tombstoned' has pid 1256
+[  122.308046][    T1] init: Command 'start tombstoned' action=post-fs-data (/system/etc/init/hw/init.rc:737) took 303ms and succeeded
+[  122.333769][    T1] init: Switched to default mount namespace
+[  122.362544][    T1] init: Encryption policy of /data/misc set to 0ca5926870685e44028f4292453bfac3 v2 modes 1/4 flags 0x2
+[  122.405191][    T1] init: starting service 'exec 11 (/system/bin/vdc keymaster earlyBootEnded)'...
+[  122.478048][  T276] type=1400 audit(122.380:118): avc:  denied  { read } for  comm="pidof" scontext=u:r:toolbox:s0 tcontext=u:r:init:s0 tclass=file permissive=1
+[  122.489132][    T1] init: ... started service 'exec 11 (/system/bin/vdc keymaster earlyBootEnded)' has pid 1258
+[  122.537291][    T1] init: SVC_EXEC service 'exec 11 (/system/bin/vdc keymaster earlyBootEnded)' pid 1258 (uid 1000 gid 1000+0 context default) started; waiting...
+[  122.547526][  T276] type=1400 audit(122.412:119): avc:  denied  { read } for  comm="pidof" scontext=u:r:toolbox:s0 tcontext=u:r:kernel:s0 tclass=file permissive=1
+[  122.601541][    T1] init: Command 'exec - system system -- /system/bin/vdc keymaster earlyBootEnded' action=post-fs-data (/system/etc/init/hw/init.rc:759) took 200ms and succeeded
+[  122.633193][  T276] type=1400 audit(122.412:120): avc:  denied  { read } for  comm="pidof" scontext=u:r:toolbox:s0 tcontext=u:r:vendor_init:s0 tclass=file permissive=1
+[  122.694788][  T276] type=1400 audit(122.412:121): avc:  denied  { sys_ptrace } for  comm="pidof" capability=19  scontext=u:r:toolbox:s0 tcontext=u:r:toolbox:s0 tclass=capability permissive=1
+[  122.730017][  T276] type=1400 audit(122.412:122): avc:  denied  { read } for  comm="pidof" scontext=u:r:toolbox:s0 tcontext=u:r:ueventd:s0 tclass=file permissive=1
+[  122.763586][  T276] type=1400 audit(122.412:123): avc:  denied  { search } for  comm="pidof" name="1" dev="proc" ino=226 scontext=u:r:toolbox:s0 tcontext=u:r:init:s0 tclass=dir permissive=1
+[  122.801787][  T276] type=1400 audit(122.420:124): avc:  denied  { open } for  comm="pidof" path="/proc/1/cmdline" dev="proc" ino=255 scontext=u:r:toolbox:s0 tcontext=u:r:init:s0 tclass=file permissive=1
+[  122.833848][  T276] logd: HexToBytes: Invalid size: 17
+[  122.854655][  T276] type=1400 audit(122.420:125): avc:  denied  { search } for  comm="pidof" name="2" dev="proc" ino=4718 scontext=u:r:toolbox:s0 tcontext=u:r:kernel:s0 tclass=dir permissive=1
+[  122.887349][  T276] type=1400 audit(122.420:126): avc:  denied  { open } for  comm="pidof" path="/proc/2/cmdline" dev="proc" ino=4810 scontext=u:r:toolbox:s0 tcontext=u:r:kernel:s0 tclass=file permissive=1
+[  122.923578][  T276] logd: HexToBytes: Invalid size: 17
+[  122.939969][  T276] type=1400 audit(122.432:127): avc:  denied  { search } for  comm="pidof" name="105" dev="proc" ino=294 scontext=u:r:toolbox:s0 tcontext=u:r:vendor_init:s0 tclass=dir permissive=1
+[  122.972533][  T276] type=1400 audit(122.432:128): avc:  denied  { open } for  comm="pidof" path="/proc/105/cmdline" dev="proc" ino=302 scontext=u:r:toolbox:s0 tcontext=u:r:vendor_init:s0 tclass=file permissive=1
+[  123.001979][  T276] logd: HexToBytes: Invalid size: 19
+[  123.021180][  T276] type=1400 audit(122.432:129): avc:  denied  { read } for  comm="pidof" scontext=u:r:toolbox:s0 tcontext=u:r:prng_seeder:s0 tclass=file permissive=1
+[  123.052888][  T276] type=1400 audit(122.436:130): avc:  denied  { read } for  comm="pidof" scontext=u:r:toolbox:s0 tcontext=u:r:logd:s0 tclass=file permissive=1
+[  123.085778][  T276] type=1400 audit(122.436:131): avc:  denied  { read } for  comm="pidof" scontext=u:r:toolbox:s0 tcontext=u:r:lmkd:s0 tclass=file permissive=1
+[  123.119055][  T276] type=1400 audit(122.436:132): avc:  denied  { read } for  comm="pidof" scontext=u:r:toolbox:s0 tcontext=u:r:hwservicemanager:s0 tclass=file permissive=1
+[  123.154897][  T276] type=1400 audit(122.436:133): avc:  denied  { read } for  comm="pidof" scontext=u:r:toolbox:s0 tcontext=u:r:vold:s0 tclass=file permissive=1
+[  123.158005][ T1208] fscrypt: AES-256-XTS using implementation "xts-aes-ce"
+[  123.188277][  T276] type=1400 audit(122.436:134): avc:  denied  { read } for  comm="pidof" scontext=u:r:toolbox:s0 tcontext=u:r:logpersist:s0 tclass=file permissive=1
+[  123.234456][  T276] type=1400 audit(122.436:135): avc:  denied  { read } for  comm="pidof" scontext=u:r:toolbox:s0 tcontext=u:r:system_suspend:s0 tclass=file permissive=1
+[  123.266104][  T276] type=1400 audit(122.436:136): avc:  denied  { read } for  comm="pidof" scontext=u:r:toolbox:s0 tcontext=u:r:keystore:s0 tclass=file permissive=1
+[  123.301653][  T276] type=1400 audit(122.436:137): avc:  denied  { read } for  comm="pidof" scontext=u:r:toolbox:s0 tcontext=u:r:hal_keymint_default:s0 tclass=file permissive=1
+[  123.337967][  T276] type=1400 audit(122.436:138): avc:  denied  { read } for  comm="pidof" scontext=u:r:toolbox:s0 tcontext=u:r:suspend_blocker:s0 tclass=file permissive=1
+[  123.365673][  T276] type=1400 audit(122.436:139): avc:  denied  { read } for  comm="pidof" scontext=u:r:toolbox:s0 tcontext=u:r:hal_bootctl_default:s0 tclass=file permissive=1
+[  123.397900][  T276] type=1400 audit(122.436:140): avc:  denied  { read } for  comm="pidof" scontext=u:r:toolbox:s0 tcontext=u:r:hal_gatekeeper_default:s0 tclass=file permissive=1
+[  123.435208][  T276] type=1400 audit(122.436:141): avc:  denied  { read } for  comm="pidof" scontext=u:r:toolbox:s0 tcontext=u:r:tombstoned:s0 tclass=file permissive=1
+[  123.473676][  T276] type=1400 audit(122.436:142): avc:  denied  { search } for  comm="pidof" name="106" dev="proc" ino=336 scontext=u:r:toolbox:s0 tcontext=u:r:ueventd:s0 tclass=dir permissive=1
+[  123.502994][  T276] type=1400 audit(122.436:143): avc:  denied  { open } for  comm="pidof" path="/proc/106/cmdline" dev="proc" ino=343 scontext=u:r:toolbox:s0 tcontext=u:r:ueventd:s0 tclass=file permissive=1
+[  123.539738][  T276] logd: HexToBytes: Invalid size: 19
+[  123.547505][    T1] init: Service 'exec 11 (/system/bin/vdc keymaster earlyBootEnded)' (pid 1258) exited with status 0 waiting took 1.104000 seconds
+[  123.557686][  T276] type=1400 audit(122.440:144): avc:  denied  { search } for  comm="pidof" name="252" dev="proc" ino=4503 scontext=u:r:toolbox:s0 tcontext=u:r:prng_seeder:s0 tclass=dir permissive=1
+[  123.575218][    T1] init: Sending SIGKILL to service 'exec 11 (/system/bin/vdc keymaster earlyBootEnded)' (pid 1258) process group...
+[  123.605528][  T276] type=1400 audit(122.440:145): avc:  denied  { open } for  comm="pidof" path="/proc/252/cmdline" dev="proc" ino=5993 scontext=u:r:toolbox:s0 tcontext=u:r:prng_seeder:s0 tclass=file permissive=1
+[  123.625387][    T1] libprocessgroup: Removed cgroup /sys/fs/cgroup/system/uid_1000/pid_1258
+[  123.643907][  T276] logd: HexToBytes: Invalid size: 19
+[  123.671602][    T1] init: Encryption policy of /data/property set to 0ca5926870685e44028f4292453bfac3 v2 modes 1/4 flags 0x2
+[  123.679718][  T276] type=1400 audit(122.440:146): avc:  denied  { search } for  comm="pidof" name="259" dev="proc" ino=3341 scontext=u:r:toolbox:s0 tcontext=u:r:logd:s0 tclass=dir permissive=1
+[  123.703643][  T103] init: Could not load single persistent property file, trying legacy directory: Unable to read persistent property file: open() failed: No such file or directory
+[  123.721002][  T276] type=1400 audit(122.504:147): avc:  denied  { open } for  comm="pidof" path="/proc/259/cmdline" dev="proc" ino=6041 scontext=u:r:toolbox:s0 tcontext=u:r:logd:s0 tclass=file permissive=1
+[  123.765014][  T103] init: Wait for property 'ro.persistent_properties.ready=true' took 63ms
+[  123.773540][  T276] logd: HexToBytes: Invalid size: 19
+[  123.806098][    T1] init: starting service 'logd-reinit'...
+[  123.811802][  T276] type=1400 audit(122.504:148): avc:  denied  { search } for  comm="pidof" name="261" dev="proc" ino=2302 scontext=u:r:toolbox:s0 tcontext=u:r:lmkd:s0 tclass=dir permissive=1
+[  123.846083][  T276] type=1400 audit(122.504:149): avc:  denied  { open } for  comm="pidof" path="/proc/261/cmdline" dev="proc" ino=2306 scontext=u:r:toolbox:s0 tcontext=u:r:lmkd:s0 tclass=file permissive=1
+[  123.879116][  T276] logd: HexToBytes: Invalid size: 19
+[  123.896967][  T276] type=1400 audit(122.504:150): avc:  denied  { search } for  comm="pidof" name="264" dev="proc" ino=3364 scontext=u:r:toolbox:s0 tcontext=u:r:hwservicemanager:s0 tclass=dir permissive=1
+[  123.911660][    T1] init: ... started service 'logd-reinit' has pid 1266
+[  123.934720][  T276] type=1400 audit(122.504:151): avc:  denied  { open } for  comm="pidof" path="/proc/264/cmdline" dev="proc" ino=6068 scontext=u:r:toolbox:s0 tcontext=u:r:hwservicemanager:s0 tclass=file permissive=1
+[  123.950890][    T1] init: Command 'start logd-reinit' action=post-fs-data (/system/etc/init/hw/init.rc:768) took 151ms and succeeded
+[  123.954089][  T276] logd: HexToBytes: Invalid size: 19
+[  123.987119][    T1] init: Not setting encryption policy on: /data/apex
+[  124.038573][  T276] type=1400 audit(122.504:152): avc:  denied  { search } for  comm="pidof" name="283" dev="proc" ino=6137 scontext=u:r:toolbox:s0 tcontext=u:r:vold:s0 tclass=dir permissive=1
+[  124.049990][    T1] init: Command 'mkdir /data/apex 0755 root system encryption=None' action=post-fs-data (/system/etc/init/hw/init.rc:787) took 63ms and succeeded
+[  124.080631][  T276] type=1400 audit(122.504:153): avc:  denied  { open } for  comm="pidof" path="/proc/283/cmdline" dev="proc" ino=6140 scontext=u:r:toolbox:s0 tcontext=u:r:vold:s0 tclass=file permissive=1
+[  124.143221][  T276] logd: HexToBytes: Invalid size: 19
+[  124.150231][    T1] init: Encryption policy of /data/apex/decompressed set to 0ca5926870685e44028f4292453bfac3 v2 modes 1/4 flags 0x2
+[  124.165714][  T276] type=1400 audit(122.504:154): avc:  denied  { search } for  comm="pidof" name="284" dev="proc" ino=2668 scontext=u:r:toolbox:s0 tcontext=u:r:logpersist:s0 tclass=dir permissive=1
+[  124.191439][    T1] init: Encryption policy of /data/app-staging set to 0ca5926870685e44028f4292453bfac3 v2 modes 1/4 flags 0x2
+[  124.214617][  T276] type=1400 audit(122.504:155): avc:  denied  { open } for  comm="pidof" path="/proc/284/cmdline" dev="proc" ino=4624 scontext=u:r:toolbox:s0 tcontext=u:r:logpersist:s0 tclass=file permissive=1
+[  124.237064][    T1] init: Encryption policy of /data/apex/ota_reserved set to 0ca5926870685e44028f4292453bfac3 v2 modes 1/4 flags 0x2
+[  124.237820][  T273] logd: logd reinit
+[  124.253957][  T273] logd: FrameworkListener: read() failed (Connection reset by peer)
+[  124.261646][  T276] logd: HexToBytes: Invalid size: 19
+[  124.270588][    T1] init: Service 'logd-reinit' (pid 1266) exited with status 0 oneshot service took 0.406000 seconds in background
+[  124.285676][  T276] type=1400 audit(122.504:156): avc:  denied  { search } for  comm="pidof" name="1189" dev="proc" ino=17633 scontext=u:r:toolbox:s0 tcontext=u:r:system_suspend:s0 tclass=dir permissive=1
+[  124.305400][    T1] init: Sending SIGKILL to service 'logd-reinit' (pid 1266) process group...
+[  124.318724][  T276] type=1400 audit(122.504:157): avc:  denied  { open } for  comm="pidof" path="/proc/1189/cmdline" dev="proc" ino=17636 scontext=u:r:toolbox:s0 tcontext=u:r:system_suspend:s0 tclass=file permissive=1
+[  124.330542][    T1] libprocessgroup: Removed cgroup /sys/fs/cgroup/system/uid_1036/pid_1266
+[  124.357296][  T276] logd: HexToBytes: Invalid characters: ", /
+[  124.392612][    T1] init: starting service 'apexd'...
+[  124.416775][  T276] type=1400 audit(122.504:158): avc:  denied  { search } for  comm="pidof" name="1191" dev="proc" ino=15982 scontext=u:r:toolbox:s0 tcontext=u:r:keystore:s0 tclass=dir permissive=1
+[  124.465286][  T276] type=1400 audit(122.504:159): avc:  denied  { open } for  comm="pidof" path="/proc/1191/cmdline" dev="proc" ino=15985 scontext=u:r:toolbox:s0 tcontext=u:r:keystore:s0 tclass=file permissive=1
+[  124.476904][    T1] init: ... started service 'apexd' has pid 1269
+[  124.506139][  T276] logd: HexToBytes: Invalid characters: ", /
+[  124.516639][    T1] init: Command 'restart apexd' action=post-fs-data (/system/etc/init/hw/init.rc:795) took 125ms and succeeded
+[  124.531900][  T276] type=1400 audit(122.504:160): avc:  denied  { search } for  comm="pidof" name="1192" dev="proc" ino=18521 scontext=u:r:toolbox:s0 tcontext=u:r:hal_keymint_default:s0 tclass=dir permissive=1
+[  124.556537][    T1] init: Command 'copy /data/misc/recovery/ro.build.fingerprint /data/misc/recovery/ro.build.fingerprint.1' action=post-fs-data (/system/etc/init/hw/init.rc:799) took 0ms and failed: Could not read input file '/data/misc/recovery/ro.build.fingerprint': open() failed: No such file or directory
+[  124.589945][  T276] type=1400 audit(122.504:161): avc:  denied  { open } for  comm="pidof" path="/proc/1192/cmdline" dev="proc" ino=15991 scontext=u:r:toolbox:s0 tcontext=u:r:hal_keymint_default:s0 tclass=file permissive=1
+[  124.646989][    T1] init: Command 'copy /data/misc/recovery/proc/version /data/misc/recovery/proc/version.1' action=post-fs-data (/system/etc/init/hw/init.rc:806) took 0ms and failed: Could not read input file '/data/misc/recovery/proc/version': open() failed: No such file or directory
+[  124.663724][  T276] logd: HexToBytes: Invalid characters: ", /
+[  124.705433][  T276] type=1400 audit(122.504:162): avc:  denied  { search } for  comm="pidof" name="1194" dev="proc" ino=18524 scontext=u:r:toolbox:s0 tcontext=u:r:suspend_blocker:s0 tclass=dir permissive=1
+[  124.745306][  T276] type=1400 audit(122.504:163): avc:  denied  { open } for  comm="pidof" path="/proc/1194/cmdline" dev="proc" ino=16796 scontext=u:r:toolbox:s0 tcontext=u:r:suspend_blocker:s0 tclass=file permissive=1
+[  124.785747][  T276] logd: HexToBytes: Invalid characters: ", /
+[  124.803481][  T276] type=1400 audit(122.504:164): avc:  denied  { search } for  comm="pidof" name="1197" dev="proc" ino=18537 scontext=u:r:toolbox:s0 tcontext=u:r:hal_bootctl_default:s0 tclass=dir permissive=1
+[  124.838073][  T276] type=1400 audit(122.504:165): avc:  denied  { open } for  comm="pidof" path="/proc/1197/cmdline" dev="proc" ino=18545 scontext=u:r:toolbox:s0 tcontext=u:r:hal_bootctl_default:s0 tclass=file permissive=1
+[  124.847862][    T1] init: Encryption policy of /data/local set to 0ca5926870685e44028f4292453bfac3 v2 modes 1/4 flags 0x2
+[  124.871902][  T276] logd: HexToBytes: Invalid characters: ", /
+[  124.902620][  T276] type=1400 audit(122.504:166): avc:  denied  { search } for  comm="pidof" name="1198" dev="proc" ino=17674 scontext=u:r:toolbox:s0 tcontext=u:r:hal_gatekeeper_default:s0 tclass=dir permissive=1
+[  124.938071][  T276] type=1400 audit(122.504:167): avc:  denied  { open } for  comm="pidof" path="/proc/1198/cmdline" dev="proc" ino=17677 scontext=u:r:toolbox:s0 tcontext=u:r:hal_gatekeeper_default:s0 tclass=file permissive=1
+[  124.973965][  T276] logd: HexToBytes: Invalid characters: ", /
+[  124.996919][  T276] type=1400 audit(122.528:168): avc:  denied  { search } for  comm="pidof" name="1256" dev="proc" ino=18790 scontext=u:r:toolbox:s0 tcontext=u:r:tombstoned:s0 tclass=dir permissive=1
+[  125.004397][ T1269] apexd: Started. subcommand = (null)
+[  125.023070][  T276] type=1400 audit(122.528:169): avc:  denied  { open } for  comm="pidof" path="/proc/1256/cmdline" dev="proc" ino=17955 scontext=u:r:toolbox:s0 tcontext=u:r:tombstoned:s0 tclass=file permissive=1
+[  125.084874][  T276] logd: HexToBytes: Invalid characters: ", /
+[  125.101305][  T276] type=1400 audit(122.528:170): avc:  denied  { read } for  comm="pidof" scontext=u:r:toolbox:s0 tcontext=u:r:vdc:s0 tclass=file permissive=1
+[  125.105601][ T1269] libbinder.BackendUnifiedServiceManager: Thread Pool max thread count is 0. Cannot cache binder as linkToDeath cannot be implemented. serviceName: vold
+[  125.117536][    T1] init: starting service 'exec 12 (/bin/rm -rf /data/misc/virtualizationservice)'...
+[  125.134126][  T276] type=1400 audit(122.528:171): avc:  denied  { search } for  comm="pidof" name="1258" dev="proc" ino=16126 scontext=u:r:toolbox:s0 tcontext=u:r:vdc:s0 tclass=dir permissive=1
+[  125.197621][ T1269] apexd: Scanning /system/apex for pre-installed ApexFiles
+[  125.222751][  T276] type=1400 audit(122.528:172): avc:  denied  { open } for  comm="pidof" path="/proc/1258/cmdline" dev="proc" ino=17959 scontext=u:r:toolbox:s0 tcontext=u:r:vdc:s0 tclass=file permissive=1
+[  125.247858][ T1269] apexd: Found pre-installed APEX /system/apex/com.android.cellbroadcast.capex
+[  125.269412][  T276] logd: HexToBytes: Invalid characters: ", /
+[  125.274612][    T1] init: ... started service 'exec 12 (/bin/rm -rf /data/misc/virtualizationservice)' has pid 1273
+[  125.275189][    T1] init: SVC_EXEC service 'exec 12 (/bin/rm -rf /data/misc/virtualizationservice)' pid 1273 (uid 1081 gid 1000+0 context default) started; waiting...
+[  125.280909][    T1] init: Command 'exec - virtualizationservice system -- /bin/rm -rf /data/misc/virtualizationservice' action=post-fs-data (/system/etc/init/hw/init.rc:888) took 161ms and succeeded
+[  125.299838][ T1269] apexd: Found pre-installed APEX /system/apex/com.android.os.statsd.apex
+[  125.411600][ T1269] apexd: Found pre-installed APEX /system/apex/com.android.wifi.capex
+[  125.429331][ T1269] apexd: Found pre-installed APEX /system/apex/com.android.adbd.capex
+[  125.445521][ T1269] apexd: Found pre-installed APEX /system/apex/com.android.conscrypt.capex
+[  125.461333][ T1269] apexd: Found pre-installed APEX /system/apex/com.android.extservices.capex
+[  125.478584][ T1269] apexd: Found pre-installed APEX /system/apex/com.android.uprobestats.capex
+[  125.495028][ T1269] apexd: Found pre-installed APEX /system/apex/com.android.bt.capex
+[  125.509629][ T1269] apexd: Found pre-installed APEX /system/apex/com.android.runtime.apex
+[  125.525402][ T1269] apexd: Found pre-installed APEX /system/apex/com.android.crashrecovery.capex
+[  125.541389][ T1269] apexd: Found pre-installed APEX /system/apex/com.android.apex.cts.shim.apex
+[  125.558283][ T1269] apexd: Found pre-installed APEX /system/apex/com.android.virt.apex
+[  125.573508][ T1269] apexd: Found pre-installed APEX /system/apex/com.android.healthfitness.apex
+[  125.581856][    T1] init: Service 'exec 12 (/bin/rm -rf /data/misc/virtualizationservice)' (pid 1273) exited with status 0 waiting took 0.445000 seconds
+[  125.588511][ T1269] apexd: Found pre-installed APEX /system/apex/com.android.ondevicepersonalization.capex
+[  125.595881][    T1] init: Sending SIGKILL to service 'exec 12 (/bin/rm -rf /data/misc/virtualizationservice)' (pid 1273) process group...
+[  125.609616][ T1269] apexd: Found pre-installed APEX /system/apex/com.android.devicelock.apex
+[  125.620788][    T1] libprocessgroup: Removed cgroup /sys/fs/cgroup/system/uid_1081/pid_1273
+[  125.630720][ T1269] apexd: Found pre-installed APEX /system/apex/com.android.media.swcodec.capex
+[  125.630837][ T1269] apexd: Found pre-installed APEX /system/apex/com.android.art.capex
+[  125.668899][    T1] init: Not setting encryption policy on: /data/preloads
+[  125.676614][ T1269] apexd: Found pre-installed APEX /system/apex/com.android.scheduling.capex
+[  125.704829][ T1269] apexd: Found pre-installed APEX /system/apex/com.android.neuralnetworks.capex
+[  125.711189][    T1] init: Encryption policy of /data/app-private set to 0ca5926870685e44028f4292453bfac3 v2 modes 1/4 flags 0x2
+[  125.717667][ T1269] apexd: Found pre-installed APEX /system/apex/com.android.uwb.capex
+[  125.736444][    T1] init: Encryption policy of /data/app-ephemeral set to 0ca5926870685e44028f4292453bfac3 v2 modes 1/4 flags 0x2
+[  125.742841][ T1269] apexd: Found pre-installed APEX /system/apex/com.android.permission.capex
+[  125.770071][    T1] init: Encryption policy of /data/app-asec set to 0ca5926870685e44028f4292453bfac3 v2 modes 1/4 flags 0x2
+[  125.777393][ T1269] apexd: Found pre-installed APEX /system/apex/com.android.mediaprovider.capex
+[  125.783853][    T1] init: Encryption policy of /data/app-lib set to 0ca5926870685e44028f4292453bfac3 v2 modes 1/4 flags 0x2
+[  125.785798][ T1269] apexd: Found pre-installed APEX /system/apex/com.android.tethering.capex
+[  125.792896][    T1] init: Encryption policy of /data/app set to 0ca5926870685e44028f4292453bfac3 v2 modes 1/4 flags 0x2
+[  125.796834][ T1269] apexd: Found pre-installed APEX /system/apex/com.android.configinfrastructure.capex
+[  125.810671][    T1] init: Encryption policy of /data/app-metadata set to 0ca5926870685e44028f4292453bfac3 v2 modes 1/4 flags 0x2
+[  125.812440][ T1269] apexd: Found pre-installed APEX /system/apex/com.android.rkpd.apex
+[  125.818212][    T1] init: Encryption policy of /data/fonts set to 0ca5926870685e44028f4292453bfac3 v2 modes 1/4 flags 0x2
+[  125.821020][ T1269] apexd: Found pre-installed APEX /system/apex/com.android.resolv.capex
+[  125.856806][    T1] init: Encryption policy of /data/dalvik-cache set to 0ca5926870685e44028f4292453bfac3 v2 modes 1/4 flags 0x2
+[  125.861334][    T1] init: Encryption policy of /data/ota set to 0ca5926870685e44028f4292453bfac3 v2 modes 1/4 flags 0x2
+[  125.865255][ T1269] apexd: Found pre-installed APEX /system/apex/com.android.media.capex
+[  125.872444][    T1] init: Encryption policy of /data/ota_package set to 0ca5926870685e44028f4292453bfac3 v2 modes 1/4 flags 0x2
+[  125.873732][ T1269] apexd: Found pre-installed APEX /system/apex/com.android.profiling.capex
+[  125.873959][ T1269] apexd: Found pre-installed APEX /system/apex/com.android.telephonycore.capex
+[  125.874005][ T1269] apexd: Found pre-installed APEX /system/apex/com.android.ipsec.capex
+[  125.874042][ T1269] apexd: Found pre-installed APEX /system/apex/com.android.nfcservices.capex
+[  125.892283][    T1] init: Encryption policy of /data/resource-cache set to 0ca5926870685e44028f4292453bfac3 v2 modes 1/4 flags 0x2
+[  125.893731][ T1269] apexd: Found pre-installed APEX /system/apex/com.android.adservices.capex
+[  125.894006][ T1269] apexd: Found pre-installed APEX /system/apex/com.android.i18n.apex
+[  125.894790][ T1269] apexd: Found pre-installed APEX /system/apex/com.android.appsearch.capex
+[  125.908821][    T1] init: Not setting encryption policy on: /data/lost+found
+[  125.914036][ T1269] apexd: Found pre-installed APEX /system/apex/com.android.tzdata.apex
+[  125.922870][    T1] init: Encryption policy of /data/drm set to 0ca5926870685e44028f4292453bfac3 v2 modes 1/4 flags 0x2
+[  125.929254][ T1269] apexd: Found pre-installed APEX /system/apex/com.android.sdkext.apex
+[  125.945763][    T1] init: Encryption policy of /data/mediadrm set to 0ca5926870685e44028f4292453bfac3 v2 modes 1/4 flags 0x2
+[  125.946885][ T1269] apexd: Scanning /system_ext/apex for pre-installed ApexFiles
+[  125.953469][    T1] init: Encryption policy of /data/nfc set to 0ca5926870685e44028f4292453bfac3 v2 modes 1/4 flags 0x2
+[  125.957023][ T1269] apexd: Found pre-installed APEX /system_ext/apex/com.android.vndk.v29.apex
+[  125.973195][    T1] init: Encryption policy of /data/backup set to 0ca5926870685e44028f4292453bfac3 v2 modes 1/4 flags 0x2
+[  125.976356][ T1269] apexd: Found pre-installed APEX /system_ext/apex/com.android.compos.apex
+[  125.992990][    T1] init: Encryption policy of /data/ss set to 0ca5926870685e44028f4292453bfac3 v2 modes 1/4 flags 0x2
+[  125.994609][ T1269] apexd: Found pre-installed APEX /system_ext/apex/com.android.vndk.v31.apex
+[  125.994683][ T1269] apexd: Found pre-installed APEX /system_ext/apex/com.android.vndk.v34.apex
+[  126.011538][    T1] init: Encryption policy of /data/system set to 0ca5926870685e44028f4292453bfac3 v2 modes 1/4 flags 0x2
+[  126.013035][ T1269] apexd: Found pre-installed APEX /system_ext/apex/com.android.vndk.v33.apex
+[  126.013103][ T1269] apexd: Found pre-installed APEX /system_ext/apex/com.android.vndk.v30.apex
+[  126.013437][ T1269] apexd: Found pre-installed APEX /system_ext/apex/com.android.vndk.v28.apex
+[  126.013764][ T1269] apexd: Found pre-installed APEX /system_ext/apex/com.android.vndk.v32.apex
+[  126.073285][    T1] init: Not setting encryption policy on: /data/media
+[  126.075279][ T1269] apexd: Scanning /product/apex for pre-installed ApexFiles
+[  126.090862][    T1] init: Not setting encryption policy on: /data/misc_ce
+[  126.094262][ T1269] apexd: /product/apex does not exist. Skipping
+[  126.111432][    T1] init: Not setting encryption policy on: /data/misc_de
+[  126.116589][ T1269] apexd: Scanning /vendor/apex for pre-installed ApexFiles
+[  126.131432][    T1] init: Not setting encryption policy on: /data/system_ce
+[  126.135393][ T1269] apexd: Found pre-installed APEX /vendor/apex/com.android.hardware.gatekeeper.nonsecure.apex
+[  126.149037][    T1] init: Not setting encryption policy on: /data/system_de
+[  126.152425][ T1269] apexd: Found pre-installed APEX /vendor/apex/com.android.hardware.power.apex
+[  126.168852][    T1] init: Not setting encryption policy on: /data/user
+[  126.177038][ T1269] apexd: Found pre-installed APEX /vendor/apex/com.android.hardware.graphics.composer.drm_hwcomposer_upstream.apex
+[  126.186357][    T1] init: Not setting encryption policy on: /data/user_de
+[  126.194596][ T1269] apexd: Found pre-installed APEX /vendor/apex/com.android.hardware.boot.grub.apex
+[  126.203516][    T1] init: Not setting encryption policy on: /data/vendor_ce
+[  126.225728][ T1269] apexd: Found pre-installed APEX /vendor/apex/com.google.cf.health.apex
+[  126.234067][    T1] init: Not setting encryption policy on: /data/vendor_de
+[  126.241280][ T1269] apexd: Found pre-installed APEX /vendor/apex/com.android.hardware.drm.clearkey.apex
+[  126.254476][    T1] init: Not setting encryption policy on: /data/storage_area
+[  126.257888][ T1269] apexd: Found pre-installed APEX /vendor/apex/com.android.hardware.sensors.apex
+[  126.257961][ T1269] apexd: Found pre-installed APEX /vendor/apex/org.lineageos.device.gralloc.minigbm_upstream.apex
+[  126.275188][    T1] init: starting service 'exec 13 (/system/bin/chattr +F /data/media)'...
+[  126.281874][ T1269] apexd: Found pre-installed APEX /vendor/apex/com.android.hardware.wpa_supplicant.mainline_common.apex
+[  126.281951][ T1269] apexd: Found pre-installed APEX /vendor/apex/com.android.hardware.memtrack.apex
+[  126.362027][ T1269] apexd: Found pre-installed APEX /vendor/apex/com.android.hardware.audio.apex
+[  126.370949][    T1] init: ... started service 'exec 13 (/system/bin/chattr +F /data/media)' has pid 1277
+[  126.372704][ T1269] apexd: Found pre-installed APEX /vendor/apex/com.android.hardware.cas.apex
+[  126.390855][    T1] init: SVC_EXEC service 'exec 13 (/system/bin/chattr +F /data/media)' pid 1277 (uid 1023 gid 1023+0 context default) started; waiting...
+[  126.409804][ T1269] apexd: Scanning /odm/apex for pre-installed ApexFiles
+[  126.413934][    T1] init: Command 'exec - media_rw media_rw -- /system/bin/chattr +F /data/media' action=post-fs-data (/system/etc/init/hw/init.rc:1003) took 140ms and succeeded
+[  126.445548][ T1269] apexd: /odm/apex does not exist. Skipping
+[  126.711110][ T1269] apexd: Populating APEX database from mounts...
+[  126.729994][ T1269] apexd: 0 packages restored.
+[  126.739431][ T1269] apexd: Marking APEXd as starting
+[  126.760817][    T1] init: Service 'exec 13 (/system/bin/chattr +F /data/media)' (pid 1277) exited with status 0 waiting took 0.450000 seconds
+[  126.769814][ T1269] apexd: No sessions to revert/activate.
+[  126.779763][    T1] init: Sending SIGKILL to service 'exec 13 (/system/bin/chattr +F /data/media)' (pid 1277) process group...
+[  126.786542][ T1269] apexd: Scanning /data/apex/active for data ApexFiles
+[  126.801201][    T1] libprocessgroup: Removed cgroup /sys/fs/cgroup/system/uid_1023/pid_1277
+[  126.811024][ T1269] apexd: Processing compressed APEX /system/apex/com.android.appsearch.capex
+[  126.830618][ T1269] apexd: Decompressing/system/apex/com.android.appsearch.capex to /data/apex/decompressed/com.android.appsearch@361099999.decompressed.apex
+[  127.039094][    T1] init: Encryption policy of /data/cache set to 0ca5926870685e44028f4292453bfac3 v2 modes 1/4 flags 0x2
+[  127.069820][    T1] init: Encryption policy of /data/rollback set to 0ca5926870685e44028f4292453bfac3 v2 modes 1/4 flags 0x2
+[  127.087461][    T1] init: Encryption policy of /data/rollback-observer set to 0ca5926870685e44028f4292453bfac3 v2 modes 1/4 flags 0x2
+[  127.106343][    T1] init: Encryption policy of /data/rollback-history set to 0ca5926870685e44028f4292453bfac3 v2 modes 1/4 flags 0x2
+[  127.127917][    T1] init: Encryption policy of /data/incremental set to 0ca5926870685e44028f4292453bfac3 v2 modes 1/4 flags 0x2
+[  128.011695][ T1269] SELinux: SELinux: Loaded file context from:
+[  128.020959][ T1269] SELinux: 		/system/etc/selinux/plat_file_contexts
+[  128.028613][ T1269] SELinux: 		/system_ext/etc/selinux/system_ext_file_contexts
+[  128.036250][ T1269] SELinux: 		/product/etc/selinux/product_file_contexts
+[  128.045658][ T1269] SELinux: 		/vendor/etc/selinux/vendor_file_contexts
+[  128.053478][ T1269] SELinux: 		/odm/etc/selinux/odm_file_contexts
+[  128.115708][ T1269] apexd: Processing compressed APEX /system/apex/com.android.nfcservices.capex
+[  128.124765][ T1269] apexd: Decompressing/system/apex/com.android.nfcservices.capex to /data/apex/decompressed/com.android.nfcservices@361099999.decompressed.apex
+[  130.316413][ T1269] apexd: Processing compressed APEX /system/apex/com.android.ipsec.capex
+[  130.324904][ T1269] apexd: Decompressing/system/apex/com.android.ipsec.capex to /data/apex/decompressed/com.android.ipsec@361099999.decompressed.apex
+[  130.602777][ T1269] apexd: Processing compressed APEX /system/apex/com.android.resolv.capex
+[  130.612299][ T1269] apexd: Decompressing/system/apex/com.android.resolv.capex to /data/apex/decompressed/com.android.resolv@361099999.decompressed.apex
+[  130.738048][  T276] type=1400 audit(130.640:173): avc:  denied  { write } for  comm="logcat" path="pipe:[3448]" dev="pipefs" ino=3448 scontext=u:r:logpersist:s0 tcontext=u:r:init:s0 tclass=fifo_file permissive=1
+[  130.765495][  T276] logd: HexToBytes: Invalid size: 13
+[  131.307459][  T276] type=1400 audit(131.208:174): avc:  denied  { read } for  comm="pidof" scontext=u:r:toolbox:s0 tcontext=u:r:init:s0 tclass=file permissive=1
+[  131.333623][  T276] type=1400 audit(131.208:175): avc:  denied  { read } for  comm="pidof" scontext=u:r:toolbox:s0 tcontext=u:r:vendor_init:s0 tclass=file permissive=1
+[  131.358031][  T276] type=1400 audit(131.212:176): avc:  denied  { read } for  comm="pidof" scontext=u:r:toolbox:s0 tcontext=u:r:ueventd:s0 tclass=file permissive=1
+[  131.382985][  T276] type=1400 audit(131.212:177): avc:  denied  { search } for  comm="pidof" name="1" dev="proc" ino=226 scontext=u:r:toolbox:s0 tcontext=u:r:init:s0 tclass=dir permissive=1
+[  131.405553][  T276] type=1400 audit(131.212:178): avc:  denied  { open } for  comm="pidof" path="/proc/1/cmdline" dev="proc" ino=255 scontext=u:r:toolbox:s0 tcontext=u:r:init:s0 tclass=file permissive=1
+[  131.434414][  T276] logd: HexToBytes: Invalid size: 17
+[  131.451714][  T276] type=1400 audit(131.212:179): avc:  denied  { search } for  comm="pidof" name="2" dev="proc" ino=4718 scontext=u:r:toolbox:s0 tcontext=u:r:kernel:s0 tclass=dir permissive=1
+[  131.483446][  T276] type=1400 audit(131.228:180): avc:  denied  { open } for  comm="pidof" path="/proc/105/cmdline" dev="proc" ino=302 scontext=u:r:toolbox:s0 tcontext=u:r:vendor_init:s0 tclass=file permissive=1
+[  131.519710][  T276] logd: HexToBytes: Invalid size: 19
+[  131.537658][  T276] type=1400 audit(131.232:181): avc:  denied  { read } for  comm="pidof" scontext=u:r:toolbox:s0 tcontext=u:r:logd:s0 tclass=file permissive=1
+[  131.568963][  T276] type=1400 audit(131.232:182): avc:  denied  { read } for  comm="pidof" scontext=u:r:toolbox:s0 tcontext=u:r:vold:s0 tclass=file permissive=1
+[  131.601296][  T276] type=1400 audit(131.232:183): avc:  denied  { read } for  comm="pidof" scontext=u:r:toolbox:s0 tcontext=u:r:logpersist:s0 tclass=file permissive=1
+[  131.635652][  T276] type=1400 audit(131.232:184): avc:  denied  { read } for  comm="pidof" scontext=u:r:toolbox:s0 tcontext=u:r:system_suspend:s0 tclass=file permissive=1
+[  131.670411][  T276] type=1400 audit(131.236:185): avc:  denied  { read } for  comm="pidof" scontext=u:r:toolbox:s0 tcontext=u:r:keystore:s0 tclass=file permissive=1
+[  131.701457][  T276] type=1400 audit(131.236:186): avc:  denied  { read } for  comm="pidof" scontext=u:r:toolbox:s0 tcontext=u:r:hal_keymint_default:s0 tclass=file permissive=1
+[  131.737846][  T276] type=1400 audit(131.236:187): avc:  denied  { read } for  comm="pidof" scontext=u:r:toolbox:s0 tcontext=u:r:suspend_blocker:s0 tclass=file permissive=1
+[  131.769478][  T276] type=1400 audit(131.236:188): avc:  denied  { read } for  comm="pidof" scontext=u:r:toolbox:s0 tcontext=u:r:hal_bootctl_default:s0 tclass=file permissive=1
+[  131.802977][  T276] type=1400 audit(131.236:189): avc:  denied  { read } for  comm="pidof" scontext=u:r:toolbox:s0 tcontext=u:r:tombstoned:s0 tclass=file permissive=1
+[  131.843846][  T276] type=1400 audit(131.236:190): avc:  denied  { read } for  comm="pidof" scontext=u:r:toolbox:s0 tcontext=u:r:apexd:s0 tclass=file permissive=1
+[  131.878552][  T276] type=1400 audit(131.240:191): avc:  denied  { search } for  comm="pidof" name="106" dev="proc" ino=336 scontext=u:r:toolbox:s0 tcontext=u:r:ueventd:s0 tclass=dir permissive=1
+[  131.912751][  T276] type=1400 audit(131.240:192): avc:  denied  { open } for  comm="pidof" path="/proc/106/cmdline" dev="proc" ino=343 scontext=u:r:toolbox:s0 tcontext=u:r:ueventd:s0 tclass=file permissive=1
+[  131.946392][  T276] logd: HexToBytes: Invalid size: 19
+[  131.965028][  T276] type=1400 audit(131.252:193): avc:  denied  { search } for  comm="pidof" name="259" dev="proc" ino=3341 scontext=u:r:toolbox:s0 tcontext=u:r:logd:s0 tclass=dir permissive=1
+[  131.994862][  T276] type=1400 audit(131.252:194): avc:  denied  { open } for  comm="pidof" path="/proc/259/cmdline" dev="proc" ino=6041 scontext=u:r:toolbox:s0 tcontext=u:r:logd:s0 tclass=file permissive=1
+[  132.029252][  T276] logd: HexToBytes: Invalid size: 19
+[  132.047502][  T276] type=1400 audit(131.252:195): avc:  denied  { search } for  comm="pidof" name="261" dev="proc" ino=2302 scontext=u:r:toolbox:s0 tcontext=u:r:lmkd:s0 tclass=dir permissive=1
+[  132.081995][  T276] type=1400 audit(131.252:196): avc:  denied  { read } for  comm="pidof" scontext=u:r:toolbox:s0 tcontext=u:r:servicemanager:s0 tclass=file permissive=1
+[  132.090036][ T1269] apexd: Processing compressed APEX /system/apex/com.android.configinfrastructure.capex
+[  132.117088][  T276] type=1400 audit(131.252:197): avc:  denied  { search } for  comm="pidof" name="262" dev="proc" ino=2310 scontext=u:r:toolbox:s0 tcontext=u:r:servicemanager:s0 tclass=dir permissive=1
+[  132.146472][ T1269] apexd: Decompressing/system/apex/com.android.configinfrastructure.capex to /data/apex/decompressed/com.android.configinfrastructure@361099999.decompressed.apex
+[  132.177791][  T276] type=1400 audit(131.256:198): avc:  denied  { open } for  comm="pidof" path="/proc/262/cmdline" dev="proc" ino=3359 scontext=u:r:toolbox:s0 tcontext=u:r:servicemanager:s0 tclass=file permissive=1
+[  132.237674][  T276] logd: HexToBytes: Invalid size: 19
+[  132.255054][  T276] type=1400 audit(131.256:199): avc:  denied  { search } for  comm="pidof" name="264" dev="proc" ino=3364 scontext=u:r:toolbox:s0 tcontext=u:r:hwservicemanager:s0 tclass=dir permissive=1
+[  132.285841][  T276] type=1400 audit(131.260:200): avc:  denied  { search } for  comm="pidof" name="283" dev="proc" ino=6137 scontext=u:r:toolbox:s0 tcontext=u:r:vold:s0 tclass=dir permissive=1
+[  132.312458][  T276] type=1400 audit(131.260:201): avc:  denied  { open } for  comm="pidof" path="/proc/283/cmdline" dev="proc" ino=6140 scontext=u:r:toolbox:s0 tcontext=u:r:vold:s0 tclass=file permissive=1
+[  132.342632][  T276] logd: HexToBytes: Invalid size: 19
+[  132.355017][  T276] type=1400 audit(131.260:202): avc:  denied  { search } for  comm="pidof" name="284" dev="proc" ino=2668 scontext=u:r:toolbox:s0 tcontext=u:r:logpersist:s0 tclass=dir permissive=1
+[  132.384604][  T276] type=1400 audit(131.260:203): avc:  denied  { open } for  comm="pidof" path="/proc/284/cmdline" dev="proc" ino=4624 scontext=u:r:toolbox:s0 tcontext=u:r:logpersist:s0 tclass=file permissive=1
+[  132.424108][  T276] logd: HexToBytes: Invalid size: 19
+[  132.437348][  T276] type=1400 audit(131.260:204): avc:  denied  { open } for  comm="pidof" path="/proc/1189/cmdline" dev="proc" ino=17636 scontext=u:r:toolbox:s0 tcontext=u:r:system_suspend:s0 tclass=file permissive=1
+[  132.470052][  T276] logd: HexToBytes: Invalid characters: ", /
+[  132.487586][  T276] type=1400 audit(131.264:205): avc:  denied  { open } for  comm="pidof" path="/proc/1191/cmdline" dev="proc" ino=15985 scontext=u:r:toolbox:s0 tcontext=u:r:keystore:s0 tclass=file permissive=1
+[  132.525819][  T276] logd: HexToBytes: Invalid characters: ", /
+[  132.541395][  T276] type=1400 audit(131.264:206): avc:  denied  { open } for  comm="pidof" path="/proc/1192/cmdline" dev="proc" ino=15991 scontext=u:r:toolbox:s0 tcontext=u:r:hal_keymint_default:s0 tclass=file permissive=1
+[  132.569325][  T276] logd: HexToBytes: Invalid characters: ", /
+[  132.587851][  T276] type=1400 audit(131.268:207): avc:  denied  { open } for  comm="pidof" path="/proc/1194/cmdline" dev="proc" ino=16796 scontext=u:r:toolbox:s0 tcontext=u:r:suspend_blocker:s0 tclass=file permissive=1
+[  132.625220][  T276] logd: HexToBytes: Invalid characters: ", /
+[  132.644536][  T276] type=1400 audit(131.268:208): avc:  denied  { open } for  comm="pidof" path="/proc/1197/cmdline" dev="proc" ino=18545 scontext=u:r:toolbox:s0 tcontext=u:r:hal_bootctl_default:s0 tclass=file permissive=1
+[  132.681266][  T276] logd: HexToBytes: Invalid characters: ", /
+[  132.702084][  T276] type=1400 audit(131.268:209): avc:  denied  { search } for  comm="pidof" name="1256" dev="proc" ino=18790 scontext=u:r:toolbox:s0 tcontext=u:r:tombstoned:s0 tclass=dir permissive=1
+[  132.741648][  T276] type=1400 audit(131.268:210): avc:  denied  { open } for  comm="pidof" path="/proc/1256/cmdline" dev="proc" ino=17955 scontext=u:r:toolbox:s0 tcontext=u:r:tombstoned:s0 tclass=file permissive=1
+[  132.784679][  T276] logd: HexToBytes: Invalid characters: ", /
+[  132.803120][  T276] type=1400 audit(131.272:211): avc:  denied  { search } for  comm="pidof" name="1269" dev="proc" ino=17033 scontext=u:r:toolbox:s0 tcontext=u:r:apexd:s0 tclass=dir permissive=1
+[  132.850362][  T276] type=1400 audit(131.272:212): avc:  denied  { open } for  comm="pidof" path="/proc/1269/cmdline" dev="proc" ino=17034 scontext=u:r:toolbox:s0 tcontext=u:r:apexd:s0 tclass=file permissive=1
+[  132.890535][  T276] logd: HexToBytes: Invalid characters: ", /
+[  132.909542][  T276] type=1400 audit(131.552:213): avc:  denied  { read } for  comm="printf" path="pipe:[3448]" dev="pipefs" ino=3448 scontext=u:r:toolbox:s0 tcontext=u:r:init:s0 tclass=fifo_file permissive=1
+[  132.946239][  T276] logd: HexToBytes: Invalid size: 13
+[  132.965315][  T276] type=1400 audit(132.468:214): avc:  denied  { write } for  comm="getprop" path="pipe:[18174]" dev="pipefs" ino=18174 scontext=u:r:toolbox:s0 tcontext=u:r:init:s0 tclass=fifo_file permissive=1
+[  132.997982][  T276] logd: HexToBytes: Invalid characters: ", p
+[  133.011671][  T276] type=1400 audit(132.720:215): avc:  denied  { getattr } for  comm="getprop" path="pipe:[18174]" dev="pipefs" ino=18174 scontext=u:r:toolbox:s0 tcontext=u:r:init:s0 tclass=fifo_file permissive=1
+[  133.081981][  T276] logd: HexToBytes: Invalid characters: ", p
+[  133.838770][ T1269] apexd: Processing compressed APEX /system/apex/com.android.mediaprovider.capex
+[  133.855576][ T1269] apexd: Decompressing/system/apex/com.android.mediaprovider.capex to /data/apex/decompressed/com.android.mediaprovider@361099999.decompressed.apex
+[  141.243255][ T1269] apexd: Processing compressed APEX /system/apex/com.android.telephonycore.capex
+[  141.259334][ T1269] apexd: Decompressing/system/apex/com.android.telephonycore.capex to /data/apex/decompressed/com.android.telephonycore@361099999.decompressed.apex
+[  141.440506][ T1269] apexd: Processing compressed APEX /system/apex/com.android.extservices.capex
+[  141.453600][ T1269] apexd: Decompressing/system/apex/com.android.extservices.capex to /data/apex/decompressed/com.android.extservices@361099999.decompressed.apex
