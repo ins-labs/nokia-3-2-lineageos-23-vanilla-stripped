@@ -8,7 +8,7 @@ their first eleven seconds (50758454986: 3, first t=6.46; 50746900288: 5, first 
 This runs the real debuggable_state() out of scripts/run-pass.sh against canned serial logs, and
 checks the gate's threshold arithmetic and that the stage fails on zero rather than noting it.
 """
-import pathlib, re, subprocess, sys, tempfile
+import os, pathlib, re, subprocess, sys, tempfile
 
 ROOT = pathlib.Path(__file__).resolve().parents[2]
 SCRIPT = ROOT / "scripts/run-pass.sh"
@@ -17,7 +17,12 @@ SCRIPT = ROOT / "scripts/run-pass.sh"
 def extract(text):
     start = text.index("debuggable_state() {")
     end = text.index("\n}\n", start) + 3
-    return text[start:end]
+    out = text[start:end]
+    if "boot_props() {" in text:
+        b0 = text.index("boot_props() {")
+        b1 = text.index("\n}\n", b0) + 3
+        out += "\n" + text[b0:b1]
+    return out
 
 
 def run_state(serial_text):
@@ -26,6 +31,35 @@ def run_state(serial_text):
     (tmp / "serial.log").write_text(serial_text)
     out = subprocess.run(["sh", "-c", '. "$1"; debuggable_state "$2"', "sh",
                           str(tmp / "func.sh"), str(tmp)], capture_output=True, text=True)
+    return out.stdout.strip()
+
+
+def run_props(cmdline_args, guest):
+    """guest is None for unreachable, else a dict of getprop answers."""
+    tmp = pathlib.Path(tempfile.mkdtemp())
+    (tmp / "func.sh").write_text(extract(SCRIPT.read_text()))
+    (tmp / "qemu-cmdline.txt").write_text(cmdline_args)
+    bindir = tmp / "bin"
+    bindir.mkdir()
+    adb = bindir / "adb"
+    if guest is None:
+        adb.write_text("#!/bin/sh\nexit 1\n")
+    else:
+        adb.write_text(
+            "#!/bin/sh\n"
+            'case "$*" in\n'
+            '  *"echo ADBPROBE") echo ADBPROBE ;;\n'
+            '  *"cat /proc/cmdline") echo "$GUEST_CMDLINE" ;;\n'
+            '  *"getprop ro.debuggable") echo "$P_DEBUGGABLE" ;;\n'
+            '  *"getprop ro.build.type") echo "$P_BUILDTYPE" ;;\n'
+            '  *"getprop ro.secure") echo "$P_SECURE" ;;\n'
+            "esac\n")
+    adb.chmod(0o755)
+    env = dict(os.environ, PATH=bindir.as_posix() + ":" + os.environ["PATH"],
+               GUEST_CMDLINE="console=ttyAMA0 androidboot.debuggable=1",
+               P_DEBUGGABLE="0", P_BUILDTYPE="user", P_SECURE="1")
+    out = subprocess.run(["sh", "-c", '. "$1"; boot_props "$2"', "sh",
+                          str(tmp / "func.sh"), str(tmp)], capture_output=True, text=True, env=env)
     return out.stdout.strip()
 
 
@@ -76,9 +110,27 @@ def main():
         if not ok:
             failures.append(f"gate {last}")
 
+    cmdline = ("qemu-system-aarch64\n-machine\nvirt\n-append\nconsole=ttyAMA0 "
+               "androidboot.debuggable=1 androidboot.selinux=permissive\n")
+    props_cases = [
+        ("guest reachable reports its own answers", cmdline,
+         {"d": "0"}, "guest=reachable guest-cmdline=console=ttyAMA0 androidboot.debuggable=1 "
+         "ro.debuggable=0 ro.build.type=user ro.secure=1 "
+         "host-append-debuggable=androidboot.debuggable=1,androidboot.selinux=permissive,"),
+        ("guest unreachable still reports the host append", cmdline, None,
+         "guest=unreachable host-append-debuggable=androidboot.debuggable=1,androidboot.selinux=permissive,"),
+    ]
+    for name, cmd, guest, want in props_cases:
+        got = run_props(cmd, guest)
+        ok = got == want
+        print(("PASS " if ok else "FAIL ") + f"{name}: got={got!r} want={want!r}")
+        passed += ok
+        if not ok:
+            failures.append(name)
+
     for f in failures:
         print(f"FAIL {f}")
-    print(f"{passed}/{len(cases) + len(gate_cases)} cases pass")
+    print(f"{passed}/{len(cases) + len(gate_cases) + len(props_cases)} cases pass")
     return 1 if failures else 0
 
 

@@ -199,8 +199,30 @@ debuggable_state() {
   last=$(grep -aoE '^\[[[:space:]]*[0-9]+\.[0-9]+\]' "$out/serial.log" 2>/dev/null | tail -1 | tr -dc '0-9.')
   printf 'debuggable-actions=%s first-debuggable=%s serial-last=%s' "${count:-0}" "${first:-none}" "${last:-none}"
 }
+# Which reading is true - the property was never 1 in this boot, or it was set after init had
+# already evaluated the ro.debuggable=1 triggers - is not decidable from the serial alone. So take
+# the guest's own answer while it is still reachable, and the host's kernel append whether it is or
+# not: if the append carries androidboot.debuggable=1 and the guest says ro.debuggable=0, the
+# override is inside the guest; if the guest says 1 and the actions still did not fire, the trigger
+# evaluation is the fault, not the value.
+boot_props() {
+  local out=$1 append gc gd gt gs
+  append=$(awk '/^-append$/{getline; print; exit}' "$out/qemu-cmdline.txt" 2>/dev/null |
+           grep -aoE 'androidboot\.(debuggable|selinux|verity)[^ ]*' | tr '\n' ',' || true)
+  if timeout 10 adb -s "$ADB_SERIAL" shell 'echo ADBPROBE' 2>/dev/null | tr -d '\r' | grep -q ADBPROBE; then
+    gc=$(timeout 10 adb -s "$ADB_SERIAL" shell 'cat /proc/cmdline' 2>/dev/null | tr -d '\r' | head -1 | cut -c1-200)
+    gd=$(timeout 10 adb -s "$ADB_SERIAL" shell 'getprop ro.debuggable' 2>/dev/null | tr -d '\r' | head -1)
+    gt=$(timeout 10 adb -s "$ADB_SERIAL" shell 'getprop ro.build.type' 2>/dev/null | tr -d '\r' | head -1)
+    gs=$(timeout 10 adb -s "$ADB_SERIAL" shell 'getprop ro.secure' 2>/dev/null | tr -d '\r' | head -1)
+    printf 'guest=reachable guest-cmdline=%s ro.debuggable=%s ro.build.type=%s ro.secure=%s host-append-debuggable=%s' \
+      "${gc:-none}" "${gd:-none}" "${gt:-none}" "${gs:-none}" "${append:-none}"
+  else
+    printf 'guest=unreachable host-append-debuggable=%s' "${append:-none}"
+  fi
+}
 DBG_STATE=$(debuggable_state "$OUT")
-milestone "$OUT" base-debuggable "$DBG_STATE"
+BOOT_PROPS=$(boot_props "$OUT")
+milestone "$OUT" base-debuggable "$DBG_STATE $BOOT_PROPS"
 DBG_COUNT=$(printf '%s' "$DBG_STATE" | sed -nE 's/.*debuggable-actions=([0-9]+).*/\1/p')
 DBG_LAST=$(printf '%s' "$DBG_STATE" | sed -nE 's/.*serial-last=([0-9.]+|none).*/\1/p')
 if [ "${DBG_COUNT:-0}" -eq 0 ] && [ "${DBG_LAST:-none}" != none ] &&
