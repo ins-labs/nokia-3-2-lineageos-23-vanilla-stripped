@@ -12,29 +12,49 @@
 LOG=/data/local/tmp/harness-logcat.txt
 # What matters during boot: crashes, the watchdog, and the boot/odsign markers.
 PAT='FATAL EXCEPTION|ANR in|am_anr|am_crash|Watchdog|watchdog|>>> |DEBUG|SIGABRT|SIGSEGV|SIGILL|lowmemorykiller|odsign|bootanim|Boot is finished|SystemServer|system_server'
+# Where the markers go and which binaries produce them. The defaults are the guest's; the marker
+# test (tests/stream-switch) runs this same loop on a host with a fake logcat and a plain file
+# standing in for the console, so the loop that chooses between "switch" and "ended" is the loop
+# under test rather than a copy of it.
+HVC=${HARNESS_HVC:-/dev/hvc1}
+LOGCAT=${HARNESS_LOGCAT:-/system/bin/logcat}
+GREP=${HARNESS_GREP:-/system/bin/grep}
 
 booted() { [ "$(getprop sys.boot_completed)" = "1" ]; }
 
 # The full log stays in the guest whatever happens to the console: logd writes it, we do not.
-/system/bin/logcat -b all -v threadtime -f "$LOG" -r 2048 -n 8 >/dev/null 2>&1 &
+"$LOGCAT" -b all -v threadtime -f "$LOG" -r 2048 -n 8 >/dev/null 2>&1 &
 
 while :; do
   printf 'HARNESS-LIVE-LOGCAT ---- stream start uptime=%s boot_completed=%s mode=%s ----\n' \
     "$(cut -d. -f1 /proc/uptime)" "$(getprop sys.boot_completed)" \
-    "$(booted && echo full || echo filtered)" > /dev/hvc1
+    "$(booted && echo full || echo filtered)" > "$HVC"
   if booted; then
-    /system/bin/logcat -b all -v threadtime 2>&1 |
-      while IFS= read -r line; do printf 'HARNESS-LIVE-LOGCAT %s\n' "$line"; done > /dev/hvc1
+    "$LOGCAT" -b all -v threadtime 2>&1 |
+      while IFS= read -r line; do printf 'HARNESS-LIVE-LOGCAT %s\n' "$line"; done > "$HVC"
+    rc=0
   else
     # Filtered, and it re-checks for boot every 200 lines so the full stream takes over as soon
-    # as the guest is up rather than waiting for this stream to die.
-    /system/bin/logcat -b all -v threadtime 2>&1 | /system/bin/grep -aE "$PAT" |
+    # as the guest is up rather than waiting for this stream to die. 71 is how the filtered loop
+    # says it left because the guest booted: the loop runs in a pipeline subshell, so it cannot
+    # set a variable for the shell that prints the closing marker.
+    "$LOGCAT" -b all -v threadtime 2>&1 | "$GREP" -aE "$PAT" |
       while IFS= read -r line; do
         printf 'HARNESS-LIVE-LOGCAT %s\n' "$line"
         n=$((n + 1))
-        [ $((n % 200)) -eq 0 ] && booted && break
-      done > /dev/hvc1
+        [ $((n % 200)) -eq 0 ] && booted && exit 71
+      done > "$HVC"
+    rc=$?
   fi
-  printf 'HARNESS-LIVE-LOGCAT ---- stream ended uptime=%s, restarting ----\n' "$(cut -d. -f1 /proc/uptime)" > /dev/hvc1
+  if [ "${rc:-0}" -eq 71 ]; then
+    # The guest booted, so the full stream is taking over. That is a planned switch, not the
+    # stream ending, and it must not say "ended": stream-gate.sh stops the attempt on an end
+    # marker after its gate passed, so the end wording here killed every lane at the moment its
+    # guest came up (runs 50823068070 and 50810873822).
+    printf 'HARNESS-LIVE-LOGCAT ---- stream switch uptime=%s mode=full ----\n' \
+      "$(cut -d. -f1 /proc/uptime)" > "$HVC"
+  else
+    printf 'HARNESS-LIVE-LOGCAT ---- stream ended uptime=%s, restarting ----\n' "$(cut -d. -f1 /proc/uptime)" > "$HVC"
+  fi
   sleep 3
 done

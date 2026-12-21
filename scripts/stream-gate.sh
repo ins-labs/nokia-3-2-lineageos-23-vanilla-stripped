@@ -12,6 +12,12 @@
 #   HARNESS-LIVE-LOGCAT ---- stream start uptime=N boot_completed=X mode=Y ----
 # and announces every exit with
 #   HARNESS-LIVE-LOGCAT ---- stream ended uptime=N, restarting ----
+# A planned switch from the filtered tail to the full stream is not an exit and prints
+#   HARNESS-LIVE-LOGCAT ---- stream switch uptime=N mode=full ----
+# followed by the next start marker. That line is deliberately not part of this contract: only
+# "stream ended" means the record broke, and the writer must never use the end wording for a
+# switch. Both patterns below are exact substrings, so "stream switch" cannot satisfy the end
+# pattern and the switch line cannot be read as a start either.
 # Live means a start marker exists with no end marker after it. Once the gate passes, any end
 # marker is a hard stop for the whole attempt: the watcher records it and terminates the pass.
 #
