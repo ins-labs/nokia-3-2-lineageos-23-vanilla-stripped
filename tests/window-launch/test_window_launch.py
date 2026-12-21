@@ -97,8 +97,14 @@ def main():
           text.index('maybe_start_settings "$attempt"') > text.index('while [ "$attempt" -lt 18 ]; do'))
     check("the start call comes before the dump, so the next poll sees the window",
           text.index('maybe_start_settings "$attempt"') < text.index("  window_dump || true"))
-    check("the accept test is unchanged",
-          'if [ -n "$surface" ] && [ "${anim:-}" != running ]; then' in text)
+    # The accept test changed on purpose in the capture-order PR: the animation no longer vetoes a
+    # real Settings surface. Run 50810873822 threw away three real Settings windows (uptimes
+    # 822/840/857, settings=20) on bootanim_svc=running and then lost Settings before the animation
+    # stopped. The loop still refuses a window without a surface, which is what this now pins.
+    check("the accept test asks for a real Settings surface and no longer for a stopped animation",
+          'if [ -n "$surface" ]; then' in text
+          and '"${anim:-}" != running' not in text
+          and 'HARNESS-WIN-WINDOW-ANIM-RUNNING attempt=$attempt' in text)
     check("a window-service loss is remembered from the dump",
           'service_lost=yes' in text and "Can't find service: window" in text)
     wtry = [l for l in text.splitlines() if "HARNESS-WIN-WINDOW-TRY attempt=" in l][0]
