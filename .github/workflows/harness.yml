@@ -99,11 +99,6 @@ on:
         type: choice
         options: ["enforcing", "permissive"]
         default: "enforcing"
-      perf_profile:
-        description: "off = ship the image as pinned. timeout4 / timeout10 = write ro.hw_timeout_multiplier into the flashed experiment copy's build.prop (never the pinned source, never a published image) so the framework's watchdogs get that many times their window, which is the lever for emulation slowness tripping them. Every pass, TRY and digest line states the multiplier in force; a pass under a multiplier is a lab result, not a real-hardware result."
-        type: choice
-        options: ["off", "timeout4", "timeout10", "timeout4-display1024", "display1024", "dexopt-verify"]
-        default: "off"
       image_boot_seconds:
         description: "how long the flashed image gets to reach boot_completed (empty = 1800); a TCG boot of this image measures 392-954s, so 900 can kill a lane that was about to boot. Lower it to capture a crash loop's logcat quickly."
         default: "1800"
@@ -326,7 +321,9 @@ jobs:
           LOKI_TOKEN: ${{ secrets.ROM_GUEST_LOKI_TOKEN }}
           QMP_PROOF_TAP: ${{ inputs.qmp_proof_tap }}
           # Exact opt-in label avoids changing default runs and stays within workflow input limits.
-          PERF_PROFILE: ${{ inputs.perf_profile != 'off' && inputs.perf_profile || (inputs.variant_label == 'perf-timeout4-display1024' && 'timeout4-display1024' || 'off') }}
+          # The label carries the experiment, because workflow_dispatch allows only 25 inputs and
+          # this file is at the limit. perf-timeout10-live-runner-1 sets ro.hw_timeout_multiplier=10.
+          PERF_PROFILE: ${{ inputs.variant_label == 'perf-timeout4-display1024' && 'timeout4-display1024' || (inputs.variant_label == 'perf-timeout10' || startsWith(inputs.variant_label, 'perf-timeout10-')) && 'timeout10' || startsWith(inputs.variant_label, 'perf-timeout4') && 'timeout4' || startsWith(inputs.variant_label, 'perf-dexopt-verify') && 'dexopt-verify' || startsWith(inputs.variant_label, 'perf-display1024') && 'display1024' || 'off' }}
           VNDK_VERSION: ${{ inputs.vndk }}
           INJECT_MODE: ${{ inputs.inject_mode }}
         run: |
