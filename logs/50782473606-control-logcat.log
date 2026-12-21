@@ -702,3 +702,52 @@
 05-24 12:34:35.242  2003  2003 D PHH-Power: 	at com.android.server.SystemServer.run(SystemServer.java:1036)
 05-24 12:34:35.242  2003  2003 D PHH-Power: 	at com.android.server.SystemServer.main(SystemServer.java:714)
 05-24 12:34:36.816  2584  2584 I auditd  : type=1400 audit(0.0:3768): avc:  denied  { read } for  comm="pidof" scontext=u:r:toolbox:s0 tcontext=u:r:system_server:s0 tclass=file permissive=1
+05-24 12:34:36.816  2584  2584 I pidof   : type=1400 audit(0.0:3768): avc:  denied  { read } for  scontext=u:r:toolbox:s0 tcontext=u:r:system_server:s0 tclass=file permissive=1
+05-24 12:34:37.497  2003  2003 V SystemServerTiming: SetWindowManagerService took to complete: 2565ms
+05-24 12:34:37.498  2003  2003 D SystemServerTiming: WindowManagerServiceOnInitReady
+05-24 12:34:37.514  2003  2076 W system_server: Long monitor contention with owner main (2003) at void com.android.server.wm.ActivityTaskManagerService.setWindowManager(com.android.server.wm.WindowManagerService)(ActivityTaskManagerService.java:1085) waiters=0 in void com.android.server.wm.WindowAnimator.lambda$new$2(long) for 1.527s
+05-24 12:34:37.515  2003  2076 I dvm_lock_sample: [system_server,1,android.anim,1527,WindowAnimator.java,121,void com.android.server.wm.WindowAnimator.lambda$new$2(long),ActivityTaskManagerService.java,1085,void com.android.server.wm.ActivityTaskManagerService.setWindowManager(com.android.server.wm.WindowManagerService),100]
+05-24 12:34:37.531  2003  2073 W system_server: Long monitor contention with owner main (2003) at void com.android.server.wm.ActivityTaskManagerService.setWindowManager(com.android.server.wm.WindowManagerService)(ActivityTaskManagerService.java:1085) waiters=1 in void com.android.server.wm.RootWindowContainer.onDisplayChanged(int) for 128ms
+05-24 12:34:37.532  2003  2073 I dvm_lock_sample: [system_server,1,android.ui,128,RootWindowContainer.java,2917,void com.android.server.wm.RootWindowContainer.onDisplayChanged(int),ActivityTaskManagerService.java,1085,void com.android.server.wm.ActivityTaskManagerService.setWindowManager(com.android.server.wm.WindowManagerService),25]
+05-24 12:34:36.832  2584  2584 I auditd  : type=1400 audit(0.0:3777): avc:  denied  { search } for  comm="pidof" name="2003" dev="proc" ino=24445 scontext=u:r:toolbox:s0 tcontext=u:r:system_server:s0 tclass=dir permissive=1
+05-24 12:34:36.832  2584  2584 I pidof   : type=1400 audit(0.0:3777): avc:  denied  { search } for  name="2003" dev="proc" ino=24445 scontext=u:r:toolbox:s0 tcontext=u:r:system_server:s0 tclass=dir permissive=1
+05-24 12:34:36.840  2584  2584 I auditd  : type=1400 audit(0.0:3778): avc:  denied  { open } for  comm="pidof" path="/proc/2003/cmdline" dev="proc" ino=27479 scontext=u:r:toolbox:s0 tcontext=u:r:system_server:s0 tclass=file permissive=1
+05-24 12:34:36.840  2584  2584 I pidof   : type=1400 audit(0.0:3778): avc:  denied  { open } for  path="/proc/2003/cmdline" dev="proc" ino=27479 scontext=u:r:toolbox:s0 tcontext=u:r:system_server:s0 tclass=file permissive=1
+05-24 12:34:37.678  2003  2073 W Looper  : Slow dispatch took 260ms android.ui app=system_server main=false group=TOP_APP h=android.os.Handler c=android.hardware.display.DisplayManagerGlobal$DisplayListenerDelegate$$ExternalSyntheticLambda0@5f0bdbc m=0
+05-24 12:34:38.129  2003  2073 W system_server: ClassLoaderContext shared library size mismatch. Expected=2, found=0 (PCL[]{PCL[/system/system_ext/framework/androidx.window.extensions.jar*3218913293]#PCL[/system/system_ext/framework/androidx.window.sidecar.jar*4072966469]} | PCL[];PCL[/system/framework/com.android.location.provider.jar*3231839591:/system/framework/services.jar*617679935:/system/framework/org.lineageos.platform.jar*4148427776:/apex/com.android.adservices/javalib/service-adservices.jar*37887426:/apex/com.android.adservices/javalib/service-sdksandbox.jar*1367385252:/apex/com.android.appsearch/javalib/service-appsearch.jar*2198865389:/apex/com.android.art/javalib/service-art.jar*2458004208:/apex/com.android.compos/javalib/service-compos.jar*2933905150:/apex/com.android.configinfrastructure/javalib/service-configinfrastructure.jar*4212761552:/apex/com.android.crashrecovery/javalib/service-crashrecovery.jar*2653571991:/apex/com.android.healthfitness/javalib/service-healthfitness.jar*3825127516:/apex/com.android.media/javalib/service-media-s.jar*3840336917:/apex/com.android.ondevicepersonalization/javalib/service-ondevicepersonalization.jar*1752475106:/apex/com.android.permission/javalib/service-permission.jar*3132590337:/apex/com.android.rkpd/javalib/service-rkp.jar*416612076:/apex/com.android.virt/javalib/service-virtualization.jar*4277559634])
+05-24 12:34:38.675  2003  2022 I system_server: Wrote stack traces to tombstoned
+05-24 12:34:38.681  2003  2073 W Looper  : Slow dispatch took 996ms android.ui app=system_server main=false group=TOP_APP h=android.os.Handler c=android.os.Handler$BlockingRunnable@b3dc857 m=0
+05-24 12:34:38.684  2003  2003 V SystemServerTiming: WindowManagerServiceOnInitReady took to complete: 1185ms
+05-24 12:34:38.687  2003  2480 D SystemServerTimingAsync: InitThreadPoolExec:StartISensorManagerService
+05-24 12:34:38.687  2003  2480 D SystemServerTimingAsync: StartISensorManagerService
+05-24 12:34:38.691  2003  2003 D SystemServerTiming: StartInputManager
+05-24 12:34:38.695  2003  2439 D SystemServerTimingAsync: InitThreadPoolExec:StartHidlServices
+05-24 12:34:38.695  2003  2439 D SystemServerTimingAsync: StartHidlServices
+05-24 12:34:38.697  2003  2439 V SystemServerTimingAsync: StartHidlServices took to complete: 2ms
+05-24 12:34:38.697  2003  2439 V SystemServerTimingAsync: InitThreadPoolExec:StartHidlServices took to complete: 2ms
+05-24 12:34:38.700  2003  2003 V SystemServerTiming: StartInputManager took to complete: 8ms
+05-24 12:34:38.700  2003  2003 D SystemServerTiming: DisplayManagerWindowManagerAndInputReady
+05-24 12:34:38.702  2003  2480 W system_server: android.frameworks.sensorservice@1.0::ISensorManager is deprecated. Skipping registration.
+05-24 12:34:38.727  2003  2003 V SystemServerTiming: DisplayManagerWindowManagerAndInputReady took to complete: 26ms
+05-24 12:34:38.729  2003  2003 D SystemServerTiming: StartBluetoothService
+05-24 12:34:38.746  2003  2480 V SystemServerTimingAsync: StartISensorManagerService took to complete: 46ms
+05-24 12:34:38.748  2003  2480 V SystemServerTimingAsync: InitThreadPoolExec:StartISensorManagerService took to complete: 60ms
+05-24 12:34:38.778   260   260 I servicemanager: Caller(pid=2003,uid=1000,sid=u:r:system_server:s0) Found android.frameworks.sensorservice.ISensorManager/default in framework VINTF manifest.
+05-24 12:34:38.775  2003  2078 I system_server: libdebuggerd_client: done dumping process 2003
+05-24 12:34:38.814  2003  2078 I system_server: libdebuggerd_client: started dumping process 1696
+05-24 12:34:38.857  2003  2003 D BluetoothSystemServer: Booting now
+05-24 12:34:38.874  2003  2003 I BluetoothSystemServer: BluetoothComponent: Found Bluetooth component: ComponentInfo{com.android.bluetooth/com.android.bluetooth.btservice.AdapterService}
+05-24 12:34:38.896  2003  2003 I auditd  : type=1400 audit(0.0:3779): avc:  denied  { read } for  comm="InputReader" name="country" dev="sysfs" ino=25691 scontext=u:r:system_server:s0 tcontext=u:object_r:sysfs:s0 tclass=file permissive=1
+05-24 12:34:38.896  2003  2003 I InputReader: type=1400 audit(0.0:3779): avc:  denied  { read } for  name="country" dev="sysfs" ino=25691 scontext=u:r:system_server:s0 tcontext=u:object_r:sysfs:s0 tclass=file permissive=1
+05-24 12:34:38.896  2003  2003 I auditd  : type=1400 audit(0.0:3780): avc:  denied  { open } for  comm="InputReader" path="/sys/devices/pci0000:00/0000:00:05.0/usb1/1-2/1-2:1.0/0003:0627:0001.0002/country" dev="sysfs" ino=25691 scontext=u:r:system_server:s0 tcontext=u:object_r:sysfs:s0 tclass=file permissive=1
+05-24 12:34:38.896  2003  2003 I InputReader: type=1400 audit(0.0:3780): avc:  denied  { open } for  path="/sys/devices/pci0000:00/0000:00:05.0/usb1/1-2/1-2:1.0/0003:0627:0001.0002/country" dev="sysfs" ino=25691 scontext=u:r:system_server:s0 tcontext=u:object_r:sysfs:s0 tclass=file permissive=1
+05-24 12:34:38.896  2003  2003 I auditd  : type=1400 audit(0.0:3781): avc:  denied  { getattr } for  comm="InputReader" path="/sys/devices/pci0000:00/0000:00:05.0/usb1/1-2/1-2:1.0/0003:0627:0001.0002/country" dev="sysfs" ino=25691 scontext=u:r:system_server:s0 tcontext=u:object_r:sysfs:s0 tclass=file permissive=1
+05-24 12:34:38.896  2003  2003 I InputReader: type=1400 audit(0.0:3781): avc:  denied  { getattr } for  path="/sys/devices/pci0000:00/0000:00:05.0/usb1/1-2/1-2:1.0/0003:0627:0001.0002/country" dev="sysfs" ino=25691 scontext=u:r:system_server:s0 tcontext=u:object_r:sysfs:s0 tclass=file permissive=1
+05-24 12:34:39.179  2003  2599 I BluetoothSystemServer: Service manager declared bluetooth hci instances: [default]
+05-24 12:34:39.266  2003  2599 I BluetoothSystemServer: BleScanSettingListener: Settings not found. Default to false
+05-24 12:34:39.283  2003  2599 D BluetoothSystemServer: BluetoothManagerService: Local adapter: Name=null, Address=[address is null] HciInstanceName=default
+05-24 12:34:39.298  2003  2599 D BluetoothSystemServer: BluetoothManagerService: isBluetoothPersistedStateOn: 0
+05-24 12:34:39.307  2003  2599 D BluetoothSystemServer: BluetoothManagerService: AutoOn allowed by config=false
+05-24 12:34:39.318  2003  2599 I BluetoothSystemServer: Created BluetoothSupervisor
+05-24 12:34:39.380  1009  1020 W keystore2: system/security/keystore2/watchdog/src/lib.rs:142 - ### Keystore Watchdog report - BEGIN ###
+05-24 12:34:39.383  1009  1020 W keystore2: system/security/keystore2/watchdog/src/lib.rs:151 - When extracting from a bug report, please include this header
