@@ -9314,3 +9314,484 @@ HARNESS-PROBE alive name=harness-probe pid=1306 uid=0 uptime=197
 [  199.123539][    T1] init: ... started service 'exec 22 (/system/bin/phh-prop-handler.sh persist.bluetooth.system_audio_hal.enabled)' has pid 1333
 [  199.142151][    T1] init: SVC_EXEC service 'exec 22 (/system/bin/phh-prop-handler.sh persist.bluetooth.system_audio_hal.enabled)' pid 1333 (uid 0 gid 0+0 context u:r:phhsu_daemon:s0) started; waiting...
 [  199.179495][    T1] init: Command 'exec u:r:phhsu_daemon:s0 root -- /system/bin/phh-prop-handler.sh persist.bluetooth.system_audio_hal.enabled' action=persist.bluetooth.system_audio_hal.enabled=* (/system/etc/init/vndk.rc:97) took 106ms and succeeded
+[  199.426141][  T261] servicemanager: Caller(pid=1286,uid=1041,sid=u:r:audioserver:s0) Found android.hardware.audio.core.IModule/default in device VINTF manifest.
+[  199.455314][  T261] servicemanager: Caller(pid=1286,uid=1041,sid=u:r:audioserver:s0) Found android.hardware.audio.effect.IFactory/default in device VINTF manifest.
+[  199.697388][  T261] servicemanager: Caller(pid=1286,uid=1041,sid=u:r:audioserver:s0) Found android.hardware.audio.effect.IFactory/default in device VINTF manifest.
+[  199.726920][  T261] servicemanager: Caller(pid=1286,uid=1041,sid=u:r:audioserver:s0) Found android.hardware.audio.core.IModule/default in device VINTF manifest.
+[  200.398125][  T261] servicemanager: Caller(pid=1300,uid=1000,sid=u:r:surfaceflinger:s0) Found android.hardware.graphics.allocator.IAllocator/default in device VINTF manifest.
+[  200.422081][  T261] servicemanager: Caller(pid=1300,uid=1000,sid=u:r:surfaceflinger:s0) Since 'android.hardware.graphics.allocator.IAllocator/default' could not be found trying to start it as a lazy AIDL service. (if it's not configured to be a lazy service, it may be stuck starting or still starting).
+[  200.455617][    T1] init: Control message: Could not find 'aidl/android.hardware.graphics.allocator.IAllocator/default' for ctl.interface_start from pid: 261 (/system/bin/servicemanager)
+[  200.482118][ T1356] servicemanager: Caller(pid=1300,uid=1000,sid=u:r:surfaceflinger:s0) Tried to start aidl service android.hardware.graphics.allocator.IAllocator/default as a lazy service, but was unable to. Usually this happens when a service is not installed, but if the service is intended to be used as a lazy service, then it may be configured incorrectly.
+[  200.848148][    T1] init: Sending SIGKILL to service 'audioserver' (pid 1286) process group...
+[  200.883363][  T275] type=1400 audit(200.812:1193): avc:  denied  { write } for  comm="getprop" path="pipe:[16132]" dev="pipefs" ino=16132 scontext=u:r:toolbox:s0 tcontext=u:r:init:s0 tclass=fifo_file permissive=1
+[  200.904470][  T275] logd: HexToBytes: Invalid characters: ", p
+[  200.920150][    T1] libprocessgroup: Removed cgroup /sys/fs/cgroup/system/uid_1041/pid_1286
+[  200.933367][    T1] init: Control message: Processed ctl.restart for 'audioserver' from pid: 1358 (setprop ctl.restart audioserver)
+[  200.949518][    T1] init: Service 'audioserver' (pid 1286) received SIGKILL
+[  200.961950][    T1] init: Sending SIGKILL to service 'audioserver' (pid 1286) process group...
+[  200.975502][    T1] libprocessgroup: Failed to write 1 to /sys/fs/cgroup/system/uid_1041/pid_1286/cgroup.kill: No such file or directory
+[  200.989815][    T1] libprocessgroup: Failed to open /sys/fs/cgroup/system/uid_1041/pid_1286/cgroup.procs: No such file or directory
+[  201.003974][    T1] init: Command 'restart vendor.audio-hal' action=onrestart (<Service 'audioserver' onrestart>:1) took 0ms and failed: service vendor.audio-hal not found
+[  201.026702][    T1] init: Sending SIGKILL to service 'vendor.audio-hal-aidl' (pid 1273) process group...
+[  201.054005][  T275] type=1400 audit(200.980:1194): avc:  denied  { getattr } for  comm="getprop" path="pipe:[16132]" dev="pipefs" ino=16132 scontext=u:r:toolbox:s0 tcontext=u:r:init:s0 tclass=fifo_file permissive=1
+[  201.055045][    T1] libprocessgroup: Removed cgroup /sys/fs/cgroup/system/uid_1041/pid_1273
+[  201.085976][  T275] logd: HexToBytes: Invalid characters: ", p
+[  201.087886][    T1] init: Command 'restart vendor.audio-hal-aidl' action=onrestart (<Service 'audioserver' onrestart>:2) took 61ms and succeeded
+[  201.108064][    T1] init: Sending SIGKILL to service 'vendor.audio-effect-hal-aidl' (pid 1274) process group...
+[  201.307795][    T1] libprocessgroup: Removed cgroup /sys/fs/cgroup/system/uid_1041/pid_1274
+[  201.362244][    T1] init: Command 'restart vendor.audio-effect-hal-aidl' action=onrestart (<Service 'audioserver' onrestart>:3) took 252ms and succeeded
+[  201.374772][    T1] init: Command 'restart vendor.audio-hal-4-0-msd' action=onrestart (<Service 'audioserver' onrestart>:4) took 2ms and failed: service vendor.audio-hal-4-0-msd not found
+[  201.397538][    T1] init: Command 'restart audio_proxy_service' action=onrestart (<Service 'audioserver' onrestart>:5) took 0ms and failed: service audio_proxy_service not found
+[  201.427684][    T1] init: Service 'vendor.audio-hal-aidl' (pid 1273) received SIGKILL
+[  201.438176][    T1] init: Sending SIGKILL to service 'vendor.audio-hal-aidl' (pid 1273) process group...
+[  201.453236][    T1] libprocessgroup: Failed to write 1 to /sys/fs/cgroup/system/uid_1041/pid_1273/cgroup.kill: No such file or directory
+[  201.465216][    T1] libprocessgroup: Failed to open /sys/fs/cgroup/system/uid_1041/pid_1273/cgroup.procs: No such file or directory
+[  201.490228][    T1] init: Service 'vendor.audio-effect-hal-aidl' (pid 1274) received SIGKILL
+[  201.495152][  T261] servicemanager: Caller(pid=1300,uid=1000,sid=u:r:surfaceflinger:s0) Since 'android.hardware.graphics.allocator.IAllocator/default' could not be found trying to start it as a lazy AIDL service. (if it's not configured to be a lazy service, it may be stuck starting or still starting).
+[  201.501146][    T1] init: Sending SIGKILL to service 'vendor.audio-effect-hal-aidl' (pid 1274) process group...
+[  201.557140][    T1] libprocessgroup: Failed to write 1 to /sys/fs/cgroup/system/uid_1041/pid_1274/cgroup.kill: No such file or directory
+[  201.574473][    T1] libprocessgroup: Failed to open /sys/fs/cgroup/system/uid_1041/pid_1274/cgroup.procs: No such file or directory
+[  201.608873][    T1] init: Control message: Could not find 'aidl/android.hardware.graphics.allocator.IAllocator/default' for ctl.interface_start from pid: 261 (/system/bin/servicemanager)
+[  201.632956][ T1363] servicemanager: Caller(pid=1300,uid=1000,sid=u:r:surfaceflinger:s0) Tried to start aidl service android.hardware.graphics.allocator.IAllocator/default as a lazy service, but was unable to. Usually this happens when a service is not installed, but if the service is intended to be used as a lazy service, then it may be configured incorrectly.
+[  201.641243][    T1] init: starting service 'audioserver'...
+[  201.761269][    T1] init: ... started service 'audioserver' has pid 1364
+[  201.774985][    T1] init: starting service 'vendor.audio-hal-aidl'...
+[  201.791638][  T275] type=1400 audit(201.708:1195): avc:  denied  { read } for  comm="grep" path="pipe:[6281]" dev="pipefs" ino=6281 scontext=u:r:toolbox:s0 tcontext=u:r:init:s0 tclass=fifo_file permissive=1
+[  201.831733][  T275] logd: HexToBytes: Invalid size: 13
+[  201.844187][    T1] init: ... started service 'vendor.audio-hal-aidl' has pid 1365
+[  201.856725][    T1] init: starting service 'vendor.audio-effect-hal-aidl'...
+[  201.918878][    T1] init: ... started service 'vendor.audio-effect-hal-aidl' has pid 1366
+[  201.932478][    T1] init: starting service 'hidl_memory'...
+[  201.994361][    T1] init: ... started service 'hidl_memory' has pid 1368
+[  202.159734][    T1] init: Control message: Could not find 'system.bt-audio-hal
+[  202.169295][    T1] init: vendor.audio-hal-aidl' for ctl.restart from pid: 1367 (setprop ctl.restart system.bt-audio-hal
+[  202.178967][    T1] init: vendor.audio-hal-aidl)
+[  202.349336][    T1] init: Service 'hidl_memory' (pid 1368) exited with status 0
+[  202.360909][    T1] init: Sending SIGKILL to service 'hidl_memory' (pid 1368) process group...
+[  202.382521][    T1] libprocessgroup: Removed cgroup /sys/fs/cgroup/system/uid_1000/pid_1368
+[  202.483689][    T1] init: Control message: Could not find 'vendor.audio-hal-2-0' for ctl.restart from pid: 1369 (setprop ctl.restart vendor.audio-hal-2-0)
+[  202.523054][  T261] servicemanager: Caller(pid=1300,uid=1000,sid=u:r:surfaceflinger:s0) Since 'android.hardware.graphics.allocator.IAllocator/default' could not be found trying to start it as a lazy AIDL service. (if it's not configured to be a lazy service, it may be stuck starting or still starting).
+[  202.585943][    T1] init: Control message: Could not find 'aidl/android.hardware.graphics.allocator.IAllocator/default' for ctl.interface_start from pid: 261 (/system/bin/servicemanager)
+[  202.613021][ T1371] servicemanager: Caller(pid=1300,uid=1000,sid=u:r:surfaceflinger:s0) Tried to start aidl service android.hardware.graphics.allocator.IAllocator/default as a lazy service, but was unable to. Usually this happens when a service is not installed, but if the service is intended to be used as a lazy service, then it may be configured incorrectly.
+[  202.903491][    T1] init: Control message: Could not find 'audio-hal-2-0' for ctl.restart from pid: 1370 (setprop ctl.restart audio-hal-2-0)
+[  202.950762][    T1] init: Service 'exec 22 (/system/bin/phh-prop-handler.sh persist.bluetooth.system_audio_hal.enabled)' (pid 1333) exited with status 1 waiting took 3.863000 seconds
+[  202.971959][    T1] init: Sending SIGKILL to service 'exec 22 (/system/bin/phh-prop-handler.sh persist.bluetooth.system_audio_hal.enabled)' (pid 1333) process group...
+[  202.995627][    T1] libprocessgroup: Removed cgroup /sys/fs/cgroup/system/uid_0/pid_1333
+[  203.011255][    T1] init: processing action (hidl_memory.disabled=true) from (/system_ext/etc/init/android.hidl.allocator@1.0-service.rc:6)
+[  203.031659][    T1] init: processing action (hwservicemanager.disabled=true) from (/system_ext/etc/init/hwservicemanager.rc:14)
+[  203.043083][    T1] init: Sending SIGKILL to service 'hwservicemanager' (pid 262) process group...
+[  203.070101][    T1] libprocessgroup: Removed cgroup /sys/fs/cgroup/system/uid_1000/pid_262
+[  203.082830][    T1] init: Service 'hwservicemanager' (pid 262) received SIGKILL
+[  203.093540][    T1] init: Sending SIGKILL to service 'hwservicemanager' (pid 262) process group...
+[  203.108069][    T1] libprocessgroup: Failed to write 1 to /sys/fs/cgroup/system/uid_1000/pid_262/cgroup.kill: No such file or directory
+[  203.121569][    T1] libprocessgroup: Failed to open /sys/fs/cgroup/system/uid_1000/pid_262/cgroup.procs: No such file or directory
+[  203.139031][    T1] init: processing action (apex.all.ready=true) from (/apex/com.android.hardware.wpa_supplicant/etc/com.android.hardware.hostapd.rc:9)
+[  203.189150][    T1] init: processing action (nonencrypted) from (/system/etc/init/hw/init.rc:1288)
+[  203.199863][    T1] init: service 'zygote' requested start, but it is already running (flags: 4, pid: 1235, started 13930ms ago)
+[  203.212975][    T1] init: starting service 'cameraserver'...
+[  203.280430][  T261] servicemanager: Caller(pid=1366,uid=1041,sid=u:r:hal_audio_default:s0) Found android.hardware.audio.effect.IFactory/default in device VINTF manifest.
+[  203.289304][    T1] init: ... started service 'cameraserver' has pid 1375
+[  203.307865][    T1] init: service 'drm' requested start, but it is already running (flags: 132, pid: 1323, started 5717ms ago)
+[  203.335390][    T1] init: starting service 'idmap2d'...
+[  203.384995][  T261] servicemanager: Caller(pid=1365,uid=1041,sid=u:r:hal_audio_default:s0) Found android.hardware.audio.core.IConfig/default in device VINTF manifest.
+[  203.418031][  T261] servicemanager: Caller(pid=1365,uid=1041,sid=u:r:hal_audio_default:s0) Found android.hardware.audio.core.IModule/default in device VINTF manifest.
+[  203.430363][    T1] init: ... started service 'idmap2d' has pid 1376
+[  203.454193][  T261] servicemanager: Caller(pid=1365,uid=1041,sid=u:r:hal_audio_default:s0) Found android.hardware.audio.core.IModule/r_submix in device VINTF manifest.
+[  203.471248][    T1] init: starting service 'incidentd'...
+[  203.485680][  T261] servicemanager: Caller(pid=1365,uid=1041,sid=u:r:hal_audio_default:s0) Found android.hardware.bluetooth.audio.IBluetoothAudioProviderFactory/default in device VINTF manifest.
+[  203.506763][  T261] servicemanager: Caller(pid=1365,uid=1041,sid=u:r:hal_audio_default:s0) Found android.hardware.audio.core.IModule/bluetooth in device VINTF manifest.
+[  203.579069][  T261] servicemanager: Caller(pid=1300,uid=1000,sid=u:r:surfaceflinger:s0) Since 'android.hardware.graphics.allocator.IAllocator/default' could not be found trying to start it as a lazy AIDL service. (if it's not configured to be a lazy service, it may be stuck starting or still starting).
+[  203.587120][    T1] init: ... started service 'incidentd' has pid 1377
+[  203.610719][    T1] init: starting service 'installd'...
+[  203.682152][    T1] init: ... started service 'installd' has pid 1382
+[  203.694509][    T1] init: starting service 'mediaextractor'...
+[  203.779274][    T1] init: ... started service 'mediaextractor' has pid 1383
+[  203.794026][  T261] servicemanager: Caller(pid=1364,uid=1041,sid=u:r:audioserver:s0) Found android.hardware.audio.core.IModule/default in device VINTF manifest.
+[  203.798929][    T1] init: starting service 'mediametrics'...
+[  203.834213][  T261] servicemanager: Caller(pid=1364,uid=1041,sid=u:r:audioserver:s0) Found android.hardware.audio.effect.IFactory/default in device VINTF manifest.
+[  203.896084][    T1] init: ... started service 'mediametrics' has pid 1384
+[  203.919841][    T1] init: starting service 'media'...
+[  203.976889][    T1] init: ... started service 'media' has pid 1386
+[  203.988911][    T1] init: service 'netd' requested start, but it is already running (flags: 4, pid: 1232, started 14950ms ago)
+[  204.002059][    T1] init: starting service 'storaged'...
+[  204.074921][    T1] init: ... started service 'storaged' has pid 1387
+[  204.090517][    T1] init: starting service 'wificond'...
+[  204.229632][    T1] init: ... started service 'wificond' has pid 1388
+[  204.259546][    T1] init: starting service 'adb_root'...
+[  204.276376][  T275] type=1400 audit(204.204:1196): avc:  denied  { write } for  comm="logcat" path="pipe:[6281]" dev="pipefs" ino=6281 scontext=u:r:logpersist:s0 tcontext=u:r:init:s0 tclass=fifo_file permissive=1
+[  204.318876][  T261] servicemanager: Caller(pid=1364,uid=1041,sid=u:r:audioserver:s0) Found android.hardware.audio.effect.IFactory/default in device VINTF manifest.
+[  204.341532][  T275] logd: HexToBytes: Invalid size: 13
+[  204.345161][  T261] servicemanager: Caller(pid=1364,uid=1041,sid=u:r:audioserver:s0) Found android.hardware.audio.core.IModule/default in device VINTF manifest.
+[  204.393188][    T1] init: ... started service 'adb_root' has pid 1391
+[  204.413485][    T1] init: service 'seriallogging' requested start, but it is already running (flags: 134, pid: 1266, started 13055ms ago)
+[  204.425193][    T1] init: starting service 'vendor.tablet2multitouch'...
+[  204.444219][  T275] type=1400 audit(204.372:1197): avc:  denied  { read } for  comm="grep" path="pipe:[6281]" dev="pipefs" ino=6281 scontext=u:r:toolbox:s0 tcontext=u:r:init:s0 tclass=fifo_file permissive=1
+[  204.473891][  T275] logd: HexToBytes: Invalid size: 13
+[  204.514704][    T1] init: ... started service 'vendor.tablet2multitouch' has pid 1392
+[  204.542577][    T1] init: starting service 'media.swcodec'...
+[  204.626608][  T261] servicemanager: Caller(pid=1300,uid=1000,sid=u:r:surfaceflinger:s0) Since 'android.hardware.graphics.allocator.IAllocator/default' could not be found trying to start it as a lazy AIDL service. (if it's not configured to be a lazy service, it may be stuck starting or still starting).
+[  204.728551][    T1] init: ... started service 'media.swcodec' has pid 1395
+[  204.749819][    T1] init: service 'statsd' requested start, but it is already running (flags: 4, pid: 1234, started 15601ms ago)
+[  204.769127][    T1] init: Command 'class_start main' action=nonencrypted (/system/etc/init/hw/init.rc:1289) took 1570ms and succeeded
+[  204.785946][    T1] init: Control message: Could not find 'aidl/android.hardware.graphics.allocator.IAllocator/default' for ctl.interface_start from pid: 261 (/system/bin/servicemanager)
+[  204.830328][ T1380] servicemanager: Caller(pid=1300,uid=1000,sid=u:r:surfaceflinger:s0) Tried to start aidl service android.hardware.graphics.allocator.IAllocator/default as a lazy service, but was unable to. Usually this happens when a service is not installed, but if the service is intended to be used as a lazy service, then it may be configured incorrectly.
+[  204.832796][    T1] init: starting service 'fps_hal.oplus.compat'...
+[  205.047086][    T1] init: ... started service 'fps_hal.oplus.compat' has pid 1399
+[  205.067212][    T1] init: starting service 'fps_hal.oppo.compat'...
+[  205.077918][  T261] servicemanager: Caller(pid=1388,uid=1010,sid=u:r:wificond:s0) Could not find android.hardware.net.nlinterceptor.IInterceptor/default in the VINTF manifest. No alternative instances declared in VINTF.
+[  205.104756][ T1392] input: tablet2multitouch as /devices/virtual/input/input3
+[  205.224036][    T1] init: ... started service 'fps_hal.oppo.compat' has pid 1400
+[  205.247377][    T1] init: starting service 'gatekeeperd'...
+[  205.446004][    T1] init: ... started service 'gatekeeperd' has pid 1401
+[  205.461520][    T1] init: service 'traced' requested start, but it is already running (flags: 132, pid: 1331, started 6641ms ago)
+[  205.489034][    T1] init: service 'traced_probes' requested start, but it is already running (flags: 132, pid: 1327, started 6905ms ago)
+[  205.540085][    T1] init: starting service 'usbd'...
+[  205.686024][  T261] servicemanager: Caller(pid=1300,uid=1000,sid=u:r:surfaceflinger:s0) Since 'android.hardware.graphics.allocator.IAllocator/default' could not be found trying to start it as a lazy AIDL service. (if it's not configured to be a lazy service, it may be stuck starting or still starting).
+[  205.782669][    T1] init: ... started service 'usbd' has pid 1402
+[  205.817233][    T1] init: service 'harness-win' requested start, but it is already running (flags: 134, pid: 276, started 184419ms ago)
+[  205.853017][    T1] init: service 'harness-live-logcat' requested start, but it is already running (flags: 134, pid: 277, started 184295ms ago)
+[  205.901103][    T1] init: Command 'class_start late_start' action=nonencrypted (/system/etc/init/hw/init.rc:1290) took 1075ms and succeeded
+[  205.932947][    T1] init: Control message: Could not find 'aidl/android.hardware.graphics.allocator.IAllocator/default' for ctl.interface_start from pid: 261 (/system/bin/servicemanager)
+[  205.971536][    T1] init: processing action (load_persist_props_action) from (/system/etc/init/flags_health_check.rc:1)
+[  205.973937][ T1396] servicemanager: Caller(pid=1300,uid=1000,sid=u:r:surfaceflinger:s0) Tried to start aidl service android.hardware.graphics.allocator.IAllocator/default as a lazy service, but was unable to. Usually this happens when a service is not installed, but if the service is intended to be used as a lazy service, then it may be configured incorrectly.
+[  206.037809][    T1] init: Encryption policy of /data/server_configurable_flags set to 6eb96aa065edb11b8506fb92d31107a6 v2 modes 1/4 flags 0x2
+[  206.069339][    T1] init: Command 'mkdir /data/server_configurable_flags 0775 system system encryption=Require' action=load_persist_props_action (/system/etc/init/flags_health_check.rc:4) took 72ms and succeeded
+[  206.121501][    T1] init: Control message: Could not find 'aidl/android.hardware.graphics.allocator.IAllocator/default' for ctl.interface_start from pid: 261 (/system/bin/servicemanager)
+[  206.173879][ T1403] servicemanager: Caller(pid=1300,uid=1000,sid=u:r:surfaceflinger:s0) Tried to start aidl service android.hardware.graphics.allocator.IAllocator/default as a lazy service, but was unable to. Usually this happens when a service is not installed, but if the service is intended to be used as a lazy service, then it may be configured incorrectly.
+[  206.178648][    T1] init: starting service 'exec 23 (/system/bin/flags_health_check BOOT_FAILURE)'...
+[  206.246194][  T261] servicemanager: Caller(pid=1387,uid=0,sid=u:r:storaged:s0) Found android.hardware.health.IHealth/default in device VINTF manifest.
+[  206.342361][  T261] servicemanager: Caller(pid=1401,uid=1000,sid=u:r:gatekeeperd:s0) Found android.hardware.gatekeeper.IGatekeeper/default in device VINTF manifest.
+[  206.407887][    T1] init: ... started service 'exec 23 (/system/bin/flags_health_check BOOT_FAILURE)' has pid 1409
+[  206.449409][    T1] init: SVC_EXEC service 'exec 23 (/system/bin/flags_health_check BOOT_FAILURE)' pid 1409 (uid 1000 gid 1000+0 context default) started; waiting...
+[  206.517421][    T1] init: Command 'exec - system system -- /system/bin/flags_health_check BOOT_FAILURE' action=load_persist_props_action (/system/etc/init/flags_health_check.rc:5) took 347ms and succeeded
+[  206.599671][  T261] servicemanager: Caller(pid=1402,uid=0,sid=u:r:usbd:s0) Could not find android.hardware.usb.gadget.IUsbGadget/default in the VINTF manifest. No alternative instances declared in VINTF.
+[  206.724552][  T275] type=1400 audit(206.652:1198): avc:  denied  { write } for  comm="getprop" path="pipe:[20561]" dev="pipefs" ino=20561 scontext=u:r:toolbox:s0 tcontext=u:r:init:s0 tclass=fifo_file permissive=1
+[  206.733211][    T1] init: Service 'usbd' (pid 1402) exited with status 0 oneshot service took 1.055000 seconds in background
+[  206.766596][  T261] servicemanager: Caller(pid=1300,uid=1000,sid=u:r:surfaceflinger:s0) Since 'android.hardware.graphics.allocator.IAllocator/default' could not be found trying to start it as a lazy AIDL service. (if it's not configured to be a lazy service, it may be stuck starting or still starting).
+[  206.771427][  T275] logd: HexToBytes: Invalid characters: ", p
+[  206.776869][    T1] init: Sending SIGKILL to service 'usbd' (pid 1402) process group...
+[  206.779183][    T1] libprocessgroup: Removed cgroup /sys/fs/cgroup/system/uid_0/pid_1402
+[  206.858370][    T1] init: Control message: Could not find 'aidl/android.hardware.graphics.allocator.IAllocator/default' for ctl.interface_start from pid: 261 (/system/bin/servicemanager)
+[  206.903005][    T1] init: Service 'exec 23 (/system/bin/flags_health_check BOOT_FAILURE)' (pid 1409) exited with status 0 waiting took 0.596000 seconds
+[  206.913289][  T275] type=1400 audit(206.840:1199): avc:  denied  { read } for  comm="grep" path="pipe:[6281]" dev="pipefs" ino=6281 scontext=u:r:toolbox:s0 tcontext=u:r:init:s0 tclass=fifo_file permissive=1
+[  206.915980][ T1414] servicemanager: Caller(pid=1300,uid=1000,sid=u:r:surfaceflinger:s0) Tried to start aidl service android.hardware.graphics.allocator.IAllocator/default as a lazy service, but was unable to. Usually this happens when a service is not installed, but if the service is intended to be used as a lazy service, then it may be configured incorrectly.
+[  206.972840][    T1] init: Sending SIGKILL to service 'exec 23 (/system/bin/flags_health_check BOOT_FAILURE)' (pid 1409) process group...
+[  206.988726][    T1] libprocessgroup: Removed cgroup /sys/fs/cgroup/system/uid_1000/pid_1409
+[  207.000497][  T275] logd: HexToBytes: Invalid size: 13
+[  207.011724][    T1] init: processing action (load_persist_props_action) from (/system/etc/init/logcatd.rc:29)
+[  207.043853][    T1] init: processing action (init.svc.adbd=stopped) from (/system/etc/init/hw/init.usb.configfs.rc:14)
+[  207.070534][    T1] init: processing action (ro.hardware.vulkan=*) from (/vendor/etc/init/hw/init.virtio.rc:53)
+[  207.124539][    T1] init: starting service 'vendor.graphics.allocator.minigbm_upstream'...
+[  207.145313][  T275] type=1400 audit(207.072:1200): avc:  denied  { getattr } for  comm="getprop" path="pipe:[20561]" dev="pipefs" ino=20561 scontext=u:r:toolbox:s0 tcontext=u:r:init:s0 tclass=fifo_file permissive=1
+[  207.189637][  T275] logd: HexToBytes: Invalid characters: ", p
+[  207.217975][  T275] type=1400 audit(207.096:1201): avc:  denied  { write } for  comm="getprop" path="pipe:[20561]" dev="pipefs" ino=20561 scontext=u:r:toolbox:s0 tcontext=u:r:init:s0 tclass=fifo_file permissive=1
+[  207.269925][  T275] logd: HexToBytes: Invalid characters: ", p
+[  207.323084][    T1] init: ... started service 'vendor.graphics.allocator.minigbm_upstream' has pid 1416
+[  207.371241][    T1] init: Command 'enable vendor.graphics.allocator.minigbm_upstream' action=ro.hardware.vulkan=* (/vendor/etc/init/hw/init.virtio.rc:54) took 281ms and succeeded
+[  207.426487][    T1] init: processing action (hidl_memory.disabled=true) from (/system_ext/etc/init/android.hidl.allocator@1.0-service.rc:6)
+[  207.464036][    T1] init: processing action (init.svc.audioserver=running) from (/system/etc/init/audioserver.rc:43)
+[  207.475400][    T1] init: Command 'start vendor.audio-hal' action=init.svc.audioserver=running (/system/etc/init/audioserver.rc:44) took 0ms and failed: service vendor.audio-hal not found
+[  207.497598][    T1] init: service 'vendor.audio-hal-aidl' requested start, but it is already running (flags: 4, pid: 1365, started 5700ms ago)
+[  207.513536][    T1] init: service 'vendor.audio-effect-hal-aidl' requested start, but it is already running (flags: 4, pid: 1366, started 5634ms ago)
+[  207.526614][    T1] init: Command 'start vendor.audio-hal-4-0-msd' action=init.svc.audioserver=running (/system/etc/init/audioserver.rc:47) took 0ms and failed: service vendor.audio-hal-4-0-msd not found
+[  207.556872][    T1] init: Command 'start audio_proxy_service' action=init.svc.audioserver=running (/system/etc/init/audioserver.rc:48) took 0ms and failed: service audio_proxy_service not found
+[  207.602642][    T1] init: processing action (hidl_memory.disabled=true) from (/system_ext/etc/init/android.hidl.allocator@1.0-service.rc:6)
+[  207.643166][    T1] init: processing action (init.svc.media=*) from (/system/etc/init/mediaserver_dynamic.rc:1)
+[  207.845104][  T261] servicemanager: Caller(pid=1300,uid=1000,sid=u:r:surfaceflinger:s0) Since 'android.hardware.graphics.allocator.IAllocator/default' could not be found trying to start it as a lazy AIDL service. (if it's not configured to be a lazy service, it may be stuck starting or still starting).
+[  207.883000][    T1] init: Control message: Could not find 'aidl/android.hardware.graphics.allocator.IAllocator/default' for ctl.interface_start from pid: 261 (/system/bin/servicemanager)
+[  207.907538][ T1418] servicemanager: Caller(pid=1300,uid=1000,sid=u:r:surfaceflinger:s0) Tried to start aidl service android.hardware.graphics.allocator.IAllocator/default as a lazy service, but was unable to. Usually this happens when a service is not installed, but if the service is intended to be used as a lazy service, then it may be configured incorrectly.
+[  208.392765][  T261] servicemanager: Caller(pid=1395,uid=1046,sid=u:r:mediaswcodec:s0) Found android.hardware.media.c2.IComponentStore/software in framework VINTF manifest.
+[  208.495128][  T261] servicemanager: Caller(pid=1416,uid=1000,sid=u:r:hal_graphics_allocator_default:s0) Found android.hardware.graphics.allocator.IAllocator/default in device VINTF manifest.
+[  208.530106][  T261] servicemanager: Caller(pid=1395,uid=1046,sid=u:r:mediaswcodec:s0) Found android.hardware.media.c2.IComponentStore/software in framework VINTF manifest.
+[  208.558433][  T261] servicemanager: Caller(pid=1364,uid=1041,sid=u:r:audioserver:s0) Found android.hardware.audio.effect.IFactory/default in device VINTF manifest.
+[  208.586061][  T261] libbinder.BpBinder: onLastStrongRef automatically unlinking death recipients for descriptor: '(not cached)'
+[  208.607852][  T261] servicemanager: Caller(pid=1395,uid=1046,sid=u:r:mediaswcodec:s0) Could not find android.hardware.media.c2.IComponentStore/default in the VINTF manifest. No alternative instances declared in VINTF.
+[  208.638661][  T261] servicemanager: Caller(pid=1364,uid=1041,sid=u:r:audioserver:s0) Found android.hardware.audio.core.IModule/default in device VINTF manifest.
+[  208.640678][  T275] type=1400 audit(208.568:1202): avc:  denied  { read } for  comm="pidof" scontext=u:r:toolbox:s0 tcontext=u:r:init:s0 tclass=file permissive=1
+[  208.666942][  T261] servicemanager: Caller(pid=1300,uid=1000,sid=u:r:surfaceflinger:s0) Found android.hardware.graphics.allocator.IAllocator/default in device VINTF manifest.
+[  208.703685][  T275] type=1400 audit(208.568:1203): avc:  denied  { read } for  comm="pidof" scontext=u:r:toolbox:s0 tcontext=u:r:kernel:s0 tclass=file permissive=1
+[  208.719246][  T261] servicemanager: Caller(pid=1300,uid=1000,sid=u:r:surfaceflinger:s0) Found mapper/minigbm_upstream in device VINTF manifest.
+[  208.734101][  T275] type=1400 audit(208.572:1204): avc:  denied  { read } for  comm="pidof" scontext=u:r:toolbox:s0 tcontext=u:r:vendor_init:s0 tclass=file permissive=1
+[  208.769913][  T275] type=1400 audit(208.572:1205): avc:  denied  { sys_ptrace } for  comm="pidof" capability=19  scontext=u:r:toolbox:s0 tcontext=u:r:toolbox:s0 tclass=capability permissive=1
+[  208.792716][  T275] type=1400 audit(208.572:1206): avc:  denied  { read } for  comm="pidof" scontext=u:r:toolbox:s0 tcontext=u:r:ueventd:s0 tclass=file permissive=1
+[  208.817096][  T275] type=1400 audit(208.572:1207): avc:  denied  { search } for  comm="pidof" name="1" dev="proc" ino=123 scontext=u:r:toolbox:s0 tcontext=u:r:init:s0 tclass=dir permissive=1
+[  208.840871][  T275] type=1400 audit(208.572:1208): avc:  denied  { open } for  comm="pidof" path="/proc/1/cmdline" dev="proc" ino=3124 scontext=u:r:toolbox:s0 tcontext=u:r:init:s0 tclass=file permissive=1
+[  208.869250][  T275] logd: HexToBytes: Invalid size: 17
+[  208.890695][  T275] type=1400 audit(208.572:1209): avc:  denied  { search } for  comm="pidof" name="2" dev="proc" ino=493 scontext=u:r:toolbox:s0 tcontext=u:r:kernel:s0 tclass=dir permissive=1
+[  208.930644][  T275] type=1400 audit(208.572:1210): avc:  denied  { open } for  comm="pidof" path="/proc/2/cmdline" dev="proc" ino=589 scontext=u:r:toolbox:s0 tcontext=u:r:kernel:s0 tclass=file permissive=1
+[  208.961010][  T275] logd: HexToBytes: Invalid size: 17
+[  208.975933][  T275] type=1400 audit(208.584:1211): avc:  denied  { search } for  comm="pidof" name="105" dev="proc" ino=153 scontext=u:r:toolbox:s0 tcontext=u:r:vendor_init:s0 tclass=dir permissive=1
+[  209.002477][  T275] type=1400 audit(208.584:1212): avc:  denied  { open } for  comm="pidof" path="/proc/105/cmdline" dev="proc" ino=161 scontext=u:r:toolbox:s0 tcontext=u:r:vendor_init:s0 tclass=file permissive=1
+[  209.027432][  T275] logd: HexToBytes: Invalid size: 19
+[  209.039598][  T275] type=1400 audit(208.588:1213): avc:  denied  { read } for  comm="pidof" scontext=u:r:toolbox:s0 tcontext=u:r:prng_seeder:s0 tclass=file permissive=1
+[  209.066931][  T275] type=1400 audit(208.588:1214): avc:  denied  { read } for  comm="pidof" scontext=u:r:toolbox:s0 tcontext=u:r:logd:s0 tclass=file permissive=1
+[  209.093809][  T261] servicemanager: Caller(pid=1364,uid=1041,sid=u:r:audioserver:s0) Found android.system.suspend.ISystemSuspend/default in framework VINTF manifest.
+[  209.094523][  T275] type=1400 audit(208.588:1215): avc:  denied  { read } for  comm="pidof" scontext=u:r:toolbox:s0 tcontext=u:r:lmkd:s0 tclass=file permissive=1
+[  209.138309][  T275] type=1400 audit(208.588:1216): avc:  denied  { read } for  comm="pidof" scontext=u:r:toolbox:s0 tcontext=u:r:servicemanager:s0 tclass=file permissive=1
+[  209.163018][  T275] type=1400 audit(208.588:1217): avc:  denied  { read } for  comm="pidof" scontext=u:r:toolbox:s0 tcontext=u:r:vold:s0 tclass=file permissive=1
+[  209.190695][  T275] type=1400 audit(208.588:1218): avc:  denied  { read } for  comm="pidof" scontext=u:r:toolbox:s0 tcontext=u:r:logpersist:s0 tclass=file permissive=1
+[  209.213829][  T275] type=1400 audit(208.588:1219): avc:  denied  { read } for  comm="pidof" scontext=u:r:toolbox:s0 tcontext=u:r:system_suspend:s0 tclass=file permissive=1
+[  209.289000][  T275] type=1400 audit(208.588:1220): avc:  denied  { read } for  comm="pidof" scontext=u:r:toolbox:s0 tcontext=u:r:keystore:s0 tclass=file permissive=1
+[  209.333441][  T275] type=1400 audit(208.588:1221): avc:  denied  { read } for  comm="pidof" scontext=u:r:toolbox:s0 tcontext=u:r:hal_keymint_default:s0 tclass=file permissive=1
+[  209.359944][  T261] servicemanager: Caller(pid=1300,uid=1000,sid=u:r:surfaceflinger:s0) Found android.hardware.graphics.composer3.IComposer/default in device VINTF manifest.
+[  209.367394][  T275] type=1400 audit(208.588:1222): avc:  denied  { read } for  comm="pidof" scontext=u:r:toolbox:s0 tcontext=u:r:suspend_blocker:s0 tclass=file permissive=1
+[  209.429680][  T275] type=1400 audit(208.588:1223): avc:  denied  { read } for  comm="pidof" scontext=u:r:toolbox:s0 tcontext=u:r:hal_bootctl_default:s0 tclass=file permissive=1
+[  209.465822][  T275] type=1400 audit(208.588:1224): avc:  denied  { read } for  comm="pidof" scontext=u:r:toolbox:s0 tcontext=u:r:hal_gatekeeper_default:s0 tclass=file permissive=1
+[  209.494733][  T275] type=1400 audit(208.588:1225): avc:  denied  { read } for  comm="pidof" scontext=u:r:toolbox:s0 tcontext=u:r:tombstoned:s0 tclass=file permissive=1
+[  209.499143][  T261] servicemanager: Caller(pid=1272,uid=1000,sid=u:r:hal_graphics_composer_default:s0) Found android.hardware.graphics.allocator.IAllocator/default in device VINTF manifest.
+[  209.523332][  T275] type=1400 audit(208.588:1226): avc:  denied  { read } for  comm="pidof" scontext=u:r:toolbox:s0 tcontext=u:r:apexd:s0 tclass=file permissive=1
+[  209.551657][  T261] servicemanager: Caller(pid=1272,uid=1000,sid=u:r:hal_graphics_composer_default:s0) Found android.hardware.graphics.allocator.IAllocator/default in device VINTF manifest.
+[  209.573604][  T275] type=1400 audit(208.588:1227): avc:  denied  { search } for  comm="pidof" name="106" dev="proc" ino=2927 scontext=u:r:toolbox:s0 tcontext=u:r:ueventd:s0 tclass=dir permissive=1
+[  209.589218][  T261] servicemanager: Caller(pid=1272,uid=1000,sid=u:r:hal_graphics_composer_default:s0) Found mapper/minigbm_upstream in device VINTF manifest.
+[  209.633620][  T275] type=1400 audit(208.588:1228): avc:  denied  { open } for  comm="pidof" path="/proc/106/cmdline" dev="proc" ino=2934 scontext=u:r:toolbox:s0 tcontext=u:r:ueventd:s0 tclass=file permissive=1
+[  209.686926][  T275] logd: HexToBytes: Invalid size: 19
+[  209.701304][  T275] type=1400 audit(208.600:1229): avc:  denied  { search } for  comm="pidof" name="250" dev="proc" ino=1524 scontext=u:r:toolbox:s0 tcontext=u:r:prng_seeder:s0 tclass=dir permissive=1
+[  209.726670][  T275] type=1400 audit(208.600:1230): avc:  denied  { open } for  comm="pidof" path="/proc/250/cmdline" dev="proc" ino=1527 scontext=u:r:toolbox:s0 tcontext=u:r:prng_seeder:s0 tclass=file permissive=1
+[  209.754672][  T275] logd: HexToBytes: Invalid size: 19
+[  209.782952][  T275] type=1400 audit(208.600:1231): avc:  denied  { search } for  comm="pidof" name="258" dev="proc" ino=1561 scontext=u:r:toolbox:s0 tcontext=u:r:logd:s0 tclass=dir permissive=1
+[  209.821804][  T275] type=1400 audit(208.600:1232): avc:  denied  { open } for  comm="pidof" path="/proc/258/cmdline" dev="proc" ino=1564 scontext=u:r:toolbox:s0 tcontext=u:r:logd:s0 tclass=file permissive=1
+[  209.851616][  T275] logd: HexToBytes: Invalid size: 19
+[  209.868497][  T275] type=1400 audit(208.600:1233): avc:  denied  { search } for  comm="pidof" name="260" dev="proc" ino=323 scontext=u:r:toolbox:s0 tcontext=u:r:lmkd:s0 tclass=dir permissive=1
+[  209.899279][  T275] type=1400 audit(208.600:1234): avc:  denied  { open } for  comm="pidof" path="/proc/260/cmdline" dev="proc" ino=3040 scontext=u:r:toolbox:s0 tcontext=u:r:lmkd:s0 tclass=file permissive=1
+[  209.929747][  T275] logd: HexToBytes: Invalid size: 19
+[  209.963989][  T275] type=1400 audit(208.600:1235): avc:  denied  { search } for  comm="pidof" name="261" dev="proc" ino=3044 scontext=u:r:toolbox:s0 tcontext=u:r:servicemanager:s0 tclass=dir permissive=1
+[  209.986055][  T275] type=1400 audit(208.604:1236): avc:  denied  { open } for  comm="pidof" path="/proc/261/cmdline" dev="proc" ino=1587 scontext=u:r:toolbox:s0 tcontext=u:r:servicemanager:s0 tclass=file permissive=1
+[  210.009741][  T275] logd: HexToBytes: Invalid size: 19
+[  210.042837][  T275] type=1400 audit(208.604:1237): avc:  denied  { search } for  comm="pidof" name="281" dev="proc" ino=6200 scontext=u:r:toolbox:s0 tcontext=u:r:vold:s0 tclass=dir permissive=1
+[  210.064211][  T275] type=1400 audit(208.604:1238): avc:  denied  { open } for  comm="pidof" path="/proc/281/cmdline" dev="proc" ino=389 scontext=u:r:toolbox:s0 tcontext=u:r:vold:s0 tclass=file permissive=1
+[  210.087973][  T275] logd: HexToBytes: Invalid size: 19
+[  210.108827][  T275] type=1400 audit(208.604:1239): avc:  denied  { search } for  comm="pidof" name="310" dev="proc" ino=6283 scontext=u:r:toolbox:s0 tcontext=u:r:logpersist:s0 tclass=dir permissive=1
+[  210.141654][  T275] type=1400 audit(208.604:1240): avc:  denied  { open } for  comm="pidof" path="/proc/310/cmdline" dev="proc" ino=6284 scontext=u:r:toolbox:s0 tcontext=u:r:logpersist:s0 tclass=file permissive=1
+[  210.163814][  T275] logd: HexToBytes: Invalid size: 19
+[  210.175230][  T275] type=1400 audit(208.608:1241): avc:  denied  { search } for  comm="pidof" name="847" dev="proc" ino=12605 scontext=u:r:toolbox:s0 tcontext=u:r:system_suspend:s0 tclass=dir permissive=1
+[  210.195171][  T275] type=1400 audit(208.608:1242): avc:  denied  { open } for  comm="pidof" path="/proc/847/cmdline" dev="proc" ino=12621 scontext=u:r:toolbox:s0 tcontext=u:r:system_suspend:s0 tclass=file permissive=1
+[  210.218119][  T275] logd: HexToBytes: Invalid size: 19
+[  210.230586][  T275] type=1400 audit(208.608:1243): avc:  denied  { search } for  comm="pidof" name="848" dev="proc" ino=10104 scontext=u:r:toolbox:s0 tcontext=u:r:keystore:s0 tclass=dir permissive=1
+[  210.253318][  T275] type=1400 audit(208.608:1244): avc:  denied  { open } for  comm="pidof" path="/proc/848/cmdline" dev="proc" ino=12647 scontext=u:r:toolbox:s0 tcontext=u:r:keystore:s0 tclass=file permissive=1
+[  210.274026][  T275] logd: HexToBytes: Invalid size: 19
+[  210.287122][  T275] type=1400 audit(208.608:1245): avc:  denied  { search } for  comm="pidof" name="849" dev="proc" ino=10112 scontext=u:r:toolbox:s0 tcontext=u:r:hal_keymint_default:s0 tclass=dir permissive=1
+[  210.314008][  T275] type=1400 audit(208.608:1246): avc:  denied  { open } for  comm="pidof" path="/proc/849/cmdline" dev="proc" ino=10120 scontext=u:r:toolbox:s0 tcontext=u:r:hal_keymint_default:s0 tclass=file permissive=1
+[  210.366415][  T275] logd: HexToBytes: Invalid size: 19
+[  210.412227][  T275] type=1400 audit(208.608:1247): avc:  denied  { search } for  comm="pidof" name="850" dev="proc" ino=11753 scontext=u:r:toolbox:s0 tcontext=u:r:suspend_blocker:s0 tclass=dir permissive=1
+[  210.443743][  T275] type=1400 audit(208.608:1248): avc:  denied  { open } for  comm="pidof" path="/proc/850/cmdline" dev="proc" ino=12653 scontext=u:r:toolbox:s0 tcontext=u:r:suspend_blocker:s0 tclass=file permissive=1
+[  210.487658][  T275] logd: HexToBytes: Invalid size: 19
+[  210.502067][  T275] type=1400 audit(208.608:1249): avc:  denied  { search } for  comm="pidof" name="853" dev="proc" ino=10131 scontext=u:r:toolbox:s0 tcontext=u:r:hal_bootctl_default:s0 tclass=dir permissive=1
+[  210.526879][  T275] type=1400 audit(208.608:1250): avc:  denied  { open } for  comm="pidof" path="/proc/853/cmdline" dev="proc" ino=10152 scontext=u:r:toolbox:s0 tcontext=u:r:hal_bootctl_default:s0 tclass=file permissive=1
+[  210.548049][  T275] logd: HexToBytes: Invalid size: 19
+[  210.562094][  T275] type=1400 audit(208.608:1251): avc:  denied  { search } for  comm="pidof" name="855" dev="proc" ino=13344 scontext=u:r:toolbox:s0 tcontext=u:r:hal_gatekeeper_default:s0 tclass=dir permissive=1
+[  210.587759][  T275] type=1400 audit(208.608:1252): avc:  denied  { open } for  comm="pidof" path="/proc/855/cmdline" dev="proc" ino=12684 scontext=u:r:toolbox:s0 tcontext=u:r:hal_gatekeeper_default:s0 tclass=file permissive=1
+[  210.617952][  T275] logd: HexToBytes: Invalid size: 19
+[  210.633819][  T275] type=1400 audit(208.608:1253): avc:  denied  { search } for  comm="pidof" name="904" dev="proc" ino=13544 scontext=u:r:toolbox:s0 tcontext=u:r:tombstoned:s0 tclass=dir permissive=1
+[  210.655324][    T1] init: starting service 'bootanim'...
+[  210.693131][  T275] type=1400 audit(208.608:1254): avc:  denied  { open } for  comm="pidof" path="/proc/904/cmdline" dev="proc" ino=11887 scontext=u:r:toolbox:s0 tcontext=u:r:tombstoned:s0 tclass=file permissive=1
+[  210.731261][  T275] logd: HexToBytes: Invalid size: 19
+[  210.743189][  T275] type=1400 audit(208.608:1255): avc:  denied  { search } for  comm="pidof" name="914" dev="proc" ino=13588 scontext=u:r:toolbox:s0 tcontext=u:r:apexd:s0 tclass=dir permissive=1
+[  210.773802][  T275] type=1400 audit(208.612:1256): avc:  denied  { open } for  comm="pidof" path="/proc/914/cmdline" dev="proc" ino=13589 scontext=u:r:toolbox:s0 tcontext=u:r:apexd:s0 tclass=file permissive=1
+[  210.804090][  T275] logd: HexToBytes: Invalid size: 19
+[  210.818760][    T1] init: ... started service 'bootanim' has pid 1451
+[  210.824845][  T275] type=1400 audit(208.620:1257): avc:  denied  { read } for  comm="pidof" scontext=u:r:toolbox:s0 tcontext=u:r:netd:s0 tclass=file permissive=1
+[  210.853489][    T1] init: Control message: Processed ctl.start for 'bootanim' from pid: 1300 (/system/bin/surfaceflinger)
+[  210.855507][  T275] type=1400 audit(208.620:1258): avc:  denied  { read } for  comm="pidof" scontext=u:r:toolbox:s0 tcontext=u:r:statsd:s0 tclass=file permissive=1
+[  210.906573][  T275] type=1400 audit(208.620:1259): avc:  denied  { read } for  comm="pidof" scontext=u:r:toolbox:s0 tcontext=u:r:zygote:s0 tclass=file permissive=1
+[  210.935927][  T275] type=1400 audit(208.620:1260): avc:  denied  { read } for  comm="pidof" scontext=u:r:toolbox:s0 tcontext=u:r:hal_audio_sysbta:s0 tclass=file permissive=1
+[  210.968853][  T275] type=1400 audit(208.620:1261): avc:  denied  { read } for  comm="pidof" scontext=u:r:toolbox:s0 tcontext=u:r:hal_bluetooth_default:s0 tclass=file permissive=1
+[  211.007697][  T275] type=1400 audit(208.620:1262): avc:  denied  { read } for  comm="pidof" scontext=u:r:toolbox:s0 tcontext=u:r:hal_graphics_composer_default:s0 tclass=file permissive=1
+[  211.041771][  T275] type=1400 audit(208.620:1263): avc:  denied  { read } for  comm="pidof" scontext=u:r:toolbox:s0 tcontext=u:r:hal_cas_default:s0 tclass=file permissive=1
+[  211.075712][  T275] type=1400 audit(208.620:1264): avc:  denied  { read } for  comm="pidof" scontext=u:r:toolbox:s0 tcontext=u:r:hal_drm_clearkey_aidl:s0 tclass=file permissive=1
+[  211.102441][  T275] type=1400 audit(208.620:1265): avc:  denied  { read } for  comm="pidof" scontext=u:r:toolbox:s0 tcontext=u:r:hal_memtrack_default:s0 tclass=file permissive=1
+[  211.130318][  T275] type=1400 audit(208.620:1266): avc:  denied  { read } for  comm="pidof" scontext=u:r:toolbox:s0 tcontext=u:r:hal_power_default:s0 tclass=file permissive=1
+[  211.157404][  T275] type=1400 audit(208.620:1267): avc:  denied  { read } for  comm="pidof" scontext=u:r:toolbox:s0 tcontext=u:r:hal_power_stats_default:s0 tclass=file permissive=1
+[  211.185572][  T275] type=1400 audit(208.620:1268): avc:  denied  { read } for  comm="pidof" scontext=u:r:toolbox:s0 tcontext=u:r:hal_sensors_default:s0 tclass=file permissive=1
+[  211.213817][  T275] type=1400 audit(208.620:1269): avc:  denied  { read } for  comm="pidof" scontext=u:r:toolbox:s0 tcontext=u:r:hal_health_default:s0 tclass=file permissive=1
+[  211.237706][  T275] type=1400 audit(208.620:1270): avc:  denied  { read } for  comm="pidof" scontext=u:r:toolbox:s0 tcontext=u:r:credstore:s0 tclass=file permissive=1
+[  211.259965][  T275] type=1400 audit(208.620:1271): avc:  denied  { read } for  comm="pidof" scontext=u:r:toolbox:s0 tcontext=u:r:gpuservice:s0 tclass=file permissive=1
+[  211.282311][  T275] type=1400 audit(208.620:1272): avc:  denied  { read } for  comm="pidof" scontext=u:r:toolbox:s0 tcontext=u:r:surfaceflinger:s0 tclass=file permissive=1
+[  211.304514][  T275] type=1400 audit(208.620:1273): avc:  denied  { read } for  comm="pidof" scontext=u:r:toolbox:s0 tcontext=u:r:drmserver:s0 tclass=file permissive=1
+[  211.325777][  T275] type=1400 audit(208.620:1274): avc:  denied  { read } for  comm="pidof" scontext=u:r:toolbox:s0 tcontext=u:r:traced_probes:s0 tclass=file permissive=1
+[  211.347741][  T275] type=1400 audit(208.620:1275): avc:  denied  { read } for  comm="pidof" scontext=u:r:toolbox:s0 tcontext=u:r:traced:s0 tclass=file permissive=1
+[  211.372697][  T275] type=1400 audit(208.620:1276): avc:  denied  { read } for  comm="pidof" scontext=u:r:toolbox:s0 tcontext=u:r:audioserver:s0 tclass=file permissive=1
+[  211.394860][  T275] type=1400 audit(208.620:1277): avc:  denied  { read } for  comm="pidof" scontext=u:r:toolbox:s0 tcontext=u:r:hal_audio_default:s0 tclass=file permissive=1
+[  211.416892][  T275] type=1400 audit(208.620:1278): avc:  denied  { read } for  comm="pidof" scontext=u:r:toolbox:s0 tcontext=u:r:cameraserver:s0 tclass=file permissive=1
+[  211.438584][  T275] type=1400 audit(208.620:1279): avc:  denied  { read } for  comm="pidof" scontext=u:r:toolbox:s0 tcontext=u:r:idmap:s0 tclass=file permissive=1
+[  211.459827][  T275] type=1400 audit(208.620:1280): avc:  denied  { read } for  comm="pidof" scontext=u:r:toolbox:s0 tcontext=u:r:incidentd:s0 tclass=file permissive=1
+[  211.495809][  T275] type=1400 audit(208.620:1281): avc:  denied  { read } for  comm="pidof" scontext=u:r:toolbox:s0 tcontext=u:r:installd:s0 tclass=file permissive=1
+[  211.519203][  T275] type=1400 audit(208.620:1282): avc:  denied  { read } for  comm="pidof" scontext=u:r:toolbox:s0 tcontext=u:r:mediaextractor:s0 tclass=file permissive=1
+[  211.546115][  T275] type=1400 audit(208.620:1283): avc:  denied  { read } for  comm="pidof" scontext=u:r:toolbox:s0 tcontext=u:r:mediametrics:s0 tclass=file permissive=1
+[  211.570203][  T275] type=1400 audit(208.620:1284): avc:  denied  { read } for  comm="pidof" scontext=u:r:toolbox:s0 tcontext=u:r:mediaserver:s0 tclass=file permissive=1
+[  211.593619][  T275] type=1400 audit(208.620:1285): avc:  denied  { read } for  comm="pidof" scontext=u:r:toolbox:s0 tcontext=u:r:storaged:s0 tclass=file permissive=1
+[  211.618300][  T275] type=1400 audit(208.620:1286): avc:  denied  { read } for  comm="pidof" scontext=u:r:toolbox:s0 tcontext=u:r:wificond:s0 tclass=file permissive=1
+[  211.641892][  T275] type=1400 audit(208.620:1287): avc:  denied  { read } for  comm="pidof" scontext=u:r:toolbox:s0 tcontext=u:r:adbroot:s0 tclass=file permissive=1
+[  211.665199][  T275] type=1400 audit(208.620:1288): avc:  denied  { read } for  comm="pidof" scontext=u:r:toolbox:s0 tcontext=u:r:tablet2multitouch:s0 tclass=file permissive=1
+[  211.689408][  T275] type=1400 audit(208.620:1289): avc:  denied  { read } for  comm="pidof" scontext=u:r:toolbox:s0 tcontext=u:r:mediaswcodec:s0 tclass=file permissive=1
+[  211.717627][  T275] type=1400 audit(208.620:1290): avc:  denied  { read } for  comm="pidof" scontext=u:r:toolbox:s0 tcontext=u:r:hal_fingerprint_oppo_compat:s0 tclass=file permissive=1
+[  211.743636][  T275] type=1400 audit(208.620:1291): avc:  denied  { sys_ptrace } for  comm="pidof" capability=19  scontext=u:r:toolbox:s0 tcontext=u:r:toolbox:s0 tclass=capability permissive=1
+[  211.767978][  T275] type=1400 audit(208.620:1292): avc:  denied  { read } for  comm="pidof" scontext=u:r:toolbox:s0 tcontext=u:r:gatekeeperd:s0 tclass=file permissive=1
+[  211.794145][  T275] type=1400 audit(208.620:1293): avc:  denied  { read } for  comm="pidof" scontext=u:r:toolbox:s0 tcontext=u:r:hal_graphics_allocator_default:s0 tclass=file permissive=1
+[  211.818079][  T275] type=1400 audit(208.628:1294): avc:  denied  { search } for  comm="pidof" name="1232" dev="proc" ino=15595 scontext=u:r:toolbox:s0 tcontext=u:r:netd:s0 tclass=dir permissive=1
+[  211.842625][  T275] type=1400 audit(208.628:1295): avc:  denied  { open } for  comm="pidof" path="/proc/1232/cmdline" dev="proc" ino=14111 scontext=u:r:toolbox:s0 tcontext=u:r:netd:s0 tclass=file permissive=1
+[  211.867493][  T275] logd: HexToBytes: Invalid characters: ", /
+[  211.880576][  T275] type=1400 audit(208.628:1296): avc:  denied  { search } for  comm="pidof" name="1234" dev="proc" ino=15600 scontext=u:r:toolbox:s0 tcontext=u:r:statsd:s0 tclass=dir permissive=1
+[  211.905783][  T275] type=1400 audit(208.628:1297): avc:  denied  { open } for  comm="pidof" path="/proc/1234/cmdline" dev="proc" ino=15603 scontext=u:r:toolbox:s0 tcontext=u:r:statsd:s0 tclass=file permissive=1
+[  211.931192][  T275] logd: HexToBytes: Invalid characters: ", /
+[  211.945863][  T275] type=1400 audit(208.628:1298): avc:  denied  { search } for  comm="pidof" name="1235" dev="proc" ino=16499 scontext=u:r:toolbox:s0 tcontext=u:r:zygote:s0 tclass=dir permissive=1
+[  211.970141][  T275] type=1400 audit(208.628:1299): avc:  denied  { open } for  comm="pidof" path="/proc/1235/cmdline" dev="proc" ino=16502 scontext=u:r:toolbox:s0 tcontext=u:r:zygote:s0 tclass=file permissive=1
+[  211.993689][  T275] logd: HexToBytes: Invalid characters: ", /
+[  212.007268][  T275] type=1400 audit(208.628:1300): avc:  denied  { search } for  comm="pidof" name="1269" dev="proc" ino=15737 scontext=u:r:toolbox:s0 tcontext=u:r:hal_audio_sysbta:s0 tclass=dir permissive=1
+[  212.031516][  T275] type=1400 audit(208.628:1301): avc:  denied  { open } for  comm="pidof" path="/proc/1269/cmdline" dev="proc" ino=15740 scontext=u:r:toolbox:s0 tcontext=u:r:hal_audio_sysbta:s0 tclass=file permissive=1
+[  212.054562][  T275] logd: HexToBytes: Invalid characters: ", /
+[  212.066652][  T275] type=1400 audit(208.628:1302): avc:  denied  { search } for  comm="pidof" name="1271" dev="proc" ino=18462 scontext=u:r:toolbox:s0 tcontext=u:r:hal_bluetooth_default:s0 tclass=dir permissive=1
+[  212.089494][  T275] type=1400 audit(208.628:1303): avc:  denied  { open } for  comm="pidof" path="/proc/1271/cmdline" dev="proc" ino=16777 scontext=u:r:toolbox:s0 tcontext=u:r:hal_bluetooth_default:s0 tclass=file permissive=1
+[  212.113407][  T275] logd: HexToBytes: Invalid characters: ", /
+[  212.125186][  T275] type=1400 audit(208.628:1304): avc:  denied  { search } for  comm="pidof" name="1272" dev="proc" ino=16781 scontext=u:r:toolbox:s0 tcontext=u:r:hal_graphics_composer_default:s0 tclass=dir permissive=1
+[  212.146964][  T275] type=1400 audit(208.628:1305): avc:  denied  { open } for  comm="pidof" path="/proc/1272/cmdline" dev="proc" ino=17554 scontext=u:r:toolbox:s0 tcontext=u:r:hal_graphics_composer_default:s0 tclass=file permissive=1
+[  212.169173][  T275] logd: HexToBytes: Invalid characters: ", /
+[  212.180566][  T275] type=1400 audit(208.628:1306): avc:  denied  { search } for  comm="pidof" name="1275" dev="proc" ino=16813 scontext=u:r:toolbox:s0 tcontext=u:r:hal_cas_default:s0 tclass=dir permissive=1
+[  212.202140][  T275] type=1400 audit(208.628:1307): avc:  denied  { open } for  comm="pidof" path="/proc/1275/cmdline" dev="proc" ino=15798 scontext=u:r:toolbox:s0 tcontext=u:r:hal_cas_default:s0 tclass=file permissive=1
+[  212.223896][  T275] logd: HexToBytes: Invalid characters: ", /
+[  212.235641][  T275] type=1400 audit(208.632:1308): avc:  denied  { search } for  comm="pidof" name="1276" dev="proc" ino=17567 scontext=u:r:toolbox:s0 tcontext=u:r:hal_drm_clearkey_aidl:s0 tclass=dir permissive=1
+[  212.257388][  T275] type=1400 audit(208.632:1309): avc:  denied  { open } for  comm="pidof" path="/proc/1276/cmdline" dev="proc" ino=17570 scontext=u:r:toolbox:s0 tcontext=u:r:hal_drm_clearkey_aidl:s0 tclass=file permissive=1
+[  212.279950][  T275] logd: HexToBytes: Invalid characters: ", /
+[  212.292205][  T275] type=1400 audit(208.632:1310): avc:  denied  { read } for  comm="pidof" scontext=u:r:toolbox:s0 tcontext=u:r:hal_memtrack_default:s0 tclass=file permissive=1
+[  212.315088][  T275] type=1400 audit(208.632:1311): avc:  denied  { search } for  comm="pidof" name="1279" dev="proc" ino=16829 scontext=u:r:toolbox:s0 tcontext=u:r:hal_memtrack_default:s0 tclass=dir permissive=1
+[  212.335600][  T275] type=1400 audit(208.632:1312): avc:  denied  { open } for  comm="pidof" path="/proc/1279/cmdline" dev="proc" ino=15814 scontext=u:r:toolbox:s0 tcontext=u:r:hal_memtrack_default:s0 tclass=file permissive=1
+[  212.358417][  T275] logd: HexToBytes: Invalid characters: ", /
+[  212.375106][  T275] type=1400 audit(208.632:1313): avc:  denied  { search } for  comm="pidof" name="1280" dev="proc" ino=17579 scontext=u:r:toolbox:s0 tcontext=u:r:hal_power_default:s0 tclass=dir permissive=1
+[  212.401289][  T275] type=1400 audit(208.632:1314): avc:  denied  { open } for  comm="pidof" path="/proc/1280/cmdline" dev="proc" ino=18530 scontext=u:r:toolbox:s0 tcontext=u:r:hal_power_default:s0 tclass=file permissive=1
+[  212.422045][  T275] logd: HexToBytes: Invalid characters: ", /
+[  212.434841][  T275] type=1400 audit(208.632:1315): avc:  denied  { search } for  comm="pidof" name="1281" dev="proc" ino=16838 scontext=u:r:toolbox:s0 tcontext=u:r:hal_power_stats_default:s0 tclass=dir permissive=1
+[  212.456961][  T275] type=1400 audit(208.632:1316): avc:  denied  { open } for  comm="pidof" path="/proc/1281/cmdline" dev="proc" ino=17609 scontext=u:r:toolbox:s0 tcontext=u:r:hal_power_stats_default:s0 tclass=file permissive=1
+[  212.477594][  T275] logd: HexToBytes: Invalid characters: ", /
+[  212.491066][  T275] type=1400 audit(208.632:1317): avc:  denied  { search } for  comm="pidof" name="1284" dev="proc" ino=16844 scontext=u:r:toolbox:s0 tcontext=u:r:hal_sensors_default:s0 tclass=dir permissive=1
+[  212.545656][  T275] type=1400 audit(208.632:1318): avc:  denied  { open } for  comm="pidof" path="/proc/1284/cmdline" dev="proc" ino=15857 scontext=u:r:toolbox:s0 tcontext=u:r:hal_sensors_default:s0 tclass=file permissive=1
+[  212.589224][  T275] logd: HexToBytes: Invalid characters: ", /
+[  212.615121][  T275] type=1400 audit(208.632:1319): avc:  denied  { search } for  comm="pidof" name="1285" dev="proc" ino=18569 scontext=u:r:toolbox:s0 tcontext=u:r:hal_health_default:s0 tclass=dir permissive=1
+[  212.640094][  T275] type=1400 audit(208.632:1320): avc:  denied  { open } for  comm="pidof" path="/proc/1285/cmdline" dev="proc" ino=15861 scontext=u:r:toolbox:s0 tcontext=u:r:hal_health_default:s0 tclass=file permissive=1
+[  212.662329][  T275] logd: HexToBytes: Invalid characters: ", /
+[  212.676850][  T275] type=1400 audit(208.632:1321): avc:  denied  { search } for  comm="pidof" name="1287" dev="proc" ino=18581 scontext=u:r:toolbox:s0 tcontext=u:r:credstore:s0 tclass=dir permissive=1
+[  212.701817][  T275] type=1400 audit(208.632:1322): avc:  denied  { open } for  comm="pidof" path="/proc/1287/cmdline" dev="proc" ino=18589 scontext=u:r:toolbox:s0 tcontext=u:r:credstore:s0 tclass=file permissive=1
+[  212.726019][  T275] logd: HexToBytes: Invalid characters: ", /
+[  212.737224][  T275] type=1400 audit(208.632:1323): avc:  denied  { search } for  comm="pidof" name="1288" dev="proc" ino=16898 scontext=u:r:toolbox:s0 tcontext=u:r:gpuservice:s0 tclass=dir permissive=1
+[  212.776037][  T275] type=1400 audit(208.632:1324): avc:  denied  { open } for  comm="pidof" path="/proc/1288/cmdline" dev="proc" ino=17645 scontext=u:r:toolbox:s0 tcontext=u:r:gpuservice:s0 tclass=file permissive=1
+[  212.821642][  T275] logd: HexToBytes: Invalid characters: ", /
+[  212.842361][  T275] type=1400 audit(208.632:1325): avc:  denied  { search } for  comm="pidof" name="1300" dev="proc" ino=18607 scontext=u:r:toolbox:s0 tcontext=u:r:surfaceflinger:s0 tclass=dir permissive=1
+[  212.843222][  T261] servicemanager: Caller(pid=1364,uid=1041,sid=u:r:audioserver:s0) Found android.hardware.audio.effect.IFactory/default in device VINTF manifest.
+[  212.887891][  T261] servicemanager: Caller(pid=1364,uid=1041,sid=u:r:audioserver:s0) Found android.hardware.audio.core.IModule/default in device VINTF manifest.
+[  212.898381][  T275] type=1400 audit(208.632:1326): avc:  denied  { open } for  comm="pidof" path="/proc/1300/cmdline" dev="proc" ino=16941 scontext=u:r:toolbox:s0 tcontext=u:r:surfaceflinger:s0 tclass=file permissive=1
+[  212.938275][  T275] logd: HexToBytes: Invalid characters: ", /
+[  212.953621][  T275] type=1400 audit(208.632:1327): avc:  denied  { read } for  comm="pidof" scontext=u:r:toolbox:s0 tcontext=u:r:drmserver:s0 tclass=file permissive=1
+[  212.988967][  T275] type=1400 audit(208.632:1328): avc:  denied  { search } for  comm="pidof" name="1323" dev="proc" ino=18856 scontext=u:r:toolbox:s0 tcontext=u:r:drmserver:s0 tclass=dir permissive=1
+[  213.016298][  T261] servicemanager: Caller(pid=1364,uid=1041,sid=u:r:audioserver:s0) Since 'activity' could not be found trying to start it as a lazy AIDL service. (if it's not configured to be a lazy service, it may be stuck starting or still starting).
+[  213.018595][  T275] type=1400 audit(208.632:1329): avc:  denied  { open } for  comm="pidof" path="/proc/1323/cmdline" dev="proc" ino=18871 scontext=u:r:toolbox:s0 tcontext=u:r:drmserver:s0 tclass=file permissive=1
+[  213.059595][  T275] logd: HexToBytes: Invalid characters: ", /
+[  213.077558][  T275] type=1400 audit(208.636:1330): avc:  denied  { search } for  comm="pidof" name="1327" dev="proc" ino=16112 scontext=u:r:toolbox:s0 tcontext=u:r:traced_probes:s0 tclass=dir permissive=1
+[  213.101272][  T275] type=1400 audit(208.636:1331): avc:  denied  { open } for  comm="pidof" path="/proc/1327/cmdline" dev="proc" ino=17025 scontext=u:r:toolbox:s0 tcontext=u:r:traced_probes:s0 tclass=file permissive=1
+[  213.126102][  T275] logd: HexToBytes: Invalid characters: ", /
+[  213.141196][  T275] type=1400 audit(208.636:1332): avc:  denied  { search } for  comm="pidof" name="1331" dev="proc" ino=17837 scontext=u:r:toolbox:s0 tcontext=u:r:traced:s0 tclass=dir permissive=1
+[  213.171563][  T275] type=1400 audit(208.636:1333): avc:  denied  { open } for  comm="pidof" path="/proc/1331/cmdline" dev="proc" ino=16117 scontext=u:r:toolbox:s0 tcontext=u:r:traced:s0 tclass=file permissive=1
+[  213.192937][    T1] init: Control message: Could not find 'aidl/activity' for ctl.interface_start from pid: 261 (/system/bin/servicemanager)
+[  213.194521][  T275] logd: HexToBytes: Invalid characters: ", /
+[  213.205016][ T1486] servicemanager: Caller(pid=1364,uid=1041,sid=u:r:audioserver:s0) Tried to start aidl service activity as a lazy service, but was unable to. Usually this happens when a service is not installed, but if the service is intended to be used as a lazy service, then it may be configured incorrectly.
+[  213.218577][  T275] type=1400 audit(208.636:1334): avc:  denied  { search } for  comm="pidof" name="1364" dev="proc" ino=17081 scontext=u:r:toolbox:s0 tcontext=u:r:audioserver:s0 tclass=dir permissive=1
+[  213.259006][  T275] type=1400 audit(208.636:1335): avc:  denied  { open } for  comm="pidof" path="/proc/1364/cmdline" dev="proc" ino=17084 scontext=u:r:toolbox:s0 tcontext=u:r:audioserver:s0 tclass=file permissive=1
+[  213.281881][  T275] logd: HexToBytes: Invalid characters: ", /
+[  213.294139][  T275] type=1400 audit(208.636:1336): avc:  denied  { search } for  comm="pidof" name="1365" dev="proc" ino=19010 scontext=u:r:toolbox:s0 tcontext=u:r:hal_audio_default:s0 tclass=dir permissive=1
+[  213.318068][  T275] type=1400 audit(208.636:1337): avc:  denied  { open } for  comm="pidof" path="/proc/1365/cmdline" dev="proc" ino=19019 scontext=u:r:toolbox:s0 tcontext=u:r:hal_audio_default:s0 tclass=file permissive=1
+[  213.339427][  T275] logd: HexToBytes: Invalid characters: ", /
+[  213.350758][  T275] type=1400 audit(208.636:1338): avc:  denied  { search } for  comm="pidof" name="1375" dev="proc" ino=16236 scontext=u:r:toolbox:s0 tcontext=u:r:cameraserver:s0 tclass=dir permissive=1
+[  213.372097][  T275] type=1400 audit(208.636:1339): avc:  denied  { open } for  comm="pidof" path="/proc/1375/cmdline" dev="proc" ino=17980 scontext=u:r:toolbox:s0 tcontext=u:r:cameraserver:s0 tclass=file permissive=1
+[  213.400947][  T275] logd: HexToBytes: Invalid characters: ", /
+[  213.411294][  T275] type=1400 audit(208.636:1340): avc:  denied  { search } for  comm="pidof" name="1376" dev="proc" ino=19126 scontext=u:r:toolbox:s0 tcontext=u:r:idmap:s0 tclass=dir permissive=1
+[  213.433931][  T275] type=1400 audit(208.636:1341): avc:  denied  { open } for  comm="pidof" path="/proc/1376/cmdline" dev="proc" ino=16245 scontext=u:r:toolbox:s0 tcontext=u:r:idmap:s0 tclass=file permissive=1
+[  213.454907][  T275] logd: HexToBytes: Invalid characters: ", /
+[  213.465952][  T275] type=1400 audit(208.640:1342): avc:  denied  { search } for  comm="pidof" name="1377" dev="proc" ino=17186 scontext=u:r:toolbox:s0 tcontext=u:r:incidentd:s0 tclass=dir permissive=1
+[  213.487589][  T275] type=1400 audit(208.640:1343): avc:  denied  { open } for  comm="pidof" path="/proc/1377/cmdline" dev="proc" ino=17989 scontext=u:r:toolbox:s0 tcontext=u:r:incidentd:s0 tclass=file permissive=1
+[  213.511082][  T275] logd: HexToBytes: Invalid characters: ", /
+[  213.521613][  T275] type=1400 audit(208.640:1344): avc:  denied  { search } for  comm="pidof" name="1382" dev="proc" ino=19146 scontext=u:r:toolbox:s0 tcontext=u:r:installd:s0 tclass=dir permissive=1
+[  213.542499][  T275] type=1400 audit(208.640:1345): avc:  denied  { open } for  comm="pidof" path="/proc/1382/cmdline" dev="proc" ino=17998 scontext=u:r:toolbox:s0 tcontext=u:r:installd:s0 tclass=file permissive=1
+[  213.563163][  T275] logd: HexToBytes: Invalid characters: ", /
+[  213.574097][  T275] type=1400 audit(208.640:1346): avc:  denied  { search } for  comm="pidof" name="1383" dev="proc" ino=16277 scontext=u:r:toolbox:s0 tcontext=u:r:mediaextractor:s0 tclass=dir permissive=1
+[  213.597389][  T275] type=1400 audit(208.640:1347): avc:  denied  { open } for  comm="pidof" path="/proc/1383/cmdline" dev="proc" ino=16285 scontext=u:r:toolbox:s0 tcontext=u:r:mediaextractor:s0 tclass=file permissive=1
+[  213.623588][  T275] logd: HexToBytes: Invalid characters: ", /
+[  213.634012][  T275] type=1400 audit(208.640:1348): avc:  denied  { search } for  comm="pidof" name="1384" dev="proc" ino=16282 scontext=u:r:toolbox:s0 tcontext=u:r:mediametrics:s0 tclass=dir permissive=1
+[  213.654956][  T275] type=1400 audit(208.640:1349): avc:  denied  { open } for  comm="pidof" path="/proc/1384/cmdline" dev="proc" ino=16295 scontext=u:r:toolbox:s0 tcontext=u:r:mediametrics:s0 tclass=file permissive=1
+[  213.675817][  T275] logd: HexToBytes: Invalid characters: ", /
+[  213.686284][  T275] type=1400 audit(208.640:1350): avc:  denied  { search } for  comm="pidof" name="1386" dev="proc" ino=16292 scontext=u:r:toolbox:s0 tcontext=u:r:mediaserver:s0 tclass=dir permissive=1
+[  213.708088][  T275] type=1400 audit(208.648:1351): avc:  denied  { open } for  comm="pidof" path="/proc/1386/cmdline" dev="proc" ino=16296 scontext=u:r:toolbox:s0 tcontext=u:r:mediaserver:s0 tclass=file permissive=1
+[  213.730896][  T275] logd: HexToBytes: Invalid characters: ", /
+[  213.741769][  T275] type=1400 audit(208.648:1352): avc:  denied  { search } for  comm="pidof" name="1387" dev="proc" ino=19188 scontext=u:r:toolbox:s0 tcontext=u:r:storaged:s0 tclass=dir permissive=1
+[  213.763180][  T275] type=1400 audit(208.648:1353): avc:  denied  { open } for  comm="pidof" path="/proc/1387/cmdline" dev="proc" ino=18050 scontext=u:r:toolbox:s0 tcontext=u:r:storaged:s0 tclass=file permissive=1
+[  213.783707][  T275] logd: HexToBytes: Invalid characters: ", /
+[  213.795143][  T275] type=1400 audit(208.648:1354): avc:  denied  { search } for  comm="pidof" name="1388" dev="proc" ino=19202 scontext=u:r:toolbox:s0 tcontext=u:r:wificond:s0 tclass=dir permissive=1
+[  213.815372][  T275] type=1400 audit(208.648:1355): avc:  denied  { open } for  comm="pidof" path="/proc/1388/cmdline" dev="proc" ino=16303 scontext=u:r:toolbox:s0 tcontext=u:r:wificond:s0 tclass=file permissive=1
+[  213.835398][  T275] logd: HexToBytes: Invalid characters: ", /
+[  213.845717][  T275] type=1400 audit(208.648:1356): avc:  denied  { search } for  comm="pidof" name="1391" dev="proc" ino=19248 scontext=u:r:toolbox:s0 tcontext=u:r:adbroot:s0 tclass=dir permissive=1
+[  213.866439][  T275] type=1400 audit(208.648:1357): avc:  denied  { open } for  comm="pidof" path="/proc/1391/cmdline" dev="proc" ino=16313 scontext=u:r:toolbox:s0 tcontext=u:r:adbroot:s0 tclass=file permissive=1
+[  213.886431][  T275] logd: HexToBytes: Invalid characters: ", /
+[  213.896895][  T275] type=1400 audit(208.648:1358): avc:  denied  { search } for  comm="pidof" name="1392" dev="proc" ino=19329 scontext=u:r:toolbox:s0 tcontext=u:r:tablet2multitouch:s0 tclass=dir permissive=1
+[  213.917475][  T275] type=1400 audit(208.648:1359): avc:  denied  { open } for  comm="pidof" path="/proc/1392/cmdline" dev="proc" ino=17232 scontext=u:r:toolbox:s0 tcontext=u:r:tablet2multitouch:s0 tclass=file permissive=1
+[  213.937118][  T275] logd: HexToBytes: Invalid characters: ", /
+[  213.947162][  T275] type=1400 audit(208.648:1360): avc:  denied  { search } for  comm="pidof" name="1395" dev="proc" ino=19343 scontext=u:r:toolbox:s0 tcontext=u:r:mediaswcodec:s0 tclass=dir permissive=1
+[  213.967928][  T275] type=1400 audit(208.648:1361): avc:  denied  { open } for  comm="pidof" path="/proc/1395/cmdline" dev="proc" ino=19367 scontext=u:r:toolbox:s0 tcontext=u:r:mediaswcodec:s0 tclass=file permissive=1
+[  213.988841][  T275] logd: HexToBytes: Invalid characters: ", /
+[  213.999315][  T275] type=1400 audit(208.648:1362): avc:  denied  { search } for  comm="pidof" name="1399" dev="proc" ino=19376 scontext=u:r:toolbox:s0 tcontext=u:r:hal_fingerprint_oppo_compat:s0 tclass=dir permissive=1
+[  214.019784][  T275] type=1400 audit(208.652:1363): avc:  denied  { open } for  comm="pidof" path="/proc/1399/cmdline" dev="proc" ino=16379 scontext=u:r:toolbox:s0 tcontext=u:r:hal_fingerprint_oppo_compat:s0 tclass=file permissive=1
+[  214.039967][  T275] logd: HexToBytes: Invalid characters: ", /
+[  214.050211][  T275] type=1400 audit(208.652:1364): avc:  denied  { search } for  comm="pidof" name="1401" dev="proc" ino=17264 scontext=u:r:toolbox:s0 tcontext=u:r:gatekeeperd:s0 tclass=dir permissive=1
+[  214.070103][  T275] type=1400 audit(208.652:1365): avc:  denied  { open } for  comm="pidof" path="/proc/1401/cmdline" dev="proc" ino=17277 scontext=u:r:toolbox:s0 tcontext=u:r:gatekeeperd:s0 tclass=file permissive=1
+[  214.079157][  T261] servicemanager: Caller(pid=1364,uid=1041,sid=u:r:audioserver:s0) Since 'activity' could not be found trying to start it as a lazy AIDL service. (if it's not configured to be a lazy service, it may be stuck starting or still starting).
+[  214.090216][  T275] logd: HexToBytes: Invalid characters: ", /
+[  214.118775][  T275] type=1400 audit(208.652:1366): avc:  denied  { search } for  comm="pidof" name="1416" dev="proc" ino=20624 scontext=u:r:toolbox:s0 tcontext=u:r:hal_graphics_allocator_default:s0 tclass=dir permissive=1
+[  214.138917][  T275] type=1400 audit(208.652:1367): avc:  denied  { open } for  comm="pidof" path="/proc/1416/cmdline" dev="proc" ino=19540 scontext=u:r:toolbox:s0 tcontext=u:r:hal_graphics_allocator_default:s0 tclass=file permissive=1
+[  214.160296][  T275] logd: HexToBytes: Invalid characters: ", /
+[  214.171407][  T275] type=1400 audit(210.036:1368): avc:  denied  { open } for  comm="surfaceflinger" path="/dev/__properties__/u:object_r:vendor_default_prop:s0" dev="tmpfs" ino=396 scontext=u:r:surfaceflinger:s0 tcontext=u:object_r:vendor_default_prop:s0 tclass=file permissive=1
+[  214.193096][  T275] logd: HexToBytes: Invalid size: 55
+[  214.203228][  T275] type=1400 audit(210.040:1369): avc:  denied  { getattr } for  comm="surfaceflinger" path="/dev/__properties__/u:object_r:vendor_default_prop:s0" dev="tmpfs" ino=396 scontext=u:r:surfaceflinger:s0 tcontext=u:object_r:vendor_default_prop:s0 tclass=file permissive=1
+[  214.224931][  T275] logd: HexToBytes: Invalid size: 55
+[  214.235715][  T275] type=1400 audit(210.040:1370): avc:  denied  { map } for  comm="surfaceflinger" path="/dev/__properties__/u:object_r:vendor_default_prop:s0" dev="tmpfs" ino=396 scontext=u:r:surfaceflinger:s0 tcontext=u:object_r:vendor_default_prop:s0 tclass=file permissive=1
+[  214.256570][  T275] logd: HexToBytes: Invalid size: 55
+[  214.268721][  T275] type=1400 audit(210.760:1371): avc:  denied  { write } for  comm="printf" path="/dev/hvc1" dev="tmpfs" ino=1080 scontext=u:r:toolbox:s0 tcontext=u:object_r:console_device:s0 tclass=chr_file permissive=1
+[  214.271641][    T1] init: Control message: Could not find 'aidl/activity' for ctl.interface_start from pid: 261 (/system/bin/servicemanager)
+[  214.289238][  T275] logd: HexToBytes: Invalid size: 11
+[  214.310204][ T1487] servicemanager: Caller(pid=1364,uid=1041,sid=u:r:audioserver:s0) Tried to start aidl service activity as a lazy service, but was unable to. Usually this happens when a service is not installed, but if the service is intended to be used as a lazy service, then it may be configured incorrectly.
+[  214.311784][  T275] type=1400 audit(211.176:1372): avc:  denied  { getattr } for  comm="printf" path="/dev/hvc1" dev="tmpfs" ino=1080 scontext=u:r:toolbox:s0 tcontext=u:object_r:console_device:s0 tclass=chr_file permissive=1
+[  214.361522][  T275] logd: HexToBytes: Invalid size: 11
+[  214.373981][  T275] type=1400 audit(212.220:1373): avc:  denied  { read } for  comm="main" name="u:object_r:vendor_default_prop:s0" dev="tmpfs" ino=396 scontext=u:r:zygote:s0 tcontext=u:object_r:vendor_default_prop:s0 tclass=file permissive=1
+[  214.403091][  T275] type=1400 audit(212.224:1374): avc:  denied  { open } for  comm="main" path="/dev/__properties__/u:object_r:vendor_default_prop:s0" dev="tmpfs" ino=396 scontext=u:r:zygote:s0 tcontext=u:object_r:vendor_default_prop:s0 tclass=file permissive=1
+[  214.431392][  T275] logd: HexToBytes: Invalid size: 55
+[  214.442692][  T275] type=1400 audit(212.224:1375): avc:  denied  { getattr } for  comm="main" path="/dev/__properties__/u:object_r:vendor_default_prop:s0" dev="tmpfs" ino=396 scontext=u:r:zygote:s0 tcontext=u:object_r:vendor_default_prop:s0 tclass=file permissive=1
+[  214.467414][  T275] logd: HexToBytes: Invalid size: 55
+[  214.480816][  T275] type=1400 audit(212.224:1376): avc:  denied  { map } for  comm="main" path="/dev/__properties__/u:object_r:vendor_default_prop:s0" dev="tmpfs" ino=396 scontext=u:r:zygote:s0 tcontext=u:object_r:vendor_default_prop:s0 tclass=file permissive=1
+[  214.503947][  T275] logd: HexToBytes: Invalid size: 55
+[  215.137082][  T261] servicemanager: Caller(pid=1364,uid=1041,sid=u:r:audioserver:s0) Since 'activity' could not be found trying to start it as a lazy AIDL service. (if it's not configured to be a lazy service, it may be stuck starting or still starting).
+[  215.186407][  T261] servicemanager: Caller(pid=1375,uid=1047,sid=u:r:cameraserver:s0) Found android.frameworks.cameraservice.service.ICameraService/default in framework VINTF manifest.
+[  215.193608][    T1] init: Control message: Could not find 'aidl/activity' for ctl.interface_start from pid: 261 (/system/bin/servicemanager)
+[  215.211177][  T261] servicemanager: Caller(pid=1375,uid=1047,sid=u:r:cameraserver:s0) Found android.frameworks.cameraservice.service.ICameraService/default in framework VINTF manifest.
+[  215.234217][ T1490] servicemanager: Caller(pid=1364,uid=1041,sid=u:r:audioserver:s0) Tried to start aidl service activity as a lazy service, but was unable to. Usually this happens when a service is not installed, but if the service is intended to be used as a lazy service, then it may be configured incorrectly.
+[  216.039485][  T275] type=1400 audit(215.968:1377): avc:  denied  { read } for  comm="grep" path="pipe:[6281]" dev="pipefs" ino=6281 scontext=u:r:toolbox:s0 tcontext=u:r:init:s0 tclass=fifo_file permissive=1
+[  216.060064][  T275] logd: HexToBytes: Invalid size: 13
+[  216.073585][  T275] type=1400 audit(215.992:1378): avc:  denied  { write } for  comm="grep" path="pipe:[6282]" dev="pipefs" ino=6282 scontext=u:r:toolbox:s0 tcontext=u:r:init:s0 tclass=fifo_file permissive=1
+[  216.101906][  T275] logd: HexToBytes: Invalid size: 13
+[  216.117781][  T275] type=1400 audit(216.016:1379): avc:  denied  { write } for  comm="printf" path="/dev/hvc1" dev="tmpfs" ino=1080 scontext=u:r:toolbox:s0 tcontext=u:object_r:console_device:s0 tclass=chr_file permissive=1
+[  216.144345][  T275] logd: HexToBytes: Invalid size: 11
+[  216.164699][  T261] servicemanager: Caller(pid=1364,uid=1041,sid=u:r:audioserver:s0) Since 'activity' could not be found trying to start it as a lazy AIDL service. (if it's not configured to be a lazy service, it may be stuck starting or still starting).
+[  216.214319][    T1] init: Control message: Could not find 'aidl/activity' for ctl.interface_start from pid: 261 (/system/bin/servicemanager)
+[  216.226736][ T1496] servicemanager: Caller(pid=1364,uid=1041,sid=u:r:audioserver:s0) Tried to start aidl service activity as a lazy service, but was unable to. Usually this happens when a service is not installed, but if the service is intended to be used as a lazy service, then it may be configured incorrectly.
+[  216.397125][  T275] type=1400 audit(216.324:1380): avc:  denied  { getattr } for  comm="printf" path="/dev/hvc1" dev="tmpfs" ino=1080 scontext=u:r:toolbox:s0 tcontext=u:object_r:console_device:s0 tclass=chr_file permissive=1
+[  216.424833][  T275] logd: HexToBytes: Invalid size: 11
+[  217.213428][  T261] servicemanager: Caller(pid=1364,uid=1041,sid=u:r:audioserver:s0) Since 'activity' could not be found trying to start it as a lazy AIDL service. (if it's not configured to be a lazy service, it may be stuck starting or still starting).
+[  217.250615][    T1] init: Control message: Could not find 'aidl/activity' for ctl.interface_start from pid: 261 (/system/bin/servicemanager)
+[  217.267756][ T1500] servicemanager: Caller(pid=1364,uid=1041,sid=u:r:audioserver:s0) Tried to start aidl service activity as a lazy service, but was unable to. Usually this happens when a service is not installed, but if the service is intended to be used as a lazy service, then it may be configured incorrectly.
+[  217.614930][  T261] servicemanager: Caller(pid=1451,uid=1003,sid=u:r:bootanim:s0) Found android.hardware.graphics.allocator.IAllocator/default in device VINTF manifest.
+[  217.646764][  T261] servicemanager: Caller(pid=1451,uid=1003,sid=u:r:bootanim:s0) Found android.hardware.graphics.allocator.IAllocator/default in device VINTF manifest.
+[  217.675157][  T261] servicemanager: Caller(pid=1451,uid=1003,sid=u:r:bootanim:s0) Found mapper/minigbm_upstream in device VINTF manifest.
+[  218.246649][  T261] servicemanager: Caller(pid=1364,uid=1041,sid=u:r:audioserver:s0) Since 'activity' could not be found trying to start it as a lazy AIDL service. (if it's not configured to be a lazy service, it may be stuck starting or still starting).
+[  218.301434][    T1] init: Control message: Could not find 'aidl/activity' for ctl.interface_start from pid: 261 (/system/bin/servicemanager)
+[  218.333238][ T1511] servicemanager: Caller(pid=1364,uid=1041,sid=u:r:audioserver:s0) Tried to start aidl service activity as a lazy service, but was unable to. Usually this happens when a service is not installed, but if the service is intended to be used as a lazy service, then it may be configured incorrectly.
+[  218.499585][  T275] type=1400 audit(218.428:1381): avc:  denied  { getattr } for  comm="getprop" path="pipe:[21170]" dev="pipefs" ino=21170 scontext=u:r:toolbox:s0 tcontext=u:r:init:s0 tclass=fifo_file permissive=1
+[  218.525667][  T275] logd: HexToBytes: Invalid characters: ", p
+[  219.293637][  T261] servicemanager: Caller(pid=1364,uid=1041,sid=u:r:audioserver:s0) Since 'activity' could not be found trying to start it as a lazy AIDL service. (if it's not configured to be a lazy service, it may be stuck starting or still starting).
+[  219.328899][    T1] init: Control message: Could not find 'aidl/activity' for ctl.interface_start from pid: 261 (/system/bin/servicemanager)
+[  219.346421][ T1519] servicemanager: Caller(pid=1364,uid=1041,sid=u:r:audioserver:s0) Tried to start aidl service activity as a lazy service, but was unable to. Usually this happens when a service is not installed, but if the service is intended to be used as a lazy service, then it may be configured incorrectly.
+[  220.324586][  T261] servicemanager: Caller(pid=1364,uid=1041,sid=u:r:audioserver:s0) Since 'activity' could not be found trying to start it as a lazy AIDL service. (if it's not configured to be a lazy service, it may be stuck starting or still starting).
+[  220.362192][    T1] init: Control message: Could not find 'aidl/activity' for ctl.interface_start from pid: 261 (/system/bin/servicemanager)
+[  220.377049][ T1520] servicemanager: Caller(pid=1364,uid=1041,sid=u:r:audioserver:s0) Tried to start aidl service activity as a lazy service, but was unable to. Usually this happens when a service is not installed, but if the service is intended to be used as a lazy service, then it may be configured incorrectly.
