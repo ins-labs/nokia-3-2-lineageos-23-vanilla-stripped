@@ -72,6 +72,7 @@ win_evidence() { # outdir (defaults to $OUT)
     # that never resumed from a page that resumed and was not drawn.
     echo "activity_line: ${rl:-ABSENT - the guest never printed HARNESS-WIN-ACTIVITY}"
     echo "focus_line: ${fl:-ABSENT - the guest never printed HARNESS-WIN-FOCUS}"
+    echo "$(win_evidence_paths "$out")"
     echo "resumed_rejects: ${nl:-none}"
     if [ -s "$out/hostshare/guest-settings.png" ]; then
       echo "png_file: hostshare/guest-settings.png bytes=$(wc -c < "$out/hostshare/guest-settings.png") sha256=$(sha256sum "$out/hostshare/guest-settings.png" | cut -d' ' -f1)"
@@ -749,9 +750,14 @@ else
   milestone "$OUT" win-png-skipped "capture is off"
 fi
 
+# The guest's own logcat dies with the guest. Pull it while the guest is still up, so the artifact
+# carries what the guest last managed to say as well as what the host heard.
+pull_guest_logcat "$OUT"
+
 # Written here as well as from the exit path, so a lane that finishes its capture carries the
 # evidence in the same shape as a lane that dies: win_evidence is idempotent and reads $OUT.
 win_evidence "$OUT"
+milestone "$OUT" evidence-paths "$(win_evidence_paths "$OUT" | sed 's/^evidence-paths //' | cut -c1-400)"
 
 # What init said about our own services, and why an exec failed when it did. init prints
 # `failed (2)` for ENOENT on the binary and `failed (13)` for EACCES, so the next run names the
