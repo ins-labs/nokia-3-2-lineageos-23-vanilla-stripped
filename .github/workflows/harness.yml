@@ -73,6 +73,9 @@ on:
       qemu_mem:
         description: "guest RAM in MiB (empty = 4096)"
         default: ""
+      live_minutes:
+        description: "minutes to keep this runner and guest alive after the capture, taking commands from control/<run>.cmd on the run branch (empty or 0 = one-shot lane). INS-ORDER-005: change the guest in place instead of dispatching a new lane."
+        default: ""
       runs_on:
         description: "runner label. Default is ubuntu-24.04-arm: same-architecture TCG measured 2.6x faster on the image boot than cross-architecture TCG, so x86 is a reference number only. ubuntu-latest moved to a newer image whose edk2 never leaves the banner on this VM."
         default: "ubuntu-24.04-arm"
@@ -305,6 +308,7 @@ jobs:
           QEMU_MACHINE: ${{ inputs.qemu_machine }}
           QEMU_CPU: ${{ inputs.qemu_cpu }}
           QEMU_MEM: ${{ inputs.qemu_mem }}
+          LIVE_MINUTES: ${{ inputs.live_minutes }}
           USERDATA_MODE: ${{ inputs.userdata_mode }}
           FSTAB_MODE: ${{ inputs.fstab_mode }}
           WINCAP: ${{ inputs.wincap }}

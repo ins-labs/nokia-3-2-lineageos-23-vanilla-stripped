@@ -495,6 +495,15 @@ for marker in HARNESS-WIN-BOOTANIM-DONE HARNESS-WIN-BOOTANIM-STUCK HARNESS-WIN-W
   [ -n "$line" ] && milestone "$OUT" "bootanim-$(printf '%s' "$marker" | sed 's/HARNESS-WIN-//' | tr 'A-Z' 'a-z')" "$(printf '%s' "$line" | cut -c1-400)"
 done
 
+# A live session keeps this runner and this guest up for further commands instead of ending the
+# job and dispatching a new lane. The controller writes control/<run>.cmd on the run branch.
+if [ "${LIVE_MINUTES:-0}" -gt 0 ] 2>/dev/null; then
+  LIVE_DEADLINE=$(( $(date +%s) + LIVE_MINUTES * 60 ))
+  milestone "$OUT" live-session-started "minutes=$LIVE_MINUTES deadline=$LIVE_DEADLINE branch=run-logs/${GITHUB_RUN_ID:-local}"
+  bash ./live-session.sh "$OUT" "$LIVE_DEADLINE" || log "live session exited non-zero"
+  milestone "$OUT" live-session-ended
+fi
+
 CAPTURE_RC=0
 if [ "${WINCAP:-on}" = on ]; then
   # The capture check runs in a subshell so the ADB diagnostics still run if the PNG fails.
