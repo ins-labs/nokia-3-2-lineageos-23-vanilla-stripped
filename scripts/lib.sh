@@ -697,6 +697,11 @@ live_publish() { # outdir
   fi
   off=$(cat "$state/offset" 2>/dev/null || echo 0)
   size=$(stat -c %s "$out/serial.log" 2>/dev/null || echo 0)
+  # A feed write must never be able to fail the pass. Run 50720098259 died at 03:35:11Z with
+  # `lib.sh: line 768: .../live-state/repo/logs/50720098259-control-logcat.log: No such file or
+  # directory`, which the hard stream gate then read as "a log stream ended mid-attempt" and
+  # failed the lane for. Re-create the directories on every call and never let a redirect abort.
+  mkdir -p "$dir/logs" "$dir/win" 2>/dev/null || true
   lcrel="logs/$GITHUB_RUN_ID-$variant-logcat.log"
   lcoff=$(cat "$state/offset-logcat" 2>/dev/null || echo 0)
   lcsize=$(stat -c %s "$lc" 2>/dev/null || echo 0)
@@ -711,7 +716,7 @@ live_publish() { # outdir
   # to read. Lines are verbatim, with the guest's own threadtime stamps.
   if [ "${lcsize:-0}" -gt "${lcoff:-0}" ] 2>/dev/null; then
     [ -f "$dir/$lcrel" ] || { echo "# full guest logcat, all buffers, threadtime, run $GITHUB_RUN_ID, variant $variant"
-                               echo "# appended as the guest writes it; timestamps are the guest's own"; } > "$dir/$lcrel"
+                               echo "# appended as the guest writes it; timestamps are the guest's own"; } > "$dir/$lcrel" 2>/dev/null || true
     # A feed is not an archive: the artifact keeps every line, the branch stops at a size that
     # still pushes in seconds, and says where it stopped.
     local cap=$((16 * 1024 * 1024)) published
@@ -728,7 +733,7 @@ live_publish() { # outdir
   ho=$(cat "$state/offset-host" 2>/dev/null || echo 0)
   hsize=$(stat -c %s "$hf" 2>/dev/null || echo 0)
   if [ "${hsize:-0}" -gt "${ho:-0}" ] 2>/dev/null; then
-    [ -f "$dir/$hrel" ] || echo "# host stream: QEMU argv, version and host, then QEMU stderr, run $GITHUB_RUN_ID, variant $variant" > "$dir/$hrel"
+    [ -f "$dir/$hrel" ] || echo "# host stream: QEMU argv, version and host, then QEMU stderr, run $GITHUB_RUN_ID, variant $variant" > "$dir/$hrel" 2>/dev/null || true
     tail -c +$((ho + 1)) "$hf" >> "$dir/$hrel" 2>/dev/null || return 0
     echo "$hsize" > "$state/offset-host" 2>/dev/null || true
     grew=1
@@ -740,7 +745,7 @@ live_publish() { # outdir
   go=$(cat "$state/offset-gate" 2>/dev/null || echo 0)
   gsize=$(stat -c %s "$out/stream-gate.log" 2>/dev/null || echo 0)
   if [ "${gsize:-0}" -gt "${go:-0}" ] 2>/dev/null; then
-    [ -f "$dir/$grel" ] || echo "# stream gate: host and guest log-stream proofs, run $GITHUB_RUN_ID, variant $variant" > "$dir/$grel"
+    [ -f "$dir/$grel" ] || echo "# stream gate: host and guest log-stream proofs, run $GITHUB_RUN_ID, variant $variant" > "$dir/$grel" 2>/dev/null || true
     tail -c +$((go + 1)) "$out/stream-gate.log" >> "$dir/$grel" 2>/dev/null || return 0
     echo "$gsize" > "$state/offset-gate" 2>/dev/null || true
     grew=1
