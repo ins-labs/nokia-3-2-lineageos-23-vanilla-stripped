@@ -946,3 +946,50 @@
 01-01 00:00:19.772   254   254 I zram    : Added device: zram0
 01-01 00:00:19.800     1     1 I init    : Service 'exec 2 (/system/bin/modprobe -d /system/lib/modules zram.ko)' (pid 254) exited with status 0 waiting took 0.337000 seconds
 01-01 00:00:19.809     1     1 I init    : Sending SIGKILL to service 'exec 2 (/system/bin/modprobe -d /system/lib/modules zram.ko)' (pid 254) process group...
+01-01 00:00:19.820     1     1 I libprocessgroup: Removed cgroup /sys/fs/cgroup/system/uid_0/pid_254
+01-01 00:00:19.830     1     1 I init    : processing action (early-init) from (/vendor/etc/init/zz-harness-serial.rc:49)
+01-01 00:00:19.842     1     1 E init    : File /system/bin/sh (labeled "u:object_r:shell_exec:s0") has incorrect label or no domain transition from u:r:init:s0 to another SELinux domain defined. Have you configured your service correctly? https://source.android.com/security/selinux/device-policy#label_new_services_and_address_denials
+01-01 00:00:19.865     1     1 I init    : starting service 'harness-ident'...
+01-01 00:00:19.804   256   256 I auditd  : type=1400 audit(0.0:4): avc:  denied  { execute_no_trans } for  comm="init" path="/system/bin/sh" dev="dm-2" ino=604 scontext=u:r:init:s0 tcontext=u:object_r:shell_exec:s0 tclass=file permissive=1
+01-01 00:00:19.804   256   256 I init    : type=1400 audit(0.0:4): avc:  denied  { execute_no_trans } for  path="/system/bin/sh" dev="dm-2" ino=604 scontext=u:r:init:s0 tcontext=u:object_r:shell_exec:s0 tclass=file permissive=1
+01-01 00:00:19.908     1     1 I init    : ... started service 'harness-ident' has pid 256
+01-01 00:00:19.943     1     1 I init    : Command 'start harness-ident' action=early-init (/vendor/etc/init/zz-harness-serial.rc:50) took 103ms and succeeded
+01-01 00:00:19.953     1     1 I init    : processing action (ConnectEarlyStageSnapuserd) from (<Builtin Action>:0)
+01-01 00:00:19.969     1     1 I init    : processing action (wait_for_coldboot_done) from (<Builtin Action>:0)
+01-01 00:00:19.978     1     1 I init    : start_waiting_for_property("ro.cold_boot_done", "true"): already set
+01-01 00:00:19.992     1     1 I init    : processing action (CheckTradeInModeStatus) from (<Builtin Action>:0)
+01-01 00:00:20.003     1     1 I init    : processing action (SetMmapRndBits) from (<Builtin Action>:0)
+01-01 00:00:20.021     1     1 I init    : processing action (KeychordInit) from (<Builtin Action>:0)
+01-01 00:00:20.037     1     1 W init    : EVIOCSMASK not supported: Invalid argument
+01-01 00:00:20.127     1     1 I init    : Command 'KeychordInit' action=KeychordInit (<Builtin Action>:0) took 96ms and succeeded
+01-01 00:00:20.137     1     1 I init    : processing action (init) from (/system/etc/init/hw/init.rc:106)
+01-01 00:00:20.120   257   257 I auditd  : type=1400 audit(0.0:5): avc:  denied  { write } for  comm="id" path="pipe:[2290]" dev="pipefs" ino=2290 scontext=u:r:toolbox:s0 tcontext=u:r:init:s0 tclass=fifo_file permissive=1
+01-01 00:00:20.120   257   257 I id      : type=1400 audit(0.0:5): avc:  denied  { write } for  path="pipe:[2290]" dev="pipefs" ino=2290 scontext=u:r:toolbox:s0 tcontext=u:r:init:s0 tclass=fifo_file permissive=1
+01-01 00:00:20.271     1     1 I init    : Command 'write /dev/blkio/blkio.weight 1000' action=init (/system/etc/init/hw/init.rc:257) took 1ms and failed: Unable to write to file '/dev/blkio/blkio.weight': open() failed: Permission denied
+01-01 00:00:20.290     1     1 I init    : Command 'write /dev/blkio/background/blkio.weight 200' action=init (/system/etc/init/hw/init.rc:258) took 1ms and failed: Unable to write to file '/dev/blkio/background/blkio.weight': open() failed: Permission denied
+01-01 00:00:20.311     1     1 I init    : Command 'write /dev/blkio/blkio.group_idle 0' action=init (/system/etc/init/hw/init.rc:260) took 1ms and failed: Unable to write to file '/dev/blkio/blkio.group_idle': open() failed: Permission denied
+01-01 00:00:20.330     1     1 I init    : Command 'write /dev/blkio/background/blkio.group_idle 0' action=init (/system/etc/init/hw/init.rc:261) took 1ms and failed: Unable to write to file '/dev/blkio/background/blkio.group_idle': open() failed: Permission denied
+01-01 00:00:20.373     1     1 W binder  : Using C Binder even though binder.impl=rust is set.
+01-01 00:00:20.332   257   257 I auditd  : type=1400 audit(0.0:6): avc:  denied  { getattr } for  comm="id" path="pipe:[2290]" dev="pipefs" ino=2290 scontext=u:r:toolbox:s0 tcontext=u:r:init:s0 tclass=fifo_file permissive=1
+01-01 00:00:20.332   257   257 I id      : type=1400 audit(0.0:6): avc:  denied  { getattr } for  path="pipe:[2290]" dev="pipefs" ino=2290 scontext=u:r:toolbox:s0 tcontext=u:r:init:s0 tclass=fifo_file permissive=1
+01-01 00:00:20.557     1     1 I init    : Command 'write /dev/cpu_variant:${ro.bionic.2nd_arch} ${ro.bionic.2nd_cpu_variant}' action=init (/system/etc/init/hw/init.rc:479) took 0ms and failed: property 'ro.bionic.2nd_arch' doesn't exist while expanding '/dev/cpu_variant:${ro.bionic.2nd_arch}'
+01-01 00:00:20.576     1     1 I init    : Command 'chmod 0444 /dev/cpu_variant:${ro.bionic.2nd_arch}' action=init (/system/etc/init/hw/init.rc:480) took 0ms and failed: property 'ro.bionic.2nd_arch' doesn't exist while expanding '/dev/cpu_variant:${ro.bionic.2nd_arch}'
+01-01 00:00:20.605     1     1 I init    : starting service 'logd'...
+01-01 00:00:20.622     1     1 I init    : Created socket '/dev/socket/logd', mode 666, user 1036, group 1036
+01-01 00:00:20.634     1     1 I init    : Created socket '/dev/socket/logdr', mode 666, user 1036, group 1036
+01-01 00:00:20.648     1     1 I init    : Created socket '/dev/socket/logdw', mode 222, user 1036, group 1036
+01-01 00:00:20.564   258   258 I auditd  : type=1400 audit(0.0:7): avc:  denied  { read } for  comm="cut" name="uptime" dev="proc" ino=4026531992 scontext=u:r:toolbox:s0 tcontext=u:object_r:proc_uptime:s0 tclass=file permissive=1
+01-01 00:00:20.564   258   258 I cut     : type=1400 audit(0.0:7): avc:  denied  { read } for  name="uptime" dev="proc" ino=4026531992 scontext=u:r:toolbox:s0 tcontext=u:object_r:proc_uptime:s0 tclass=file permissive=1
+01-01 00:00:20.568   258   258 I auditd  : type=1400 audit(0.0:8): avc:  denied  { open } for  comm="cut" path="/proc/uptime" dev="proc" ino=4026531992 scontext=u:r:toolbox:s0 tcontext=u:object_r:proc_uptime:s0 tclass=file permissive=1
+01-01 00:00:20.568   258   258 I cut     : type=1400 audit(0.0:8): avc:  denied  { open } for  path="/proc/uptime" dev="proc" ino=4026531992 scontext=u:r:toolbox:s0 tcontext=u:object_r:proc_uptime:s0 tclass=file permissive=1
+01-01 00:00:20.568   258   258 I auditd  : type=1400 audit(0.0:9): avc:  denied  { getattr } for  comm="cut" path="/proc/uptime" dev="proc" ino=4026531992 scontext=u:r:toolbox:s0 tcontext=u:object_r:proc_uptime:s0 tclass=file permissive=1
+01-01 00:00:20.568   258   258 I cut     : type=1400 audit(0.0:9): avc:  denied  { getattr } for  path="/proc/uptime" dev="proc" ino=4026531992 scontext=u:r:toolbox:s0 tcontext=u:object_r:proc_uptime:s0 tclass=file permissive=1
+01-01 00:00:20.755     1     1 I init    : ... started service 'logd' has pid 259
+01-01 00:00:20.783     1     1 I init    : Command 'start logd' action=init (/system/etc/init/hw/init.rc:493) took 180ms and succeeded
+01-01 00:00:20.808     1     1 I init    : starting service 'lmkd'...
+01-01 00:00:20.828     1     1 I init    : Created socket '/dev/socket/lmkd', mode 660, user 1000, group 1000
+01-01 00:00:20.917     1     1 I init    : ... started service 'lmkd' has pid 261
+01-01 00:00:20.933     1     1 I init    : Command 'start lmkd' action=init (/system/etc/init/hw/init.rc:500) took 128ms and succeeded
+01-01 00:00:20.957     1     1 I init    : starting service 'servicemanager'...
+01-01 00:00:20.912   260   260 I auditd  : type=1400 audit(0.0:10): avc:  denied  { read } for  comm="cat" name="harness-nonce" dev="dm-4" ino=500 scontext=u:r:toolbox:s0 tcontext=u:object_r:unlabeled:s0 tclass=file permissive=1
+01-01 00:00:20.912   260   260 I cat     : type=1400 audit(0.0:10): avc:  denied  { read } for  name="harness-nonce" dev="dm-4" ino=500 scontext=u:r:toolbox:s0 tcontext=u:object_r:unlabeled:s0 tclass=file permissive=1
