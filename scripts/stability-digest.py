@@ -159,6 +159,13 @@ order = ['ANR', 'app crash', 'fatal exception', 'fatal process', 'watchdog kill'
          'lowmemorykiller kill', 'selinux denial', 'process start after prior start',
          'zygote SIGKILL', 'zygote onrestart', 'crash helper']
 lines = ['# stability digest: flashed-image phase only', '']
+gate_file = out / 'stream-gate.state'
+gate = gate_file.read_text().strip() if gate_file.exists() else \
+    'stream-gate host=unknown guest=unknown restarts=unknown not_checked'
+lines.append(f'log streams: {gate}')
+if 'guest=live' not in gate or 'host=live' not in gate:
+    lines.append('WARNING: this digest was taken with a log stream that was not proven live;'
+                 ' "not observed" here may mean "not recorded"')
 mult_file = out / 'hw-timeout-multiplier.txt'
 mult = mult_file.read_text().strip() if mult_file.exists() else 'unknown'
 lines.append(f'hw_timeout_multiplier={mult}'

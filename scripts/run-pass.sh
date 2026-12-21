@@ -122,6 +122,25 @@ echo $! > "$OUT/console-stream.pid"
 nohup python3 ./log-reader.py "$OUT" "$VARIANT" "$OUT/serial.log" > "$OUT/log-reader.log" 2>&1 &
 echo $! > "$OUT/log-reader.pid"
 
+# HARD GATE (Sherbo, Telegram 201500824 at 04:01): nothing is flashed, booted for test or captured
+# until both log streams are proven live, and a stream that ends mid-attempt stops the attempt.
+# Run 50707537548 looked healthy while its guest logcat had been dead for 23 minutes; that is the
+# failure this refuses to repeat.
+trap 'die "HARNESS-STREAM-GATE attempt stopped: a log stream ended mid-attempt; see stream-gate.log"' TERM
+if ! HOST_GATE=$(./stream-gate.sh host "$OUT" 240); then
+  printf '%s\n' "$HOST_GATE" >> "$OUT/stream-gate.log"
+  die "$HOST_GATE - nothing was flashed and no test ran"
+fi
+log "$HOST_GATE"
+if ! GUEST_GATE=$(./stream-gate.sh guest "$OUT" 300); then
+  printf '%s\n' "$GUEST_GATE" >> "$OUT/stream-gate.log"
+  die "$GUEST_GATE - nothing was flashed and no test ran"
+fi
+log "$GUEST_GATE"
+nohup ./stream-gate.sh watch "$OUT" "$$" > "$OUT/stream-gate-watch.log" 2>&1 &
+echo $! > "$OUT/stream-gate.pid"
+milestone "$OUT" stream-gate-passed "$(./stream-gate.sh state "$OUT")"
+
 # Optional, off by default: a human-drivable view of the guest (a browser screen over adb, a
 # public cloudflared quick tunnel, a watcher taking frames). The goal is a pipeline nobody
 # watches, and a public tunnel per run is a security surface and a stall source, so it only
@@ -384,6 +403,12 @@ case "${PERF_PROFILE:-off}" in
 esac
 printf '%s\n' "$HW_MULT" > "$OUT/hw-timeout-multiplier.txt"
 milestone "$OUT" hw-timeout-multiplier "value=$HW_MULT profile=${PERF_PROFILE:-off} set_in=build.prop of the flashed experiment copy lab_only=yes ships=no" 
+# Re-proved immediately before the image is written: a stream that died while the base VM ran
+# must stop the attempt here, not after a flash.
+./stream-gate.sh host "$OUT" 60 >/dev/null || die "$(./stream-gate.sh host "$OUT" 0) - stopped before flash"
+./stream-gate.sh guest "$OUT" 60 >/dev/null || die "$(./stream-gate.sh guest "$OUT" 0) - stopped before flash"
+milestone "$OUT" stream-gate-preflash "$(./stream-gate.sh state "$OUT")"
+
 milestone "$OUT" flash-started "$(basename "$IMG") $(stat -c %s "$IMG") bytes, budget ${STAGE_FLASH}s"
 timeout "$STAGE_FLASH" fastboot -s "tcp:$FB_PORT" flash system "$IMG" || die "fastboot flash system failed or exceeded ${STAGE_FLASH}s"
 milestone "$OUT" flash-done
@@ -474,7 +499,7 @@ milestone "$OUT" live-publish-post-boot "publishing the console past boot_comple
 # counts that say what is in it. Every run so far has argued about which boot a serial.log line
 # belonged to; this makes the image stage's own console impossible to mistake.
 cp -f "$OUT/serial.log" "$OUT/serial-image-stage.log" 2>/dev/null || true
-milestone "$OUT" serial-image "hw_timeout_multiplier=$HW_MULT bytes=$(stat -c %s "$OUT/serial.log" 2>/dev/null || echo 0) boots=$(grep -ac 'Booting Linux' "$OUT/serial.log" 2>/dev/null || echo 0) vendor-rc-parse=$(grep -ac 'Parsing file /vendor/etc/init/zz-harness-serial.rc' "$OUT/serial.log" 2>/dev/null || echo 0) harness-lines=$(grep -aic harness "$OUT/serial.log" 2>/dev/null || echo 0) win-lines=$(grep -ac 'HARNESS-WIN' "$OUT/serial.log" 2>/dev/null || echo 0) guest-t=$(grep -aoE '^\[ *[0-9]+\.[0-9]+\]' "$OUT/serial.log" 2>/dev/null | tail -1 | tr -d '[] ' || echo 0)"
+milestone "$OUT" serial-image "hw_timeout_multiplier=$HW_MULT $(./stream-gate.sh state "$OUT") bytes=$(stat -c %s "$OUT/serial.log" 2>/dev/null || echo 0) boots=$(grep -ac 'Booting Linux' "$OUT/serial.log" 2>/dev/null || echo 0) vendor-rc-parse=$(grep -ac 'Parsing file /vendor/etc/init/zz-harness-serial.rc' "$OUT/serial.log" 2>/dev/null || echo 0) harness-lines=$(grep -aic harness "$OUT/serial.log" 2>/dev/null || echo 0) win-lines=$(grep -ac 'HARNESS-WIN' "$OUT/serial.log" 2>/dev/null || echo 0) guest-t=$(grep -aoE '^\[ *[0-9]+\.[0-9]+\]' "$OUT/serial.log" 2>/dev/null | tail -1 | tr -d '[] ' || echo 0)"
 
 # The two markers the other side's route uses to say the image came up properly, plus the
 # guest's own read of the control block, taken from inside the guest.
@@ -633,10 +658,14 @@ elif [ -n "$IMAGE_FINGERPRINT" ] && [ "$DEV_FINGERPRINT" != "$IMAGE_FINGERPRINT"
   die "the running system is not the image under test (device $DEV_FINGERPRINT != image $IMAGE_FINGERPRINT, and no guest build.prop hash to compare)"
 fi
 
+# The capture is only evidence if the guest log covering it is complete.
+./stream-gate.sh guest "$OUT" 30 >/dev/null || die "$(./stream-gate.sh guest "$OUT" 0) - the capture cannot be claimed on a partial guest log"
+milestone "$OUT" stream-gate-precapture "$(./stream-gate.sh state "$OUT")"
+
 [ "$CAPTURE_RC" -eq 0 ] || die "Settings capture did not pass; see win-png milestones"
 
 if [ ! -s "$OUT/adb-image.txt" ] || ! grep -q '^adb-ok' "$OUT/adb-image.txt"; then
-  log "pass $VARIANT: image booted, guest evidence captured, app tests skipped (no adbd in this image) hw_timeout_multiplier=$HW_MULT"
+  log "pass $VARIANT: image booted, guest evidence captured, app tests skipped (no adbd in this image) hw_timeout_multiplier=$HW_MULT $(./stream-gate.sh state "$OUT")"
   exit 0
 fi
 
@@ -667,6 +696,6 @@ kill $LOGCAT_PID 2>/dev/null || true
 trap cleanup EXIT
 adb_ shell 'logcat -b all -d' > "$OUT/logcat-full.txt" 2>/dev/null || true
 
-log "pass $VARIANT finished, tests exit $TESTS_RC hw_timeout_multiplier=$HW_MULT"
+log "pass $VARIANT finished, tests exit $TESTS_RC hw_timeout_multiplier=$HW_MULT $(./stream-gate.sh state "$OUT")"
 [ -f "$OUT/results.json" ] || die "tests.py produced no results"
 exit $TESTS_RC
