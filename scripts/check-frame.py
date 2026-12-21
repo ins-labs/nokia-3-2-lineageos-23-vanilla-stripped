@@ -216,7 +216,9 @@ def verdict(path):
     else:
         lines.append("dialog none")
     if not page_ok:
-        reason = "no-page: nothing drawn behind the box"
+        # The box is optional evidence: with no box found, "nothing drawn behind the box" names a
+        # relationship that was never measured. Say what was measured instead.
+        reason = ("no-page: nothing drawn behind the box" if box else "no-page: no drawn page")
         code = 2
     elif box:
         reason = "dialog-over-page: a bright centred card sits on a drawn page"
