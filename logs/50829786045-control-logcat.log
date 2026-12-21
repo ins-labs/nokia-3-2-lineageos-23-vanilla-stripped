@@ -2549,3 +2549,54 @@
 01-01 00:00:24.006     1     1 I init    : [libfs_mgr] __mount(source=/dev/block/by-name/cache,target=/cache,type=ext4)=0: Success
 01-01 00:00:24.033     1     1 I init    : [libfs_mgr] mount_with_alternatives(): skipping fstab dup mountpoint=/cache rec[23].fs_type=f2fs already mounted as ext4
 01-01 00:00:24.089     1     1 I init    : Command 'mount_all --early' action=fs (/vendor/etc/init/hw/init.virtio.rc:30) took 1045ms and succeeded
+01-01 00:00:24.226     1     1 I init    : processing action (fs) from (/system/etc/init/logd.rc:29)
+01-01 00:00:24.243     1     1 I init    : processing action (fs) from (/system/etc/init/wifi.rc:25)
+01-01 00:00:24.259     1     1 I init    : processing action (post-fs) from (/system/etc/init/hw/init.rc:595)
+01-01 00:00:24.272     1     1 I init    : starting service 'exec 3 (/system/bin/vdc checkpoint markBootAttempt)'...
+01-01 00:00:24.347     1     1 I init    : ... started service 'exec 3 (/system/bin/vdc checkpoint markBootAttempt)' has pid 315
+01-01 00:00:24.385     1     1 I init    : SVC_EXEC service 'exec 3 (/system/bin/vdc checkpoint markBootAttempt)' pid 315 (uid 1000 gid 1000+0 context default) started; waiting...
+01-01 00:00:24.232   313   313 I auditd  : type=1400 audit(0.0:26): avc:  denied  { read } for  comm="pidof" scontext=u:r:toolbox:s0 tcontext=u:r:init:s0 tclass=file permissive=1
+01-01 00:00:24.445     1     1 I init    : Command 'exec - system system -- /system/bin/vdc checkpoint markBootAttempt' action=post-fs (/system/etc/init/hw/init.rc:596) took 175ms and succeeded
+01-01 00:00:24.232   313   313 I auditd  : type=1400 audit(0.0:27): avc:  denied  { read } for  comm="pidof" scontext=u:r:toolbox:s0 tcontext=u:r:kernel:s0 tclass=file permissive=1
+01-01 00:00:24.471   270   270 I logd    : logdr: UID=0 GID=0 PID=305 b tail=0 logMask=bf pid=0 start=0ns deadline=0ns
+01-01 00:00:24.236   313   313 I auditd  : type=1400 audit(0.0:28): avc:  denied  { read } for  comm="pidof" scontext=u:r:toolbox:s0 tcontext=u:r:vendor_init:s0 tclass=file permissive=1
+01-01 00:00:24.236   313   313 I auditd  : type=1400 audit(0.0:29): avc:  denied  { sys_ptrace } for  comm="pidof" capability=19  scontext=u:r:toolbox:s0 tcontext=u:r:toolbox:s0 tclass=capability permissive=1
+01-01 00:00:24.236   313   313 I auditd  : type=1400 audit(0.0:30): avc:  denied  { read } for  comm="pidof" scontext=u:r:toolbox:s0 tcontext=u:r:ueventd:s0 tclass=file permissive=1
+01-01 00:00:24.236   313   313 I auditd  : type=1400 audit(0.0:31): avc:  denied  { search } for  comm="pidof" name="1" dev="proc" ino=1085 scontext=u:r:toolbox:s0 tcontext=u:r:init:s0 tclass=dir permissive=1
+01-01 00:00:24.236   313   313 I auditd  : type=1400 audit(0.0:32): avc:  denied  { open } for  comm="pidof" path="/proc/1/cmdline" dev="proc" ino=2214 scontext=u:r:toolbox:s0 tcontext=u:r:init:s0 tclass=file permissive=1
+01-01 00:00:24.814   275   275 E logd    : HexToBytes: Invalid size: 17
+01-01 00:00:24.236   313   313 I auditd  : type=1400 audit(0.0:33): avc:  denied  { search } for  comm="pidof" name="2" dev="proc" ino=4564 scontext=u:r:toolbox:s0 tcontext=u:r:kernel:s0 tclass=dir permissive=1
+01-01 00:00:24.897   275   275 E logd    : HexToBytes: Invalid size: 17
+01-01 00:00:24.946     1     1 I init    : Service 'exec 3 (/system/bin/vdc checkpoint markBootAttempt)' (pid 315) exited with status 0 waiting took 0.640000 seconds
+01-01 00:00:24.981     1     1 I init    : Sending SIGKILL to service 'exec 3 (/system/bin/vdc checkpoint markBootAttempt)' (pid 315) process group...
+01-01 00:00:25.033   275   275 E logd    : HexToBytes: Invalid size: 19
+01-01 00:00:25.034     1     1 I libprocessgroup: Removed cgroup /sys/fs/cgroup/system/uid_1000/pid_315
+01-01 00:00:25.234     1     1 I init    : Command 'restorecon --recursive --cross-filesystems /sys/kernel/debug' action=post-fs (/system/etc/init/hw/init.rc:608) took 63ms and succeeded
+01-01 00:00:25.346     1     1 I selinux : SELinux: Skipping restorecon on directory(/cache/lost+found)
+01-01 00:00:25.415     1     1 I init    : Command 'restorecon_recursive /cache' action=post-fs (/system/etc/init/hw/init.rc:614) took 114ms and succeeded
+01-01 00:00:25.464     1     1 I selinux : SELinux: Skipping restorecon on directory(/metadata)
+01-01 00:00:25.486   275   275 E logd    : HexToBytes: Invalid size: 19
+01-01 00:00:25.518     1     1 I selinux : SELinux: Skipping restorecon on directory(/metadata/apex)
+01-01 00:00:25.569     1     1 I init    : Command 'restorecon_recursive /metadata/apex' action=post-fs (/system/etc/init/hw/init.rc:671) took 57ms and succeeded
+01-01 00:00:25.597   275   275 E logd    : HexToBytes: Invalid size: 19
+01-01 00:00:25.630     1     1 I init    : processing action (post-fs) from (/system/etc/init/aconfigd.rc:33)
+01-01 00:00:25.694     1     1 I init    : starting service 'system_aconfigd_platform_init'...
+01-01 00:00:25.701   320   320 W audit   : audit_backlog=65 > audit_backlog_limit=64
+01-01 00:00:25.714   275   275 E logd    : HexToBytes: Invalid size: 19
+01-01 00:00:25.765   320   320 W audit   : audit_lost=1 audit_rate_limit=0 audit_backlog_limit=64
+01-01 00:00:25.785   320   320 E audit   : backlog limit exceeded
+01-01 00:00:25.810   320   320 W audit   : audit_backlog=65 > audit_backlog_limit=64
+01-01 00:00:25.813     1     1 I init    : ... started service 'system_aconfigd_platform_init' has pid 325
+01-01 00:00:25.813     1     1 I init    : SVC_EXEC service 'system_aconfigd_platform_init' pid 325 (uid 1000 gid 1000+0 context default) started; waiting...
+01-01 00:00:25.813     1     1 I init    : Command 'exec_start system_aconfigd_platform_init' action=post-fs (/system/etc/init/aconfigd.rc:38) took 126ms and succeeded
+01-01 00:00:25.892   275   275 E logd    : HexToBytes: Invalid size: 19
+01-01 00:00:25.905   320   320 W audit   : audit_lost=2 audit_rate_limit=0 audit_backlog_limit=64
+01-01 00:00:25.925   320   320 E audit   : backlog limit exceeded
+01-01 00:00:25.958   320   320 W audit   : audit_backlog=65 > audit_backlog_limit=64
+01-01 00:00:25.967   275   275 E logd    : HexToBytes: Invalid size: 19
+01-01 00:00:25.993   320   320 W audit   : audit_lost=3 audit_rate_limit=0 audit_backlog_limit=64
+01-01 00:00:26.037   320   320 E audit   : backlog limit exceeded
+01-01 00:00:26.043   275   275 E logd    : HexToBytes: Invalid size: 19
+01-01 00:00:26.069   320   320 W audit   : audit_backlog=65 > audit_backlog_limit=64
+01-01 00:00:26.117   275   275 E logd    : HexToBytes: Invalid size: 19
+01-01 00:00:26.172   275   275 E logd    : HexToBytes: Invalid size: 19
