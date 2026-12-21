@@ -1797,3 +1797,56 @@
 01-01 00:02:02.564  1231  1231 I auditd  : type=1400 audit(0.0:158): avc:  denied  { search } for  comm="pidof" name="1182" dev="proc" ino=15948 scontext=u:r:toolbox:s0 tcontext=u:r:system_suspend:s0 tclass=dir permissive=1
 01-01 00:02:02.564  1231  1231 I pidof   : type=1400 audit(0.0:158): avc:  denied  { search } for  name="1182" dev="proc" ino=15948 scontext=u:r:toolbox:s0 tcontext=u:r:system_suspend:s0 tclass=dir permissive=1
 01-01 00:02:03.986  1184  1184 I SELinux : SELinux: Loaded keystore2 context from:
+01-01 00:02:03.987  1184  1184 I auditd  : SELinux: Loaded keystore2 context from:
+01-01 00:02:03.988  1184  1184 I SELinux : 		/system/etc/selinux/plat_keystore2_key_contexts
+01-01 00:02:03.988  1184  1184 I auditd  : 		/system/etc/selinux/plat_keystore2_key_contexts
+01-01 00:02:03.988  1184  1184 I SELinux : 		/system_ext/etc/selinux/system_ext_keystore2_key_contexts
+01-01 00:02:03.988  1184  1184 I auditd  : 		/system_ext/etc/selinux/system_ext_keystore2_key_contexts
+01-01 00:02:03.988  1184  1184 I SELinux : 		/product/etc/selinux/product_keystore2_key_contexts
+01-01 00:02:03.988  1184  1184 I auditd  : 		/product/etc/selinux/product_keystore2_key_contexts
+01-01 00:02:03.988  1184  1184 I SELinux : 		/vendor/etc/selinux/vendor_keystore2_key_contexts
+01-01 00:02:03.989  1184  1184 I auditd  : 		/vendor/etc/selinux/vendor_keystore2_key_contexts
+01-01 00:02:02.564  1231  1231 I auditd  : type=1400 audit(0.0:159): avc:  denied  { open } for  comm="pidof" path="/proc/1182/cmdline" dev="proc" ino=16944 scontext=u:r:toolbox:s0 tcontext=u:r:system_suspend:s0 tclass=file permissive=1
+01-01 00:02:02.564  1231  1231 I pidof   : type=1400 audit(0.0:159): avc:  denied  { open } for  path="/proc/1182/cmdline" dev="proc" ino=16944 scontext=u:r:toolbox:s0 tcontext=u:r:system_suspend:s0 tclass=file permissive=1
+01-01 00:02:04.098   276   276 E logd    : HexToBytes: Invalid characters: ", /
+01-01 00:02:04.022  1184  1184 I keystore2: system/security/keystore2/src/audit_log.rs:39 - Not logging audit event for key with domain r#BLOB
+01-01 00:02:04.025  1184  1184 E keystore2: system/security/keystore2/src/error.rs:184 - system/security/keystore2/src/security_level.rs:680
+01-01 00:02:04.025  1184  1184 E keystore2: 
+01-01 00:02:04.025  1184  1184 E keystore2: Caused by:
+01-01 00:02:04.025  1184  1184 E keystore2:     0: system/security/keystore2/src/security_level.rs:674: While generating without a provided attestation key and params: [KeyParameter { tag: r#ALGORITHM, value: Algorithm(r#AES) }, KeyParameter { tag: r#KEY_SIZE, value: Integer(256) }, KeyParameter { tag: r#PURPOSE, value: KeyPurpose(r#ENCRYPT) }, KeyParameter { tag: r#PURPOSE, value: KeyPurpose(r#DECRYPT) }, KeyParameter { tag: r#BLOCK_MODE, value: BlockMode(r#GCM) }, KeyParameter { tag: r#PADDING, value: PaddingMode(r#NONE) }, KeyParameter { tag: r#MIN_MAC_LENGTH, value: Integer(128) }, KeyParameter { tag: r#NO_AUTH_REQUIRED, value: BoolValue(true) }, KeyParameter { tag: r#ROLLBACK_RESISTANCE, value: BoolValue(true) }, KeyParameter { tag: r#CREATION_DATETIME, value: DateTime(123998) }].
+01-01 00:02:04.025  1184  1184 E keystore2:     1: Error::Km(r#ROLLBACK_RESISTANCE_UNAVAILABLE)
+01-01 00:02:04.031   282   282 E vold    : keystore2 Keystore generateKey returned service specific error: -67
+01-01 00:02:02.564  1231  1231 I auditd  : type=1400 audit(0.0:160): avc:  denied  { search } for  comm="pidof" name="1184" dev="proc" ino=17785 scontext=u:r:toolbox:s0 tcontext=u:r:keystore:s0 tclass=dir permissive=1
+01-01 00:02:02.564  1231  1231 I pidof   : type=1400 audit(0.0:160): avc:  denied  { search } for  name="1184" dev="proc" ino=17785 scontext=u:r:toolbox:s0 tcontext=u:r:keystore:s0 tclass=dir permissive=1
+01-01 00:02:04.128   282   282 E vold    : keystore2 Keystore generateKey returned service specific error: -67
+01-01 00:02:04.059   282   282 W vold    : Failed to generate rollback-resistant key.  This is expected if keystore doesn't support rollback resistance.  Falling back to non-rollback-resistant key.
+01-01 00:02:02.564  1231  1231 I auditd  : type=1400 audit(0.0:161): avc:  denied  { open } for  comm="pidof" path="/proc/1184/cmdline" dev="proc" ino=17788 scontext=u:r:toolbox:s0 tcontext=u:r:keystore:s0 tclass=file permissive=1
+01-01 00:02:02.564  1231  1231 I pidof   : type=1400 audit(0.0:161): avc:  denied  { open } for  path="/proc/1184/cmdline" dev="proc" ino=17788 scontext=u:r:toolbox:s0 tcontext=u:r:keystore:s0 tclass=file permissive=1
+01-01 00:02:04.157   282   282 W vold    : Failed to generate rollback-resistant key.  This is expected if keystore doesn't support rollback resistance.  Falling back to non-rollback-resistant key.
+01-01 00:02:04.176   276   276 E logd    : HexToBytes: Invalid characters: ", /
+01-01 00:02:04.159  1184  1184 I keystore2: system/security/keystore2/src/audit_log.rs:39 - Not logging audit event for key with domain r#BLOB
+01-01 00:02:02.564  1231  1231 I auditd  : type=1400 audit(0.0:162): avc:  denied  { search } for  comm="pidof" name="1185" dev="proc" ino=17789 scontext=u:r:toolbox:s0 tcontext=u:r:hal_keymint_default:s0 tclass=dir permissive=1
+01-01 00:02:02.564  1231  1231 I pidof   : type=1400 audit(0.0:162): avc:  denied  { search } for  name="1185" dev="proc" ino=17789 scontext=u:r:toolbox:s0 tcontext=u:r:hal_keymint_default:s0 tclass=dir permissive=1
+01-01 00:02:02.564  1231  1231 I auditd  : type=1400 audit(0.0:163): avc:  denied  { open } for  comm="pidof" path="/proc/1185/cmdline" dev="proc" ino=15965 scontext=u:r:toolbox:s0 tcontext=u:r:hal_keymint_default:s0 tclass=file permissive=1
+01-01 00:02:02.564  1231  1231 I pidof   : type=1400 audit(0.0:163): avc:  denied  { open } for  path="/proc/1185/cmdline" dev="proc" ino=15965 scontext=u:r:toolbox:s0 tcontext=u:r:hal_keymint_default:s0 tclass=file permissive=1
+01-01 00:02:04.326   276   276 E logd    : HexToBytes: Invalid characters: ", /
+01-01 00:02:02.568  1231  1231 I auditd  : type=1400 audit(0.0:164): avc:  denied  { search } for  comm="pidof" name="1186" dev="proc" ino=15080 scontext=u:r:toolbox:s0 tcontext=u:r:suspend_blocker:s0 tclass=dir permissive=1
+01-01 00:02:02.568  1231  1231 I pidof   : type=1400 audit(0.0:164): avc:  denied  { search } for  name="1186" dev="proc" ino=15080 scontext=u:r:toolbox:s0 tcontext=u:r:suspend_blocker:s0 tclass=dir permissive=1
+01-01 00:02:04.292   282   282 D vold    : Stored key /data/unencrypted/key
+01-01 00:02:02.568  1231  1231 I auditd  : type=1400 audit(0.0:165): avc:  denied  { open } for  comm="pidof" path="/proc/1186/cmdline" dev="proc" ino=15089 scontext=u:r:toolbox:s0 tcontext=u:r:suspend_blocker:s0 tclass=file permissive=1
+01-01 00:02:02.568  1231  1231 I pidof   : type=1400 audit(0.0:165): avc:  denied  { open } for  path="/proc/1186/cmdline" dev="proc" ino=15089 scontext=u:r:toolbox:s0 tcontext=u:r:suspend_blocker:s0 tclass=file permissive=1
+01-01 00:02:04.395   276   276 E logd    : HexToBytes: Invalid characters: ", /
+01-01 00:02:04.308   282   282 D vold    : Installed fscrypt key with ref 7899d72e5daa499ee09f4cf393c71352 to /data
+01-01 00:02:04.334   282   282 I vold    : Wrote system DE key reference to:/data/unencrypted/ref
+01-01 00:02:04.335   282   282 D vold    : Generating standard storage key
+01-01 00:02:04.337   282   282 D vold    : Installed fscrypt key with ref 4217bb12ab91c99cc29569d3f6ed8a0e to /data
+01-01 00:02:02.568  1231  1231 I auditd  : type=1400 audit(0.0:166): avc:  denied  { search } for  comm="pidof" name="1190" dev="proc" ino=15093 scontext=u:r:toolbox:s0 tcontext=u:r:hal_bootctl_default:s0 tclass=dir permissive=1
+01-01 00:02:02.568  1231  1231 I pidof   : type=1400 audit(0.0:166): avc:  denied  { search } for  name="1190" dev="proc" ino=15093 scontext=u:r:toolbox:s0 tcontext=u:r:hal_bootctl_default:s0 tclass=dir permissive=1
+01-01 00:02:04.348   282   282 I vold    : Wrote per boot key reference to:/data/unencrypted/per_boot_ref
+01-01 00:02:02.568  1231  1231 I auditd  : type=1400 audit(0.0:167): avc:  denied  { open } for  comm="pidof" path="/proc/1190/cmdline" dev="proc" ino=15990 scontext=u:r:toolbox:s0 tcontext=u:r:hal_bootctl_default:s0 tclass=file permissive=1
+01-01 00:02:02.568  1231  1231 I pidof   : type=1400 audit(0.0:167): avc:  denied  { open } for  path="/proc/1190/cmdline" dev="proc" ino=15990 scontext=u:r:toolbox:s0 tcontext=u:r:hal_bootctl_default:s0 tclass=file permissive=1
+01-01 00:02:04.466     1     1 I init    : Service 'exec 10 (/system/bin/vdc --wait cryptfs enablefilecrypto)' (pid 1240) exited with status 0 waiting took 1.014000 seconds
+01-01 00:02:04.474   276   276 E logd    : HexToBytes: Invalid characters: ", /
+01-01 00:02:04.489     1     1 I init    : Sending SIGKILL to service 'exec 10 (/system/bin/vdc --wait cryptfs enablefilecrypto)' (pid 1240) process group...
+01-01 00:02:04.520     1     1 I libprocessgroup: Removed cgroup /sys/fs/cgroup/system/uid_0/pid_1240
+01-01 00:02:02.568  1231  1231 I auditd  : type=1400 audit(0.0:168): avc:  denied  { read } for  comm="pidof" scontext=u:r:toolbox:s0 tcontext=u:r:hal_gatekeeper_default:s0 tclass=file permissive=1
