@@ -166,6 +166,21 @@ fallback_home_window() {  # reads the attempt's dump on stdin
 window_component() {
   printf '%s' "$1" | grep -aoE 'com\.android\.settings/[^ }]*' | head -1
 }
+# Moos's three questions - which activity has focus, which app owns it, and whether the user is
+# unlocked - were unanswerable from every artifact we hold, because nothing in this script asked
+# them. Run 50810873822's HARNESS-WIN-ACTIVITY dump held three Task lines and nothing else: the
+# mResumedActivity line, if the guest printed one, was dropped by `head -3 | cut -c1-400` before it
+# reached the console. These print the answers beside the attempt they belong to, at the same
+# uptime, with nothing inferred.
+probe_field() {  # $1=value ; prints the value, or none when it is empty
+  case "${1:-}" in
+    '') printf 'none' ;;
+    *) printf '%s' "$1" ;;
+  esac
+}
+focus_line() {  # reads a window dump on stdin ; prints its mCurrentFocus or mFocusedApp line, or nothing
+  grep -a "$1" | head -1 | tr -d '\r' | cut -c1-160
+}
 
 # One dump per attempt, and one source for everything read from it. The list and the count used to
 # be taken from different calls: the list from `dumpsys window windows`, the count from whichever
@@ -263,6 +278,21 @@ while [ "$attempt" -lt 18 ]; do
   fallback=$(printf '%s\n' "$WIN_DUMP" | fallback_home_window)
   say "HARNESS-WIN-WINDOW-TRY attempt=$attempt via=$WIN_SOURCE ss=$(pidof -s system_server 2>/dev/null || echo none) winerr=${WIN_ERR:-none} hw_timeout=$(getprop ro.hw_timeout_multiplier) bootanim_svc=${anim:-unset} settings_window=$([ -n "$surface" ] && echo yes || echo no) fallback_home=$([ -n "$fallback" ] && echo yes || echo no) component=$(window_component "$surface") windows=[${titles:-none}] uptime=$(cut -d. -f1 /proc/uptime)"
   say "HARNESS-WIN-WINDOWS-COUNT attempt=$attempt settings=$wc_n uptime=$(cut -d. -f1 /proc/uptime) via=$WIN_SOURCE"
+  # The window dump carries the focus lines when the guest prints them; when it does not, take one
+  # `dumpsys window` and read them there, and say which source answered so the line cannot be read
+  # as more than it is.
+  probe_focus=$(printf '%s\n' "$WIN_DUMP" | focus_line mCurrentFocus)
+  probe_app=$(printf '%s\n' "$WIN_DUMP" | focus_line mFocusedApp)
+  probe_src=win_dump
+  if [ -z "$probe_focus" ] && [ -z "$probe_app" ]; then
+    probe_policy=$(dumpsys window 2>/dev/null | grep -aE 'mCurrentFocus|mFocusedApp' | head -2)
+    probe_focus=$(printf '%s\n' "$probe_policy" | focus_line mCurrentFocus)
+    probe_app=$(printf '%s\n' "$probe_policy" | focus_line mFocusedApp)
+    probe_src=dumpsys_window
+  fi
+  probe_unlock=$(cmd user is-user-unlocked 0 2>&1 | head -1 | tr -d '\r')
+  probe_settings=$(pidof com.android.settings 2>/dev/null | tr ' ' ',')
+  say "HARNESS-WIN-PROBE attempt=$attempt focus=$(probe_field "$probe_focus") focused_app=$(probe_field "$probe_app") user_unlocked=$(probe_field "$probe_unlock") settings_pid=$(probe_field "$probe_settings") source=$probe_src uptime=$(cut -d. -f1 /proc/uptime)"
   # A window dump that cannot find the service, or one that answers nothing at all, is a framework
   # death: remember it so the next poll re-fires the intent once the service answers again.
   case "${WIN_ERR:-}" in *"Can't find service: window"*) service_lost=yes ;; esac
