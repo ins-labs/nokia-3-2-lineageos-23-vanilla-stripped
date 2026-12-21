@@ -14102,3 +14102,304 @@ HARNESS-STABILITY system_server=1567 uptime=275
 [  556.036565][    T1] init: Created socket '/dev/socket/fwmarkd', mode 660, user 0, group 3003
 [  556.120706][    T1] init: ... started service 'netd' has pid 3160
 [  556.136053][    T1] init: starting service 'wificond'...
+[  556.720984][    T1] init: ... started service 'wificond' has pid 3163
+[  556.748624][    T1] init: starting service 'vendor.audio-hal-aidl'...
+[  556.891775][    T1] init: ... started service 'vendor.audio-hal-aidl' has pid 3164
+[  556.918637][    T1] init: starting service 'vendor.audio-effect-hal-aidl'...
+[  557.092187][    T1] init: ... started service 'vendor.audio-effect-hal-aidl' has pid 3165
+[  557.128575][    T1] init: processing action (init.svc.media=*) from (/system/etc/init/mediaserver_dynamic.rc:1)
+[  557.175299][    T1] init: processing action (init.svc.audioserver=running) from (/system/etc/init/audioserver.rc:43)
+[  557.186240][    T1] init: Command 'start vendor.audio-hal' action=init.svc.audioserver=running (/system/etc/init/audioserver.rc:44) took 0ms and failed: service vendor.audio-hal not found
+[  557.204197][    T1] init: service 'vendor.audio-hal-aidl' requested start, but it is already running (flags: 4, pid: 3164, started 413ms ago)
+[  557.215541][    T1] init: service 'vendor.audio-effect-hal-aidl' requested start, but it is already running (flags: 4, pid: 3165, started 244ms ago)
+[  557.225781][    T1] init: Command 'start vendor.audio-hal-4-0-msd' action=init.svc.audioserver=running (/system/etc/init/audioserver.rc:47) took 0ms and failed: service vendor.audio-hal-4-0-msd not found
+[  557.244143][    T1] init: Command 'start audio_proxy_service' action=init.svc.audioserver=running (/system/etc/init/audioserver.rc:48) took 0ms and failed: service audio_proxy_service not found
+[  557.263693][    T1] init: processing action (init.svc.media=*) from (/system/etc/init/mediaserver_dynamic.rc:1)
+[  557.674603][  T274] type=1400 audit(1779626281.736:4115): avc:  denied  { getattr } for  comm="printf" path="/dev/hvc1" dev="tmpfs" ino=1098 scontext=u:r:toolbox:s0 tcontext=u:object_r:console_device:s0 tclass=chr_file permissive=1
+[  557.726671][  T274] logd: HexToBytes: Invalid size: 11
+[  557.736828][  T262] servicemanager: Caller(pid=3163,uid=1010,sid=u:r:wificond:s0) Could not find android.hardware.net.nlinterceptor.IInterceptor/default in the VINTF manifest. No alternative instances declared in VINTF.
+[  557.749141][  T274] type=1400 audit(1779626281.736:4116): avc:  denied  { write } for  comm="printf" path="/dev/hvc1" dev="tmpfs" ino=1098 scontext=u:r:toolbox:s0 tcontext=u:object_r:console_device:s0 tclass=chr_file permissive=1
+[  557.786437][  T274] logd: HexToBytes: Invalid size: 11
+[  560.048283][  T262] servicemanager: Caller(pid=3160,uid=0,sid=u:r:netd:s0) Found android.system.net.netd.INetd/default in framework VINTF manifest.
+[  561.588731][  T262] servicemanager: Caller(pid=3165,uid=1041,sid=u:r:hal_audio_default:s0) Found android.hardware.audio.effect.IFactory/default in device VINTF manifest.
+[  561.795047][  T262] servicemanager: Caller(pid=3164,uid=1041,sid=u:r:hal_audio_default:s0) Found android.hardware.audio.core.IConfig/default in device VINTF manifest.
+[  561.833513][  T262] servicemanager: Caller(pid=3164,uid=1041,sid=u:r:hal_audio_default:s0) Found android.hardware.audio.core.IModule/default in device VINTF manifest.
+[  561.878843][  T262] servicemanager: Caller(pid=3164,uid=1041,sid=u:r:hal_audio_default:s0) Found android.hardware.audio.core.IModule/r_submix in device VINTF manifest.
+[  561.916795][  T262] servicemanager: Caller(pid=3164,uid=1041,sid=u:r:hal_audio_default:s0) Found android.hardware.bluetooth.audio.IBluetoothAudioProviderFactory/default in device VINTF manifest.
+[  561.954866][  T262] servicemanager: Caller(pid=3164,uid=1041,sid=u:r:hal_audio_default:s0) Found android.hardware.audio.core.IModule/bluetooth in device VINTF manifest.
+[  563.006752][  T274] type=1400 audit(1779626287.056:4117): avc:  denied  { read } for  comm="pidof" scontext=u:r:toolbox:s0 tcontext=u:r:init:s0 tclass=file permissive=1
+[  563.072589][  T274] type=1400 audit(1779626287.068:4118): avc:  denied  { read } for  comm="pidof" scontext=u:r:toolbox:s0 tcontext=u:r:kernel:s0 tclass=file permissive=1
+[  563.125366][  T274] type=1400 audit(1779626287.068:4119): avc:  denied  { read } for  comm="pidof" scontext=u:r:toolbox:s0 tcontext=u:r:vendor_init:s0 tclass=file permissive=1
+[  563.167210][  T274] type=1400 audit(1779626287.096:4120): avc:  denied  { sys_ptrace } for  comm="pidof" capability=19  scontext=u:r:toolbox:s0 tcontext=u:r:toolbox:s0 tclass=capability permissive=1
+[  563.195598][  T274] type=1400 audit(1779626287.096:4121): avc:  denied  { read } for  comm="pidof" scontext=u:r:toolbox:s0 tcontext=u:r:ueventd:s0 tclass=file permissive=1
+[  563.223099][  T274] type=1400 audit(1779626287.096:4122): avc:  denied  { search } for  comm="pidof" name="1" dev="proc" ino=3135 scontext=u:r:toolbox:s0 tcontext=u:r:init:s0 tclass=dir permissive=1
+[  563.251296][  T274] type=1400 audit(1779626287.096:4123): avc:  denied  { open } for  comm="pidof" path="/proc/1/cmdline" dev="proc" ino=3144 scontext=u:r:toolbox:s0 tcontext=u:r:init:s0 tclass=file permissive=1
+[  563.282391][  T274] logd: HexToBytes: Invalid size: 17
+[  563.296120][  T274] type=1400 audit(1779626287.096:4124): avc:  denied  { search } for  comm="pidof" name="2" dev="proc" ino=5558 scontext=u:r:toolbox:s0 tcontext=u:r:kernel:s0 tclass=dir permissive=1
+[  563.334044][  T274] type=1400 audit(1779626287.096:4125): avc:  denied  { open } for  comm="pidof" path="/proc/2/cmdline" dev="proc" ino=5650 scontext=u:r:toolbox:s0 tcontext=u:r:kernel:s0 tclass=file permissive=1
+[  563.366828][  T274] logd: HexToBytes: Invalid size: 17
+[  563.381267][  T274] type=1400 audit(1779626287.104:4126): avc:  denied  { search } for  comm="pidof" name="105" dev="proc" ino=133 scontext=u:r:toolbox:s0 tcontext=u:r:vendor_init:s0 tclass=dir permissive=1
+[  563.406327][  T274] type=1400 audit(1779626287.104:4127): avc:  denied  { open } for  comm="pidof" path="/proc/105/cmdline" dev="proc" ino=141 scontext=u:r:toolbox:s0 tcontext=u:r:vendor_init:s0 tclass=file permissive=1
+[  563.434930][  T274] logd: HexToBytes: Invalid size: 19
+[  563.450679][  T274] type=1400 audit(1779626287.104:4128): avc:  denied  { search } for  comm="pidof" name="106" dev="proc" ino=3165 scontext=u:r:toolbox:s0 tcontext=u:r:ueventd:s0 tclass=dir permissive=1
+[  563.478186][  T274] type=1400 audit(1779626287.104:4129): avc:  denied  { open } for  comm="pidof" path="/proc/106/cmdline" dev="proc" ino=3172 scontext=u:r:toolbox:s0 tcontext=u:r:ueventd:s0 tclass=file permissive=1
+[  563.522505][  T274] logd: HexToBytes: Invalid size: 19
+[  563.555403][  T274] type=1400 audit(1779626287.104:4130): avc:  denied  { read } for  comm="pidof" scontext=u:r:toolbox:s0 tcontext=u:r:prng_seeder:s0 tclass=file permissive=1
+[  563.587313][  T274] type=1400 audit(1779626287.108:4131): avc:  denied  { read } for  comm="pidof" scontext=u:r:toolbox:s0 tcontext=u:r:logd:s0 tclass=file permissive=1
+[  563.621483][  T274] type=1400 audit(1779626287.108:4132): avc:  denied  { read } for  comm="pidof" scontext=u:r:toolbox:s0 tcontext=u:r:lmkd:s0 tclass=file permissive=1
+[  563.654351][  T274] type=1400 audit(1779626287.108:4133): avc:  denied  { read } for  comm="pidof" scontext=u:r:toolbox:s0 tcontext=u:r:servicemanager:s0 tclass=file permissive=1
+[  563.657253][  T262] servicemanager: Caller(pid=3156,uid=1041,sid=u:r:audioserver:s0) Found android.hardware.audio.core.IModule/default in device VINTF manifest.
+[  563.679555][  T274] type=1400 audit(1779626287.108:4134): avc:  denied  { read } for  comm="pidof" scontext=u:r:toolbox:s0 tcontext=u:r:vold:s0 tclass=file permissive=1
+[  563.739199][  T274] type=1400 audit(1779626287.108:4135): avc:  denied  { read } for  comm="pidof" scontext=u:r:toolbox:s0 tcontext=u:r:logpersist:s0 tclass=file permissive=1
+[  563.761067][  T262] servicemanager: Caller(pid=3156,uid=1041,sid=u:r:audioserver:s0) Found android.hardware.audio.effect.IFactory/default in device VINTF manifest.
+[  563.788137][  T274] type=1400 audit(1779626287.108:4136): avc:  denied  { read } for  comm="pidof" scontext=u:r:toolbox:s0 tcontext=u:r:system_suspend:s0 tclass=file permissive=1
+[  563.812059][  T274] type=1400 audit(1779626287.108:4137): avc:  denied  { read } for  comm="pidof" scontext=u:r:toolbox:s0 tcontext=u:r:keystore:s0 tclass=file permissive=1
+[  563.836908][  T274] type=1400 audit(1779626287.108:4138): avc:  denied  { read } for  comm="pidof" scontext=u:r:toolbox:s0 tcontext=u:r:hal_keymint_default:s0 tclass=file permissive=1
+[  563.859847][  T274] type=1400 audit(1779626287.108:4139): avc:  denied  { read } for  comm="pidof" scontext=u:r:toolbox:s0 tcontext=u:r:suspend_blocker:s0 tclass=file permissive=1
+[  563.882222][  T274] type=1400 audit(1779626287.108:4140): avc:  denied  { read } for  comm="pidof" scontext=u:r:toolbox:s0 tcontext=u:r:hal_bootctl_default:s0 tclass=file permissive=1
+[  563.904131][  T274] type=1400 audit(1779626287.108:4141): avc:  denied  { read } for  comm="pidof" scontext=u:r:toolbox:s0 tcontext=u:r:hal_gatekeeper_default:s0 tclass=file permissive=1
+[  563.928924][  T274] type=1400 audit(1779626287.108:4142): avc:  denied  { read } for  comm="pidof" scontext=u:r:toolbox:s0 tcontext=u:r:tombstoned:s0 tclass=file permissive=1
+[  563.954222][  T274] type=1400 audit(1779626287.108:4143): avc:  denied  { read } for  comm="pidof" scontext=u:r:toolbox:s0 tcontext=u:r:apexd:s0 tclass=file permissive=1
+[  563.977102][  T274] type=1400 audit(1779626287.108:4144): avc:  denied  { read } for  comm="pidof" scontext=u:r:toolbox:s0 tcontext=u:r:statsd:s0 tclass=file permissive=1
+[  564.007538][  T274] type=1400 audit(1779626287.108:4145): avc:  denied  { read } for  comm="pidof" scontext=u:r:toolbox:s0 tcontext=u:r:hal_audio_sysbta:s0 tclass=file permissive=1
+[  564.048367][  T274] type=1400 audit(1779626287.112:4146): avc:  denied  { read } for  comm="pidof" scontext=u:r:toolbox:s0 tcontext=u:r:hal_bluetooth_default:s0 tclass=file permissive=1
+[  564.074262][  T274] type=1400 audit(1779626287.120:4147): avc:  denied  { search } for  comm="pidof" name="251" dev="proc" ino=4683 scontext=u:r:toolbox:s0 tcontext=u:r:prng_seeder:s0 tclass=dir permissive=1
+[  564.103649][  T274] type=1400 audit(1779626287.120:4148): avc:  denied  { open } for  comm="pidof" path="/proc/251/cmdline" dev="proc" ino=4686 scontext=u:r:toolbox:s0 tcontext=u:r:prng_seeder:s0 tclass=file permissive=1
+[  564.113911][  T262] servicemanager: Caller(pid=3156,uid=1041,sid=u:r:audioserver:s0) Found android.hardware.audio.effect.IFactory/default in device VINTF manifest.
+[  564.128420][  T274] logd: HexToBytes: Invalid size: 19
+[  564.160880][  T274] type=1400 audit(1779626287.128:4149): avc:  denied  { search } for  comm="pidof" name="259" dev="proc" ino=1748 scontext=u:r:toolbox:s0 tcontext=u:r:logd:s0 tclass=dir permissive=1
+[  564.183866][  T274] type=1400 audit(1779626287.128:4150): avc:  denied  { open } for  comm="pidof" path="/proc/259/cmdline" dev="proc" ino=300 scontext=u:r:toolbox:s0 tcontext=u:r:logd:s0 tclass=file permissive=1
+[  564.200111][  T262] servicemanager: Caller(pid=3156,uid=1041,sid=u:r:audioserver:s0) Found android.hardware.audio.core.IModule/default in device VINTF manifest.
+[  564.206941][  T274] logd: HexToBytes: Invalid size: 19
+HARNESS-STABILITY system_server=none uptime=564[  564.239019][  T274] type=1400 audit(1779626287.128:4151): avc:  denied  { search } for  comm="pidof" name="261" dev="proc" ino=4719 scontext=u:r:toolbox:s0 tcontext=u:r:lmkd:s0 tclass=dir permissive=1
+
+[  564.265280][  T274] type=1400 audit(1779626287.128:4152): avc:  denied  { open } for  comm="pidof" path="/proc/261/cmdline" dev="proc" ino=4722 scontext=u:r:toolbox:s0 tcontext=u:r:lmkd:s0 tclass=file permissive=1
+[  564.291871][  T274] logd: HexToBytes: Invalid size: 19
+[  564.307344][  T274] type=1400 audit(1779626287.128:4153): avc:  denied  { search } for  comm="pidof" name="262" dev="proc" ino=4726 scontext=u:r:toolbox:s0 tcontext=u:r:servicemanager:s0 tclass=dir permissive=1
+[  564.332921][  T274] type=1400 audit(1779626287.132:4154): avc:  denied  { open } for  comm="pidof" path="/proc/262/cmdline" dev="proc" ino=323 scontext=u:r:toolbox:s0 tcontext=u:r:servicemanager:s0 tclass=file permissive=1
+[  564.359901][  T274] logd: HexToBytes: Invalid size: 19
+[  564.372714][  T274] type=1400 audit(1779626287.132:4155): avc:  denied  { search } for  comm="pidof" name="276" dev="proc" ino=382 scontext=u:r:toolbox:s0 tcontext=u:r:init:s0 tclass=dir permissive=1
+[  564.401175][  T274] type=1400 audit(1779626287.132:4156): avc:  denied  { search } for  comm="pidof" name="282" dev="proc" ino=5078 scontext=u:r:toolbox:s0 tcontext=u:r:vold:s0 tclass=dir permissive=1
+[  564.426026][  T274] type=1400 audit(1779626287.160:4157): avc:  denied  { open } for  comm="pidof" path="/proc/282/cmdline" dev="proc" ino=409 scontext=u:r:toolbox:s0 tcontext=u:r:vold:s0 tclass=file permissive=1
+[  564.455085][  T274] logd: HexToBytes: Invalid size: 19
+[  564.467309][  T274] type=1400 audit(1779626287.164:4158): avc:  denied  { read } for  comm="pidof" scontext=u:r:toolbox:s0 tcontext=u:r:logpersist:s0 tclass=file permissive=1
+[  564.491260][  T274] type=1400 audit(1779626287.164:4159): avc:  denied  { search } for  comm="pidof" name="310" dev="proc" ino=477 scontext=u:r:toolbox:s0 tcontext=u:r:logpersist:s0 tclass=dir permissive=1
+[  564.514660][  T274] type=1400 audit(1779626287.164:4160): avc:  denied  { open } for  comm="pidof" path="/proc/310/cmdline" dev="proc" ino=478 scontext=u:r:toolbox:s0 tcontext=u:r:logpersist:s0 tclass=file permissive=1
+[  564.539662][  T274] logd: HexToBytes: Invalid size: 19
+[  564.552831][  T274] type=1400 audit(1779626287.164:4161): avc:  denied  { search } for  comm="pidof" name="873" dev="proc" ino=12194 scontext=u:r:toolbox:s0 tcontext=u:r:system_suspend:s0 tclass=dir permissive=1
+[  564.583849][  T274] type=1400 audit(1779626287.164:4162): avc:  denied  { open } for  comm="pidof" path="/proc/873/cmdline" dev="proc" ino=12197 scontext=u:r:toolbox:s0 tcontext=u:r:system_suspend:s0 tclass=file permissive=1
+[  564.608103][  T274] logd: HexToBytes: Invalid size: 19
+[  564.619171][  T274] type=1400 audit(1779626287.164:4163): avc:  denied  { search } for  comm="pidof" name="874" dev="proc" ino=10876 scontext=u:r:toolbox:s0 tcontext=u:r:keystore:s0 tclass=dir permissive=1
+[  564.642809][  T274] type=1400 audit(1779626287.164:4164): avc:  denied  { open } for  comm="pidof" path="/proc/874/cmdline" dev="proc" ino=12212 scontext=u:r:toolbox:s0 tcontext=u:r:keystore:s0 tclass=file permissive=1
+[  564.667821][  T274] logd: HexToBytes: Invalid size: 19
+[  564.678737][  T274] type=1400 audit(1779626287.168:4165): avc:  denied  { search } for  comm="pidof" name="876" dev="proc" ino=13511 scontext=u:r:toolbox:s0 tcontext=u:r:hal_keymint_default:s0 tclass=dir permissive=1
+[  564.703051][  T274] type=1400 audit(1779626287.168:4166): avc:  denied  { open } for  comm="pidof" path="/proc/876/cmdline" dev="proc" ino=13514 scontext=u:r:toolbox:s0 tcontext=u:r:hal_keymint_default:s0 tclass=file permissive=1
+[  564.733136][  T274] logd: HexToBytes: Invalid size: 19
+[  564.745410][  T274] type=1400 audit(1779626287.168:4167): avc:  denied  { search } for  comm="pidof" name="877" dev="proc" ino=10895 scontext=u:r:toolbox:s0 tcontext=u:r:suspend_blocker:s0 tclass=dir permissive=1
+[  564.767031][  T274] type=1400 audit(1779626287.168:4168): avc:  denied  { open } for  comm="pidof" path="/proc/877/cmdline" dev="proc" ino=12571 scontext=u:r:toolbox:s0 tcontext=u:r:suspend_blocker:s0 tclass=file permissive=1
+[  564.788225][  T274] logd: HexToBytes: Invalid size: 19
+[  564.805933][  T274] type=1400 audit(1779626287.168:4169): avc:  denied  { search } for  comm="pidof" name="879" dev="proc" ino=10917 scontext=u:r:toolbox:s0 tcontext=u:r:hal_bootctl_default:s0 tclass=dir permissive=1
+[  564.829349][  T274] type=1400 audit(1779626287.168:4170): avc:  denied  { open } for  comm="pidof" path="/proc/879/cmdline" dev="proc" ino=12592 scontext=u:r:toolbox:s0 tcontext=u:r:hal_bootctl_default:s0 tclass=file permissive=1
+[  564.852075][  T274] logd: HexToBytes: Invalid size: 19
+[  564.866857][  T274] type=1400 audit(1779626287.168:4171): avc:  denied  { search } for  comm="pidof" name="882" dev="proc" ino=12265 scontext=u:r:toolbox:s0 tcontext=u:r:hal_gatekeeper_default:s0 tclass=dir permissive=1
+[  564.890573][  T274] type=1400 audit(1779626287.168:4172): avc:  denied  { open } for  comm="pidof" path="/proc/882/cmdline" dev="proc" ino=12604 scontext=u:r:toolbox:s0 tcontext=u:r:hal_gatekeeper_default:s0 tclass=file permissive=1
+[  564.912358][  T274] logd: HexToBytes: Invalid size: 19
+[  565.189522][  T274] type=1400 audit(1779626287.168:4173): avc:  denied  { search } for  comm="pidof" name="911" dev="proc" ino=12678 scontext=u:r:toolbox:s0 tcontext=u:r:tombstoned:s0 tclass=dir permissive=1
+[  565.230964][  T274] type=1400 audit(1779626287.168:4174): avc:  denied  { open } for  comm="pidof" path="/proc/911/cmdline" dev="proc" ino=13558 scontext=u:r:toolbox:s0 tcontext=u:r:tombstoned:s0 tclass=file permissive=1
+[  565.254911][  T274] logd: HexToBytes: Invalid size: 19
+[  565.266083][  T274] type=1400 audit(1779626287.172:4175): avc:  denied  { search } for  comm="pidof" name="916" dev="proc" ino=12709 scontext=u:r:toolbox:s0 tcontext=u:r:apexd:s0 tclass=dir permissive=1
+[  565.302712][  T274] type=1400 audit(1779626287.172:4176): avc:  denied  { open } for  comm="pidof" path="/proc/916/cmdline" dev="proc" ino=12710 scontext=u:r:toolbox:s0 tcontext=u:r:apexd:s0 tclass=file permissive=1
+[  565.323216][  T274] logd: HexToBytes: Invalid size: 19
+[  565.334074][  T274] type=1400 audit(1779626287.188:4177): avc:  denied  { search } for  comm="pidof" name="1244" dev="proc" ino=15684 scontext=u:r:toolbox:s0 tcontext=u:r:statsd:s0 tclass=dir permissive=1
+[  565.360081][  T274] type=1400 audit(1779626287.188:4178): avc:  denied  { open } for  comm="pidof" path="/proc/1244/cmdline" dev="proc" ino=15286 scontext=u:r:toolbox:s0 tcontext=u:r:statsd:s0 tclass=file permissive=1
+[  565.386532][  T274] logd: HexToBytes: Invalid characters: ", /
+[  565.398558][  T274] type=1400 audit(1779626287.188:4179): avc:  denied  { search } for  comm="pidof" name="1276" dev="proc" ino=15877 scontext=u:r:toolbox:s0 tcontext=u:r:hal_audio_sysbta:s0 tclass=dir permissive=1
+[  565.428041][  T274] type=1400 audit(1779626287.188:4180): avc:  denied  { open } for  comm="pidof" path="/proc/1276/cmdline" dev="proc" ino=16469 scontext=u:r:toolbox:s0 tcontext=u:r:hal_audio_sysbta:s0 tclass=file permissive=1
+[  565.449376][  T274] logd: HexToBytes: Invalid characters: ", /
+[  565.462647][  T274] type=1400 audit(1779626287.188:4181): avc:  denied  { read } for  comm="pidof" scontext=u:r:toolbox:s0 tcontext=u:r:hal_graphics_composer_default:s0 tclass=file permissive=1
+[  565.484803][  T274] type=1400 audit(1779626287.216:4182): avc:  denied  { read } for  comm="pidof" scontext=u:r:toolbox:s0 tcontext=u:r:hal_cas_default:s0 tclass=file permissive=1
+[  565.506606][  T274] type=1400 audit(1779626287.216:4183): avc:  denied  { read } for  comm="pidof" scontext=u:r:toolbox:s0 tcontext=u:r:hal_drm_clearkey_aidl:s0 tclass=file permissive=1
+[  565.529081][  T274] type=1400 audit(1779626287.216:4184): avc:  denied  { read } for  comm="pidof" scontext=u:r:toolbox:s0 tcontext=u:r:hal_memtrack_default:s0 tclass=file permissive=1
+[  565.550040][  T274] type=1400 audit(1779626287.220:4185): avc:  denied  { read } for  comm="pidof" scontext=u:r:toolbox:s0 tcontext=u:r:hal_power_default:s0 tclass=file permissive=1
+[  565.571115][  T274] type=1400 audit(1779626287.220:4186): avc:  denied  { read } for  comm="pidof" scontext=u:r:toolbox:s0 tcontext=u:r:hal_power_stats_default:s0 tclass=file permissive=1
+[  565.590036][  T274] type=1400 audit(1779626287.220:4187): avc:  denied  { read } for  comm="pidof" scontext=u:r:toolbox:s0 tcontext=u:r:hal_sensors_default:s0 tclass=file permissive=1
+[  565.614509][  T274] type=1400 audit(1779626287.220:4188): avc:  denied  { read } for  comm="pidof" scontext=u:r:toolbox:s0 tcontext=u:r:hal_health_default:s0 tclass=file permissive=1
+[  565.635876][  T274] type=1400 audit(1779626287.220:4189): avc:  denied  { read } for  comm="pidof" scontext=u:r:toolbox:s0 tcontext=u:r:credstore:s0 tclass=file permissive=1
+[  565.655759][  T274] type=1400 audit(1779626287.220:4190): avc:  denied  { read } for  comm="pidof" scontext=u:r:toolbox:s0 tcontext=u:r:gpuservice:s0 tclass=file permissive=1
+[  565.677106][  T274] type=1400 audit(1779626287.220:4191): avc:  denied  { read } for  comm="pidof" scontext=u:r:toolbox:s0 tcontext=u:r:surfaceflinger:s0 tclass=file permissive=1
+[  565.700297][  T274] type=1400 audit(1779626287.220:4192): avc:  denied  { read } for  comm="pidof" scontext=u:r:toolbox:s0 tcontext=u:r:drmserver:s0 tclass=file permissive=1
+[  565.723309][  T274] type=1400 audit(1779626287.220:4193): avc:  denied  { read } for  comm="pidof" scontext=u:r:toolbox:s0 tcontext=u:r:traced_probes:s0 tclass=file permissive=1
+[  565.746650][  T274] type=1400 audit(1779626287.220:4194): avc:  denied  { read } for  comm="pidof" scontext=u:r:toolbox:s0 tcontext=u:r:traced:s0 tclass=file permissive=1
+[  565.768079][  T274] type=1400 audit(1779626287.220:4195): avc:  denied  { read } for  comm="pidof" scontext=u:r:toolbox:s0 tcontext=u:r:incidentd:s0 tclass=file permissive=1
+[  565.790851][  T274] type=1400 audit(1779626287.220:4196): avc:  denied  { read } for  comm="pidof" scontext=u:r:toolbox:s0 tcontext=u:r:installd:s0 tclass=file permissive=1
+[  565.815883][  T274] type=1400 audit(1779626287.220:4197): avc:  denied  { read } for  comm="pidof" scontext=u:r:toolbox:s0 tcontext=u:r:mediaextractor:s0 tclass=file permissive=1
+[  565.841364][  T274] type=1400 audit(1779626287.220:4198): avc:  denied  { read } for  comm="pidof" scontext=u:r:toolbox:s0 tcontext=u:r:mediametrics:s0 tclass=file permissive=1
+[  565.864194][  T274] type=1400 audit(1779626287.220:4199): avc:  denied  { read } for  comm="pidof" scontext=u:r:toolbox:s0 tcontext=u:r:storaged:s0 tclass=file permissive=1
+[  565.885394][  T274] type=1400 audit(1779626287.220:4200): avc:  denied  { read } for  comm="pidof" scontext=u:r:toolbox:s0 tcontext=u:r:adbroot:s0 tclass=file permissive=1
+[  565.908312][  T274] type=1400 audit(1779626287.220:4201): avc:  denied  { read } for  comm="pidof" scontext=u:r:toolbox:s0 tcontext=u:r:tablet2multitouch:s0 tclass=file permissive=1
+[  565.930877][  T274] type=1400 audit(1779626287.220:4202): avc:  denied  { read } for  comm="pidof" scontext=u:r:toolbox:s0 tcontext=u:r:mediaswcodec:s0 tclass=file permissive=1
+[  565.958233][  T274] type=1400 audit(1779626287.220:4203): avc:  denied  { read } for  comm="pidof" scontext=u:r:toolbox:s0 tcontext=u:r:gatekeeperd:s0 tclass=file permissive=1
+[  565.981382][  T274] type=1400 audit(1779626287.220:4204): avc:  denied  { read } for  comm="pidof" scontext=u:r:toolbox:s0 tcontext=u:r:hal_graphics_allocator_default:s0 tclass=file permissive=1
+[  566.003597][  T274] type=1400 audit(1779626287.220:4205): avc:  denied  { read } for  comm="pidof" scontext=u:r:toolbox:s0 tcontext=u:r:bootanim:s0 tclass=file permissive=1
+[  566.030944][  T274] type=1400 audit(1779626287.224:4206): avc:  denied  { read } for  comm="pidof" scontext=u:r:toolbox:s0 tcontext=u:r:idmap:s0 tclass=file permissive=1
+[  566.052688][  T274] type=1400 audit(1779626287.224:4207): avc:  denied  { read } for  comm="pidof" scontext=u:r:toolbox:s0 tcontext=u:r:zygote:s0 tclass=file permissive=1
+[  566.075195][  T274] type=1400 audit(1779626287.224:4208): avc:  denied  { read } for  comm="pidof" scontext=u:r:toolbox:s0 tcontext=u:r:audioserver:s0 tclass=file permissive=1
+[  566.103867][  T274] type=1400 audit(1779626287.224:4209): avc:  denied  { read } for  comm="pidof" scontext=u:r:toolbox:s0 tcontext=u:r:cameraserver:s0 tclass=file permissive=1
+[  566.128968][  T274] type=1400 audit(1779626287.224:4210): avc:  denied  { read } for  comm="pidof" scontext=u:r:toolbox:s0 tcontext=u:r:mediaserver:s0 tclass=file permissive=1
+[  566.152515][  T274] type=1400 audit(1779626287.224:4211): avc:  denied  { read } for  comm="pidof" scontext=u:r:toolbox:s0 tcontext=u:r:netd:s0 tclass=file permissive=1
+[  566.176561][  T274] type=1400 audit(1779626287.224:4212): avc:  denied  { read } for  comm="pidof" scontext=u:r:toolbox:s0 tcontext=u:r:wificond:s0 tclass=file permissive=1
+[  566.199710][  T274] type=1400 audit(1779626287.224:4213): avc:  denied  { read } for  comm="pidof" scontext=u:r:toolbox:s0 tcontext=u:r:hal_audio_default:s0 tclass=file permissive=1
+[  566.223396][  T274] type=1400 audit(1779626287.224:4214): avc:  denied  { search } for  comm="pidof" name="1279" dev="proc" ino=17811 scontext=u:r:toolbox:s0 tcontext=u:r:hal_bluetooth_default:s0 tclass=dir permissive=1
+[  566.248943][  T274] type=1400 audit(1779626287.224:4215): avc:  denied  { open } for  comm="pidof" path="/proc/1279/cmdline" dev="proc" ino=18489 scontext=u:r:toolbox:s0 tcontext=u:r:hal_bluetooth_default:s0 tclass=file permissive=1
+[  566.275153][  T274] logd: HexToBytes: Invalid characters: ", /
+[  566.288736][  T274] type=1400 audit(1779626287.228:4216): avc:  denied  { search } for  comm="pidof" name="1280" dev="proc" ino=18490 scontext=u:r:toolbox:s0 tcontext=u:r:hal_graphics_composer_default:s0 tclass=dir permissive=1
+[  566.316669][  T274] type=1400 audit(1779626287.228:4217): avc:  denied  { open } for  comm="pidof" path="/proc/1280/cmdline" dev="proc" ino=15883 scontext=u:r:toolbox:s0 tcontext=u:r:hal_graphics_composer_default:s0 tclass=file permissive=1
+[  566.361253][  T274] logd: HexToBytes: Invalid characters: ", /
+[  566.372864][  T274] type=1400 audit(1779626287.228:4218): avc:  denied  { search } for  comm="pidof" name="1283" dev="proc" ino=18518 scontext=u:r:toolbox:s0 tcontext=u:r:hal_cas_default:s0 tclass=dir permissive=1
+[  566.397317][  T274] type=1400 audit(1779626287.228:4219): avc:  denied  { open } for  comm="pidof" path="/proc/1283/cmdline" dev="proc" ino=15901 scontext=u:r:toolbox:s0 tcontext=u:r:hal_cas_default:s0 tclass=file permissive=1
+[  566.420783][  T274] logd: HexToBytes: Invalid characters: ", /
+[  566.434332][  T274] type=1400 audit(1779626287.252:4220): avc:  denied  { search } for  comm="pidof" name="1284" dev="proc" ino=18527 scontext=u:r:toolbox:s0 tcontext=u:r:hal_drm_clearkey_aidl:s0 tclass=dir permissive=1
+[  566.456911][  T274] type=1400 audit(1779626287.252:4221): avc:  denied  { open } for  comm="pidof" path="/proc/1284/cmdline" dev="proc" ino=17856 scontext=u:r:toolbox:s0 tcontext=u:r:hal_drm_clearkey_aidl:s0 tclass=file permissive=1
+[  566.479820][  T274] logd: HexToBytes: Invalid characters: ", /
+[  566.491067][  T274] type=1400 audit(1779626287.252:4222): avc:  denied  { search } for  comm="pidof" name="1287" dev="proc" ino=17857 scontext=u:r:toolbox:s0 tcontext=u:r:hal_memtrack_default:s0 tclass=dir permissive=1
+[  566.491832][  T262] servicemanager: Caller(pid=3156,uid=1041,sid=u:r:audioserver:s0) Found android.hardware.audio.effect.IFactory/default in device VINTF manifest.
+[  566.492624][  T274] type=1400 audit(1779626287.252:4223): avc:  denied  { open } for  comm="pidof" path="/proc/1287/cmdline" dev="proc" ino=17873 scontext=u:r:toolbox:s0 tcontext=u:r:hal_memtrack_default:s0 tclass=file permissive=1
+[  566.548057][  T262] servicemanager: Caller(pid=3156,uid=1041,sid=u:r:audioserver:s0) Found android.hardware.audio.core.IModule/default in device VINTF manifest.
+[  566.559170][  T274] logd: HexToBytes: Invalid characters: ", /
+[  566.598518][  T274] type=1400 audit(1779626287.252:4224): avc:  denied  { search } for  comm="pidof" name="1288" dev="proc" ino=18553 scontext=u:r:toolbox:s0 tcontext=u:r:hal_power_default:s0 tclass=dir permissive=1
+[  566.642814][  T274] type=1400 audit(1779626287.252:4225): avc:  denied  { open } for  comm="pidof" path="/proc/1288/cmdline" dev="proc" ino=16561 scontext=u:r:toolbox:s0 tcontext=u:r:hal_power_default:s0 tclass=file permissive=1
+[  566.665064][  T274] logd: HexToBytes: Invalid characters: ", /
+[  566.676278][  T274] type=1400 audit(1779626287.252:4226): avc:  denied  { search } for  comm="pidof" name="1289" dev="proc" ino=18559 scontext=u:r:toolbox:s0 tcontext=u:r:hal_power_stats_default:s0 tclass=dir permissive=1
+[  566.697052][  T274] type=1400 audit(1779626287.252:4227): avc:  denied  { open } for  comm="pidof" path="/proc/1289/cmdline" dev="proc" ino=16565 scontext=u:r:toolbox:s0 tcontext=u:r:hal_power_stats_default:s0 tclass=file permissive=1
+[  566.718390][  T274] logd: HexToBytes: Invalid characters: ", /
+[  566.728323][  T274] type=1400 audit(1779626287.252:4228): avc:  denied  { search } for  comm="pidof" name="1292" dev="proc" ino=18567 scontext=u:r:toolbox:s0 tcontext=u:r:hal_sensors_default:s0 tclass=dir permissive=1
+[  566.758824][  T274] type=1400 audit(1779626287.252:4229): avc:  denied  { open } for  comm="pidof" path="/proc/1292/cmdline" dev="proc" ino=15977 scontext=u:r:toolbox:s0 tcontext=u:r:hal_sensors_default:s0 tclass=file permissive=1
+[  566.782595][  T274] logd: HexToBytes: Invalid characters: ", /
+[  566.793377][  T274] type=1400 audit(1779626287.252:4230): avc:  denied  { search } for  comm="pidof" name="1294" dev="proc" ino=18574 scontext=u:r:toolbox:s0 tcontext=u:r:hal_health_default:s0 tclass=dir permissive=1
+[  566.813243][  T274] type=1400 audit(1779626287.252:4231): avc:  denied  { open } for  comm="pidof" path="/proc/1294/cmdline" dev="proc" ino=16601 scontext=u:r:toolbox:s0 tcontext=u:r:hal_health_default:s0 tclass=file permissive=1
+[  566.834094][  T274] logd: HexToBytes: Invalid characters: ", /
+[  566.844289][  T274] type=1400 audit(1779626287.252:4232): avc:  denied  { search } for  comm="pidof" name="1296" dev="proc" ino=18609 scontext=u:r:toolbox:s0 tcontext=u:r:credstore:s0 tclass=dir permissive=1
+[  566.867286][  T274] type=1400 audit(1779626287.260:4233): avc:  denied  { open } for  comm="pidof" path="/proc/1296/cmdline" dev="proc" ino=18620 scontext=u:r:toolbox:s0 tcontext=u:r:credstore:s0 tclass=file permissive=1
+[  566.886879][  T274] logd: HexToBytes: Invalid characters: ", /
+[  566.897886][  T274] type=1400 audit(1779626287.260:4234): avc:  denied  { search } for  comm="pidof" name="1299" dev="proc" ino=18627 scontext=u:r:toolbox:s0 tcontext=u:r:gpuservice:s0 tclass=dir permissive=1
+[  566.918779][  T274] type=1400 audit(1779626287.260:4235): avc:  denied  { open } for  comm="pidof" path="/proc/1299/cmdline" dev="proc" ino=16618 scontext=u:r:toolbox:s0 tcontext=u:r:gpuservice:s0 tclass=file permissive=1
+[  566.937379][  T274] logd: HexToBytes: Invalid characters: ", /
+[  566.948623][  T274] type=1400 audit(1779626287.260:4236): avc:  denied  { search } for  comm="pidof" name="1311" dev="proc" ino=18687 scontext=u:r:toolbox:s0 tcontext=u:r:surfaceflinger:s0 tclass=dir permissive=1
+[  566.968224][  T274] type=1400 audit(1779626287.260:4237): avc:  denied  { open } for  comm="pidof" path="/proc/1311/cmdline" dev="proc" ino=16659 scontext=u:r:toolbox:s0 tcontext=u:r:surfaceflinger:s0 tclass=file permissive=1
+[  566.976445][  T262] servicemanager: Caller(pid=3156,uid=1041,sid=u:r:audioserver:s0) Found android.system.suspend.ISystemSuspend/default in framework VINTF manifest.
+[  566.991929][  T274] logd: HexToBytes: Invalid characters: ", /
+[  567.020733][  T274] type=1400 audit(1779626287.260:4238): avc:  denied  { search } for  comm="pidof" name="1330" dev="proc" ino=18909 scontext=u:r:toolbox:s0 tcontext=u:r:drmserver:s0 tclass=dir permissive=1
+[  567.042591][  T274] type=1400 audit(1779626287.260:4239): avc:  denied  { open } for  comm="pidof" path="/proc/1330/cmdline" dev="proc" ino=16145 scontext=u:r:toolbox:s0 tcontext=u:r:drmserver:s0 tclass=file permissive=1
+[  567.066558][  T274] logd: HexToBytes: Invalid characters: ", /
+[  567.077254][  T274] type=1400 audit(1779626287.260:4240): avc:  denied  { search } for  comm="pidof" name="1340" dev="proc" ino=16207 scontext=u:r:toolbox:s0 tcontext=u:r:traced_probes:s0 tclass=dir permissive=1
+[  567.098336][  T274] type=1400 audit(1779626287.260:4241): avc:  denied  { open } for  comm="pidof" path="/proc/1340/cmdline" dev="proc" ino=16210 scontext=u:r:toolbox:s0 tcontext=u:r:traced_probes:s0 tclass=file permissive=1
+[  567.118646][  T274] logd: HexToBytes: Invalid characters: ", /
+[  567.132776][  T274] type=1400 audit(1779626287.260:4242): avc:  denied  { search } for  comm="pidof" name="1343" dev="proc" ino=19056 scontext=u:r:toolbox:s0 tcontext=u:r:traced:s0 tclass=dir permissive=1
+[  567.153416][  T274] type=1400 audit(1779626287.260:4243): avc:  denied  { open } for  comm="pidof" path="/proc/1343/cmdline" dev="proc" ino=19062 scontext=u:r:toolbox:s0 tcontext=u:r:traced:s0 tclass=file permissive=1
+[  567.180453][  T274] logd: HexToBytes: Invalid characters: ", /
+[  567.190559][  T274] type=1400 audit(1779626287.260:4244): avc:  denied  { search } for  comm="pidof" name="1409" dev="proc" ino=19679 scontext=u:r:toolbox:s0 tcontext=u:r:incidentd:s0 tclass=dir permissive=1
+[  567.211060][  T274] type=1400 audit(1779626287.260:4245): avc:  denied  { open } for  comm="pidof" path="/proc/1409/cmdline" dev="proc" ino=17070 scontext=u:r:toolbox:s0 tcontext=u:r:incidentd:s0 tclass=file permissive=1
+[  567.230731][  T274] logd: HexToBytes: Invalid characters: ", /
+[  567.241159][  T274] type=1400 audit(1779626287.260:4246): avc:  denied  { search } for  comm="pidof" name="1412" dev="proc" ino=18194 scontext=u:r:toolbox:s0 tcontext=u:r:installd:s0 tclass=dir permissive=1
+[  567.267591][  T274] type=1400 audit(1779626287.260:4247): avc:  denied  { open } for  comm="pidof" path="/proc/1412/cmdline" dev="proc" ino=19248 scontext=u:r:toolbox:s0 tcontext=u:r:installd:s0 tclass=file permissive=1
+[  567.290922][  T274] logd: HexToBytes: Invalid characters: ", /
+[  567.301161][  T274] type=1400 audit(1779626287.260:4248): avc:  denied  { search } for  comm="pidof" name="1416" dev="proc" ino=18202 scontext=u:r:toolbox:s0 tcontext=u:r:mediaextractor:s0 tclass=dir permissive=1
+[  567.322934][  T274] type=1400 audit(1779626287.280:4249): avc:  denied  { open } for  comm="pidof" path="/proc/1416/cmdline" dev="proc" ino=18212 scontext=u:r:toolbox:s0 tcontext=u:r:mediaextractor:s0 tclass=file permissive=1
+[  567.343121][  T274] logd: HexToBytes: Invalid characters: ", /
+[  567.353850][  T274] type=1400 audit(1779626287.280:4250): avc:  denied  { search } for  comm="pidof" name="1417" dev="proc" ino=18209 scontext=u:r:toolbox:s0 tcontext=u:r:mediametrics:s0 tclass=dir permissive=1
+[  567.373209][  T274] type=1400 audit(1779626287.280:4251): avc:  denied  { open } for  comm="pidof" path="/proc/1417/cmdline" dev="proc" ino=19692 scontext=u:r:toolbox:s0 tcontext=u:r:mediametrics:s0 tclass=file permissive=1
+[  567.397242][  T274] logd: HexToBytes: Invalid characters: ", /
+[  567.408109][  T274] type=1400 audit(1779626287.280:4252): avc:  denied  { search } for  comm="pidof" name="1421" dev="proc" ino=19293 scontext=u:r:toolbox:s0 tcontext=u:r:storaged:s0 tclass=dir permissive=1
+[  567.428690][  T274] type=1400 audit(1779626287.280:4253): avc:  denied  { open } for  comm="pidof" path="/proc/1421/cmdline" dev="proc" ino=19297 scontext=u:r:toolbox:s0 tcontext=u:r:storaged:s0 tclass=file permissive=1
+[  567.570356][  T274] logd: HexToBytes: Invalid characters: ", /
+[  567.581012][  T274] type=1400 audit(1779626287.280:4254): avc:  denied  { search } for  comm="pidof" name="1428" dev="proc" ino=17122 scontext=u:r:toolbox:s0 tcontext=u:r:adbroot:s0 tclass=dir permissive=1
+[  567.600832][  T274] type=1400 audit(1779626287.280:4255): avc:  denied  { open } for  comm="pidof" path="/proc/1428/cmdline" dev="proc" ino=19303 scontext=u:r:toolbox:s0 tcontext=u:r:adbroot:s0 tclass=file permissive=1
+[  567.632166][  T274] logd: HexToBytes: Invalid characters: ", /
+[  567.643360][  T274] type=1400 audit(1779626287.280:4256): avc:  denied  { search } for  comm="pidof" name="1429" dev="proc" ino=17133 scontext=u:r:toolbox:s0 tcontext=u:r:tablet2multitouch:s0 tclass=dir permissive=1
+[  567.678717][  T274] type=1400 audit(1779626287.280:4257): avc:  denied  { open } for  comm="pidof" path="/proc/1429/cmdline" dev="proc" ino=19307 scontext=u:r:toolbox:s0 tcontext=u:r:tablet2multitouch:s0 tclass=file permissive=1
+[  567.698846][  T274] logd: HexToBytes: Invalid characters: ", /
+[  567.710137][  T274] type=1400 audit(1779626287.288:4258): avc:  denied  { search } for  comm="pidof" name="1430" dev="proc" ino=19707 scontext=u:r:toolbox:s0 tcontext=u:r:mediaswcodec:s0 tclass=dir permissive=1
+[  567.734655][  T274] type=1400 audit(1779626287.288:4259): avc:  denied  { open } for  comm="pidof" path="/proc/1430/cmdline" dev="proc" ino=19710 scontext=u:r:toolbox:s0 tcontext=u:r:mediaswcodec:s0 tclass=file permissive=1
+[  567.755457][  T274] logd: HexToBytes: Invalid characters: ", /
+[  567.778554][  T274] type=1400 audit(1779626287.288:4260): avc:  denied  { read } for  comm="pidof" scontext=u:r:toolbox:s0 tcontext=u:r:gatekeeperd:s0 tclass=file permissive=1
+[  567.803371][  T274] type=1400 audit(1779626287.288:4261): avc:  denied  { search } for  comm="pidof" name="1435" dev="proc" ino=19332 scontext=u:r:toolbox:s0 tcontext=u:r:gatekeeperd:s0 tclass=dir permissive=1
+[  567.823194][  T274] type=1400 audit(1779626287.288:4262): avc:  denied  { open } for  comm="pidof" path="/proc/1435/cmdline" dev="proc" ino=19717 scontext=u:r:toolbox:s0 tcontext=u:r:gatekeeperd:s0 tclass=file permissive=1
+[  567.842983][  T274] logd: HexToBytes: Invalid characters: ", /
+[  567.854174][  T274] type=1400 audit(1779626287.288:4263): avc:  denied  { search } for  comm="pidof" name="1451" dev="proc" ino=19920 scontext=u:r:toolbox:s0 tcontext=u:r:hal_graphics_allocator_default:s0 tclass=dir permissive=1
+[  567.892852][  T274] type=1400 audit(1779626287.288:4264): avc:  denied  { open } for  comm="pidof" path="/proc/1451/cmdline" dev="proc" ino=20544 scontext=u:r:toolbox:s0 tcontext=u:r:hal_graphics_allocator_default:s0 tclass=file permissive=1
+[  567.912842][  T274] logd: HexToBytes: Invalid characters: ", /
+[  567.923793][  T274] type=1400 audit(1779626287.288:4265): avc:  denied  { search } for  comm="pidof" name="1487" dev="proc" ino=22619 scontext=u:r:toolbox:s0 tcontext=u:r:bootanim:s0 tclass=dir permissive=1
+[  567.946778][  T274] type=1400 audit(1779626287.288:4266): avc:  denied  { open } for  comm="pidof" path="/proc/1487/cmdline" dev="proc" ino=20616 scontext=u:r:toolbox:s0 tcontext=u:r:bootanim:s0 tclass=file permissive=1
+[  567.966962][  T274] logd: HexToBytes: Invalid characters: ", /
+[  567.978024][  T274] type=1400 audit(1779626287.288:4267): avc:  denied  { search } for  comm="pidof" name="3107" dev="proc" ino=38349 scontext=u:r:toolbox:s0 tcontext=u:r:idmap:s0 tclass=dir permissive=1
+[  567.997865][  T274] type=1400 audit(1779626287.288:4268): avc:  denied  { open } for  comm="pidof" path="/proc/3107/cmdline" dev="proc" ino=34789 scontext=u:r:toolbox:s0 tcontext=u:r:idmap:s0 tclass=file permissive=1
+[  568.020224][  T274] logd: HexToBytes: Invalid characters: ", /
+[  568.032043][  T274] type=1400 audit(1779626287.288:4269): avc:  denied  { search } for  comm="pidof" name="3154" dev="proc" ino=38474 scontext=u:r:toolbox:s0 tcontext=u:r:zygote:s0 tclass=dir permissive=1
+[  568.056917][  T274] type=1400 audit(1779626287.288:4270): avc:  denied  { open } for  comm="pidof" path="/proc/3154/cmdline" dev="proc" ino=38488 scontext=u:r:toolbox:s0 tcontext=u:r:zygote:s0 tclass=file permissive=1
+[  568.077502][  T274] logd: HexToBytes: Invalid characters: ", /
+[  568.088590][  T274] type=1400 audit(1779626287.288:4271): avc:  denied  { search } for  comm="pidof" name="3156" dev="proc" ino=37491 scontext=u:r:toolbox:s0 tcontext=u:r:audioserver:s0 tclass=dir permissive=1
+[  568.108133][  T274] type=1400 audit(1779626287.288:4272): avc:  denied  { open } for  comm="pidof" path="/proc/3156/cmdline" dev="proc" ino=39351 scontext=u:r:toolbox:s0 tcontext=u:r:audioserver:s0 tclass=file permissive=1
+[  568.127999][  T274] logd: HexToBytes: Invalid characters: ", /
+[  568.139034][  T274] type=1400 audit(1779626287.288:4273): avc:  denied  { search } for  comm="pidof" name="3157" dev="proc" ino=38494 scontext=u:r:toolbox:s0 tcontext=u:r:cameraserver:s0 tclass=dir permissive=1
+[  568.159109][  T274] type=1400 audit(1779626287.308:4274): avc:  denied  { open } for  comm="pidof" path="/proc/3157/cmdline" dev="proc" ino=37736 scontext=u:r:toolbox:s0 tcontext=u:r:cameraserver:s0 tclass=file permissive=1
+[  568.180596][  T274] logd: HexToBytes: Invalid characters: ", /
+[  568.193290][  T274] type=1400 audit(1779626287.384:4275): avc:  denied  { read } for  comm="printf" path="pipe:[474]" dev="pipefs" ino=474 scontext=u:r:toolbox:s0 tcontext=u:r:init:s0 tclass=fifo_file permissive=1
+[  568.218735][  T274] logd: HexToBytes: Invalid characters: ", p
+[  568.229456][  T274] type=1400 audit(1779626287.516:4276): avc:  denied  { search } for  comm="pidof" name="3159" dev="proc" ino=39997 scontext=u:r:toolbox:s0 tcontext=u:r:mediaserver:s0 tclass=dir permissive=1
+[  568.251033][  T274] type=1400 audit(1779626287.516:4277): avc:  denied  { open } for  comm="pidof" path="/proc/3159/cmdline" dev="proc" ino=37515 scontext=u:r:toolbox:s0 tcontext=u:r:mediaserver:s0 tclass=file permissive=1
+[  568.275328][  T274] logd: HexToBytes: Invalid characters: ", /
+[  568.286438][  T274] type=1400 audit(1779626287.516:4278): avc:  denied  { search } for  comm="pidof" name="3160" dev="proc" ino=37512 scontext=u:r:toolbox:s0 tcontext=u:r:netd:s0 tclass=dir permissive=1
+[  568.306057][  T274] type=1400 audit(1779626287.516:4279): avc:  denied  { open } for  comm="pidof" path="/proc/3160/cmdline" dev="proc" ino=38743 scontext=u:r:toolbox:s0 tcontext=u:r:netd:s0 tclass=file permissive=1
+[  568.327679][  T274] logd: HexToBytes: Invalid characters: ", /
+[  568.339081][  T274] type=1400 audit(1779626287.516:4280): avc:  denied  { search } for  comm="pidof" name="3163" dev="proc" ino=40016 scontext=u:r:toolbox:s0 tcontext=u:r:wificond:s0 tclass=dir permissive=1
+[  568.373023][  T274] type=1400 audit(1779626287.516:4281): avc:  denied  { open } for  comm="pidof" path="/proc/3163/cmdline" dev="proc" ino=40031 scontext=u:r:toolbox:s0 tcontext=u:r:wificond:s0 tclass=file permissive=1
+[  568.400428][  T274] logd: HexToBytes: Invalid characters: ", /
+[  568.422942][  T274] type=1400 audit(1779626287.516:4282): avc:  denied  { search } for  comm="pidof" name="3164" dev="proc" ino=38747 scontext=u:r:toolbox:s0 tcontext=u:r:hal_audio_default:s0 tclass=dir permissive=1
+[  568.465170][  T274] type=1400 audit(1779626287.516:4283): avc:  denied  { open } for  comm="pidof" path="/proc/3164/cmdline" dev="proc" ino=38789 scontext=u:r:toolbox:s0 tcontext=u:r:hal_audio_default:s0 tclass=file permissive=1
+[  568.486721][  T274] logd: HexToBytes: Invalid characters: ", /
+[  568.497323][  T274] type=1400 audit(1779626287.712:4284): avc:  denied  { write } for  comm="cut" path="pipe:[38864]" dev="pipefs" ino=38864 scontext=u:r:toolbox:s0 tcontext=u:r:init:s0 tclass=fifo_file permissive=1
+[  568.516725][  T274] logd: HexToBytes: Invalid characters: ", p
+[  568.530586][  T274] type=1400 audit(1779626288.248:4285): avc:  denied  { getattr } for  comm="cut" path="pipe:[38864]" dev="pipefs" ino=38864 scontext=u:r:toolbox:s0 tcontext=u:r:init:s0 tclass=fifo_file permissive=1
+[  568.550274][  T274] logd: HexToBytes: Invalid characters: ", p
+[  568.560066][  T274] type=1400 audit(1779626288.248:4286): avc:  denied  { read } for  comm="cut" name="uptime" dev="proc" ino=4026531992 scontext=u:r:toolbox:s0 tcontext=u:object_r:proc_uptime:s0 tclass=file permissive=1
+[  568.581712][  T274] type=1400 audit(1779626288.248:4287): avc:  denied  { open } for  comm="cut" path="/proc/uptime" dev="proc" ino=4026531992 scontext=u:r:toolbox:s0 tcontext=u:object_r:proc_uptime:s0 tclass=file permissive=1
+[  568.601328][  T274] logd: HexToBytes: Invalid characters: ", /
+[  568.614179][  T274] type=1400 audit(1779626288.248:4288): avc:  denied  { getattr } for  comm="cut" path="/proc/uptime" dev="proc" ino=4026531992 scontext=u:r:toolbox:s0 tcontext=u:object_r:proc_uptime:s0 tclass=file permissive=1
+[  568.643892][  T274] logd: HexToBytes: Invalid characters: ", /
+[  570.111835][  T262] servicemanager: Caller(pid=3156,uid=1041,sid=u:r:audioserver:s0) Found android.hardware.audio.effect.IFactory/default in device VINTF manifest.
+[  570.180904][  T262] servicemanager: Caller(pid=3156,uid=1041,sid=u:r:audioserver:s0) Found android.hardware.audio.core.IModule/default in device VINTF manifest.
+[  570.266752][  T262] servicemanager: Caller(pid=3156,uid=1041,sid=u:r:audioserver:s0) Since 'activity' could not be found trying to start it as a lazy AIDL service. (if it's not configured to be a lazy service, it may be stuck starting or still starting).
+[  570.304937][    T1] init: Control message: Could not find 'aidl/activity' for ctl.interface_start from pid: 262 (/system/bin/servicemanager)
+[  570.319964][ T3266] servicemanager: Caller(pid=3156,uid=1041,sid=u:r:audioserver:s0) Tried to start aidl service activity as a lazy service, but was unable to. Usually this happens when a service is not installed, but if the service is intended to be used as a lazy service, then it may be configured incorrectly.
+[  571.303045][  T274] type=1400 audit(1779626295.368:4289): avc:  denied  { write } for  comm="logcat" path="pipe:[473]" dev="pipefs" ino=473 scontext=u:r:logpersist:s0 tcontext=u:r:init:s0 tclass=fifo_file permissive=1
+[  571.325222][  T262] servicemanager: Caller(pid=3156,uid=1041,sid=u:r:audioserver:s0) Since 'activity' could not be found trying to start it as a lazy AIDL service. (if it's not configured to be a lazy service, it may be stuck starting or still starting).
+[  571.330746][  T274] logd: HexToBytes: Invalid characters: ", p
+[  571.385742][    T1] init: Control message: Could not find 'aidl/activity' for ctl.interface_start from pid: 262 (/system/bin/servicemanager)
+[  571.418995][ T3271] servicemanager: Caller(pid=3156,uid=1041,sid=u:r:audioserver:s0) Tried to start aidl service activity as a lazy service, but was unable to. Usually this happens when a service is not installed, but if the service is intended to be used as a lazy service, then it may be configured incorrectly.
+[  572.389405][  T262] servicemanager: Caller(pid=3156,uid=1041,sid=u:r:audioserver:s0) Since 'activity' could not be found trying to start it as a lazy AIDL service. (if it's not configured to be a lazy service, it may be stuck starting or still starting).
+[  572.441155][    T1] init: Control message: Could not find 'aidl/activity' for ctl.interface_start from pid: 262 (/system/bin/servicemanager)
+[  572.457285][ T3276] servicemanager: Caller(pid=3156,uid=1041,sid=u:r:audioserver:s0) Tried to start aidl service activity as a lazy service, but was unable to. Usually this happens when a service is not installed, but if the service is intended to be used as a lazy service, then it may be configured incorrectly.
+[  573.441526][  T262] servicemanager: Caller(pid=3156,uid=1041,sid=u:r:audioserver:s0) Since 'activity' could not be found trying to start it as a lazy AIDL service. (if it's not configured to be a lazy service, it may be stuck starting or still starting).
+[  573.470407][    T1] init: Control message: Could not find 'aidl/activity' for ctl.interface_start from pid: 262 (/system/bin/servicemanager)
+[  573.495910][ T3282] servicemanager: Caller(pid=3156,uid=1041,sid=u:r:audioserver:s0) Tried to start aidl service activity as a lazy service, but was unable to. Usually this happens when a service is not installed, but if the service is intended to be used as a lazy service, then it may be configured incorrectly.
+[  573.540343][  T274] type=1400 audit(1779626297.604:4290): avc:  denied  { read } for  comm="main" name="u:object_r:vendor_default_prop:s0" dev="tmpfs" ino=396 scontext=u:r:zygote:s0 tcontext=u:object_r:vendor_default_prop:s0 tclass=file permissive=1
+[  573.582939][  T274] type=1400 audit(1779626297.624:4291): avc:  denied  { open } for  comm="main" path="/dev/__properties__/u:object_r:vendor_default_prop:s0" dev="tmpfs" ino=396 scontext=u:r:zygote:s0 tcontext=u:object_r:vendor_default_prop:s0 tclass=file permissive=1
+[  573.618383][  T274] logd: HexToBytes: Invalid size: 55
+[  573.642622][  T274] type=1400 audit(1779626297.624:4292): avc:  denied  { getattr } for  comm="main" path="/dev/__properties__/u:object_r:vendor_default_prop:s0" dev="tmpfs" ino=396 scontext=u:r:zygote:s0 tcontext=u:object_r:vendor_default_prop:s0 tclass=file permissive=1
+[  573.682445][  T274] logd: HexToBytes: Invalid size: 55
+[  573.706405][  T274] type=1400 audit(1779626297.628:4293): avc:  denied  { map } for  comm="main" path="/dev/__properties__/u:object_r:vendor_default_prop:s0" dev="tmpfs" ino=396 scontext=u:r:zygote:s0 tcontext=u:object_r:vendor_default_prop:s0 tclass=file permissive=1
+[  573.746572][  T274] logd: HexToBytes: Invalid size: 55
+[  574.468699][  T262] servicemanager: Caller(pid=3156,uid=1041,sid=u:r:audioserver:s0) Since 'activity' could not be found trying to start it as a lazy AIDL service. (if it's not configured to be a lazy service, it may be stuck starting or still starting).
+[  574.571950][    T1] init: Control message: Could not find 'aidl/activity' for ctl.interface_start from pid: 262 (/system/bin/servicemanager)
+[  574.591404][ T3287] servicemanager: Caller(pid=3156,uid=1041,sid=u:r:audioserver:s0) Tried to start aidl service activity as a lazy service, but was unable to. Usually this happens when a service is not installed, but if the service is intended to be used as a lazy service, then it may be configured incorrectly.
+[  575.507532][  T262] servicemanager: Caller(pid=3156,uid=1041,sid=u:r:audioserver:s0) Since 'activity' could not be found trying to start it as a lazy AIDL service. (if it's not configured to be a lazy service, it may be stuck starting or still starting).
+[  575.550754][    T1] init: Control message: Could not find 'aidl/activity' for ctl.interface_start from pid: 262 (/system/bin/servicemanager)
+[  575.622576][ T3290] servicemanager: Caller(pid=3156,uid=1041,sid=u:r:audioserver:s0) Tried to start aidl service activity as a lazy service, but was unable to. Usually this happens when a service is not installed, but if the service is intended to be used as a lazy service, then it may be configured incorrectly.
+[  576.539030][  T262] servicemanager: Caller(pid=3156,uid=1041,sid=u:r:audioserver:s0) Since 'activity' could not be found trying to start it as a lazy AIDL service. (if it's not configured to be a lazy service, it may be stuck starting or still starting).
+[  576.580798][    T1] init: Control message: Could not find 'aidl/activity' for ctl.interface_start from pid: 262 (/system/bin/servicemanager)
+[  576.606556][ T3296] servicemanager: Caller(pid=3156,uid=1041,sid=u:r:audioserver:s0) Tried to start aidl service activity as a lazy service, but was unable to. Usually this happens when a service is not installed, but if the service is intended to be used as a lazy service, then it may be configured incorrectly.
+[  577.578409][  T262] servicemanager: Caller(pid=3156,uid=1041,sid=u:r:audioserver:s0) Since 'activity' could not be found trying to start it as a lazy AIDL service. (if it's not configured to be a lazy service, it may be stuck starting or still starting).
+[  577.609186][    T1] init: Control message: Could not find 'aidl/activity' for ctl.interface_start from pid: 262 (/system/bin/servicemanager)
+[  577.629628][ T3305] servicemanager: Caller(pid=3156,uid=1041,sid=u:r:audioserver:s0) Tried to start aidl service activity as a lazy service, but was unable to. Usually this happens when a service is not installed, but if the service is intended to be used as a lazy service, then it may be configured incorrectly.
+[  577.713172][  T262] servicemanager: Caller(pid=3157,uid=1047,sid=u:r:cameraserver:s0) Found android.frameworks.cameraservice.service.ICameraService/default in framework VINTF manifest.
+[  577.799821][  T262] servicemanager: Caller(pid=3157,uid=1047,sid=u:r:cameraserver:s0) Found android.frameworks.cameraservice.service.ICameraService/default in framework VINTF manifest.
