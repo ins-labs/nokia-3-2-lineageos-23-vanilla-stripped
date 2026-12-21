@@ -18,6 +18,9 @@
 #
 # usage: live-session.sh <outdir> <deadline-epoch-seconds>
 set -uo pipefail
+# live_publish comes from its own file: this shell must not inherit lib.sh, whose `set -e` would
+# turn every tolerated failure below into a fatal one.
+. "$(cd "$(dirname "$0")" && pwd)/live-publish.sh"
 
 OUT=${1:?outdir}
 DEADLINE=${2:-0}
@@ -113,7 +116,7 @@ while :; do
     fi
   fi
   # Publish the console and the answers so the controller can read them from the same branch.
-  live_publish "$OUT" || true
-  sleep 20
+  live_publish "$OUT"
+  sleep "${LIVE_SESSION_INTERVAL:-20}"
 done
 say "live session ended"

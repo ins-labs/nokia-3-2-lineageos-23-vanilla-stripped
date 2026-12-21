@@ -150,10 +150,25 @@ def test_no_end_no_stop():
            f"watcher_exit={rc} hardstop={'HARDSTOP' in log}")
 
 
+def test_live_session_defines_live_publish():
+    out = make_out()
+    (out / "live-state").mkdir()
+    env = dict(os.environ, LIVE_SESSION_INTERVAL="1")
+    env.pop("GITHUB_RUN_ID", None)
+    deadline = int(time.time()) + 2
+    p = subprocess.run(["bash", str(LIVE), str(out), str(deadline)],
+                       env=env, capture_output=True, timeout=60)
+    err = p.stderr.decode("utf-8", "replace")
+    ok = "command not found" not in err and p.returncode == 0
+    record("live-session-has-live-publish", ok,
+           f"exit={p.returncode} stderr_missing_function={'command not found' in err}")
+
+
 def main():
     test_restart_does_not_stop()
     test_end_without_restart_stops()
     test_no_end_no_stop()
+    test_live_session_defines_live_publish()
     bad = [n for n, ok, _ in results if not ok]
     print(f"\n{len(results) - len(bad)}/{len(results)} passed")
     if bad:
