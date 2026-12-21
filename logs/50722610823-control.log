@@ -16638,3 +16638,121 @@ HARNESS-STABILITY system_server=3258 uptime=527
 [  657.866969][    T1] init: Sending SIGKILL to service 'harness-input-observe' (pid 4618) process group...
 [  657.925407][    T1] libprocessgroup: Removed cgroup /sys/fs/cgroup/system/uid_0/pid_4618
 [  657.999610][  T261] servicemanager: Caller(pid=4534,uid=10107,sid=u:r:untrusted_app:s0:c107,c256,c512,c768) Found android.hardware.graphics.allocator.IAllocator/default in device VINTF manifest.
+HARNESS-ADB-TCP before port= adbd=stopped secure=1 debuggable=0 usb_config=mtp persist_usb=none
+[  658.375962][  T261] servicemanager: Caller(pid=4534,uid=10107,sid=u:r:untrusted_app:s0:c107,c256,c512,c768) Found android.hardware.graphics.allocator.IAllocator/default in device VINTF manifest.
+[  658.433792][  T275] type=1400 audit(1797825890.713:6134): avc:  denied  { write } for  comm="printf" path="/dev/hvc1" dev="tmpfs" ino=1080 scontext=u:r:toolbox:s0 tcontext=u:object_r:console_device:s0 tclass=chr_file permissive=1
+[  658.485363][  T261] servicemanager: Caller(pid=4534,uid=10107,sid=u:r:untrusted_app:s0:c107,c256,c512,c768) Found mapper/minigbm_upstream in device VINTF manifest.
+[  658.489854][  T275] logd: HexToBytes: Invalid size: 11
+[  658.730187][  T275] type=1400 audit(1797825891.021:6135): avc:  denied  { write } for  comm="setprop" name="property_service" dev="tmpfs" ino=839 scontext=u:r:toolbox:s0 tcontext=u:object_r:property_socket:s0 tclass=sock_file permissive=1
+[  658.825974][  T275] type=1400 audit(1797825891.021:6136): avc:  denied  { connectto } for  comm="setprop" path="/dev/socket/property_service" scontext=u:r:toolbox:s0 tcontext=u:r:init:s0 tclass=unix_stream_socket permissive=1
+[  658.878809][  T275] logd: HexToBytes: Invalid characters: ", /
+[  658.889973][  T275] type=1107 audit(1797825891.029:6137): uid=0 auid=4294967295 ses=4294967295 subj=u:r:init:s0 msg='avc:  denied  { set } for property=service.adb.tcp.port pid=4631 uid=0 gid=0 scontext=u:r:toolbox:s0 tcontext=u:object_r:adbd_config_prop:s0 tclass=property_service permissive=1'
+[  658.943130][  T275] type=1400 audit(1797825891.229:6138): avc:  denied  { getattr } for  comm="printf" path="/dev/hvc1" dev="tmpfs" ino=1080 scontext=u:r:toolbox:s0 tcontext=u:object_r:console_device:s0 tclass=chr_file permissive=1
+[  658.976726][  T275] logd: HexToBytes: Invalid size: 11
+[  659.335685][    T1] init: starting service 'adbd'...
+[  659.379733][    T1] init: Created socket '/dev/socket/adbd', mode 660, user 1000, group 1000
+[  659.547366][    T1] init: ... started service 'adbd' has pid 4637
+[  659.549119][  T275] type=1400 audit(1797825891.837:6139): avc:  denied  { read } for  comm="printf" path="pipe:[2448]" dev="pipefs" ino=2448 scontext=u:r:toolbox:s0 tcontext=u:r:init:s0 tclass=fifo_file permissive=1
+[  659.552369][    T1] init: Control message: Processed ctl.start for 'adbd' from pid: 4633 (setprop ctl.start adbd)
+[  659.570087][  T270] logd: Skipping entries from slow reader, pid 310, fd 14, from LogBuffer::Prune()
+[  659.594202][    T1] init: Sending SIGKILL to service 'idmap2d' (pid 4450) process group...
+[  659.629677][    T1] libprocessgroup: Removed cgroup /sys/fs/cgroup/system/uid_1000/pid_4450
+[  659.642668][    T1] init: Control message: Processed ctl.stop for 'idmap2d' from pid: 3258 (system_server)
+[  659.653658][  T275] logd: HexToBytes: Invalid size: 13
+[  659.659590][    T1] init: Service 'idmap2d' (pid 4450) received SIGKILL
+[  659.671676][    T1] init: Sending SIGKILL to service 'idmap2d' (pid 4450) process group...
+[  659.685921][    T1] libprocessgroup: Failed to write 1 to /sys/fs/cgroup/system/uid_1000/pid_4450/cgroup.kill: No such file or directory
+[  659.707037][    T1] libprocessgroup: Failed to open /sys/fs/cgroup/system/uid_1000/pid_4450/cgroup.procs: No such file or directory
+[  659.810779][  T914] apexd: destroyCeSnapshotsNotSpecified() received by ApexService user_id : 0 retain_rollback_ids : []
+[  660.542080][    T1] init: starting service 'mdnsd'...
+[  660.555716][    T1] init: Created socket '/dev/socket/mdnsd', mode 660, user 1020, group 3003
+[  660.759027][    T1] init: ... started service 'mdnsd' has pid 4651
+[  660.784738][    T1] init: Control message: Processed ctl.start for 'mdnsd' from pid: 4637 (/apex/com.android.adbd/bin/adbd --root_seclabel=u:r:su:s0 --tim_seclabel=u:r:adbd_tradeinmode:s0)
+[  661.145308][ T3601] binder_alloc: 4534: binder_alloc_buf, no vma
+[  661.175073][   T12] binder_debug: 4 callbacks suppressed
+[  661.175160][   T12] binder: undelivered transaction 71836, process died.
+[  661.260200][ T3601] binder: cannot allocate buffer: vma cleared, target dead or dying
+[  661.260534][ T3601] binder: 3258:3601 transaction async to 4534:0 failed 71919/29189/-3, code 6 size 112-0 line 3612
+[  661.450902][ T3950] binder: 3950:3258 cannot find target node
+[  661.506122][ T3950] binder: 3258:3950 transaction async to 0:0 failed 71995/29189/-22, code 13 size 60-0 line 3436
+[  661.522661][  T270] logd: Skipping entries from slow reader, pid 310, fd 14, from LogBuffer::Prune()
+[  662.075071][  T275] type=1400 audit(1797825894.365:6140): avc:  denied  { write } for  comm="pidof" path="pipe:[53759]" dev="pipefs" ino=53759 scontext=u:r:toolbox:s0 tcontext=u:r:init:s0 tclass=fifo_file permissive=1
+[  662.110195][  T275] logd: HexToBytes: Invalid characters: ", p
+[  662.439290][  T275] type=1400 audit(1797825894.729:6141): avc:  denied  { getattr } for  comm="pidof" path="pipe:[53759]" dev="pipefs" ino=53759 scontext=u:r:toolbox:s0 tcontext=u:r:init:s0 tclass=fifo_file permissive=1
+[  662.453512][ T4662] audit: audit_lost=5949 audit_rate_limit=5 audit_backlog_limit=64
+[  662.473359][  T275] logd: HexToBytes: Invalid characters: ", p
+[  662.476831][ T4662] audit: rate limit exceeded
+[  662.489492][  T275] type=1400 audit(1797825894.737:6142): avc:  denied  { read } for  comm="pidof" scontext=u:r:toolbox:s0 tcontext=u:r:init:s0 tclass=file permissive=1
+[  662.524866][  T275] type=1400 audit(1797825894.737:6143): avc:  denied  { read } for  comm="pidof" scontext=u:r:toolbox:s0 tcontext=u:r:kernel:s0 tclass=file permissive=1
+[  662.556833][  T275] type=1400 audit(1797825894.737:6144): avc:  denied  { read } for  comm="pidof" scontext=u:r:toolbox:s0 tcontext=u:r:vendor_init:s0 tclass=file permissive=1
+[  662.584874][  T275] type=1400 audit(1797825894.737:6145): avc:  denied  { sys_ptrace } for  comm="pidof" capability=19  scontext=u:r:toolbox:s0 tcontext=u:r:toolbox:s0 tclass=capability permissive=1
+[  662.613640][  T275] type=1400 audit(1797825894.737:6146): avc:  denied  { read } for  comm="pidof" scontext=u:r:toolbox:s0 tcontext=u:r:ueventd:s0 tclass=file permissive=1
+[  662.645155][  T275] type=1400 audit(1797825894.745:6147): avc:  denied  { search } for  comm="pidof" name="1" dev="proc" ino=904 scontext=u:r:toolbox:s0 tcontext=u:r:init:s0 tclass=dir permissive=1
+[  662.672712][  T275] type=1400 audit(1797825894.745:6148): avc:  denied  { open } for  comm="pidof" path="/proc/1/cmdline" dev="proc" ino=931 scontext=u:r:toolbox:s0 tcontext=u:r:init:s0 tclass=file permissive=1
+[  662.700670][  T275] logd: HexToBytes: Invalid size: 17
+[  664.719155][  T275] type=1400 audit(1797825897.001:6322): avc:  denied  { getattr } for  comm="printf" path="/dev/hvc1" dev="tmpfs" ino=1080 scontext=u:r:toolbox:s0 tcontext=u:object_r:console_device:s0 tclass=chr_file permissive=1
+[  664.772678][  T275] logd: HexToBytes: Invalid size: 11
+[  664.789395][  T275] type=1400 audit(1797825897.005:6323): avc:  denied  { write } for  comm="printf" path="/dev/hvc1" dev="tmpfs" ino=1080 scontext=u:r:toolbox:s0 tcontext=u:object_r:console_device:s0 tclass=chr_file permissive=1
+[  664.820818][  T275] logd: HexToBytes: Invalid size: 11
+[  664.837065][  T275] type=1400 audit(1797825897.073:6324): avc:  denied  { read } for  comm="printf" path="pipe:[2448]" dev="pipefs" ino=2448 scontext=u:r:toolbox:s0 tcontext=u:r:init:s0 tclass=fifo_file permissive=1
+[  664.865161][  T275] logd: HexToBytes: Invalid size: 13
+[  665.108741][  T275] type=1400 audit(1797825897.397:6325): avc:  denied  { write } for  comm="getprop" path="pipe:[53788]" dev="pipefs" ino=53788 scontext=u:r:toolbox:s0 tcontext=u:r:init:s0 tclass=fifo_file permissive=1
+[  665.136942][  T275] logd: HexToBytes: Invalid characters: ", p
+[  665.342273][  T275] type=1400 audit(1797825897.633:6326): avc:  denied  { read } for  comm="getprop" name="u:object_r:adbd_config_prop:s0" dev="tmpfs" ino=52 scontext=u:r:toolbox:s0 tcontext=u:object_r:adbd_config_prop:s0 tclass=file permissive=1
+[  665.360861][ T4707] audit: audit_lost=6122 audit_rate_limit=5 audit_backlog_limit=64
+[  665.370379][ T4707] audit: rate limit exceeded
+HARNESS-ADB-TCP after port=5555 adbd=running
+[  665.883313][  T275] type=1400 audit(1797825898.173:6331): avc:  denied  { write } for  comm="mkdir" name="/" dev="tmpfs" ino=1 scontext=u:r:toolbox:s0 tcontext=u:object_r:tmpfs:s0 tclass=dir permissive=1
+[  665.934076][  T275] type=1400 audit(1797825898.173:6332): avc:  denied  { add_name } for  comm="mkdir" name="host" scontext=u:r:toolbox:s0 tcontext=u:object_r:tmpfs:s0 tclass=dir permissive=1
+[  665.969343][  T275] type=1400 audit(1797825898.173:6333): avc:  denied  { create } for  comm="mkdir" name="host" scontext=u:r:toolbox:s0 tcontext=u:object_r:tmpfs:s0 tclass=dir permissive=1
+[  666.235416][  T275] type=1400 audit(1797825898.525:6334): avc:  denied  { mounton } for  comm="mount" path="/mnt/host" dev="tmpfs" ino=46 scontext=u:r:toolbox:s0 tcontext=u:object_r:tmpfs:s0 tclass=dir permissive=1
+[  666.264999][  T275] logd: HexToBytes: Invalid size: 11
+[  666.298584][  T275] type=1400 audit(1797825898.541:6335): avc:  denied  { mount } for  comm="mount" name="/" dev="9p" ino=12058653 scontext=u:r:toolbox:s0 tcontext=u:object_r:unlabeled:s0 tclass=filesystem permissive=1
+[  666.707061][ T4717] audit: audit_lost=6126 audit_rate_limit=5 audit_backlog_limit=64
+[  666.724277][ T4717] audit: rate limit exceeded
+[  667.101092][  T275] type=1400 audit(1797825899.389:6338): avc:  denied  { getattr } for  comm="cat" path="/data/misc/adb/adb_keys" dev="vdb" ino=442928 scontext=u:r:toolbox:s0 tcontext=u:object_r:adb_keys_file:s0 tclass=file permissive=1
+[  667.145421][  T275] logd: HexToBytes: Invalid size: 25
+[  667.169423][  T275] type=1400 audit(1797825899.397:6339): avc:  denied  { search } for  comm="cat" name="/" dev="9p" ino=12058653 scontext=u:r:toolbox:s0 tcontext=u:object_r:unlabeled:s0 tclass=dir permissive=1
+[  667.206895][  T275] type=1400 audit(1797825899.401:6340): avc:  denied  { read } for  comm="cat" name="adbkey.pub" dev="9p" ino=12058655 scontext=u:r:toolbox:s0 tcontext=u:object_r:unlabeled:s0 tclass=file permissive=1
+[  667.245217][  T275] type=1400 audit(1797825899.401:6341): avc:  denied  { open } for  comm="cat" path="/mnt/host/adbkey.pub" dev="9p" ino=12058655 scontext=u:r:toolbox:s0 tcontext=u:object_r:unlabeled:s0 tclass=file permissive=1
+[  667.276845][  T275] logd: HexToBytes: Invalid characters: ", /
+[  667.424894][  T275] type=1400 audit(1797825899.709:6342): avc:  denied  { write } for  comm="logcat" path="pipe:[2447]" dev="pipefs" ino=2447 scontext=u:r:logpersist:s0 tcontext=u:r:init:s0 tclass=fifo_file permissive=1
+[  667.466268][  T275] logd: HexToBytes: Invalid size: 13
+[  667.874022][ T4738] audit: audit_lost=6132 audit_rate_limit=5 audit_backlog_limit=64
+[  667.892205][ T4738] audit: rate limit exceeded
+[  668.260924][  T275] type=1400 audit(1797825900.549:6348): avc:  denied  { write } for  comm="setprop" name="property_service" dev="tmpfs" ino=839 scontext=u:r:toolbox:s0 tcontext=u:object_r:property_socket:s0 tclass=sock_file permissive=1
+[  668.263587][    T1] init: Sending SIGKILL to service 'adbd' (pid 4637) process group...
+[  668.309063][  T275] type=1400 audit(1797825900.553:6349): avc:  denied  { connectto } for  comm="setprop" path="/dev/socket/property_service" scontext=u:r:toolbox:s0 tcontext=u:r:init:s0 tclass=unix_stream_socket permissive=1
+[  668.349519][    T1] libprocessgroup: Removed cgroup /sys/fs/cgroup/system/uid_0/pid_4637
+[  668.357136][  T275] logd: HexToBytes: Invalid characters: ", /
+[  668.377555][    T1] init: Control message: Processed ctl.restart for 'adbd' from pid: 4742 (setprop ctl.restart adbd)
+[  668.401133][    T1] init: Service 'adbd' (pid 4637) received SIGKILL
+[  668.429585][    T1] init: Sending SIGKILL to service 'adbd' (pid 4637) process group...
+[  668.450612][    T1] libprocessgroup: Failed to write 1 to /sys/fs/cgroup/system/uid_0/pid_4637/cgroup.kill: No such file or directory
+[  668.470560][    T1] libprocessgroup: Failed to open /sys/fs/cgroup/system/uid_0/pid_4637/cgroup.procs: No such file or directory
+[  668.494010][    T1] init: starting service 'adbd'...
+[  668.520499][    T1] init: Created socket '/dev/socket/adbd', mode 660, user 1000, group 1000
+[  668.876632][    T1] init: ... started service 'adbd' has pid 4748
+[  671.601830][  T275] type=1400 audit(1797825903.889:6350): avc:  denied  { getattr } for  comm="pidof" path="pipe:[53936]" dev="pipefs" ino=53936 scontext=u:r:toolbox:s0 tcontext=u:r:init:s0 tclass=fifo_file permissive=1
+[  671.622045][ T4781] audit: audit_lost=6133 audit_rate_limit=5 audit_backlog_limit=64
+[  671.632192][ T4781] audit: rate limit exceeded
+[  671.642488][  T275] logd: HexToBytes: Invalid characters: ", p
+[  671.666324][  T275] type=1400 audit(1797825903.889:6351): avc:  denied  { read } for  comm="pidof" scontext=u:r:toolbox:s0 tcontext=u:r:init:s0 tclass=file permissive=1
+[  671.705257][  T275] type=1400 audit(1797825903.889:6352): avc:  denied  { read } for  comm="pidof" scontext=u:r:toolbox:s0 tcontext=u:r:kernel:s0 tclass=file permissive=1
+[  671.737241][  T275] type=1400 audit(1797825903.909:6353): avc:  denied  { read } for  comm="pidof" scontext=u:r:toolbox:s0 tcontext=u:r:vendor_init:s0 tclass=file permissive=1
+[  671.773475][  T275] type=1400 audit(1797825903.913:6354): avc:  denied  { sys_ptrace } for  comm="pidof" capability=19  scontext=u:r:toolbox:s0 tcontext=u:r:toolbox:s0 tclass=capability permissive=1
+[  671.803770][  T275] type=1400 audit(1797825903.913:6355): avc:  denied  { read } for  comm="pidof" scontext=u:r:toolbox:s0 tcontext=u:r:ueventd:s0 tclass=file permissive=1
+[  671.833447][  T275] type=1400 audit(1797825903.913:6356): avc:  denied  { search } for  comm="pidof" name="1" dev="proc" ino=904 scontext=u:r:toolbox:s0 tcontext=u:r:init:s0 tclass=dir permissive=1
+[  671.864937][  T275] type=1400 audit(1797825903.913:6357): avc:  denied  { open } for  comm="pidof" path="/proc/1/cmdline" dev="proc" ino=931 scontext=u:r:toolbox:s0 tcontext=u:r:init:s0 tclass=file permissive=1
+[  671.900670][  T275] logd: HexToBytes: Invalid size: 17
+[  672.671565][  T275] type=1400 audit(1797825904.961:6537): avc:  denied  { dac_read_search } for  comm="sha256sum" capability=2  scontext=u:r:toolbox:s0 tcontext=u:r:toolbox:s0 tclass=capability permissive=1
+[  672.729359][  T275] type=1400 audit(1797825904.961:6538): avc:  denied  { search } for  comm="sha256sum" name="adb" dev="vdb" ino=442516 scontext=u:r:toolbox:s0 tcontext=u:object_r:adb_keys_file:s0 tclass=dir permissive=1
+[  672.805186][  T275] type=1400 audit(1797825904.961:6539): avc:  denied  { open } for  comm="sha256sum" path="/data/misc/adb/adb_keys" dev="vdb" ino=442928 scontext=u:r:toolbox:s0 tcontext=u:object_r:adb_keys_file:s0 tclass=file permissive=1
+[  672.877231][  T275] logd: HexToBytes: Invalid size: 25
+[  672.969848][  T275] type=1400 audit(1797825905.253:6540): avc:  denied  { execute_no_trans } for  comm="sh" path="/system/bin/awk" dev="dm-2" ino=246 scontext=u:r:init:s0 tcontext=u:object_r:system_file:s0 tclass=file permissive=1
+[  673.044730][  T275] logd: HexToBytes: Invalid size: 17
+[  673.260168][  T275] type=1400 audit(1797825905.549:6541): avc:  denied  { ioctl } for  comm="ls" path="pipe:[56189]" dev="pipefs" ino=56189 ioctlcmd=0x5401 scontext=u:r:toolbox:s0 tcontext=u:r:init:s0 tclass=fifo_file permissive=1
+[  673.260807][ T4801] audit: audit_lost=6312 audit_rate_limit=5 audit_backlog_limit=64
+[  673.261355][  T275] logd: HexToBytes: Invalid characters: ", p
+[  673.280132][ T4801] audit: rate limit exceeded
+HARNESS-ADB-KEY installed bytes=721 sha256=0f43c227405641d6 owner=1000:1000 mode=-rw-r----- adbd=running
