@@ -104,7 +104,8 @@ while [ "$attempt" -lt 18 ]; do
   attempt=$((attempt + 1))
   anim=$(getprop init.svc.bootanim)
   surface=$(has_settings_window)
-  say "HARNESS-WIN-WINDOW-TRY attempt=$attempt bootanim_svc=${anim:-unset} settings_window=$([ -n "$surface" ] && echo yes || echo no) uptime=$(cut -d. -f1 /proc/uptime)"
+  titles=$(dumpsys window windows 2>/dev/null | grep -aE 'Window\{' | sed 's/.*u0 //; s/}.*//' | head -6 | tr '\n' ',')
+  say "HARNESS-WIN-WINDOW-TRY attempt=$attempt bootanim_svc=${anim:-unset} settings_window=$([ -n "$surface" ] && echo yes || echo no) windows=[${titles:-none}] uptime=$(cut -d. -f1 /proc/uptime)"
   if [ -n "$surface" ] && [ "${anim:-}" != running ]; then
     win_state=found
     break
