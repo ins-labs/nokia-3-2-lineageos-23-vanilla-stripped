@@ -3808,3 +3808,19 @@
 01-01 00:03:56.048  1577  1577 I NetBpfLoad: map /sys/fs/bpf/tethering/map_offload_tether_error_map id 1
 01-01 00:03:56.088   272   272 E logd    : HexToBytes: Invalid characters: ", /
 01-01 00:03:56.088  1577  1577 D NetBpfLoad: bpf_create_map[tether_stats_map] btf:1 -> 6
+01-01 00:03:56.100  1577  1577 I NetBpfLoad: map /sys/fs/bpf/tethering/map_offload_tether_stats_map id 2
+01-01 00:03:56.117   272   272 E logd    : HexToBytes: Invalid characters: ", /
+01-01 00:03:56.133  1577  1577 D NetBpfLoad: bpf_create_map[tether_limit_map] btf:1 -> 7
+01-01 00:03:56.150  1577  1577 I NetBpfLoad: map /sys/fs/bpf/tethering/map_offload_tether_limit_map id 3
+01-01 00:03:56.165   272   272 E logd    : HexToBytes: Invalid size: 55
+01-01 00:03:56.190  1577  1577 D NetBpfLoad: bpf_create_map[tether_downstream6_map] btf:1 -> 8
+01-01 00:03:56.206  1577  1577 I NetBpfLoad: map /sys/fs/bpf/tethering/map_offload_tether_downstream6_map id 4
+01-01 00:03:56.222   272   272 E logd    : HexToBytes: Invalid size: 55
+01-01 00:03:56.239  1577  1577 D NetBpfLoad: bpf_create_map[tether_downstream64_map] btf:1 -> 9
+01-01 00:03:56.257  1577  1577 I NetBpfLoad: map /sys/fs/bpf/tethering/map_offload_tether_downstream64_map id 5
+logcat: Unexpected EOF!
+
+This means that either the device shut down, logd crashed, or this instance of logcat was unable to read log
+messages as quickly as they were being produced.
+
+If you have enabled significant logging, look into using the -G option to increase log buffer sizes.
