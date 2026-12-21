@@ -232,6 +232,13 @@ kernel_cmdline() {
   grep -am1 'Kernel command line:' "$out/serial.log" 2>/dev/null | sed -E 's/^.*Kernel command line: //' || true
 }
 CMDLINE=$(kernel_cmdline "$OUT")
+if [ -z "$CMDLINE" ]; then
+  # A boot that died before the kernel printed its command line has not told us anything about the
+  # dispatch flags. Saying "booted without androidboot.insecure_adb=1" here would be the same class
+  # of mistake as blaming the boot for a missing input, one layer down: name the absent line.
+  milestone "$OUT" base-cmdline "unavailable: the serial carries no 'Kernel command line:' line"
+  die "the serial carries no 'Kernel command line:' line, so the boot never reached the point of printing it and the dispatch flags cannot be judged; this is not a missing-flag error; state: $(debuggable_state "$OUT")"
+fi
 case " $CMDLINE " in
   *" androidboot.insecure_adb=1 "*) CMDLINE_ADB=yes ;;
   *) CMDLINE_ADB=no ;;

@@ -144,6 +144,7 @@ def main():
     bare_cmd = ("[    0.000000][    T0] Kernel command line: console=ttynull bootconfig "
                 "androidboot.theme=0 console=ttyAMA0\n")
     cmd_cases = [
+        ("no cmdline line at all yields empty", "[    0.000000][    T0] something else\n", ""),
         ("healthy cmdline carries the flags", healthy_cmd,
          "console=ttynull bootconfig androidboot.insecure_adb=1 androidboot.selinux=permissive console=ttyAMA0"),
         ("bare cmdline does not", bare_cmd,
@@ -157,6 +158,8 @@ def main():
         if not ok:
             failures.append(name)
 
+    if "the serial carries no 'Kernel command line:' line" not in text:
+        failures.append("the stage does not name an absent cmdline as its own case")
     if "booted without androidboot.insecure_adb=1" not in text:
         failures.append("the stage does not name a missing insecure_adb as a dispatch error")
     if "base-cmdline" not in text:
