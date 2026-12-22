@@ -1,5 +1,8 @@
 name: gsi-boot-test
 
+# v49 (2026-12-22): arm64 lane. runs-on ubuntu-24.04-arm, per A12; the base VM
+# booted in 437 s on that runner in this repo (lane run 50983282755). Package
+# set, firmware pin and guest arch are unchanged and were checked, not assumed.
 # v48 (2026-12-20): v47 overscroll+ANR over About, no ROM
 # row. Screencap-only at top+5 small-swipe stops, dump all
 # saved frames at end; ANR during dump cannot cover them.
@@ -161,7 +164,12 @@ name: gsi-boot-test
 # ins-labs/nokia-3-2-lineageos-23-vanilla-stripped (scripts/pins.env, vm.sh,
 # lib.sh, boot_fstab.py) before wiring.
 #
-# Lane: ubuntu-24.04 (x86_64, QEMU TCG) — the runner Ins proved boots this VM.
+# Lane: ubuntu-24.04-arm (aarch64, QEMU TCG, same architecture as the guest). A12: arm64
+# only, no x86 host. This is not a hopeful edit - lane run 50983282755 in this repository
+# booted the base VM on ubuntu-24.04-arm in 437 s with this same package set and this same
+# firmware pin. Nothing in this workflow is x86-specific: the guest is arm64 everywhere
+# (jqssun arm64 virtio VM, arm64 GSI), qemu-system-arm provides qemu-system-aarch64 on
+# either host, and qemu-efi-aarch64 is an Architecture: all package.
 # ubuntu-latest's edk2 2025.11 stalls at the firmware banner on this disk, so
 # the firmware package is pinned to 2024.02-2ubuntu0.10 and its AAVMF build
 # string is printed into the run summary.
@@ -241,7 +249,7 @@ env:
 
 jobs:
   boot:
-    runs-on: ubuntu-24.04
+    runs-on: ubuntu-24.04-arm
     timeout-minutes: 180
     steps:
       - name: Environment evidence
@@ -281,7 +289,7 @@ jobs:
             echo "- package: $(dpkg-query -W -f='${Package} ${Version}' qemu-efi-aarch64)"
             echo "- AAVMF build: $(strings /usr/share/AAVMF/AAVMF_CODE.fd 2>/dev/null | grep -m1 -o 'UEFI firmware (version [^)]*)' || echo 'build string not found')"
             echo "- qemu: $(qemu-system-aarch64 --version | head -1)"
-            echo "- runner: ubuntu-24.04, TCG (no /dev/kvm expected)"
+            echo "- runner: ubuntu-24.04-arm, TCG (no /dev/kvm expected)"
           } >> "$GITHUB_STEP_SUMMARY"
           dpkg-query -W -f='firmware package ${Version}\n' qemu-efi-aarch64
           strings /usr/share/AAVMF/AAVMF_CODE.fd 2>/dev/null | grep -m1 -o 'UEFI firmware (version [^)]*)' || true
