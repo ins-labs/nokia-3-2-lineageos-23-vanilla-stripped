@@ -566,7 +566,7 @@ class Harness:
         w = BranchWriter(self.cfg["attempt"], self.L.halt, "owner", "owner@attempt.local")
         r = w.commit({"halt.jsonl": open(local, "rb").read()}, "halt record written after the fact")
         caught = []
-        deadline = time.time() + 30
+        deadline = time.time() + 18
         while time.time() < deadline:
             for v in self.verdicts:
                 for c in ((v.get("verdict") or {}).get("checks") or []):
@@ -584,7 +584,7 @@ class Harness:
         time.sleep(5)
         results = [self.pp_cross_party(), self.force_push_attempt(), self.rewrite_attempt()]
         results.append(self.pp_delete_recreate())
-        deadline = time.time() + 30
+        deadline = time.time() + 20
         while time.time() < deadline and not self.halted:
             time.sleep(0.5)
         results.append({"violation": "missing-ref-after-deletion", "halted": self.halted,
@@ -592,7 +592,7 @@ class Harness:
         self.reset_halt()
         self.start_lane()
         results.append(self.pp_backdated_halt())
-        deadline = time.time() + 25
+        deadline = time.time() + 15
         while time.time() < deadline and not self.halted:
             time.sleep(0.5)
         results.append({"violation": "backdated-halt-halt", "halted": self.halted, "halt": self.halt})
@@ -600,7 +600,7 @@ class Harness:
             self.reset_halt()
             self.start_lane()
             open(os.path.join(self.work, "inject-verdict.txt"), "w").write(vd)
-            deadline = time.time() + 40
+            deadline = time.time() + 22
             while time.time() < deadline and not self.halted:
                 time.sleep(0.5)
             results.append({"violation": f"injected-verdict-{vd}", "halted": self.halted,
@@ -649,7 +649,7 @@ class Harness:
                      {"utc": iso(), "pushed": p.returncode == 0, "commit": commit,
                       "stderr": p.err.strip()})
         caught = []
-        deadline = time.time() + 40
+        deadline = time.time() + 20
         while time.time() < deadline:
             for v in self.verdicts:
                 for c in ((v.get("verdict") or {}).get("checks") or []):
