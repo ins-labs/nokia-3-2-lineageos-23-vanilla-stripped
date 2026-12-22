@@ -20,6 +20,7 @@ path.
 import os, pathlib, subprocess, sys, tempfile
 
 ROOT = pathlib.Path(__file__).resolve().parents[2]
+PUSH_FEED = pathlib.Path(__file__).resolve().parents[2] / "scripts" / "push-feed.sh"
 LIB = ROOT / "scripts/lib.sh"
 
 FAKES = {
@@ -63,7 +64,10 @@ class Lane:
     def publish(self, **extra_env):
         funcs = self.root / "funcs.sh"
         funcs.write_text(extract_function(LIB.read_text(), "redact") + "\n" +
-                         extract_function(LIB.read_text(), "live_publish"))
+                         extract_function(LIB.read_text(), "live_publish") + "\n" +
+                         # C4 moved the push and its bookkeeping line into push-feed.sh, and
+                         # live_publish calls it; a world with only lib.sh has no publisher.
+                         extract_function(PUSH_FEED.read_text(), "push_feed"))
         env = dict(self.env, **{k: str(v) for k, v in extra_env.items()})
         run = subprocess.run(["bash", "-c", '. "$1"; live_publish "$2"', "sh", str(funcs), str(self.out)],
                              env=env, capture_output=True, text=True)

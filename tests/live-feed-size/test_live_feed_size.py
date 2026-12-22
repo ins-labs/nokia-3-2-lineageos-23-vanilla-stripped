@@ -22,6 +22,9 @@ import os, pathlib, subprocess, sys, tempfile
 
 ROOT = pathlib.Path(__file__).resolve().parents[2]
 LIB = ROOT / "scripts" / "lib.sh"
+# C4 moved the push and its bookkeeping line out of lib.sh into push-feed.sh; the line the
+# assertions below are about lives there now, and the publisher calls it.
+FEED = ROOT / "scripts" / "push-feed.sh"
 
 
 def extract_function(text, name):
@@ -71,12 +74,25 @@ def main():
     check("unreadable feed file: still succeeds and prints a number",
           rc == 0 and out.isdigit(), f"rc={rc} out={out!r}")
 
-    push = [l for l in text.splitlines() if "pushed console=" in l]
-    check("there is exactly one bookkeeping line", len(push) == 1, str(len(push)))
-    line = push[0] if push else ""
+    # C4 moved the push out of lib.sh into scripts/push-feed.sh; the line this test has always
+    # been about is there, and it still appends to live-push.log. The three sizes are now read
+    # where they are known, in live_publish, and handed in - so both halves are checked: the line
+    # takes its sizes from the caller, and the caller reads all three through feed_size.
+    book = [l for l in FEED.read_text().splitlines()
+            if "pushed %s" in l and '>> "$out/live-push.log"' in l]
+    check("there is exactly one bookkeeping line, and it appends to live-push.log", len(book) == 1, str(book))
+    line = book[0] if book else ""
     check("the bookkeeping line no longer uses a redirect to read a size", "wc -c <" not in line, line[:120])
-    check("it reads all three sizes through feed_size", line.count("feed_size ") == 3, line[:160])
-    check("it still appends to live-push.log", '>> "$out/live-push.log"' in line)
+    check("the bookkeeping line takes its sizes from the caller", '"$detail"' in line, line[:160])
+    caller, collecting = [], False
+    for raw in LIB.read_text().splitlines():
+        if 'push_feed "' in raw:
+            collecting = True
+        if collecting:
+            caller.append(raw.rstrip("\\"))
+            collecting = raw.rstrip().endswith("\\")
+    call = " ".join(caller)
+    check("the push is handed all three sizes through feed_size", call.count("feed_size ") == 3, call[:200])
     check("feed_size reads with stat and cannot fail", "stat -c %s" in text and "2>/dev/null || echo 0" in extract_function(text, "feed_size"))
     check("the directories are still re-created before the read", 'mkdir -p "$dir/logs" "$dir/win"' in text)
 
