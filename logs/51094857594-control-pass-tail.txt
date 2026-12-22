@@ -1,0 +1,31 @@
+2026-12-22T15:25:56Z settle-tier tier=tcg settle=1800s fraction=1800/1800
+2026-12-22T15:25:56Z	settle-tier	base_or_recovery	unobserved
+acl-probe tree=/mnt/romtest/out-control/acl-probe-tree logs=555 files=444 replies=755 uid=1001
+acl-probe attempt=logs-create expect=deny result=denied rc=1 path=acl-probe-tree/logs/probe.txt
+acl-probe attempt=logs-append expect=deny result=denied rc=1 path=acl-probe-tree/logs/seed.txt
+acl-probe attempt=replies-create expect=allow result=allowed rc=0 path=acl-probe-tree/replies/probe.txt
+acl-probe attempt=replies-append expect=allow result=allowed rc=0 path=acl-probe-tree/replies/probe.txt
+acl-probe verdict=OK
+2026-12-22T15:25:56Z acl-probe-ok acl-probe verdict=OK
+2026-12-22T15:25:56Z	acl-probe-ok	base_or_recovery	unobserved
+party-probe user=logagent created=yes command="useradd --system --no-create-home --shell /usr/sbin/nologin logagent"
+party-probe lane_uid=1001 lane_user=runner
+chmod: changing permissions of '/mnt/romtest/out-control/party-tree/replies': Operation not permitted
+party-probe agent uid=999 user=logagent
+party-probe logs=555 files=444 logs_owner=1001 replies=755 replies_owner=999
+party-probe attempt=logs-create expect=deny result=denied
+party-probe attempt=logs-append expect=deny result=denied
+party-probe attempt=replies-create expect=allow result=allowed
+party-probe attempt=replies-append expect=allow result=allowed
+party-probe verdict=OK
+2026-12-22T15:25:56Z party-probe-ok party-probe verdict=OK
+2026-12-22T15:25:56Z	party-probe-ok	base_or_recovery	unobserved
+2026-12-22T15:25:56Z marker path: /system/priv-app/Tag
+2026-12-22T15:25:56Z pass control (full) on /mnt/romtest/base.img (2733260800 bytes)
+2026-12-22T15:25:58Z image says: release=16 fingerprint=google/lineage_arm64_bvN4/generic_arm64:16/BP4A.251205.006/eng.andrew:userdebug/release-keys
+2026-12-22T15:25:58Z preparing the VM
+2026-12-22T15:25:58Z downloading https://github.com/jqssun/android-lineage-qemu/releases/download/v2026.09.17/UTM-VM-lineage-23.2-20260917-jqssun-virtio_arm64only.zip
+  % Total    % Received % Xferd  Average Speed   Time    Time     Time  Current
+                                 Dload  Upload   Total   Spent    Left  Speed
+  0     0    0     0    0     0      0      0 --:--:-- --:--:-- --:--:--     0  0     0    0     0    0     0      0      0 --:--:-- --:--:-- --:--:--     0
+  6 1072M    6 69.5M    0     0   141M      0  0:00:07 --:--:--  0:00:07  141M 29 1072M   29  320M    0     0   212M      0  0:00:05  0:00:01  0:00:04  247M
