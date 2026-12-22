@@ -192,3 +192,47 @@ checks:
         name: rule-enforcement
         file: .github/workflows/rule-enforcement.yml
         marker: checks/check_runner_label.py
+
+  # merged from the A11 increment
+  - id: CHK-HARNESS-PIN
+    command: checks/check_harness_pin.py
+    what: every pin literal in the harness's own files equals the value scripts/pins.env records, and every consumer that reads a pin can resolve it
+    serves: plan
+    invoked_by:
+      - kind: workflow
+        name: rule-enforcement
+        file: .github/workflows/rule-enforcement.yml
+        marker: checks/check_harness_pin.py
+
+  # merged from the A10 increment
+  - id: CHK-G05-PRESENT
+    command: checks/check_g05_present.py
+    what: the G-05 winning config (vndk 34, statsd-only LD_LIBRARY_PATH) is the default a lane gets and is wired to the pass
+    serves: plan
+    invoked_by:
+      - kind: workflow
+        name: rule-enforcement
+        file: .github/workflows/rule-enforcement.yml
+        marker: checks/check_g05_present.py
+
+  # merged from the C6 increment
+  - id: CHK-ANNOUNCE-EXEC
+    command: checks/check_announce_exec.py
+    what: every executed action was announced before it ran, at second precision, with the exact command it ran and the effect it expected
+    serves: plan
+    invoked_by:
+      - kind: workflow
+        name: rule-enforcement
+        file: .github/workflows/rule-enforcement.yml
+        marker: checks/check_announce_exec.py
+
+  # merged from the A15 increment
+  - id: CHK-INPUT-PIXEL
+    command: checks/check_input_pixel.py
+    what: a delivered input changed the page, from a frame captured before it, with no guest-side tap in the snapshots
+    serves: plan
+    invoked_by:
+      - kind: workflow
+        name: rule-enforcement
+        file: .github/workflows/rule-enforcement.yml
+        marker: checks/check_input_pixel.py

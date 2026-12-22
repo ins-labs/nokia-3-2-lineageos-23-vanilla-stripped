@@ -1,8 +1,8 @@
 # Rules with no mechanical check
 
-coverage: 13/79 rows of the plan are enforced by a check that exists in this repository and that a workflow runs.
+coverage: 17/79 rows of the plan are enforced by a check that exists in this repository and that a workflow runs.
 
-60 rows are unenforced: 19 the plan declares UNENFORCED, 2 name a check the plan marks as not landed, 39 name a check that does not exist here.
+56 rows are unenforced: 19 the plan declares UNENFORCED, 2 name a check the plan marks as not landed, 35 name a check that does not exist here.
 8 more rows name a field, function or symbol instead of a check.
 
 ## Unenforced
@@ -28,9 +28,6 @@ coverage: 13/79 rows of the plan are enforced by a check that exists in this rep
 - `E8` Phase named in every boot claim; base-VM boot_completed ≠ image boot: the plan marks it UNENFORCED
 - `A14` Stability = no pid churn 15 min + Settings focused 60 s + Settings pixels + no ANR frame: the plan marks the check as not landed
 - `A7` One named variable per lane; clone configs rejected mechanically: the plan marks the check as not landed
-- `A10` G-05 winning config present in every non-ablation lane (statsd-only LD_LIBRARY_PATH + `ro.vndk.version=34`): the named check is not landed in this repository: g05-present
-- `A11` Harness pin = recorded baseline; pin bump is its own variable, never bundled with dispatch fix: the named check is not landed in this repository: harness-pin
-- `A15` Realtime = post-boot-chosen input → pixel change; scripted taps/root shell insufficient: the named check is not landed in this repository: input-pixel
 - `A2` STEP-00 suite fix + gate before anything downstream: the named check is not landed in this repository: fixtures-4of4, suite-frame-dialog
 - `A3` STEP-01 baseline = post-rebase commit, never `0259ddea`: the named check is not landed in this repository: baseline-pin
 - `A4` STEP-02 remove 30,000-byte floor; frame PASS = `frame_code in (0,1)`, never 500-edge rule: the named check is not landed in this repository: fixtures-4of4
@@ -52,7 +49,6 @@ coverage: 13/79 rows of the plan are enforced by a check that exists in this rep
 - `C3` Fast-forward only; force-push/amend/rebase/squash/truncate = tampering = FAIL: the named check is not landed in this repository: non-ff-deny
 - `C4` Single missed push = INFRA_FAIL, halt only second consecutive: the named check is not landed in this repository: push-miss-count
 - `C5` Branch protection state recorded pre-lane; creation/deletion ledger-recorded; retention PASS 14 d / FAIL 90 d: the named check is not landed in this repository: protection-record
-- `C6` Every action announced before execution, second-precision UTC+mono, exact command, expected effect: the named check is not landed in this repository: announce-before-exec
 - `C7` NO_LOG gate: any source heartbeat >15 s/missing → wrapper refuses, command not executed: the named check is not landed in this repository: no-log-gate
 - `D1` context.jsonl append-only, single writer log agent; submissions handshake, unmatched = FAIL: the named check is not landed in this repository: ctxverify.py --submissions
 - `D10` Withdraw own entry only, pre-gate, corrects cited actions: the named check is not landed in this repository: check_corrects

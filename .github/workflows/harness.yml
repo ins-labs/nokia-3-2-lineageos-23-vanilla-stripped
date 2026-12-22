@@ -103,8 +103,8 @@ on:
         description: "how long the base VM gets to reach boot_completed (empty = 600). A TCG boot of this VM takes 8-10 minutes of host time; 900 is a realistic floor for a full pass."
         default: "900"
       firmware_pin:
-        description: "pin the aarch64 UEFI firmware package to this version (e.g. 2024.02-2ubuntu0.10); empty = distro default"
-        default: ""
+        description: "pin the aarch64 UEFI firmware package to this version; the default is the version scripts/pins.env records as FIRMWARE_VERSION (A11). Empty = distro default, which is a pin the record does not hold and is for a deliberate experiment only."
+        default: "2024.02-2ubuntu0.10"
       fstab_mode:
         description: "patch = while the base VM is up, drop metadata_encryption/keydirectory/forceencrypt from the vendor fstab's /data record so the image under test mounts a plain ext4; as-is = leave the VM's fstab alone"
         type: choice

@@ -99,6 +99,29 @@ jobs:
         if: always()
         run: checks/check_runner_label.py checks/fixtures/runner-label/pass-control
 
+      - name: CHK-HARNESS-PIN
+        if: always()
+        run: checks/check_harness_pin.py
+
+      - name: CHK-G05-PRESENT
+        if: always()
+        run: checks/check_g05_present.py
+
+      - name: CHK-ANNOUNCE-EXEC
+        if: always()
+        run: |
+          set -e
+          python3 checks/fixtures/announce-exec/make_case.py "$RUNNER_TEMP/announce-pass" pass-clean
+          checks/check_announce_exec.py --announce "$RUNNER_TEMP/announce-pass/announce.jsonl" \
+            --snapshot "$RUNNER_TEMP/announce-pass/snapshot.json"
+
+      - name: CHK-INPUT-PIXEL
+        if: always()
+        run: |
+          set -e
+          python3 checks/fixtures/input-pixel/make_case.py "$RUNNER_TEMP/lane-input-pixel" pass-control
+          checks/check_input_pixel.py "$RUNNER_TEMP/lane-input-pixel"
+
       - name: Unenforced rules
         if: always()
         run: |

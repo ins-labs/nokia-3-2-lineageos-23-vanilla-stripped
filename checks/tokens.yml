@@ -34,8 +34,9 @@ tokens:
     why: the design's function, decided from the lane's artefacts by CHK-LOGTEST (age >15 s in cycle, >60 s at a cycle start)
 
   - token: announce-before-exec
-    kind: not-landed
-    why: no executable named announce-before-exec in this repository
+    kind: runnable
+    check: CHK-ANNOUNCE-EXEC
+    why: the half of C6 CHK-BYPASS-SCAN leaves: the record's contract, announce before exec, and the exact command that ran
 
   - token: assignment-record
     kind: not-landed
@@ -111,20 +112,23 @@ tokens:
     why: no executable named fixtures-4of4 in this repository
 
   - token: g05-present
-    kind: not-landed
-    why: no executable named g05-present in this repository
+    kind: runnable
+    check: CHK-G05-PRESENT
+    why: decided before dispatch, from the workflow inputs, strip.sh and the vendor rc the pass installs
 
   - token: halt_latency_s
     kind: not-a-check
     why: a field in the verdict record (the measured halt latency), not an executable
 
   - token: harness-pin
-    kind: not-landed
-    why: no executable named harness-pin in this repository
+    kind: runnable
+    check: CHK-HARNESS-PIN
+    why: the record is scripts/pins.env; the check decides that every pin literal in the harness's own files equals it and that a consumer can resolve the pin it reads
 
   - token: input-pixel
-    kind: not-landed
-    why: no executable named input-pixel in this repository
+    kind: runnable
+    check: CHK-INPUT-PIXEL
+    why: reads the qmp-evidence record and the frames it names: a delivered input, a page before it, a different page after it
 
   - token: latency-tier
     kind: not-landed

@@ -38,7 +38,7 @@ if [ "$rc" != 0 ]; then
   echo "    checks/coverage.py --update-lock, then run this proof again."
   exit 2
 fi
-echo "    PROOF OK: gate sound, 13/79, nothing to admit on but these rows"
+echo "    PROOF OK: gate sound, 17/79, nothing to admit on but these rows"
 
 booted() { # variant rc
   if [ "$2" -eq 0 ]; then : > "$work/boot-$1"; fi
@@ -131,8 +131,8 @@ booted gapped "$rc"
 echo
 echo "== a row that is written down and not enforced: refused, then taken past by a signed override"
 run_variant "a row with no landed check"     34 LANE-ROW-UNENFORCED    unenforced
-expect "the row and its rule are named" 'row A11 is not enforced'
-expect "the reason names the missing check" 'not landed in this repository: harness-pin'
+expect "the row and its rule are named" 'row B8 is not enforced'
+expect "the reason names the missing check" 'not landed in this repository: latency-tier'
 
 total=$((total + 1))
 echo "--- the same variant, override on, no reason"
@@ -224,9 +224,17 @@ else
   echo "    PROOF FAIL: exit $rc, wanted 38 with FAIL ADMISSION variant=control"
   fails=$((fails + 1))
 fi
-for row in A11; do
-  expect "the refusal names $row" "row $row is not enforced"
-done
+# A11 landed on 2026-12-22 (CHK-HARNESS-PIN), so this variant is no longer refused on a row:
+# every row it declares is enforced, and what refuses it is the declared gap. A row named here
+# again would mean one of them had been unlanded.
+total=$((total + 1))
+if printf '%s' "$out" | grep -q 'row [A-Z0-9]* is not enforced'; then
+  echo "    PROOF FAIL: the refusal names an unenforced row; every row this manifest declares is"
+  echo "    enforced today, so the refusal should be the declared gap only"
+  fails=$((fails + 1))
+else
+  echo "    PROOF OK: no row is unenforced; the refusal is the gap"
+fi
 expect "the refusal names the declared gap" 'LANE-STEP-GAP'
 
 total=$((total + 1))

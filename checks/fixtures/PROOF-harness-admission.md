@@ -1,5 +1,13 @@
 # The harness's per-variant admission, made to refuse, then to admit
 
+> **Current state (2026-12-22, after the A11/A10/C6/A15 increment).** The transcripts below were
+> recorded before A11 became enforced by `CHK-HARNESS-PIN`, so they print `13/79` and name A11 as
+> the unenforced row. The number is now `17/79`, and the unenforced fixture declares B8
+> (`latency-tier`, still not landed) instead of A11. The control and candidate variants are still
+> refused, on their declared gaps rather than on a row. Re-run the proof for the current output;
+> what follows is kept as the record of what the bar did before.
+
+
 Run on 2026-12-22 with `bash checks/fixtures/proof_harness_admission.sh` on this tree, branch
 `rule-enforcement`. Every case is a real invocation of `checks/admit_variants.sh`, which is what
 `.github/workflows/harness.yml`'s `admission` job runs; the output below is the bar's own, pasted

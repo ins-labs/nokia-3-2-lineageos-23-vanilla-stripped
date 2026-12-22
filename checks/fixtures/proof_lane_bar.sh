@@ -168,11 +168,11 @@ echo "--- checks/coverage.py with no arguments"
 out=$( cd "$repo" && python3 checks/coverage.py 2>&1 )
 rc=$?
 printf '%s\n' "$out" | sed 's/^/    /'
-if [ "$rc" = 0 ] && printf '%s' "$out" | grep -q 'coverage: 13/79 rows enforced' \
+if [ "$rc" = 0 ] && printf '%s' "$out" | grep -q 'coverage: 17/79 rows enforced' \
    && printf '%s' "$out" | grep -q '^PASS: '; then
-  echo "    PROOF OK: exit 0, 13/79, PASS"
+  echo "    PROOF OK: exit 0, 17/79, PASS"
 else
-  echo "    PROOF FAIL: the global gate no longer prints 13/79 and PASS at exit 0"
+  echo "    PROOF FAIL: the global gate no longer prints 17/79 and PASS at exit 0"
   fails=$((fails + 1))
 fi
 

@@ -1,5 +1,13 @@
 # The lane bar, made to refuse, then to admit
 
+> **Current state (2026-12-22, after the A11/A10/C6/A15 increment).** The transcripts below were
+> recorded before A11 became enforced by `CHK-HARNESS-PIN`, so they print `13/79` and name A11 as
+> the unenforced row. The number is now `17/79`, and the unenforced fixture declares B8
+> (`latency-tier`, still not landed) instead of A11. The control and candidate variants are still
+> refused, on their declared gaps rather than on a row. Re-run the proof for the current output;
+> what follows is kept as the record of what the bar did before.
+
+
 Run on 2026-12-22 with `bash checks/fixtures/proof_lane_bar.sh` on this tree, branch
 `rule-enforcement`. Every case is a real invocation of `checks/coverage.py`; the output below is
 the gate's own, pasted whole, and the line under each block is the proof's verdict on the exit code
