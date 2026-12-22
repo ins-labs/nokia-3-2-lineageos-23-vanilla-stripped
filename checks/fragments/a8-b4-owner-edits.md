@@ -42,11 +42,14 @@ CHK-LEDGER-ADMIT.
 
 What that does and does not make true. The check recomputes the hash from the config map the row
 is admitted on and refuses a row whose recorded string is not that hash, so a lane can no longer
-claim the pin by typing a string. It never compares the map with the dispatch record, because no
-dispatch record is in these artefacts, and A8's cell says "vs dispatched inputs". The docstring
-says this in the same words. Closing that half needs a check that reads the lane's QEMU
-invocation out of `.github/workflows/boot-test.yml` and compares it with the map, and that needs
-DEF-3's included side to have literal key names, which it does not yet.
+claim the pin by typing a string. Since the second pass on 2026-12-22 it also binds the map to the
+dispatch itself: DEF-3's included side is a closed vocabulary, so a key outside it is refused, and
+every QEMU value DEF-3 lists is read out of the argv `scripts/vm.sh` writes to
+`$OUT/qemu-cmdline.txt` one line before QEMU starts and compared with the map. A row with no such
+record is refused rather than admitted on its own word, and a DEF-3 category no artefact records
+today (harness commit and stage, image digest, capture size, doom timings, the `guest.` families)
+is refused by name when the map carries it. That last part is A8's `ramfb 1280x800` half: the argv
+proves the ramfb device, and nothing in the lane records the capture size.
 
 ## 2. `checks/tokens.yml`: `alive()` becomes the check that decides it
 
@@ -95,7 +98,7 @@ Under `CHK-LEDGER-ADMIT`, replace:
 with:
 
 ```yaml
-    what: a proposed ledger entry differs from its parent in exactly its named variable, its config_sha is the DEF-3 hash of the config map it admits, and that map carries what the dispatch fixes and nothing about the run
+    what: a proposed ledger entry differs from its parent in exactly its named variable, its config_sha is the DEF-3 hash of the config map it admits, that map carries only DEF-3's included keys, and each of them is the value the lane's own QEMU argv record shows was dispatched
 ```
 
 Under `CHK-LOGTEST`, replace:

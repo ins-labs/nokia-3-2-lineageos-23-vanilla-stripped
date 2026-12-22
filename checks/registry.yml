@@ -135,7 +135,7 @@ checks:
   # merged from checks/fragments/ledger-admit.yml
   - id: CHK-LEDGER-ADMIT
     command: checks/check_ledger_admit.py
-    what: a proposed ledger entry differs from its parent in exactly its named variable, its config_sha is the DEF-3 hash of the config map it admits, and that map carries what the dispatch fixes and nothing about the run
+    what: a proposed ledger entry differs from its parent in exactly its named variable, its config_sha is the DEF-3 hash of the config map it admits, that map carries only DEF-3's included keys, and each of them is the value the lane's own QEMU argv record shows was dispatched
     serves: plan
     invoked_by:
       - kind: workflow
