@@ -1,0 +1,111 @@
+# checks/registry.yml - the checks this repository can actually run.
+#
+# One entry per executable under checks/. What it does NOT hold is the rule list: the rules come
+# from the plan (checks/rules.lock pins which revision), and the mapping from a rule to a check
+# comes from the plan's own Enforcement column plus checks/tokens.yml, which says what each of
+# the plan's names is. With 79 rows, a second hand-maintained list of rules would be a copy that
+# drifts; the gate derives the mapping and checks the derivation instead.
+#
+# Shape (deliberately small YAML, see checks/README.md):
+#
+#   checks:
+#     - id:      stable id, the same string the check prints in its FAIL/FATAL lines
+#       command: path from the repo root to the executable
+#       what:    one line, what it decides
+#       serves:  plan | gate | repo
+#                plan - it can enforce plan rows; if no row resolves to it, it is orphaned (11)
+#                gate - it enforces this enforcement machinery, not a plan rule
+#                repo - it enforces this repository's own standards, which are not plan rules
+#                Only `plan` counts as coverage; the other two are listed separately so the
+#                distinction is visible rather than assumed.
+#       invoked_by:              every place that runs it; each one is verified, not trusted
+#         - kind:   workflow | lane
+#           name:   the workflow or lane name
+#           file:   the file that runs it
+#           marker: a string that file must contain (the check's own path)
+
+version: 2
+
+checks:
+  - id: CHK-SHELL-SYNTAX
+    command: checks/check_shell_syntax.py
+    what: every tracked *.sh parses with bash -n
+    serves: repo
+    invoked_by:
+      - kind: workflow
+        name: rule-enforcement
+        file: .github/workflows/rule-enforcement.yml
+        marker: checks/check_shell_syntax.py
+
+  - id: CHK-PY-SYNTAX
+    command: checks/check_py_syntax.py
+    what: every tracked *.py compiles
+    serves: repo
+    invoked_by:
+      - kind: workflow
+        name: rule-enforcement
+        file: .github/workflows/rule-enforcement.yml
+        marker: checks/check_py_syntax.py
+
+  - id: CHK-SHEBANG
+    command: checks/check_shebang.py
+    what: every executable file in the index starts with #!
+    serves: repo
+    invoked_by:
+      - kind: workflow
+        name: rule-enforcement
+        file: .github/workflows/rule-enforcement.yml
+        marker: checks/check_shebang.py
+
+  - id: CHK-CHECKS-EXECUTABLE
+    command: checks/check_checks_executable.py
+    what: every checks/check_* is executable and starts with #!
+    serves: repo
+    invoked_by:
+      - kind: workflow
+        name: rule-enforcement
+        file: .github/workflows/rule-enforcement.yml
+        marker: checks/check_checks_executable.py
+
+  - id: CHK-VENDOR-RC-EXISTS
+    command: checks/check_vendor_rc_exists.py
+    what: every /vendor/etc script an rc starts exists beside that rc
+    serves: repo
+    invoked_by:
+      - kind: workflow
+        name: rule-enforcement
+        file: .github/workflows/rule-enforcement.yml
+        marker: checks/check_vendor_rc_exists.py
+
+  - id: CHK-NO-SECRETS
+    command: checks/check_no_secrets.py
+    what: no credential-shaped string in any tracked file
+    serves: repo
+    invoked_by:
+      - kind: workflow
+        name: rule-enforcement
+        file: .github/workflows/rule-enforcement.yml
+        marker: checks/check_no_secrets.py
+
+  - id: CHK-PINS-SHA
+    command: checks/check_pins_sha.py
+    what: every *_SHA256 in scripts/pins.env is a full SHA-256
+    serves: repo
+    invoked_by:
+      - kind: workflow
+        name: rule-enforcement
+        file: .github/workflows/rule-enforcement.yml
+        marker: checks/check_pins_sha.py
+
+  # The epoch and probe check. It does not enforce one of the plan's 79 rules: it enforces the
+  # condition every claim has to meet, which is this machinery's own contract. Hence serves: gate,
+  # so it is never counted as coverage of a plan rule.
+  - id: CHK-CONTEXT-EPOCH
+    command: checks/check_context_epoch.py
+    what: every claim cites the lock's epoch and answers a probe issued after the previous claim
+    serves: gate
+    invoked_by:
+      - kind: workflow
+        name: rule-enforcement
+        file: .github/workflows/rule-enforcement.yml
+        marker: checks/check_context_epoch.py
