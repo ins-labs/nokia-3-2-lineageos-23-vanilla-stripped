@@ -3433,3 +3433,57 @@ console:/ $ [   13.552707][    T1] init: Service 'boringssl_self_test64' (pid 24
 [  522.608356][    T1] init: ... started service 'exec 20 (/bin/rm -rf /data/per_boot)' has pid 2540
 [  522.648469][    T1] init: SVC_EXEC service 'exec 20 (/bin/rm -rf /data/per_boot)' pid 2540 (uid 1000 gid 1000+0 context default) started; waiting...
 [  522.664846][    T1] init: Command 'exec - system system -- /bin/rm -rf /data/per_boot' action=sys.boot_completed=1 (/system/etc/init/hw/init.rc:1301) took 160ms and succeeded
+[  522.912546][    T1] init: Untracked process (pid: 2525 name: (pbtombstone) ppid: 1 pgrp: 1759 state: Z) exited with status 1
+[  522.924833][    T1] init: Untracked process (pid: 2525 name: (pbtombstone) ppid: 1 pgrp: 1759 state: Z) did not have an associated service entry and will not be reaped
+[  523.050987][    T1] init: Service 'exec 20 (/bin/rm -rf /data/per_boot)' (pid 2540) exited with status 0 waiting took 0.500000 seconds
+[  523.064073][    T1] init: Sending SIGKILL to service 'exec 20 (/bin/rm -rf /data/per_boot)' (pid 2540) process group...
+[  523.078626][    T1] libprocessgroup: Removed cgroup /sys/fs/cgroup/system/uid_1000/pid_2540
+[  523.108547][    T1] init: Encryption policy of /data/per_boot set to 083a7811438598b1ac4d53c30ee8e0e7 v2 modes 1/4 flags 0x2
+[  523.123715][    T1] init: processing action (sys.boot_completed=1) from (/system/etc/init/atrace.rc:560)
+[  523.146192][    T1] init: processing action (sys.boot_completed=1 && sys.bootstat.first_boot_completed=0) from (/system/etc/init/bootstat.rc:67)
+[  523.169511][    T1] init: starting service 'exec 21 (/system/bin/bootstat --record_boot_complete --record_boot_reason --record_time_since_factory_reset -l)'...
+[  523.265917][    T1] init: ... started service 'exec 21 (/system/bin/bootstat --record_boot_complete --record_boot_reason --record_time_since_factory_reset -l)' has pid 2555
+[  523.291631][    T1] init: Command 'exec_background - system log -- /system/bin/bootstat --record_boot_complete --record_boot_reason --record_time_since_factory_reset -l' action=sys.boot_completed=1 && sys.bootstat.first_boot_completed=0 (/system/etc/init/bootstat.rc:72) took 124ms and succeeded
+[  523.325718][    T1] init: processing action (sys.boot_completed=1) from (/system/etc/init/dmesgd.rc:4)
+[  523.347168][    T1] init: processing action (sys.boot_completed=1) from (/system/etc/init/flags_health_check.rc:7)
+[  523.422722][    T1] init: Command 'setprop persist.device_config.attempted_boot_count 0' action=sys.boot_completed=1 (/system/etc/init/flags_health_check.rc:8) took 62ms and succeeded
+[  523.445377][    T1] init: processing action (sys.boot_completed=1) from (/system/etc/init/init-mmd-prop.rc:1)
+[  523.474994][    T1] init: processing action (sys.boot_completed=1) from (/system/etc/init/lmkd.rc:13)
+[  523.504699][    T1] init: starting service 'exec 22 (/system/bin/lmkd --boot_completed)'...
+[  523.616963][    T1] init: ... started service 'exec 22 (/system/bin/lmkd --boot_completed)' has pid 2564
+[  523.656917][    T1] init: Command 'exec_background /system/bin/lmkd --boot_completed' action=sys.boot_completed=1 (/system/etc/init/lmkd.rc:14) took 154ms and succeeded
+[  523.692552][    T1] init: processing action (sys.boot_completed=1) from (/system/etc/init/logd.rc:34)
+[  523.710300][    T1] init: starting service 'logd-auditctl'...
+[  523.816622][    T1] init: ... started service 'logd-auditctl' has pid 2567
+[  523.852204][    T1] init: Command 'start logd-auditctl' action=sys.boot_completed=1 (/system/etc/init/logd.rc:35) took 143ms and succeeded
+[  523.880816][    T1] init: processing action (sys.boot_completed=1 && sys.wifitracing.started=0) from (/system/etc/init/wifi.rc:28)
+[  523.975243][    T1] init: Command 'mkdir /sys/kernel/tracing/instances/wifi 711' action=sys.boot_completed=1 && sys.wifitracing.started=0 (/system/etc/init/wifi.rc:30) took 71ms and succeeded
+[  524.000617][    T1] init: Service 'exec 21 (/system/bin/bootstat --record_boot_complete --record_boot_reason --record_time_since_factory_reset -l)' (pid 2555) exited with status 0 oneshot service took 0.798000 seconds in background
+[  524.028837][    T1] init: Sending SIGKILL to service 'exec 21 (/system/bin/bootstat --record_boot_complete --record_boot_reason --record_time_since_factory_reset -l)' (pid 2555) process group...
+[  524.050225][    T1] libprocessgroup: Removed cgroup /sys/fs/cgroup/system/uid_1000/pid_2555
+[  524.065019][    T1] init: Service 'exec 22 (/system/bin/lmkd --boot_completed)' (pid 2564) exited with status 0 oneshot service took 0.504000 seconds in background
+[  524.254791][    T1] init: Sending SIGKILL to service 'exec 22 (/system/bin/lmkd --boot_completed)' (pid 2564) process group...
+[  524.291593][    T1] libprocessgroup: Removed cgroup /sys/fs/cgroup/system/uid_0/pid_2564
+[  524.308596][    T1] init: Service 'logd-auditctl' (pid 2567) exited with status 0 oneshot service took 0.575000 seconds in background
+[  524.318925][    T1] init: Sending SIGKILL to service 'logd-auditctl' (pid 2567) process group...
+[  524.332413][    T1] libprocessgroup: Removed cgroup /sys/fs/cgroup/system/uid_1036/pid_2567
+[  524.525008][    T1] init: processing action (sys.boot_completed=1) from (/product/etc/init/device_virt_settings.rc:8)
+[  524.556793][    T1] init: starting service 'device_virt_settings'...
+[  524.690773][    T1] init: ... started service 'device_virt_settings' has pid 2572
+[  524.705555][    T1] init: Command 'start device_virt_settings' action=sys.boot_completed=1 (/product/etc/init/device_virt_settings.rc:9) took 165ms and succeeded
+[  524.732096][    T1] init: processing action (bootreceiver.enable=1 && dmesgd.start=1 && ro.product.cpu.abilist64=*) from (/system/etc/init/dmesgd.rc:12)
+[  524.764044][    T1] init: starting service 'dmesgd'...
+[  524.869203][    T1] init: ... started service 'dmesgd' has pid 2573
+[  524.881724][    T1] init: Command 'start dmesgd' action=bootreceiver.enable=1 && dmesgd.start=1 && ro.product.cpu.abilist64=* (/system/etc/init/dmesgd.rc:13) took 129ms and succeeded
+[  524.907044][    T1] init: processing action (sys.user.0.ce_available=true) from (/system/etc/init/wifi.rc:21)
+[  526.056373][    T1] init: Service 'device_virt_settings' (pid 2572) exited with status 0 oneshot service took 1.470000 seconds in background
+[  526.072151][    T1] init: Sending SIGKILL to service 'device_virt_settings' (pid 2572) process group...
+[  526.089932][    T1] libprocessgroup: Removed cgroup /sys/fs/cgroup/system/uid_0/pid_2572
+[  528.293655][    T1] init: Sending SIGKILL to service 'idmap2d' (pid 2470) process group...
+[  528.344555][  T501] apexd: destroyCeSnapshotsNotSpecified() received by ApexService user_id : 0 retain_rollback_ids : []
+[  528.346064][    T1] libprocessgroup: Removed cgroup /sys/fs/cgroup/system/uid_1000/pid_2470
+[  528.374925][    T1] init: Control message: Processed ctl.stop for 'idmap2d' from pid: 1853 (system_server)
+[  528.394201][    T1] init: Service 'idmap2d' (pid 2470) received SIGKILL
+[  528.405768][    T1] init: Sending SIGKILL to service 'idmap2d' (pid 2470) process group...
+[  528.420238][    T1] libprocessgroup: Failed to write 1 to /sys/fs/cgroup/system/uid_1000/pid_2470/cgroup.kill: No such file or directory
+[  528.436842][    T1] libprocessgroup: Failed to open /sys/fs/cgroup/system/uid_1000/pid_2470/cgroup.procs: No such file or directory
