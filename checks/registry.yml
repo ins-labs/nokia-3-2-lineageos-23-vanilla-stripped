@@ -258,3 +258,14 @@ checks:
         name: rule-enforcement
         file: .github/workflows/rule-enforcement.yml
         marker: checks/check_stream_gate.py
+
+  # merged from the B13/C17 increment
+  - id: CHK-VERDICT
+    command: checks/check_verdict.py
+    what: the pass left one whole verdict.json with the full schema, no temporary file behind it, a stamp not older than its last boundary, and a verdict that agrees with its exit code
+    serves: plan
+    invoked_by:
+      - kind: workflow
+        name: rule-enforcement
+        file: .github/workflows/rule-enforcement.yml
+        marker: checks/check_verdict.py

@@ -214,6 +214,79 @@ settle_phase() {
 
 write_exit_code() { # rc
   { echo "rc=$1"; echo "reason=${DIE_REASON:-completed without die}"; echo "at=$(date -u +%Y-%m-%dT%H:%M:%SZ)"; } > "$OUT/exit-code.txt" 2>/dev/null || true
+  write_verdict "$1"
+}
+
+# B13 and C17 are about a verdict document: present, parseable, whole, and consistent with the
+# pass that wrote it. The pass has never written one - exit-code.txt says how it ended and
+# phases.txt says when - so this is that document, written on every exit path including a failed
+# one, and written atomically: a temporary file in the same directory, renamed into place, so a
+# reader never opens a half-written verdict. The schema is this writer's contract, and
+# checks/check_verdict.py decides it.
+write_verdict() { # rc
+  VERDICT_RC=$1 VERDICT_OUT="$OUT" python3 - <<'VERDICT_PY' 2>/dev/null || true
+import json, os, pathlib, datetime
+out = pathlib.Path(os.environ["VERDICT_OUT"])
+rc = int(os.environ["VERDICT_RC"])
+
+def marks():
+    found = {}
+    path = out / "phases.txt"
+    if path.is_file():
+        for line in path.read_text(errors="replace").split("\n"):
+            text = line.strip()
+            if not text or text.startswith("#"):
+                continue
+            parts = text.split()
+            if len(parts) == 2:
+                try:
+                    found[parts[1]] = float(parts[0])
+                except ValueError:
+                    pass
+    return found
+
+def span(found, first, last):
+    if first in found and last in found:
+        return round(found[last] - found[first], 3)
+    return None
+
+def last_field(path, key, sep="="):
+    if not path.is_file():
+        return ""
+    for line in reversed(path.read_text(errors="replace").split("\n")):
+        if line.startswith(key + sep):
+            return line.split(sep, 1)[1].strip()
+    return ""
+
+found = marks()
+gate = out / "stream-gate.log"
+hardstop = gate.is_file() and "HARNESS-STREAM-HARDSTOP" in gate.read_text(errors="replace")
+verdict = "PASS" if rc == 0 else ("LOG_BRANCH_STALLED" if hardstop else "FAIL")
+clock = ""
+sources = out / "clock-sources.txt"
+if sources.is_file():
+    lines = [line for line in sources.read_text(errors="replace").split("\n") if line.strip()]
+    clock = lines[-1].split("\t")[-1].strip() if lines else ""
+doc = {
+    "schema": "verdict/1",
+    "run_id": os.environ.get("GITHUB_RUN_ID", "local"),
+    "variant": os.environ.get("VARIANT") or out.name.replace("out-", ""),
+    "verdict": verdict,
+    "rc": rc,
+    "reason": last_field(out / "exit-code.txt", "reason"),
+    "decided_at": datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
+    "phases": {
+        "boot_s": span(found, "vm-start", "boot-completed"),
+        "settle_s": span(found, "boot-completed", "settle-end"),
+        "pass_s": span(found, "vm-start", "pass-end"),
+    },
+    "settle_tier": last_field(out / "settle-tier.txt", "tier") or None,
+    "guest_clock": clock or None,
+}
+tmp = out / "verdict.json.tmp"
+tmp.write_text(json.dumps(doc, indent=1, sort_keys=True) + "\n")
+os.replace(tmp, out / "verdict.json")
+VERDICT_PY
 }
 
 # The artifact has to answer the race's own questions without a person remembering which file to

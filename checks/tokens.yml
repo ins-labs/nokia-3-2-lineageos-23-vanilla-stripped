@@ -242,12 +242,14 @@ tokens:
     why: decided from the feed branch's own commit log, captured by checks/capture_tips.sh: gaps, sizes, append-only and one line of commits
 
   - token: verdict-schema
-    kind: not-landed
-    why: no executable named verdict-schema in this repository
+    kind: runnable
+    check: CHK-VERDICT
+    why: decided from the document scripts/run-pass.sh writes on every exit path: present, whole, atomic, full schema
 
   - token: verdict-stale
-    kind: not-landed
-    why: no executable named verdict-stale in this repository
+    kind: runnable
+    check: CHK-VERDICT
+    why: decided from decided_at against the pass's last recorded boundary, and from the verdict against the exit code
 
   - token: verdict-writer
     kind: not-landed

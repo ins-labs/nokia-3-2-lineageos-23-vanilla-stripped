@@ -1,8 +1,8 @@
 # Rules with no mechanical check
 
-coverage: 20/79 rows of the plan are enforced by a check that exists in this repository and that a workflow runs.
+coverage: 22/79 rows of the plan are enforced by a check that exists in this repository and that a workflow runs.
 
-53 rows are unenforced: 19 the plan declares UNENFORCED, 2 name a check the plan marks as not landed, 32 name a check that does not exist here.
+51 rows are unenforced: 19 the plan declares UNENFORCED, 2 name a check the plan marks as not landed, 30 name a check that does not exist here.
 8 more rows name a field, function or symbol instead of a check.
 
 ## Unenforced
@@ -33,7 +33,6 @@ coverage: 20/79 rows of the plan are enforced by a check that exists in this rep
 - `A4` STEP-02 remove 30,000-byte floor; frame PASS = `frame_code in (0,1)`, never 500-edge rule: the named check is not landed in this repository: fixtures-4of4
 - `B10` Verifier crash = FAIL; watchdog `verifier.alive` age >20 s or PID dead = FAIL/kill: the named check is not landed in this repository: verifier-watchdog
 - `B12` Log agent read-only on logs/, writable replies/ only; cross-write probe must fail pre-lane: the named check is not landed in this repository: acl-probe
-- `B13` verdict.json atomic every cycle, full schema; missing/stale/unparseable/absent field = FAIL: the named check is not landed in this repository: verdict-schema
 - `B14` Instant reactions per source (ANR, panic, OOM, reset, pid churn, tombstone) same pass: the named check is not landed in this repository: alert-latency
 - `B15` Loki push every line, scoped token vault-only; push failure 3x = halt: the named check is not landed in this repository: loki-push
 - `B8` Latency: host p95 ≤5 s, guest p95 ≤15 s, hard FAIL >15 s, no reply 60 s = FAIL; p50/p95 recorded: the named check is not landed in this repository: latency-tier
@@ -42,7 +41,6 @@ coverage: 20/79 rows of the plan are enforced by a check that exists in this rep
 - `C11` Cross-party log agent always; same-party = preflight FAIL except 5 recorded experiment attempts: the named check is not landed in this repository: assignment-record
 - `C14` Both log agents deployment-proven pre-lane (test ack, verdict, 1 s challenge byte-exact): the named check is not landed in this repository: deployment-preflight
 - `C15` Verdict branch sole writer log agent; owner write = FAIL: the named check is not landed in this repository: verdict-writer
-- `C17` Missing/stale/unparseable verdict = FAIL halt; silence never health: the named check is not landed in this repository: verdict-stale
 - `C18` Experiment 5+5: identical conditions, assignment sole variable, INFRA_FAIL replaced, metrics LLM-free from branches, decision before attempt 11, tie = cross-party: the named check is not landed in this repository: experiment-ledger
 - `C3` Fast-forward only; force-push/amend/rebase/squash/truncate = tampering = FAIL: the named check is not landed in this repository: non-ff-deny
 - `C4` Single missed push = INFRA_FAIL, halt only second consecutive: the named check is not landed in this repository: push-miss-count

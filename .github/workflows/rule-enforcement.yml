@@ -136,6 +136,10 @@ jobs:
           python3 checks/fixtures/stream-gate/make_lane.py "$RUNNER_TEMP/lane-stream-gate" pass-control
           checks/check_stream_gate.py "$RUNNER_TEMP/lane-stream-gate"
 
+      - name: CHK-VERDICT
+        if: always()
+        run: checks/check_verdict.py checks/fixtures/verdict/pass-control
+
       - name: Unenforced rules
         if: always()
         run: |
