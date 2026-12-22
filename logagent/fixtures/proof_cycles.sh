@@ -79,8 +79,13 @@ if [ -f "$O/cycle-watch.jsonl" ]; then
 fi
 echo "--- the check on this lane's artefacts"
 if [ -n "$CHK" ] && [ -f "$CHK" ]; then
-  python3 "$CHK" --run-dir "$W/logs/$RUN" 2>&1 | tail -25
-  echo "check exit=$?"
+  # The check's exit status is what this case is asserting, so it must come from python3 and
+  # not from tail: in a pipeline $? is the last command's status, which is always 0, and a
+  # transcript that prints "check exit=0" for a failing check is worse than no transcript.
+  python3 "$CHK" --run-dir "$W/logs/$RUN" > "$O/check.out" 2>&1
+  check_rc=$?
+  tail -25 "$O/check.out"
+  echo "check exit=$check_rc"
 else
   echo "CHK not set: skipping the checker (set CHK=/path/checks/check_logtest.py)"
 fi
