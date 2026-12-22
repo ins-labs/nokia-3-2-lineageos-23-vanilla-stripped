@@ -113,6 +113,10 @@ def main():
     (out2 / "hostshare").mkdir(parents=True)
     (out2 / "hostshare/guest-settings.png").write_bytes(b"\x89PNG\r\n\x1a\n" + b"x" * 500)
     (out2 / "serial.log").write_text(
+        # the window the capture asked for, found: without this line a pixel verdict describes
+        # whatever frame was grabbed, and run 51033133420 is why that is now refused
+        "[  899.00] HARNESS-WIN-WINDOW attempt=3 state=found "
+        "component=com.android.settings/.Settings$DeviceInfoActivity\n"
         "[  900.01] HARNESS-WIN-ACTIVITY topResumedActivity=ActivityRecord{u0 "
         "com.android.settings/.Settings$DeviceInfoActivity t42}\n"
         "[  900.02] HARNESS-WIN-FOCUS attempt=1 resumed=[topResumedActivity=...] "
@@ -137,17 +141,58 @@ def main():
           and "completed without die" in (out2 / "exit-code.txt").read_text(),
           (out2 / "exit-code.txt").read_text() if (out2 / "exit-code.txt").exists() else "missing")
 
+    # A pixel verdict with no window line is not a pass. Run 51033133420 recorded
+    # window_state=missing with the launcher focused and the gate still said reason=clean-page;
+    # that must not be able to happen again.
+    out5 = pathlib.Path(tempfile.mkdtemp()) / "out-control"
+    (out5 / "hostshare").mkdir(parents=True)
+    (out5 / "hostshare/guest-settings.png").write_bytes(b"\x89PNG\r\n\x1a\n" + b"x" * 500)
+    (out5 / "serial.log").write_text(
+        "[  900.01] HARNESS-WIN-ACTIVITY topResumedActivity=none\n"
+        "[  900.02] HARNESS-WIN-FOCUS mCurrentFocus=Window{6c749db u0 "
+        "com.android.launcher3/com.android.launcher3.uioverrides.QuickstepLauncher}\n"
+        "[  900.03] HARNESS-WIN-PNG bytes=42072 w=720 h=1440 hash=deadbeef\n")
+    (out5 / "milestones.txt").write_text(
+        "2026-12-22T12:59:20Z win-png-pixels rc=0 verdict=pass reason=clean-page\n")
+    run_case(out5, exit_code=0, die_reason="")
+    ev5 = evidence(out5)
+    check("a pixel verdict with no window line is a fail, and says which",
+          ev5 is not None and ev5.get("pixel_check", "").startswith("fail")
+          and "no-window-line" in ev5.get("pixel_check", ""),
+          f"pixel_check={ev5 and ev5.get('pixel_check')}")
+
+    # The same, for the shape lane-7 actually wrote: a window line that says the window was
+    # never found.
+    out6 = pathlib.Path(tempfile.mkdtemp()) / "out-control"
+    (out6 / "hostshare").mkdir(parents=True)
+    (out6 / "serial.log").write_text(
+        "[  900.00] HARNESS-WIN-WINDOW attempt=18 state=missing component=none\n"
+        "[  900.02] HARNESS-WIN-FOCUS mCurrentFocus=Window{6c749db u0 "
+        "com.android.launcher3/com.android.launcher3.uioverrides.QuickstepLauncher}\n")
+    (out6 / "milestones.txt").write_text(
+        "2026-12-22T12:59:20Z win-png-pixels rc=0 verdict=pass reason=clean-page\n")
+    run_case(out6, exit_code=0, die_reason="")
+    ev6 = evidence(out6)
+    check("a pixel verdict on window_state=missing is a fail, and quotes the window line",
+          ev6 is not None and ev6.get("pixel_check", "").startswith("fail")
+          and "window_state=missing" in ev6.get("pixel_check", ""),
+          f"pixel_check={ev6 and ev6.get('pixel_check')}")
+
     # A checker that never ran must not read as a pass, however the milestone is worded.
     out3 = pathlib.Path(tempfile.mkdtemp()) / "out-candidate"
     (out3 / "hostshare").mkdir(parents=True)
-    (out3 / "serial.log").write_text("[  1.00] HARNESS-WIN-PNG bytes=42072 w=720 h=1440\n")
+    (out3 / "serial.log").write_text(
+        # a real window, so this case decides the rc=4 path and not the missing-window one
+        "[  0.90] HARNESS-WIN-WINDOW attempt=2 state=found component=com.android.settings/.Settings\n"
+        "[  1.00] HARNESS-WIN-PNG bytes=42072 w=720 h=1440\n")
     (out3 / "milestones.txt").write_text(
         "2026-12-21T15:00:00Z win-png-pixels rc=4 frame-check-missing "
         "path=/mnt/romtest/scripts/check-frame.py\n")
     run_case(out3)
     ev3 = evidence(out3)
     check("a frame checker that never ran is not a pass",
-          ev3 is not None and ev3.get("pixel_check", "").startswith("fail"),
+          ev3 is not None and ev3.get("pixel_check", "").startswith("fail")
+          and "rc=4" in ev3.get("pixel_check", ""),
           f"pixel_check={ev3 and ev3.get('pixel_check')}")
 
     # The trap still does the work cleanup used to do, and keeps the pass's exit code.
