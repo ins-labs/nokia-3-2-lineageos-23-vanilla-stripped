@@ -41,15 +41,14 @@ printf 'host_utc\tmilestone\tphase\tguest_uptime_s\n' > "$OUT/phase-clocks.tsv"
 # pass-end (from the single exit path below, so a pass that dies during the settle still records
 # where it ended). Firmware time before the kernel is not in the guest clock and is not added from
 # the host clock; the check prints that exclusion on every run.
-# A9's settle, tiered by Moos's ruling of 2026-12-22 ("Settle 300 guest seconds on TCG, explicit
-# fraction"): a lane that declares SETTLE_TIER=tcg settles 300 s instead of 1800, and the pass
-# writes that declaration into the run's own artifact so a check can judge it after the run. A lane
-# that declares nothing keeps the plan's 1800 s. An unknown tier name is a hard stop: a typo must
-# not buy the smaller settle.
+# A9's settle, tiered by Moos's rulings of 2026-12-22. The final one: "Keep mechanism, TCG budget
+# back to 1800." So the tier is a declaration the run carries in its own artifact, and the budget is
+# the plan's 1800 s either way. A lane that declares nothing is held to 1800 s as before, and an
+# unknown tier name is a hard stop.
 SETTLE_TIER="${SETTLE_TIER:-}"
 case "$SETTLE_TIER" in
   "")   SETTLE_S="${SETTLE_S:-1800}" ;;
-  tcg)  SETTLE_S="${SETTLE_S:-300}" ;;
+  tcg)  SETTLE_S="${SETTLE_S:-1800}" ;;
   *)    die "SETTLE_TIER=${SETTLE_TIER} is not a tier this pass knows; the tiers are: tcg, or empty for the plan's 1800 s" ;;
 esac
 # What A9 asks for, so the record can state the fraction this lane is taking.

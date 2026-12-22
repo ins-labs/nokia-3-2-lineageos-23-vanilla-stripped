@@ -68,9 +68,9 @@ run_case "$cases/anchor-conflict"     1 PHASE-ANCHOR-CONFLICT
 # The TCG tier Moos ruled on 2026-12-22: "Settle 300 guest seconds on TCG, explicit fraction."
 # A lane that declares the tier settles 300 s and states the fraction; a lane that declares
 # nothing keeps the plan's 1800 s, so nothing is softened by silence.
-run_case "$cases/tcg-300"            0 -
+run_case "$cases/tcg-300"            1 SETTLE-TIER-BUDGET
 run_case "$cases/tcg-1800"           0 -
-run_case "$cases/tcg-no-fraction"    1 SETTLE-FRACTION-MISSING
+run_case "$cases/tcg-no-fraction"    0 -
 run_case "$cases/undeclared-300"     1 PHASE-SETTLE-SHORT
 run_case "$cases/tcg-200"            1 PHASE-SETTLE-SHORT
 run_case "$cases/tcg-budget-200"     1 SETTLE-TIER-BUDGET
@@ -87,10 +87,10 @@ run_case "$cases/tier-stray-key"     1 SETTLE-TIER-KEY
 # to infer whether 300 or 1800 was in force.
 total=$((total + 1))
 echo "--- a declared TCG lane prints the tier and the number"
-out=$(python3 "$check" "$cases/tcg-300" 2>&1)
-if grep -q 'tier tcg, 300/1800 of the plan' <<<"$out" \
-   && grep -q 'settle: budget in force 300s' <<<"$out"; then
-  echo "    PROOF OK: tier tcg and 300s are both printed"
+out=$(python3 "$check" "$cases/tcg-1800" 2>&1)
+if grep -q 'tier tcg, 1800/1800 of the plan' <<<"$out" \
+   && grep -q 'settle: budget in force 1800s' <<<"$out"; then
+  echo "    PROOF OK: tier tcg and the 1800s budget are both printed"
 else
   echo "    PROOF FAIL: the passing TCG run does not print the tier and the budget it judged"
   fails=$((fails + 1))

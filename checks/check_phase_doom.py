@@ -46,7 +46,11 @@ What the three numbers are read as, and where that reading is mine rather than t
 
 The settle tier, and where it comes from:
 
-  Moos ruled on 2026-12-22: "Settle 300 guest seconds on TCG, explicit fraction. Keep A12." The
+  Moos ruled on 2026-12-22: "Keep mechanism, TCG budget back to 1800." The tier below is what that
+  leaves: a lane declares itself, the declaration is in the run's own artifact, and the budget is
+  the plan's. The earlier ruling ("Settle 300 guest seconds on TCG, explicit fraction") rested on a
+  0.04x throughput figure that turned out to be two broken instruments, and the lane went on to
+  complete the full 1800 s settle at about 0.9x. The
   plan row pinned in checks/rules.lock does not carry that tier - its text still says
   "settle +1800 s" - so this check enforces the ruling, and the row needs to name the tier at the
   next plan revision. That edit is the plan's, not this repository's; until it lands, a reader of
@@ -64,11 +68,13 @@ The settle tier, and where it comes from:
 
   - No `settle-tier.txt`: no tier, and the settle budget is 1800 s. A lane that says nothing is
     held to the plan's number, so nothing is softened by silence.
-  - `tier=tcg`: the settle budget is 300 s, and the record must also state the fraction of the
-    full budget it is taking (`fraction`, equal in value to settle_s/1800). A TCG lane that names
-    300 without stating the fraction is refused: the fraction is what makes the shortfall visible
+  - `tier=tcg`: the settle budget is the plan's 1800 s. Moos ruled on 2026-12-22 to keep this
+    mechanism but put the TCG budget back to 1800 s, after the lane showed the full settle completes
+    in near real time and the earlier 0.04x figure was an artefact of two bad instruments. The tier
+    is therefore a declaration, not a licence to settle less: a TCG lane that declares 300 s is
+    refused, because nothing entitles it to a shorter settle any more
     to whoever reads the result.
-  - `tier=tcg` with a `settle_s` other than 300 is refused: 300 is the tier's budget, and a lane
+  - `tier=tcg` with a `settle_s` other than 1800 is refused: 1800 is the tier's budget, and a lane
     that declares the tier and then sets its own number is taking a budget nobody ruled.
   - A tier name this check does not know is refused, never treated as "no tier": a typo would
     otherwise buy the smaller settle silently.
@@ -126,7 +132,7 @@ SETTLE_S = 1800.0          # the budget when the lane declares no tier
 CAP_S = 2700.0
 # The tiers this check knows, and the settle budget each one carries. A tier that shortens the
 # settle must also state the fraction of the full budget it is taking.
-TIER_BUDGETS = {"tcg": 300.0}
+TIER_BUDGETS = {"tcg": 1800.0}
 TIER_KEYS = ("tier", "settle_s", "fraction")
 
 
@@ -305,7 +311,10 @@ def load_settle_tier(lane_dir, findings, out):
         return None, None, None
 
     fraction_text = values.get("fraction", "")
-    if budget < SETTLE_S:
+    # A stated fraction is checked even when the budget is the full one: a lane that writes
+    # fraction=300/1800 next to settle_s=1800 is claiming a shortfall it is not taking, and a
+    # reader would believe the fraction over the number.
+    if fraction_text or budget < SETTLE_S:
         if not fraction_text:
             findings.add("SETTLE-FRACTION-MISSING",
                          f"{path.name} declares tier={tier}, which settles {budget:g}s of the "
