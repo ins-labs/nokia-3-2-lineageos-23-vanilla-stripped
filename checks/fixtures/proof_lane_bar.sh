@@ -84,7 +84,7 @@ expect "the duplicate is named" 'row A7 is declared more than once'
 run_case "a row the plan declares UNENFORCED" 34 LANE-ROW-UNENFORCED   --lane "$cases/unenforced-declared.yml"
 expect "the row and its rule are named" 'row A1 is not enforced: the plan declares it UNENFORCED'
 run_case "a row whose check is not landed"   34 LANE-ROW-UNENFORCED    --lane "$cases/not-landed.yml"
-expect "the missing check is named" 'not landed in this repository: phase-doom'
+expect "the missing check is named" 'not landed in this repository: alert-latency'
 run_case "rows that are only symbols"        34 LANE-ROW-UNENFORCED    --lane "$cases/symbol-only.yml"
 expect "a symbol is named as a symbol" 'it names `config_sha`, a field, function or symbol rather than a check'
 expect "a symbol is named as a symbol (2)" 'it names `alive()`, a field, function or symbol rather than a check'
@@ -93,14 +93,12 @@ echo
 echo "== the real lane this bar was built for"
 run_case "the control lane manifest"         34 LANE-ROW-UNENFORCED    --lane checks/lanes/gsi-boot-test-control.yml
 expect "A8 is named"  'row A8 is not enforced'
-expect "A9 is named"  'row A9 is not enforced'
-expect "A12 is named" 'row A12 is not enforced'
 expect "B4 is named"  'row B4 is not enforced'
 total=$((total + 1))
-if [ "$(printf '%s\n' "$out" | grep -c 'FATAL COVERAGE-LANE LANE-ROW-UNENFORCED')" = "4" ]; then
-  echo "    PROOF OK: exactly the four rows this lane needs and does not have"
+if [ "$(printf '%s\n' "$out" | grep -c 'FATAL COVERAGE-LANE LANE-ROW-UNENFORCED')" = "2" ]; then
+  echo "    PROOF OK: exactly the two rows this lane needs and does not have"
 else
-  echo "    PROOF FAIL: expected exactly 4 unenforced rows"
+  echo "    PROOF FAIL: expected exactly 2 unenforced rows"
   fails=$((fails + 1))
 fi
 
@@ -132,7 +130,7 @@ elif ! printf '%s' "$out" | grep -q '^PRE-RULES lane=gsi-boot-test-control actor
 else
   echo "    PROOF OK: exit 0, PRE-RULES stamped with the actor, the run and the reason"
 fi
-for row in A8 A9 A12 B4; do
+for row in A8 B4; do
   expect "PRE-RULES names $row" "PRE-RULES row $row is not enforced"
   total=$((total + 1))
   if grep -q "$row" "$GITHUB_STEP_SUMMARY"; then
@@ -175,11 +173,11 @@ echo "--- checks/coverage.py with no arguments"
 out=$( cd "$repo" && python3 checks/coverage.py 2>&1 )
 rc=$?
 printf '%s\n' "$out" | sed 's/^/    /'
-if [ "$rc" = 0 ] && printf '%s' "$out" | grep -q 'coverage: 9/79 rows enforced' \
+if [ "$rc" = 0 ] && printf '%s' "$out" | grep -q 'coverage: 11/79 rows enforced' \
    && printf '%s' "$out" | grep -q '^PASS: '; then
-  echo "    PROOF OK: exit 0, 9/79, PASS"
+  echo "    PROOF OK: exit 0, 11/79, PASS"
 else
-  echo "    PROOF FAIL: the global gate no longer prints 9/79 and PASS at exit 0"
+  echo "    PROOF FAIL: the global gate no longer prints 11/79 and PASS at exit 0"
   fails=$((fails + 1))
 fi
 
