@@ -109,10 +109,33 @@ def halt(reason):
 line_re = re.compile(r'^(\d\d-\d\d\s+\d\d:\d\d:\d\d\.\d+)\s+(\d+)\s+(\d+)\s+([VDIWEFS])\s+([^:]+):\s*(.*)$')
 name_re = r'[A-Za-z0-9._:$@/-]+'
 
-def incident(kind, proc, task_pid, stamp):
+# B14: every incident also gets an event record the alert check can join on. The stamp that
+# matters is host_mono, taken here, by the host-side reader, at the moment it saw the line - the
+# guest's logcat stamp stays in the record as context and is never the thing subtracted, because
+# the two clocks run at different rates (B9).
+events_file = out / 'alert-events.jsonl'
+event_seq = 0
+
+
+def emit_event(source, proc, task_pid, guest_stamp):
+    global event_seq
+    event_seq += 1
+    record = dict(event_id='{}-{:06d}'.format(run, event_seq), source=source, host_mono=time.monotonic(),
+                  host_utc=time.strftime('%Y-%m-%dT%H:%M:%SZ', time.gmtime()), process=proc,
+                  pid=task_pid, run=run, guest_logcat_time=guest_stamp)
+    try:
+        with events_file.open('a') as stream:
+            print(json.dumps(record), file=stream)
+    except OSError:
+        pass
+
+
+def incident(kind, proc, task_pid, stamp, source=None):
     record = dict(kind=kind, process=proc, pid=task_pid, guest_logcat_time=stamp, run_id=run)
     with incidents.open('a') as stream:
         print(json.dumps(record), file=stream)
+    if source:
+        emit_event(source, proc, task_pid, stamp)
 
 def count(line, stamp):
     m = line_re.match(line)
@@ -125,22 +148,36 @@ def count(line, stamp):
         if proc in seen_processes:
             counts['process start after prior start', proc] += 1
             if proc in ('zygote', 'zygote64', 'system_server'):
-                incident('process start after prior start', proc, newpid, stamp)
+                incident('process start after prior start', proc, newpid, stamp, source='pid-churn')
         seen_processes.add(proc); processes[newpid] = proc
     event = re.match(r'\[\s*\d+\s*,\s*(\d+)\s*,\s*(' + name_re + r')\s*,', msg) if tag in ('am_anr', 'am_crash') else None
     if event:
         target_pid, proc = event.groups(); processes[target_pid] = proc
         kind = 'ANR' if tag == 'am_anr' else 'crash'
         counts[kind, proc] += 1
-        incident(kind, proc, target_pid, stamp)
+        incident(kind, proc, target_pid, stamp, source='anr' if tag == 'am_anr' else 'panic')
     named = re.match(r'Process: (' + name_re + r'), PID: (\d+)', msg) if tag == 'AndroidRuntime' else None
     if named:
         proc, target_pid = named.groups(); processes[target_pid] = proc
     if tag == 'Watchdog' and 'WATCHDOG KILLING SYSTEM PROCESS' in msg:
         counts['framework watchdog kill report', 'system_server'] += 1
-        incident('framework watchdog kill report', 'system_server', pid, stamp)
+        incident('framework watchdog kill report', 'system_server', pid, stamp, source='panic')
     if level in ('E', 'F'):
         counts['E/F line', processes.get(pid, f'unknown(pid={pid},tag={tag[:80]})')] += 1
+    # OOM: the kill lines. am_kill names the process and the reason; lowmemorykiller prints the
+    # same decision from the kernel side. Either one is an OOM event the lane has to react to.
+    if tag == 'am_kill' and 'oom' in msg.lower():
+        counts['OOM kill', msg.split(',')[0][:80]] += 1
+        incident('am_kill oom', msg.split(',')[0].strip() or 'unknown', pid, stamp, source='oom')
+    if tag in ('lowmemorykiller', 'lmkd') and ('kill' in msg.lower() or 'died' in msg.lower()):
+        counts['OOM kill', tag] += 1
+        incident('lowmemorykiller kill', msg.split(',')[0][:80], pid, stamp, source='oom')
+    # Tombstone: the guest's own poller already reports what it looked at and found.
+    look = re.match(r'.*looked_at=(\S+)\s+found=(\d+)', msg) if tag.startswith('TOMBSTONE-LOOK') or 'TOMBSTONE-LOOK' in line else None
+    if look:
+        counts['tombstone look', look.group(1)] += 1
+        if int(look.group(2)) > 0:
+            incident('tombstone found', look.group(1), pid, stamp, source='tombstone')
     died = re.match(r'\[\s*\d+\s*,\s*(\d+)\s*,', msg) if tag == 'am_proc_died' else None
     if died:
         processes.pop(died[1], None)
@@ -154,6 +191,7 @@ def write_summary():
     tmp = summary.with_suffix('.tmp'); tmp.write_text(text); tmp.replace(summary)
 
 last_report = 0
+boot_banners = 0
 with verbatim.open('a') as copy:
     while True:
         at_end = not source.exists()
@@ -168,6 +206,13 @@ with verbatim.open('a') as copy:
                         at_end = True
                         break
                     offset = stream.tell()
+                    # Reset: the guest booting a second time. The console carries the kernel's own
+                    # banner, so a second one is a reboot rather than a slow boot - the reader sees
+                    # it here, on the host, and stamps it with the host clock like every other event.
+                    if b'Booting Linux' in raw:
+                        boot_banners += 1
+                        if boot_banners >= 2:
+                            emit_event('reset', 'kernel', 0, '')
                     if not raw.startswith(b'HARNESS-LIVE-LOGCAT '):
                         continue
                     line = raw[len(b'HARNESS-LIVE-LOGCAT '):].decode(errors='replace').rstrip('\r\n')

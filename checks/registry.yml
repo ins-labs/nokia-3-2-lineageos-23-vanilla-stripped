@@ -384,3 +384,17 @@ checks:
         name: rule-enforcement
         file: .github/workflows/rule-enforcement.yml
         marker: checks/check_verdict_writer.py
+
+  # B14's check and emitter land ahead of the row: Moos ruled the bound (60 s host) and the record
+  # shape, but the row is not claimed until a real lane produces the records, so this is declared
+  # gate machinery (serves: gate) and is never counted as coverage of B14. When lane 11 has produced
+  # the records, the token in checks/tokens.yml moves to runnable and this becomes serves: plan.
+  - id: CHK-ALERT-LATENCY
+    command: checks/check_alert_latency.py
+    what: every alert event the host-side reader emitted got a reaction from the agent within 60 s on the host clock, joined on event_id, across all six sources
+    serves: gate
+    invoked_by:
+      - kind: workflow
+        name: rule-enforcement
+        file: .github/workflows/rule-enforcement.yml
+        marker: checks/check_alert_latency.py
