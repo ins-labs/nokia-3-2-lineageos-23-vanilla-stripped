@@ -7826,3 +7826,22 @@ HARNESS-PERF-CONFIG uptime=33 hw_timeout= boot_hw_timeout=10
 [  119.932093][    T1] init: Encryption policy of /data/vendor set to 7edbdc874db0610b3cabd3ec5c09405f v2 modes 1/4 flags 0x2
 [  119.951247][    T1] init: Encryption policy of /data/anr set to 7edbdc874db0610b3cabd3ec5c09405f v2 modes 1/4 flags 0x2
 [  119.967879][    T1] init: Encryption policy of /data/tombstones set to 7edbdc874db0610b3cabd3ec5c09405f v2 modes 1/4 flags 0x2
+[  119.988902][    T1] init: starting service 'tombstoned'...
+[  120.003738][    T1] init: Created socket '/dev/socket/tombstoned_crash', mode 666, user 1000, group 1000
+[  120.016391][    T1] init: Created socket '/dev/socket/tombstoned_intercept', mode 666, user 1000, group 1000
+[  120.029015][    T1] init: Created socket '/dev/socket/tombstoned_java_trace', mode 666, user 1000, group 1000
+[  120.124940][    T1] init: ... started service 'tombstoned' has pid 1029
+[  120.138720][    T1] init: Command 'start tombstoned' action=post-fs-data (/system/etc/init/hw/init.rc:737) took 152ms and succeeded
+[  120.152464][    T1] init: Switched to default mount namespace
+[  120.170314][    T1] init: Encryption policy of /data/misc set to 7edbdc874db0610b3cabd3ec5c09405f v2 modes 1/4 flags 0x2
+[  120.198463][    T1] init: starting service 'exec 11 (/system/bin/vdc keymaster earlyBootEnded)'...
+[  120.255998][    T1] init: ... started service 'exec 11 (/system/bin/vdc keymaster earlyBootEnded)' has pid 1031
+[  120.269342][    T1] init: SVC_EXEC service 'exec 11 (/system/bin/vdc keymaster earlyBootEnded)' pid 1031 (uid 1000 gid 1000+0 context default) started; waiting...
+[  120.293845][    T1] init: Command 'exec - system system -- /system/bin/vdc keymaster earlyBootEnded' action=post-fs-data (/system/etc/init/hw/init.rc:759) took 97ms and succeeded
+[  120.546795][  T275] type=1400 audit(120.456:711): avc:  denied  { write } for  comm="logcat" path="pipe:[6253]" dev="pipefs" ino=6253 scontext=u:r:logpersist:s0 tcontext=u:r:init:s0 tclass=fifo_file permissive=1
+[  120.568530][  T275] logd: HexToBytes: Invalid size: 13
+[  120.647905][ T1033] fscrypt: AES-256-XTS using implementation "xts-aes-ce"
+[  120.913661][    T1] init: Service 'exec 11 (/system/bin/vdc keymaster earlyBootEnded)' (pid 1031) exited with status 0 waiting took 0.694000 seconds
+[  120.923548][    T1] init: Sending SIGKILL to service 'exec 11 (/system/bin/vdc keymaster earlyBootEnded)' (pid 1031) process group...
+[  120.935861][    T1] libprocessgroup: Removed cgroup /sys/fs/cgroup/system/uid_1000/pid_1031
+[  120.954467][    T1] init: Encryption policy of /data/property set to 7edbdc874db0610b3cabd3ec5c09405f v2 modes 1/4 flags 0x2
