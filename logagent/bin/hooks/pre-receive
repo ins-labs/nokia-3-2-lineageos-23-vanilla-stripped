@@ -162,7 +162,7 @@ def check_commit(ref, old, new, allowed, denies, git_, blob_):
         for f in changed:
             if f not in allowed:
                 continue
-            if f in APPEND_ONLY:
+            if f in APPEND_ONLY or f.endswith(".log"):
                 prev = (blob_(f"{c}^:{f}") if has_parent else None) or ""
                 cur = blob_(f"{c}:{f}") or ""
                 if not cur.startswith(prev):
