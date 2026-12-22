@@ -7266,3 +7266,309 @@ HARNESS-BOOT-IDENT nonce=50992072790-577563db uptime=104
 [  105.157994][  T261] servicemanager: Caller(pid=1106,uid=1041,sid=u:r:hal_audio_default:s0) Found android.hardware.audio.core.IModule/r_submix in device VINTF manifest.
 [  105.185263][  T261] servicemanager: Caller(pid=1106,uid=1041,sid=u:r:hal_audio_default:s0) Found android.hardware.bluetooth.audio.IBluetoothAudioProviderFactory/default in device VINTF manifest.
 [  105.204794][  T261] servicemanager: Caller(pid=1106,uid=1041,sid=u:r:hal_audio_default:s0) Found android.hardware.audio.core.IModule/bluetooth in device VINTF manifest.
+[  105.297803][  T273] type=1400 audit(105.256:81): avc:  denied  { read } for  comm="kcmdlinectrl" name="fstab.virtio" dev="dm-4" ino=273 scontext=u:r:kcmdlinectrl:s0 tcontext=u:object_r:unlabeled:s0 tclass=file permissive=1
+[  105.312594][  T273] type=1400 audit(105.264:82): avc:  denied  { open } for  comm="kcmdlinectrl" path="/vendor/etc/fstab.virtio" dev="dm-4" ino=273 scontext=u:r:kcmdlinectrl:s0 tcontext=u:object_r:unlabeled:s0 tclass=file permissive=1
+[  105.327466][  T273] logd: HexToBytes: Invalid characters: ", /
+[  105.336363][  T273] type=1400 audit(105.264:83): avc:  denied  { getattr } for  comm="kcmdlinectrl" path="/vendor/etc/fstab.virtio" dev="dm-4" ino=273 scontext=u:r:kcmdlinectrl:s0 tcontext=u:object_r:unlabeled:s0 tclass=file permissive=1
+[  105.344789][    T1] init: Service 'exec 21 (/system/bin/kcmdlinectrl store binder c)' (pid 1154) exited with status 0 waiting took 0.289000 seconds
+[  105.355696][  T273] logd: HexToBytes: Invalid characters: ", /
+[  105.358379][    T1] init: Sending SIGKILL to service 'exec 21 (/system/bin/kcmdlinectrl store binder c)' (pid 1154) process group...
+[  105.374898][    T1] libprocessgroup: Removed cgroup /sys/fs/cgroup/system/uid_0/pid_1154
+[  105.382971][    T1] init: processing action (debug.atrace.user_initiated= && persist.traced.enable=1) from (/system/etc/init/perfetto.rc:64)
+[  105.391596][    T1] init: starting service 'traced_probes'...
+[  105.414075][  T261] servicemanager: Caller(pid=1120,uid=1041,sid=u:r:audioserver:s0) Found android.hardware.audio.core.IModule/default in device VINTF manifest.
+[  105.434109][  T261] servicemanager: Caller(pid=1120,uid=1041,sid=u:r:audioserver:s0) Found android.hardware.audio.effect.IFactory/default in device VINTF manifest.
+[  105.459119][    T1] init: ... started service 'traced_probes' has pid 1163
+[  105.468210][    T1] init: Command 'start traced_probes' action=debug.atrace.user_initiated= && persist.traced.enable=1 (/system/etc/init/perfetto.rc:65) took 78ms and succeeded
+[  105.482415][    T1] init: processing action (persist.traced.enable=1) from (/system/etc/init/perfetto.rc:76)
+[  105.504028][    T1] init: starting service 'traced'...
+[  105.514979][    T1] init: Created socket '/dev/socket/traced_consumer', mode 666, user 0, group 0
+[  105.524125][    T1] init: Created socket '/dev/socket/traced_producer', mode 666, user 0, group 0
+[  105.567042][    T1] init: ... started service 'traced' has pid 1165
+[  105.571274][  T261] servicemanager: Caller(pid=1120,uid=1041,sid=u:r:audioserver:s0) Found android.hardware.audio.effect.IFactory/default in device VINTF manifest.
+[  105.581512][    T1] init: Command 'start traced' action=persist.traced.enable=1 (/system/etc/init/perfetto.rc:95) took 78ms and succeeded
+[  105.600192][  T261] servicemanager: Caller(pid=1120,uid=1041,sid=u:r:audioserver:s0) Found android.hardware.audio.core.IModule/default in device VINTF manifest.
+[  105.609365][    T1] init: service 'traced_probes' requested start, but it is already running (flags: 132, pid: 1163, started 194ms ago)
+[  105.645528][    T1] init: processing action (ro.persistent_properties.ready=true) from (/system/etc/init/perfetto.rc:129)
+[  105.654760][    T1] init: processing action (persist.debug.perfetto.persistent_sysui_tracing_for_bugreport=) from (/system/etc/init/perfetto.rc:188)
+[  105.665241][    T1] init: processing action (persist.traced_perf.enable= && sys.init.perf_lsm_hooks=1 && traced.lazy.traced_perf=) from (/system/etc/init/traced_perf.rc:44)
+[  105.684876][    T1] init: processing action (persist.sys.phh.mainkeys=*) from (/system/etc/init/vndk.rc:29)
+[  105.694730][    T1] init: processing action (persist.bluetooth.system_audio_hal.enabled=*) from (/system/etc/init/vndk.rc:96)
+[  105.705502][    T1] init: starting service 'exec 22 (/system/bin/phh-prop-handler.sh persist.bluetooth.system_audio_hal.enabled)'...
+[  105.743043][    T1] init: ... started service 'exec 22 (/system/bin/phh-prop-handler.sh persist.bluetooth.system_audio_hal.enabled)' has pid 1167
+[  105.763970][    T1] init: SVC_EXEC service 'exec 22 (/system/bin/phh-prop-handler.sh persist.bluetooth.system_audio_hal.enabled)' pid 1167 (uid 0 gid 0+0 context u:r:phhsu_daemon:s0) started; waiting...
+[  105.782674][    T1] init: Command 'exec u:r:phhsu_daemon:s0 root -- /system/bin/phh-prop-handler.sh persist.bluetooth.system_audio_hal.enabled' action=persist.bluetooth.system_audio_hal.enabled=* (/system/etc/init/vndk.rc:97) took 78ms and succeeded
+[  106.185769][  T261] servicemanager: Caller(pid=1133,uid=1000,sid=u:r:surfaceflinger:s0) Found android.hardware.graphics.allocator.IAllocator/default in device VINTF manifest.
+[  106.211353][  T261] servicemanager: Caller(pid=1133,uid=1000,sid=u:r:surfaceflinger:s0) Since 'android.hardware.graphics.allocator.IAllocator/default' could not be found trying to start it as a lazy AIDL service. (if it's not configured to be a lazy service, it may be stuck starting or still starting).
+[  106.258815][    T1] init: Control message: Could not find 'aidl/android.hardware.graphics.allocator.IAllocator/default' for ctl.interface_start from pid: 261 (/system/bin/servicemanager)
+[  106.283922][ T1184] servicemanager: Caller(pid=1133,uid=1000,sid=u:r:surfaceflinger:s0) Tried to start aidl service android.hardware.graphics.allocator.IAllocator/default as a lazy service, but was unable to. Usually this happens when a service is not installed, but if the service is intended to be used as a lazy service, then it may be configured incorrectly.
+[  106.760317][    T1] init: starting service 'hidl_memory'...
+[  106.818420][    T1] init: ... started service 'hidl_memory' has pid 1189
+[  106.829472][    T1] init: Sending SIGKILL to service 'audioserver' (pid 1120) process group...
+[  106.872707][    T1] libprocessgroup: Removed cgroup /sys/fs/cgroup/system/uid_1041/pid_1120
+[  106.882095][    T1] init: Control message: Processed ctl.restart for 'audioserver' from pid: 1188 (setprop ctl.restart audioserver)
+[  106.891219][    T1] init: Service 'audioserver' (pid 1120) received SIGKILL
+[  106.898620][    T1] init: Sending SIGKILL to service 'audioserver' (pid 1120) process group...
+[  106.906963][    T1] libprocessgroup: Failed to write 1 to /sys/fs/cgroup/system/uid_1041/pid_1120/cgroup.kill: No such file or directory
+[  106.916078][    T1] libprocessgroup: Failed to open /sys/fs/cgroup/system/uid_1041/pid_1120/cgroup.procs: No such file or directory
+[  106.925594][    T1] init: Command 'restart vendor.audio-hal' action=onrestart (<Service 'audioserver' onrestart>:1) took 0ms and failed: service vendor.audio-hal not found
+[  106.939886][    T1] init: Sending SIGKILL to service 'vendor.audio-hal-aidl' (pid 1106) process group...
+[  106.965801][    T1] libprocessgroup: Removed cgroup /sys/fs/cgroup/system/uid_1041/pid_1106
+[  106.979003][    T1] init: Sending SIGKILL to service 'vendor.audio-effect-hal-aidl' (pid 1107) process group...
+[  106.987070][  T273] type=1400 audit(106.936:84): avc:  denied  { read } for  comm="grep" path="pipe:[5449]" dev="pipefs" ino=5449 scontext=u:r:toolbox:s0 tcontext=u:r:init:s0 tclass=fifo_file permissive=1
+[  107.009384][    T1] libprocessgroup: Removed cgroup /sys/fs/cgroup/system/uid_1041/pid_1107
+[  107.019704][  T273] logd: HexToBytes: Invalid size: 13
+[  107.028337][    T1] init: Command 'restart vendor.audio-hal-4-0-msd' action=onrestart (<Service 'audioserver' onrestart>:4) took 0ms and failed: service vendor.audio-hal-4-0-msd not found
+[  107.041941][    T1] init: Command 'restart audio_proxy_service' action=onrestart (<Service 'audioserver' onrestart>:5) took 0ms and failed: service audio_proxy_service not found
+[  107.058665][    T1] init: Service 'vendor.audio-hal-aidl' (pid 1106) received SIGKILL
+[  107.065563][    T1] init: Sending SIGKILL to service 'vendor.audio-hal-aidl' (pid 1106) process group...
+[  107.072563][    T1] libprocessgroup: Failed to write 1 to /sys/fs/cgroup/system/uid_1041/pid_1106/cgroup.kill: No such file or directory
+[  107.079494][    T1] libprocessgroup: Failed to open /sys/fs/cgroup/system/uid_1041/pid_1106/cgroup.procs: No such file or directory
+[  107.093472][    T1] init: Service 'vendor.audio-effect-hal-aidl' (pid 1107) received SIGKILL
+[  107.099930][    T1] init: Sending SIGKILL to service 'vendor.audio-effect-hal-aidl' (pid 1107) process group...
+[  107.107463][    T1] libprocessgroup: Failed to write 1 to /sys/fs/cgroup/system/uid_1041/pid_1107/cgroup.kill: No such file or directory
+[  107.114273][    T1] libprocessgroup: Failed to open /sys/fs/cgroup/system/uid_1041/pid_1107/cgroup.procs: No such file or directory
+[  107.124072][    T1] init: Service 'hidl_memory' (pid 1189) exited with status 0
+[  107.130735][    T1] init: Sending SIGKILL to service 'hidl_memory' (pid 1189) process group...
+[  107.138442][    T1] libprocessgroup: Removed cgroup /sys/fs/cgroup/system/uid_1000/pid_1189
+[  107.154798][    T1] init: starting service 'vendor.audio-hal-aidl'...
+[  107.195776][    T1] init: ... started service 'vendor.audio-hal-aidl' has pid 1193
+[  107.203387][    T1] init: starting service 'vendor.audio-effect-hal-aidl'...
+[  107.232801][    T1] init: ... started service 'vendor.audio-effect-hal-aidl' has pid 1194
+[  107.243122][  T261] servicemanager: Caller(pid=1133,uid=1000,sid=u:r:surfaceflinger:s0) Since 'android.hardware.graphics.allocator.IAllocator/default' could not be found trying to start it as a lazy AIDL service. (if it's not configured to be a lazy service, it may be stuck starting or still starting).
+[  107.267858][    T1] init: Control message: Could not find 'aidl/android.hardware.graphics.allocator.IAllocator/default' for ctl.interface_start from pid: 261 (/system/bin/servicemanager)
+[  107.282878][    T1] init: Control message: Could not find 'system.bt-audio-hal
+[  107.282900][ T1195] servicemanager: Caller(pid=1133,uid=1000,sid=u:r:surfaceflinger:s0) Tried to start aidl service android.hardware.graphics.allocator.IAllocator/default as a lazy service, but was unable to. Usually this happens when a service is not installed, but if the service is intended to be used as a lazy service, then it may be configured incorrectly.
+[  107.283172][    T1] init: vendor.audio-hal-aidl' for ctl.restart from pid: 1192 (setprop ctl.restart system.bt-audio-hal
+[  107.313913][    T1] init: vendor.audio-hal-aidl)
+[  107.459274][    T1] init: Control message: Could not find 'vendor.audio-hal-2-0' for ctl.restart from pid: 1196 (setprop ctl.restart vendor.audio-hal-2-0)
+[  107.554740][  T261] servicemanager: Caller(pid=1194,uid=1041,sid=u:r:hal_audio_default:s0) Found android.hardware.audio.effect.IFactory/default in device VINTF manifest.
+[  107.585472][    T1] init: Control message: Could not find 'audio-hal-2-0' for ctl.restart from pid: 1197 (setprop ctl.restart audio-hal-2-0)
+[  107.604748][    T1] init: Service 'exec 22 (/system/bin/phh-prop-handler.sh persist.bluetooth.system_audio_hal.enabled)' (pid 1167) exited with status 1 waiting took 1.881000 seconds
+[  107.616683][    T1] init: Sending SIGKILL to service 'exec 22 (/system/bin/phh-prop-handler.sh persist.bluetooth.system_audio_hal.enabled)' (pid 1167) process group...
+[  107.630395][    T1] libprocessgroup: Removed cgroup /sys/fs/cgroup/system/uid_0/pid_1167
+[  107.638275][    T1] init: processing action (hidl_memory.disabled=true) from (/system_ext/etc/init/android.hidl.allocator@1.0-service.rc:6)
+[  107.640828][  T261] servicemanager: Caller(pid=1193,uid=1041,sid=u:r:hal_audio_default:s0) Found android.hardware.audio.core.IConfig/default in device VINTF manifest.
+[  107.647946][    T1] init: processing action (hwservicemanager.disabled=true) from (/system_ext/etc/init/hwservicemanager.rc:14)
+[  107.660599][  T261] servicemanager: Caller(pid=1193,uid=1041,sid=u:r:hal_audio_default:s0) Found android.hardware.audio.core.IModule/default in device VINTF manifest.
+[  107.662608][    T1] init: Sending SIGKILL to service 'hwservicemanager' (pid 262) process group...
+[  107.678146][  T261] servicemanager: Caller(pid=1193,uid=1041,sid=u:r:hal_audio_default:s0) Found android.hardware.audio.core.IModule/r_submix in device VINTF manifest.
+[  107.686032][    T1] libprocessgroup: Removed cgroup /sys/fs/cgroup/system/uid_1000/pid_262
+[  107.701049][    T1] init: Service 'hwservicemanager' (pid 262) received SIGKILL
+[  107.701460][  T261] servicemanager: Caller(pid=1193,uid=1041,sid=u:r:hal_audio_default:s0) Found android.hardware.bluetooth.audio.IBluetoothAudioProviderFactory/default in device VINTF manifest.
+[  107.707533][    T1] init: Sending SIGKILL to service 'hwservicemanager' (pid 262) process group...
+[  107.709941][  T261] servicemanager: Caller(pid=1193,uid=1041,sid=u:r:hal_audio_default:s0) Found android.hardware.audio.core.IModule/bluetooth in device VINTF manifest.
+[  107.719620][    T1] libprocessgroup: Failed to write 1 to /sys/fs/cgroup/system/uid_1000/pid_262/cgroup.kill: No such file or directory
+[  107.742694][    T1] libprocessgroup: Failed to open /sys/fs/cgroup/system/uid_1000/pid_262/cgroup.procs: No such file or directory
+[  107.751671][    T1] init: processing action (apex.all.ready=true) from (/apex/com.android.hardware.wpa_supplicant/etc/com.android.hardware.hostapd.rc:9)
+[  107.773643][    T1] init: processing action (nonencrypted) from (/system/etc/init/hw/init.rc:1288)
+[  107.780444][    T1] init: service 'zygote' requested start, but it is already running (flags: 4, pid: 1070, started 7388ms ago)
+[  107.788023][    T1] init: starting service 'cameraserver'...
+[  107.830736][    T1] init: ... started service 'cameraserver' has pid 1200
+[  107.837793][    T1] init: service 'drm' requested start, but it is already running (flags: 132, pid: 1153, started 3060ms ago)
+[  107.848335][    T1] init: starting service 'idmap2d'...
+[  107.881568][    T1] init: ... started service 'idmap2d' has pid 1201
+[  107.890233][    T1] init: starting service 'incidentd'...
+[  107.940186][    T1] init: ... started service 'incidentd' has pid 1202
+[  107.948925][    T1] init: starting service 'installd'...
+[  107.983226][    T1] init: ... started service 'installd' has pid 1203
+[  107.991360][    T1] init: starting service 'mediaextractor'...
+[  108.002740][  T273] type=1400 audit(107.964:85): avc:  denied  { write } for  comm="logcat" path="pipe:[5449]" dev="pipefs" ino=5449 scontext=u:r:logpersist:s0 tcontext=u:r:init:s0 tclass=fifo_file permissive=1
+[  108.030093][  T273] logd: HexToBytes: Invalid size: 13
+[  108.032088][    T1] init: ... started service 'mediaextractor' has pid 1204
+[  108.078188][    T1] init: starting service 'mediametrics'...
+[  108.114446][    T1] init: ... started service 'mediametrics' has pid 1205
+[  108.130786][    T1] init: starting service 'media'...
+[  108.147280][  T273] type=1400 audit(108.108:86): avc:  denied  { read } for  comm="grep" path="pipe:[5449]" dev="pipefs" ino=5449 scontext=u:r:toolbox:s0 tcontext=u:r:init:s0 tclass=fifo_file permissive=1
+[  108.192133][    T1] init: ... started service 'media' has pid 1206
+[  108.202019][  T273] logd: HexToBytes: Invalid size: 13
+[  108.212801][    T1] init: service 'netd' requested start, but it is already running (flags: 4, pid: 1067, started 7970ms ago)
+[  108.226036][    T1] init: starting service 'storaged'...
+[  108.257525][    T1] init: ... started service 'storaged' has pid 1211
+[  108.266964][    T1] init: starting service 'wificond'...
+[  108.270408][  T261] servicemanager: Caller(pid=1133,uid=1000,sid=u:r:surfaceflinger:s0) Since 'android.hardware.graphics.allocator.IAllocator/default' could not be found trying to start it as a lazy AIDL service. (if it's not configured to be a lazy service, it may be stuck starting or still starting).
+[  108.310434][    T1] init: ... started service 'wificond' has pid 1212
+[  108.326652][    T1] init: starting service 'adb_root'...
+[  108.390146][    T1] init: ... started service 'adb_root' has pid 1214
+[  108.396324][    T1] init: service 'seriallogging' requested start, but it is already running (flags: 134, pid: 1099, started 6863ms ago)
+[  108.404261][    T1] init: starting service 'vendor.tablet2multitouch'...
+[  108.444220][    T1] init: ... started service 'vendor.tablet2multitouch' has pid 1216
+[  108.460142][    T1] init: starting service 'media.swcodec'...
+[  108.532153][    T1] init: ... started service 'media.swcodec' has pid 1217
+[  108.545524][    T1] init: service 'statsd' requested start, but it is already running (flags: 4, pid: 1069, started 8231ms ago)
+[  108.557566][    T1] init: Command 'class_start main' action=nonencrypted (/system/etc/init/hw/init.rc:1289) took 777ms and succeeded
+[  108.570112][    T1] init: starting service 'audioserver'...
+[  108.627449][  T261] servicemanager: Caller(pid=1212,uid=1010,sid=u:r:wificond:s0) Could not find android.hardware.net.nlinterceptor.IInterceptor/default in the VINTF manifest. No alternative instances declared in VINTF.
+[  108.638248][    T1] init: ... started service 'audioserver' has pid 1218
+[  108.646701][    T1] init: Control message: Could not find 'aidl/android.hardware.graphics.allocator.IAllocator/default' for ctl.interface_start from pid: 261 (/system/bin/servicemanager)
+[  108.660375][    T1] init: starting service 'fps_hal.oplus.compat'...
+[  108.661883][ T1213] servicemanager: Caller(pid=1133,uid=1000,sid=u:r:surfaceflinger:s0) Tried to start aidl service android.hardware.graphics.allocator.IAllocator/default as a lazy service, but was unable to. Usually this happens when a service is not installed, but if the service is intended to be used as a lazy service, then it may be configured incorrectly.
+[  108.687541][    T1] init: ... started service 'fps_hal.oplus.compat' has pid 1219
+[  108.709640][    T1] init: starting service 'fps_hal.oppo.compat'...
+[  108.769762][    T1] init: ... started service 'fps_hal.oppo.compat' has pid 1221
+[  108.783060][    T1] init: starting service 'gatekeeperd'...
+[  108.830216][ T1216] input: tablet2multitouch as /devices/virtual/input/input3
+[  108.871744][    T1] init: ... started service 'gatekeeperd' has pid 1222
+[  108.893471][    T1] init: service 'traced' requested start, but it is already running (flags: 132, pid: 1165, started 3354ms ago)
+[  108.913403][    T1] init: service 'traced_probes' requested start, but it is already running (flags: 132, pid: 1163, started 3503ms ago)
+[  108.938582][    T1] init: starting service 'usbd'...
+[  109.027241][    T1] init: ... started service 'usbd' has pid 1223
+[  109.045559][    T1] init: service 'harness-live-logcat' requested start, but it is already running (flags: 134, pid: 277, started 95782ms ago)
+[  109.061681][  T273] type=1400 audit(109.016:87): avc:  denied  { write } for  comm="logcat" path="pipe:[5449]" dev="pipefs" ino=5449 scontext=u:r:logpersist:s0 tcontext=u:r:init:s0 tclass=fifo_file permissive=1
+[  109.081416][    T1] init: Command 'class_start late_start' action=nonencrypted (/system/etc/init/hw/init.rc:1290) took 422ms and succeeded
+[  109.109536][  T273] logd: HexToBytes: Invalid size: 13
+[  109.111683][    T1] init: processing action (load_persist_props_action) from (/system/etc/init/flags_health_check.rc:1)
+[  109.164244][  T261] servicemanager: Caller(pid=1222,uid=1000,sid=u:r:gatekeeperd:s0) Found android.hardware.gatekeeper.IGatekeeper/default in device VINTF manifest.
+[  109.179947][    T1] init: Encryption policy of /data/server_configurable_flags set to 44207a477036583280c92315b8275a5f v2 modes 1/4 flags 0x2
+[  109.205594][    T1] init: Command 'mkdir /data/server_configurable_flags 0775 system system encryption=Require' action=load_persist_props_action (/system/etc/init/flags_health_check.rc:4) took 56ms and succeeded
+[  109.228076][  T273] type=1400 audit(109.188:88): avc:  denied  { read } for  comm="grep" path="pipe:[5449]" dev="pipefs" ino=5449 scontext=u:r:toolbox:s0 tcontext=u:r:init:s0 tclass=fifo_file permissive=1
+[  109.249692][    T1] init: starting service 'exec 23 (/system/bin/flags_health_check BOOT_FAILURE)'...
+[  109.265752][  T273] logd: HexToBytes: Invalid size: 13
+[  109.296011][    T1] init: ... started service 'exec 23 (/system/bin/flags_health_check BOOT_FAILURE)' has pid 1225
+[  109.309883][    T1] init: SVC_EXEC service 'exec 23 (/system/bin/flags_health_check BOOT_FAILURE)' pid 1225 (uid 1000 gid 1000+0 context default) started; waiting...
+[  109.324872][  T261] servicemanager: Caller(pid=1133,uid=1000,sid=u:r:surfaceflinger:s0) Since 'android.hardware.graphics.allocator.IAllocator/default' could not be found trying to start it as a lazy AIDL service. (if it's not configured to be a lazy service, it may be stuck starting or still starting).
+[  109.342979][    T1] init: Command 'exec - system system -- /system/bin/flags_health_check BOOT_FAILURE' action=load_persist_props_action (/system/etc/init/flags_health_check.rc:5) took 103ms and succeeded
+[  109.375916][    T1] init: Control message: Could not find 'aidl/android.hardware.graphics.allocator.IAllocator/default' for ctl.interface_start from pid: 261 (/system/bin/servicemanager)
+[  109.378498][  T261] servicemanager: Caller(pid=1211,uid=0,sid=u:r:storaged:s0) Found android.hardware.health.IHealth/default in device VINTF manifest.
+[  109.409926][ T1227] servicemanager: Caller(pid=1133,uid=1000,sid=u:r:surfaceflinger:s0) Tried to start aidl service android.hardware.graphics.allocator.IAllocator/default as a lazy service, but was unable to. Usually this happens when a service is not installed, but if the service is intended to be used as a lazy service, then it may be configured incorrectly.
+[  109.478163][  T261] servicemanager: Caller(pid=1223,uid=0,sid=u:r:usbd:s0) Could not find android.hardware.usb.gadget.IUsbGadget/default in the VINTF manifest. No alternative instances declared in VINTF.
+[  109.547478][    T1] init: Service 'exec 23 (/system/bin/flags_health_check BOOT_FAILURE)' (pid 1225) exited with status 0 waiting took 0.275000 seconds
+[  109.555258][    T1] init: Sending SIGKILL to service 'exec 23 (/system/bin/flags_health_check BOOT_FAILURE)' (pid 1225) process group...
+[  109.578619][    T1] libprocessgroup: Removed cgroup /sys/fs/cgroup/system/uid_1000/pid_1225
+[  109.596662][    T1] init: Service 'usbd' (pid 1223) exited with status 0 oneshot service took 0.624000 seconds in background
+[  109.615943][    T1] init: Sending SIGKILL to service 'usbd' (pid 1223) process group...
+[  109.638773][    T1] libprocessgroup: Removed cgroup /sys/fs/cgroup/system/uid_0/pid_1223
+[  109.664824][    T1] init: processing action (load_persist_props_action) from (/system/etc/init/logcatd.rc:29)
+[  109.681650][    T1] init: processing action (init.svc.adbd=stopped) from (/system/etc/init/hw/init.usb.configfs.rc:14)
+[  109.695449][    T1] init: processing action (ro.hardware.vulkan=*) from (/vendor/etc/init/hw/init.virtio.rc:53)
+[  109.723383][    T1] init: starting service 'vendor.graphics.allocator.minigbm_upstream'...
+[  109.802879][    T1] init: ... started service 'vendor.graphics.allocator.minigbm_upstream' has pid 1230
+[  109.810776][    T1] init: Command 'enable vendor.graphics.allocator.minigbm_upstream' action=ro.hardware.vulkan=* (/vendor/etc/init/hw/init.virtio.rc:54) took 101ms and succeeded
+[  109.857182][    T1] init: processing action (hidl_memory.disabled=true) from (/system_ext/etc/init/android.hidl.allocator@1.0-service.rc:6)
+[  109.885608][    T1] init: processing action (init.svc.media=*) from (/system/etc/init/mediaserver_dynamic.rc:1)
+[  109.896872][    T1] init: processing action (init.svc.audioserver=running) from (/system/etc/init/audioserver.rc:43)
+[  109.910317][    T1] init: Command 'start vendor.audio-hal' action=init.svc.audioserver=running (/system/etc/init/audioserver.rc:44) took 0ms and failed: service vendor.audio-hal not found
+[  109.930872][    T1] init: service 'vendor.audio-hal-aidl' requested start, but it is already running (flags: 4, pid: 1193, started 2761ms ago)
+[  109.940343][    T1] init: service 'vendor.audio-effect-hal-aidl' requested start, but it is already running (flags: 4, pid: 1194, started 2721ms ago)
+[  109.956536][    T1] init: Command 'start vendor.audio-hal-4-0-msd' action=init.svc.audioserver=running (/system/etc/init/audioserver.rc:47) took 0ms and failed: service vendor.audio-hal-4-0-msd not found
+[  109.989425][    T1] init: Command 'start audio_proxy_service' action=init.svc.audioserver=running (/system/etc/init/audioserver.rc:48) took 0ms and failed: service audio_proxy_service not found
+[  110.237929][  T261] servicemanager: Caller(pid=1218,uid=1041,sid=u:r:audioserver:s0) Found android.hardware.audio.core.IModule/default in device VINTF manifest.
+[  110.278598][  T261] servicemanager: Caller(pid=1218,uid=1041,sid=u:r:audioserver:s0) Found android.hardware.audio.effect.IFactory/default in device VINTF manifest.
+[  110.376423][  T261] servicemanager: Caller(pid=1133,uid=1000,sid=u:r:surfaceflinger:s0) Since 'android.hardware.graphics.allocator.IAllocator/default' could not be found trying to start it as a lazy AIDL service. (if it's not configured to be a lazy service, it may be stuck starting or still starting).
+[  110.445780][    T1] init: Control message: Could not find 'aidl/android.hardware.graphics.allocator.IAllocator/default' for ctl.interface_start from pid: 261 (/system/bin/servicemanager)
+[  110.448764][  T261] servicemanager: Caller(pid=1230,uid=1000,sid=u:r:hal_graphics_allocator_default:s0) Found android.hardware.graphics.allocator.IAllocator/default in device VINTF manifest.
+[  110.461271][ T1236] servicemanager: Caller(pid=1133,uid=1000,sid=u:r:surfaceflinger:s0) Tried to start aidl service android.hardware.graphics.allocator.IAllocator/default as a lazy service, but was unable to. Usually this happens when a service is not installed, but if the service is intended to be used as a lazy service, then it may be configured incorrectly.
+[  110.516616][  T261] libbinder.BpBinder: onLastStrongRef automatically unlinking death recipients for descriptor: '(not cached)'
+[  110.527575][  T261] servicemanager: Caller(pid=1218,uid=1041,sid=u:r:audioserver:s0) Found android.hardware.audio.effect.IFactory/default in device VINTF manifest.
+[  110.549809][  T261] servicemanager: Caller(pid=1133,uid=1000,sid=u:r:surfaceflinger:s0) Found android.hardware.graphics.allocator.IAllocator/default in device VINTF manifest.
+[  110.569930][  T261] servicemanager: Caller(pid=1218,uid=1041,sid=u:r:audioserver:s0) Found android.hardware.audio.core.IModule/default in device VINTF manifest.
+[  110.595471][  T261] servicemanager: Caller(pid=1133,uid=1000,sid=u:r:surfaceflinger:s0) Found mapper/minigbm_upstream in device VINTF manifest.
+[  110.604449][  T261] servicemanager: Caller(pid=1217,uid=1046,sid=u:r:mediaswcodec:s0) Found android.hardware.media.c2.IComponentStore/software in framework VINTF manifest.
+[  110.628370][  T261] servicemanager: Caller(pid=1217,uid=1046,sid=u:r:mediaswcodec:s0) Found android.hardware.media.c2.IComponentStore/software in framework VINTF manifest.
+[  110.648813][  T261] servicemanager: Caller(pid=1217,uid=1046,sid=u:r:mediaswcodec:s0) Could not find android.hardware.media.c2.IComponentStore/default in the VINTF manifest. No alternative instances declared in VINTF.
+[  110.930992][  T261] servicemanager: Caller(pid=1200,uid=1047,sid=u:r:cameraserver:s0) Found android.frameworks.cameraservice.service.ICameraService/default in framework VINTF manifest.
+[  110.948519][  T261] servicemanager: Caller(pid=1200,uid=1047,sid=u:r:cameraserver:s0) Found android.frameworks.cameraservice.service.ICameraService/default in framework VINTF manifest.
+[  110.984471][  T261] servicemanager: Caller(pid=1133,uid=1000,sid=u:r:surfaceflinger:s0) Found android.hardware.graphics.composer3.IComposer/default in device VINTF manifest.
+[  111.022351][  T273] type=1400 audit(110.984:89): avc:  denied  { write } for  comm="logcat" path="pipe:[5449]" dev="pipefs" ino=5449 scontext=u:r:logpersist:s0 tcontext=u:r:init:s0 tclass=fifo_file permissive=1
+[  111.037335][  T273] logd: HexToBytes: Invalid size: 13
+[  111.069654][  T261] servicemanager: Caller(pid=1105,uid=1000,sid=u:r:hal_graphics_composer_default:s0) Found android.hardware.graphics.allocator.IAllocator/default in device VINTF manifest.
+[  111.091950][  T261] servicemanager: Caller(pid=1105,uid=1000,sid=u:r:hal_graphics_composer_default:s0) Found android.hardware.graphics.allocator.IAllocator/default in device VINTF manifest.
+[  111.110681][  T261] servicemanager: Caller(pid=1105,uid=1000,sid=u:r:hal_graphics_composer_default:s0) Found mapper/minigbm_upstream in device VINTF manifest.
+[  111.182603][  T261] servicemanager: Caller(pid=1218,uid=1041,sid=u:r:audioserver:s0) Found android.hardware.audio.effect.IFactory/default in device VINTF manifest.
+[  111.203815][  T261] servicemanager: Caller(pid=1218,uid=1041,sid=u:r:audioserver:s0) Found android.hardware.audio.core.IModule/default in device VINTF manifest.
+[  111.275311][  T261] servicemanager: Caller(pid=1218,uid=1041,sid=u:r:audioserver:s0) Found android.system.suspend.ISystemSuspend/default in framework VINTF manifest.
+[  111.345631][  T273] type=1400 audit(111.300:90): avc:  denied  { open } for  comm="surfaceflinger" path="/dev/__properties__/u:object_r:vendor_default_prop:s0" dev="tmpfs" ino=396 scontext=u:r:surfaceflinger:s0 tcontext=u:object_r:vendor_default_prop:s0 tclass=file permissive=1
+[  111.361807][  T273] logd: HexToBytes: Invalid size: 55
+[  111.373504][  T273] type=1400 audit(111.304:91): avc:  denied  { getattr } for  comm="surfaceflinger" path="/dev/__properties__/u:object_r:vendor_default_prop:s0" dev="tmpfs" ino=396 scontext=u:r:surfaceflinger:s0 tcontext=u:object_r:vendor_default_prop:s0 tclass=file permissive=1
+[  111.388173][  T273] logd: HexToBytes: Invalid size: 55
+[  111.406638][  T273] type=1400 audit(111.304:92): avc:  denied  { map } for  comm="surfaceflinger" path="/dev/__properties__/u:object_r:vendor_default_prop:s0" dev="tmpfs" ino=396 scontext=u:r:surfaceflinger:s0 tcontext=u:object_r:vendor_default_prop:s0 tclass=file permissive=1
+[  111.428189][  T273] logd: HexToBytes: Invalid size: 55
+[  111.525700][    T1] init: starting service 'bootanim'...
+[  111.567131][  T273] type=1400 audit(111.528:93): avc:  denied  { write } for  comm="grep" path="pipe:[5450]" dev="pipefs" ino=5450 scontext=u:r:toolbox:s0 tcontext=u:r:init:s0 tclass=fifo_file permissive=1
+[  111.586836][  T273] logd: HexToBytes: Invalid size: 13
+[  111.604457][  T273] type=1400 audit(111.560:94): avc:  denied  { write } for  comm="printf" path="/dev/hvc1" dev="tmpfs" ino=1072 scontext=u:r:toolbox:s0 tcontext=u:object_r:console_device:s0 tclass=chr_file permissive=1
+[  111.614004][    T1] init: ... started service 'bootanim' has pid 1268
+[  111.620523][  T273] logd: HexToBytes: Invalid size: 11
+[  111.634981][    T1] init: Control message: Processed ctl.start for 'bootanim' from pid: 1133 (/system/bin/surfaceflinger)
+[  111.643353][  T273] type=1400 audit(111.604:95): avc:  denied  { write } for  comm="grep" path="pipe:[5450]" dev="pipefs" ino=5450 scontext=u:r:toolbox:s0 tcontext=u:r:init:s0 tclass=fifo_file permissive=1
+[  111.659219][  T273] logd: HexToBytes: Invalid size: 13
+[  111.667785][  T273] type=1400 audit(111.608:96): avc:  denied  { read } for  comm="grep" path="pipe:[5449]" dev="pipefs" ino=5449 scontext=u:r:toolbox:s0 tcontext=u:r:init:s0 tclass=fifo_file permissive=1
+[  111.686098][  T273] logd: HexToBytes: Invalid size: 13
+[  111.727476][  T273] type=1400 audit(111.688:97): avc:  denied  { getattr } for  comm="printf" path="/dev/hvc1" dev="tmpfs" ino=1072 scontext=u:r:toolbox:s0 tcontext=u:object_r:console_device:s0 tclass=chr_file permissive=1
+[  111.750414][  T273] logd: HexToBytes: Invalid size: 11
+[  111.807867][  T273] type=1400 audit(111.768:98): avc:  denied  { read } for  comm="main" name="u:object_r:vendor_default_prop:s0" dev="tmpfs" ino=396 scontext=u:r:zygote:s0 tcontext=u:object_r:vendor_default_prop:s0 tclass=file permissive=1
+[  111.829510][  T273] type=1400 audit(111.768:99): avc:  denied  { open } for  comm="main" path="/dev/__properties__/u:object_r:vendor_default_prop:s0" dev="tmpfs" ino=396 scontext=u:r:zygote:s0 tcontext=u:object_r:vendor_default_prop:s0 tclass=file permissive=1
+[  111.857573][  T273] logd: HexToBytes: Invalid size: 55
+[  111.873563][  T273] type=1400 audit(111.768:100): avc:  denied  { getattr } for  comm="main" path="/dev/__properties__/u:object_r:vendor_default_prop:s0" dev="tmpfs" ino=396 scontext=u:r:zygote:s0 tcontext=u:object_r:vendor_default_prop:s0 tclass=file permissive=1
+[  111.893598][  T273] logd: HexToBytes: Invalid size: 55
+[  111.906130][  T273] type=1400 audit(111.768:101): avc:  denied  { map } for  comm="main" path="/dev/__properties__/u:object_r:vendor_default_prop:s0" dev="tmpfs" ino=396 scontext=u:r:zygote:s0 tcontext=u:object_r:vendor_default_prop:s0 tclass=file permissive=1
+[  111.926369][  T273] logd: HexToBytes: Invalid size: 55
+[  112.325812][  T261] servicemanager: Caller(pid=1218,uid=1041,sid=u:r:audioserver:s0) Found android.hardware.audio.effect.IFactory/default in device VINTF manifest.
+[  112.341990][  T261] servicemanager: Caller(pid=1218,uid=1041,sid=u:r:audioserver:s0) Found android.hardware.audio.core.IModule/default in device VINTF manifest.
+[  112.368717][  T261] servicemanager: Caller(pid=1218,uid=1041,sid=u:r:audioserver:s0) Since 'activity' could not be found trying to start it as a lazy AIDL service. (if it's not configured to be a lazy service, it may be stuck starting or still starting).
+[  112.387741][    T1] init: Control message: Could not find 'aidl/activity' for ctl.interface_start from pid: 261 (/system/bin/servicemanager)
+[  112.396346][ T1298] servicemanager: Caller(pid=1218,uid=1041,sid=u:r:audioserver:s0) Tried to start aidl service activity as a lazy service, but was unable to. Usually this happens when a service is not installed, but if the service is intended to be used as a lazy service, then it may be configured incorrectly.
+[  113.387696][  T261] servicemanager: Caller(pid=1218,uid=1041,sid=u:r:audioserver:s0) Since 'activity' could not be found trying to start it as a lazy AIDL service. (if it's not configured to be a lazy service, it may be stuck starting or still starting).
+[  113.480484][    T1] init: Control message: Could not find 'aidl/activity' for ctl.interface_start from pid: 261 (/system/bin/servicemanager)
+[  113.492232][ T1304] servicemanager: Caller(pid=1218,uid=1041,sid=u:r:audioserver:s0) Tried to start aidl service activity as a lazy service, but was unable to. Usually this happens when a service is not installed, but if the service is intended to be used as a lazy service, then it may be configured incorrectly.
+[  114.043830][  T261] servicemanager: Caller(pid=1268,uid=1003,sid=u:r:bootanim:s0) Found android.hardware.graphics.allocator.IAllocator/default in device VINTF manifest.
+[  114.068890][  T261] servicemanager: Caller(pid=1268,uid=1003,sid=u:r:bootanim:s0) Found android.hardware.graphics.allocator.IAllocator/default in device VINTF manifest.
+[  114.097979][  T261] servicemanager: Caller(pid=1268,uid=1003,sid=u:r:bootanim:s0) Found mapper/minigbm_upstream in device VINTF manifest.
+[  114.415922][  T261] servicemanager: Caller(pid=1218,uid=1041,sid=u:r:audioserver:s0) Since 'activity' could not be found trying to start it as a lazy AIDL service. (if it's not configured to be a lazy service, it may be stuck starting or still starting).
+[  114.442689][    T1] init: Control message: Could not find 'aidl/activity' for ctl.interface_start from pid: 261 (/system/bin/servicemanager)
+[  114.450433][ T1317] servicemanager: Caller(pid=1218,uid=1041,sid=u:r:audioserver:s0) Tried to start aidl service activity as a lazy service, but was unable to. Usually this happens when a service is not installed, but if the service is intended to be used as a lazy service, then it may be configured incorrectly.
+[  115.442676][  T261] servicemanager: Caller(pid=1218,uid=1041,sid=u:r:audioserver:s0) Since 'activity' could not be found trying to start it as a lazy AIDL service. (if it's not configured to be a lazy service, it may be stuck starting or still starting).
+[  115.459650][    T1] init: Control message: Could not find 'aidl/activity' for ctl.interface_start from pid: 261 (/system/bin/servicemanager)
+[  115.475609][ T1327] servicemanager: Caller(pid=1218,uid=1041,sid=u:r:audioserver:s0) Tried to start aidl service activity as a lazy service, but was unable to. Usually this happens when a service is not installed, but if the service is intended to be used as a lazy service, then it may be configured incorrectly.
+[  116.458684][  T261] servicemanager: Caller(pid=1218,uid=1041,sid=u:r:audioserver:s0) Since 'activity' could not be found trying to start it as a lazy AIDL service. (if it's not configured to be a lazy service, it may be stuck starting or still starting).
+[  116.476851][    T1] init: Control message: Could not find 'aidl/activity' for ctl.interface_start from pid: 261 (/system/bin/servicemanager)
+[  116.487806][ T1332] servicemanager: Caller(pid=1218,uid=1041,sid=u:r:audioserver:s0) Tried to start aidl service activity as a lazy service, but was unable to. Usually this happens when a service is not installed, but if the service is intended to be used as a lazy service, then it may be configured incorrectly.
+[  117.477786][  T261] servicemanager: Caller(pid=1218,uid=1041,sid=u:r:audioserver:s0) Since 'activity' could not be found trying to start it as a lazy AIDL service. (if it's not configured to be a lazy service, it may be stuck starting or still starting).
+[  117.505089][    T1] init: Control message: Could not find 'aidl/activity' for ctl.interface_start from pid: 261 (/system/bin/servicemanager)
+[  117.514960][ T1340] servicemanager: Caller(pid=1218,uid=1041,sid=u:r:audioserver:s0) Tried to start aidl service activity as a lazy service, but was unable to. Usually this happens when a service is not installed, but if the service is intended to be used as a lazy service, then it may be configured incorrectly.
+[  117.825829][  T273] type=1400 audit(117.708:102): avc:  denied  { write } for  comm="printf" path="/dev/hvc1" dev="tmpfs" ino=1072 scontext=u:r:toolbox:s0 tcontext=u:object_r:console_device:s0 tclass=chr_file permissive=1
+[  117.849559][  T273] logd: HexToBytes: Invalid size: 11
+[  117.867510][  T273] type=1400 audit(117.828:103): avc:  denied  { getattr } for  comm="printf" path="/dev/hvc1" dev="tmpfs" ino=1072 scontext=u:r:toolbox:s0 tcontext=u:object_r:console_device:s0 tclass=chr_file permissive=1
+[  117.885563][  T273] logd: HexToBytes: Invalid size: 11
+[  118.496102][  T261] servicemanager: Caller(pid=1218,uid=1041,sid=u:r:audioserver:s0) Since 'activity' could not be found trying to start it as a lazy AIDL service. (if it's not configured to be a lazy service, it may be stuck starting or still starting).
+[  118.516393][    T1] init: Control message: Could not find 'aidl/activity' for ctl.interface_start from pid: 261 (/system/bin/servicemanager)
+[  118.529856][ T1359] servicemanager: Caller(pid=1218,uid=1041,sid=u:r:audioserver:s0) Tried to start aidl service activity as a lazy service, but was unable to. Usually this happens when a service is not installed, but if the service is intended to be used as a lazy service, then it may be configured incorrectly.
+[  119.532033][  T261] servicemanager: Caller(pid=1218,uid=1041,sid=u:r:audioserver:s0) Since 'activity' could not be found trying to start it as a lazy AIDL service. (if it's not configured to be a lazy service, it may be stuck starting or still starting).
+[  119.560854][    T1] init: Control message: Could not find 'aidl/activity' for ctl.interface_start from pid: 261 (/system/bin/servicemanager)
+[  119.586626][ T1375] servicemanager: Caller(pid=1218,uid=1041,sid=u:r:audioserver:s0) Tried to start aidl service activity as a lazy service, but was unable to. Usually this happens when a service is not installed, but if the service is intended to be used as a lazy service, then it may be configured incorrectly.
+[  119.610693][  T261] servicemanager: Notifying apexservice they do (previously: don't) have clients when service is guaranteed to be in use
+[  119.624354][ T1023] apexd: getActivePackages received by ApexService
+[  119.624389][ T1024] libbinder.AidlLazyServiceRegistrar: Process has 1 (of 1 available) client(s) in use after notification apexservice has clients: 1
+[  119.649975][ T1024] libbinder.AidlLazyServiceRegistrar: Shutdown prevented by forcePersist override flag.
+[  119.918859][  T261] servicemanager: Caller(pid=1333,uid=1000,sid=u:r:system_server:s0) Found android.hardware.power.stats.IPowerStats/default in device VINTF manifest.
+[  119.966781][  T261] servicemanager: Caller(pid=1333,uid=1000,sid=u:r:system_server:s0) Found android.frameworks.stats.IStats/default in framework VINTF manifest.
+[  119.996751][  T261] servicemanager: Caller(pid=1333,uid=1000,sid=u:r:system_server:s0) Found android.hardware.memtrack.IMemtrack/default in device VINTF manifest.
+[  120.565610][  T261] servicemanager: Caller(pid=1218,uid=1041,sid=u:r:audioserver:s0) Since 'activity' could not be found trying to start it as a lazy AIDL service. (if it's not configured to be a lazy service, it may be stuck starting or still starting).
+[  120.605734][    T1] init: Control message: Could not find 'aidl/activity' for ctl.interface_start from pid: 261 (/system/bin/servicemanager)
+[  120.622863][ T1396] servicemanager: Caller(pid=1218,uid=1041,sid=u:r:audioserver:s0) Tried to start aidl service activity as a lazy service, but was unable to. Usually this happens when a service is not installed, but if the service is intended to be used as a lazy service, then it may be configured incorrectly.
+[  121.083405][  T261] servicemanager: Caller(pid=1333,uid=1000,sid=u:r:system_server:s0) Found android.system.suspend.ISystemSuspend/default in framework VINTF manifest.
+[  121.128367][  T261] servicemanager: Caller(pid=1333,uid=1000,sid=u:r:system_server:s0) Found android.hardware.power.IPower/default in device VINTF manifest.
+[  121.236172][  T261] servicemanager: Caller(pid=1333,uid=1000,sid=u:r:system_server:s0) Could not find android.hardware.light.ILights/default in the VINTF manifest. No alternative instances declared in VINTF.
+[  121.259663][  T261] servicemanager: Caller(pid=1333,uid=1000,sid=u:r:system_server:s0) Could not find android.hardware.light.ILights/default in the VINTF manifest. No alternative instances declared in VINTF.
+[  121.274617][  T273] type=1400 audit(121.236:104): avc:  denied  { write } for  comm="printf" path="/dev/hvc1" dev="tmpfs" ino=1072 scontext=u:r:toolbox:s0 tcontext=u:object_r:console_device:s0 tclass=chr_file permissive=1
+[  121.297577][  T273] logd: HexToBytes: Invalid size: 11
+[  121.429689][  T273] type=1400 audit(121.388:105): avc:  denied  { getattr } for  comm="printf" path="/dev/hvc1" dev="tmpfs" ino=1072 scontext=u:r:toolbox:s0 tcontext=u:object_r:console_device:s0 tclass=chr_file permissive=1
+[  121.461426][  T273] logd: HexToBytes: Invalid size: 11
+[  121.599800][  T261] servicemanager: Caller(pid=1218,uid=1041,sid=u:r:audioserver:s0) Since 'activity' could not be found trying to start it as a lazy AIDL service. (if it's not configured to be a lazy service, it may be stuck starting or still starting).
+[  121.623191][  T273] type=1400 audit(121.584:106): avc:  denied  { write } for  comm="logcat" path="pipe:[5449]" dev="pipefs" ino=5449 scontext=u:r:logpersist:s0 tcontext=u:r:init:s0 tclass=fifo_file permissive=1
+[  121.637757][    T1] init: Control message: Could not find 'aidl/activity' for ctl.interface_start from pid: 261 (/system/bin/servicemanager)
+[  121.654435][ T1418] servicemanager: Caller(pid=1218,uid=1041,sid=u:r:audioserver:s0) Tried to start aidl service activity as a lazy service, but was unable to. Usually this happens when a service is not installed, but if the service is intended to be used as a lazy service, then it may be configured incorrectly.
+[  121.669544][  T273] logd: HexToBytes: Invalid size: 13
+[  122.020585][ T1023] apexd: getAllPackages received by ApexService
+[  122.625324][  T261] servicemanager: Caller(pid=1218,uid=1041,sid=u:r:audioserver:s0) Since 'activity' could not be found trying to start it as a lazy AIDL service. (if it's not configured to be a lazy service, it may be stuck starting or still starting).
+[  122.664663][    T1] init: Control message: Could not find 'aidl/activity' for ctl.interface_start from pid: 261 (/system/bin/servicemanager)
+[  122.682210][ T1432] servicemanager: Caller(pid=1218,uid=1041,sid=u:r:audioserver:s0) Tried to start aidl service activity as a lazy service, but was unable to. Usually this happens when a service is not installed, but if the service is intended to be used as a lazy service, then it may be configured incorrectly.
+[  123.687249][  T261] servicemanager: Caller(pid=1218,uid=1041,sid=u:r:audioserver:s0) Since 'activity' could not be found trying to start it as a lazy AIDL service. (if it's not configured to be a lazy service, it may be stuck starting or still starting).
+[  123.773094][    T1] init: Control message: Could not find 'aidl/activity' for ctl.interface_start from pid: 261 (/system/bin/servicemanager)
+[  123.787191][ T1439] servicemanager: Caller(pid=1218,uid=1041,sid=u:r:audioserver:s0) Tried to start aidl service activity as a lazy service, but was unable to. Usually this happens when a service is not installed, but if the service is intended to be used as a lazy service, then it may be configured incorrectly.
+[  124.733954][  T261] servicemanager: Caller(pid=1218,uid=1041,sid=u:r:audioserver:s0) Since 'activity' could not be found trying to start it as a lazy AIDL service. (if it's not configured to be a lazy service, it may be stuck starting or still starting).
+[  124.784611][    T1] init: Control message: Could not find 'aidl/activity' for ctl.interface_start from pid: 261 (/system/bin/servicemanager)
+[  124.805791][ T1447] servicemanager: Caller(pid=1218,uid=1041,sid=u:r:audioserver:s0) Tried to start aidl service activity as a lazy service, but was unable to. Usually this happens when a service is not installed, but if the service is intended to be used as a lazy service, then it may be configured incorrectly.
+[  125.793986][  T261] servicemanager: Caller(pid=1218,uid=1041,sid=u:r:audioserver:s0) Since 'activity' could not be found trying to start it as a lazy AIDL service. (if it's not configured to be a lazy service, it may be stuck starting or still starting).
+[  125.824470][    T1] init: Control message: Could not find 'aidl/activity' for ctl.interface_start from pid: 261 (/system/bin/servicemanager)
+[  125.844312][ T1456] servicemanager: Caller(pid=1218,uid=1041,sid=u:r:audioserver:s0) Tried to start aidl service activity as a lazy service, but was unable to. Usually this happens when a service is not installed, but if the service is intended to be used as a lazy service, then it may be configured incorrectly.
