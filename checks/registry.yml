@@ -302,3 +302,14 @@ checks:
         name: rule-enforcement
         file: .github/workflows/rule-enforcement.yml
         marker: checks/check_push_miss.py
+
+  # merged from the B9 increment
+  - id: CHK-CLOCK-DOMAIN
+    command: checks/check_clock_domain.py
+    what: every host-stamped boundary in the lane's own clock record is monotonic, and every duration the lane states is the host delta rather than a subtraction of guest timestamps, with the refused milestone pair and both clocks named
+    serves: plan
+    invoked_by:
+      - kind: workflow
+        name: rule-enforcement
+        file: .github/workflows/rule-enforcement.yml
+        marker: checks/check_clock_domain.py

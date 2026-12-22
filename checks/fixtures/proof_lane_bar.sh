@@ -168,7 +168,7 @@ echo "--- checks/coverage.py with no arguments"
 out=$( cd "$repo" && python3 checks/coverage.py 2>&1 )
 rc=$?
 printf '%s\n' "$out" | sed 's/^/    /'
-if [ "$rc" = 0 ] && grep -q 'coverage: 25/79 rows enforced' <<<"$out" \
+if [ "$rc" = 0 ] && grep -q 'coverage: 26/79 rows enforced' <<<"$out" \
    && grep -q '^PASS: ' <<<"$out"; then
   echo "    PROOF OK: exit 0, 22/79, PASS"
 else
