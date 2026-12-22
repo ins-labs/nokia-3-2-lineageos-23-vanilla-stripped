@@ -43,6 +43,12 @@ printf 'host_utc\tmilestone\tphase\tguest_uptime_s\n' > "$OUT/phase-clocks.tsv"
 # the host clock; the check prints that exclusion on every run.
 SETTLE_S="${SETTLE_S:-1800}"          # A9's settle: +1800 s after boot_completed, on the guest clock
 SETTLE_GUARD_S="${SETTLE_GUARD_S:-600}"  # how long past the budget to wait for a guest that is not moving
+# The budget above is guest seconds; the wait below is bounded in host seconds. Under TCG the
+# guest clock runs slower than the host, so a host bound equal to the guest budget kills a
+# healthy settle: run 50992072790 measured 84 guest seconds in 300 host seconds (~0.28x) and
+# would have died at about 672 of 1800 guest seconds. The host bound is therefore the guest
+# budget times this factor, and the factor is stated rather than hidden in the arithmetic.
+SETTLE_HOST_FACTOR="${SETTLE_HOST_FACTOR:-4}"
 printf '# A9 phase boundaries: <guest uptime in seconds> <phase>, appended as each is crossed\n' > "$OUT/phases.txt"
 # The pass has to say why it stopped, not only that it did: a reader who sees rc=1 should not
 # have to reconstruct the reason from the tail of a log. And the artifact owes two files on every
@@ -90,8 +96,10 @@ phase_mark() { # phase
 # boot-completed boundary. A host sleep is the wrong instrument - the guest can be up, wedged, or
 # already rebooting while the host sleeps - so the wait reads the guest clock and ends when it has
 # advanced past boot_completed by the budget. The host clock bounds only how long we are willing to
-# wait for a guest that is not moving (SETTLE_GUARD_S past the budget), and it never decides the
-# number A9 is judged on. Every failure here is named and says which of the two it was, so a settle
+# wait for a guest that is not moving (the budget times SETTLE_HOST_FACTOR, plus SETTLE_GUARD_S),
+# and it never decides the number A9 is judged on. Both clocks are printed at settle-started so a
+# reader never has to infer which one a failure came from. Every failure here is named and says
+# which of the two it was, so a settle
 # that did not complete is a failure in the record rather than a boundary that quietly never came.
 settle_phase() {
   local start end now host_start host_now next_progress
@@ -103,7 +111,8 @@ settle_phase() {
   end=$(awk -v a="$start" -v b="$SETTLE_S" 'BEGIN{printf "%.3f", a + b}')
   host_start=$(date +%s)
   next_progress=$((host_start + 300))
-  milestone "$OUT" settle-started "budget ${SETTLE_S}s on the guest clock, from uptime ${start}s to ${end}s"
+  SETTLE_HOST_CAP_S=$(( SETTLE_S * SETTLE_HOST_FACTOR + SETTLE_GUARD_S ))
+  milestone "$OUT" settle-started "budget ${SETTLE_S}s on the guest clock, from uptime ${start}s to ${end}s; host cap ${SETTLE_HOST_CAP_S}s (factor ${SETTLE_HOST_FACTOR})"
   log "settle: waiting on the guest clock to reach ${end}s (A9's +${SETTLE_S}s after boot_completed at ${start}s)"
   while :; do
     now=$(guest_uptime_now)
@@ -119,9 +128,9 @@ settle_phase() {
       break
     fi
     host_now=$(date +%s)
-    if [ $((host_now - host_start)) -ge $((SETTLE_S + SETTLE_GUARD_S)) ]; then
-      milestone "$OUT" settle-failed "guest clock reached ${now}s of ${end}s in $((host_now - host_start))s of host time"
-      die "settle: the guest clock reached ${now}s of ${end}s after $((host_now - host_start))s of host time, ${SETTLE_GUARD_S}s past the budget; the guest is not advancing and this is not a settle"
+    if [ $((host_now - host_start)) -ge "$SETTLE_HOST_CAP_S" ]; then
+      milestone "$OUT" settle-failed "guest clock reached ${now}s of ${end}s in $((host_now - host_start))s of host time, host cap ${SETTLE_HOST_CAP_S}s"
+      die "settle: the guest clock reached ${now}s of ${end}s after $((host_now - host_start))s of host time, at the host cap of ${SETTLE_HOST_CAP_S}s (${SETTLE_S}s of guest budget x ${SETTLE_HOST_FACTOR} + ${SETTLE_GUARD_S}s guard); the guest is not advancing and this is not a settle"
     fi
     if [ "$host_now" -ge "$next_progress" ]; then
       milestone "$OUT" settle-progress "guest uptime ${now}s of ${end}s, $((host_now - host_start))s of host wait"
