@@ -57,10 +57,6 @@ run_case "$cases/missing-guest"    1 GUEST-FACTS-MISSING
 run_case "$cases/missing-key"      1 FACT-MISSING
 run_case "$cases/unparseable"      1 RUNNER-FACTS-UNPARSEABLE
 
-# The other reading of A12 is available and says so: an x86 host running an arm64 guest under TCG
-# is admitted only when asked for, and the run prints why.
-run_case "$cases/x86-runner"       0 - --allow-x86-host
-
 total=$((total + 1))
 echo "--- no lane directory"
 out=$(python3 "$check" "$cases/does-not-exist" 2>&1)

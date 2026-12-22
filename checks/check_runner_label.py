@@ -49,13 +49,13 @@ What this check cannot prove, stated rather than papered over:
 
   One reading is a decision, and it is marked here rather than buried: A12 says "x86 forbidden,
   arm64 only", and this check reads "x86" as applying to the runner as well as the guest, so an
-  x86_64 runner is refused even when the guest is arm64 under TCG. The other reading - x86 applies
-  to the guest only, and an x86 host emulating arm64 is the point of TCG - is available as
-  `--allow-x86-host`, which admits such a lane with a printed note instead of silently. The
-  default is the reading that refuses more.
+  x86_64 runner is refused even when the guest is arm64 under TCG. There is no flag to read it the
+  other way: Moos ruled on 2026-12-22 (Slack 1797920655.005409) "A12: arm64 runner only, no x86
+  host. Move control lane." An escape hatch that admits an x86 host would be cited as a precedent
+  the first time someone was in a hurry, so the reading lives in one place: refuse.
 
 Usage:
-  checks/check_runner_label.py <lane-dir> [--allow-x86-host] [--json]
+  checks/check_runner_label.py <lane-dir> [--json]
 
 Exit 0 when every claim holds, 1 with one `FATAL CHK-RUNNER-LABEL <CODE> ...` line per failed
 claim, 2 when the check cannot run (no lane directory, bad flags).
@@ -134,20 +134,15 @@ def load_facts(lane_dir, name, keys, missing_code, findings):
     return facts
 
 
-def check_runner(facts, allow_x86, findings, out):
+def check_runner(facts, findings, out):
     arch = facts["uname_m"].lower()
     out.append(f"runner: uname_m={arch} runner_label={facts['runner_label']!r} "
                f"qemu_accel={facts['qemu_accel'].lower()} (label is not evidence)")
     if arch in X86:
-        if allow_x86:
-            findings.note(f"NOTE {ID} the runner reports {arch} and --allow-x86-host is set: "
-                          f"A12 is being read as a guest-architecture rule, and this run's "
-                          f"record says the guest is arm64 under TCG")
-        else:
-            findings.add("RUNNER-X86",
-                         f"the runner reports uname_m={arch}; A12 forbids x86, and this check "
-                         f"reads that as covering the runner. If the plan means the guest only, "
-                         f"--allow-x86-host admits this lane and prints why")
+        findings.add("RUNNER-X86",
+                     f"the runner reports uname_m={arch}; A12 forbids x86 and Moos ruled that it "
+                     f"covers the runner as well as the guest. The control lane moves to an arm64 "
+                     f"runner; there is no flag that admits an x86 host")
     elif arch not in ARM64:
         findings.add("RUNNER-NOT-ARM64",
                      f"the runner reports uname_m={arch}; A12 allows arm64 only, and this is "
@@ -187,7 +182,6 @@ def check_guest(facts, findings, out):
 def main(argv):
     ap = argparse.ArgumentParser(add_help=False)
     ap.add_argument("lane_dir", nargs="?")
-    ap.add_argument("--allow-x86-host", action="store_true")
     ap.add_argument("--json", action="store_true")
     ap.add_argument("-h", "--help", action="store_true")
     args, unknown = ap.parse_known_args(argv)
@@ -207,11 +201,11 @@ def main(argv):
 
     findings = Findings()
     out = ["A12: x86 forbidden, arm64 only, TCG no KVM "
-           f"(runner reading: {'guest only' if args.allow_x86_host else 'runner and guest'})"]
+           f"(runner reading: runner and guest, no override)"]
     runner = load_facts(lane_dir, "runner-facts.txt", RUNNER_KEYS, "RUNNER-FACTS-MISSING",
                         findings)
     guest = load_facts(lane_dir, "guest-facts.txt", GUEST_KEYS, "GUEST-FACTS-MISSING", findings)
-    runner_accel = check_runner(runner, args.allow_x86_host, findings, out) if runner else None
+    runner_accel = check_runner(runner, findings, out) if runner else None
     guest_accel = check_guest(guest, findings, out) if guest else None
     if runner_accel and guest_accel and runner_accel in ACCELS and guest_accel in ACCELS:
         if runner_accel != guest_accel:
