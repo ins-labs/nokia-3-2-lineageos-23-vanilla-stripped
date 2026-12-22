@@ -4852,3 +4852,66 @@ console:/ $ [    7.231726][    T1] init: Command 'mount functionfs fastboot /dev
 [    7.943531][    T1] init: ... started service 'tablet2multitouch' has pid 108
 [    7.965775][    T1] init: Command 'class_start default' action=boot (/system/etc/init/hw/init.rc:73) took 407ms and succeeded
 [    7.990909][    T1] init: starting service 'vendor.fastboot-default'...
+[    8.112114][    T1] libprocessgroup: Failed to find NormalIoPriority process profile
+[    8.174229][    T1] init: ... started service 'vendor.fastboot-default' has pid 109
+[    8.188213][    T1] init: starting service 'vendor.health-cuttlefish'...
+[    8.250719][    T1] libprocessgroup: Failed to find NormalIoPriority process profile
+[    8.290691][    T1] init: ... started service 'vendor.health-cuttlefish' has pid 110
+[    8.303348][    T1] init: Command 'class_start hal' action=boot (/system/etc/init/hw/init.rc:74) took 313ms and succeeded
+[    8.315571][    T1] init: processing action (enable_property_trigger) from (<Builtin Action>:0)
+[    8.356178][  T108] input: tablet2multitouch as /devices/virtual/input/input3
+[    8.708107][  T104] recovery: [libfstab] Using Android DT directory /proc/device-tree/firmware/android/
+[    8.718687][   T96] servicemanager: Caller(pid=109,uid=1000,sid=u:r:hal_fastboot_default:s0) Found android.hardware.fastboot.IFastboot/default in recovery VINTF manifest.
+[    8.756083][  T110] android.hardware.health-service.cuttlefish: Starting health HAL.
+[    8.778066][  T110] healthd: No battery devices found
+[    8.790207][  T110] android.hardware.health-service.cuttlefish_recovery: default instance initializing with healthd_config...
+[    8.828513][   T96] servicemanager: Caller(pid=110,uid=1000,sid=u:r:hal_health_default:s0) Found android.hardware.health.IHealth/default in recovery VINTF manifest.
+[    8.853825][  T110] android.hardware.health-service.cuttlefish_recovery: default: Hal init done
+[    8.876176][  T110] HealthLoop: failed to load BPF program /sys/fs/bpf/vendor/prog_filterPowerSupplyEvents_skfilter_power_supply: No such file or directory. This is expected in recovery mode and also for kernel versions before 5.10.
+[    8.898253][  T110] healthd: battery none chg=
+[    9.013636][  T104] recovery: Boot command: boot-recovery
+[    9.019018][    T1] init: Service 'create_partition_table' (pid 98) exited with status 0 oneshot service took 1.964000 seconds in background
+[    9.030643][    T1] init: Sending SIGKILL to service 'create_partition_table' (pid 98) process group...
+[    9.031590][  T104] recovery: Got 2 arguments from boot message /system/bin/recovery, --fastboot
+[    9.053001][    T1] libprocessgroup: Removed cgroup /sys/fs/cgroup/system/uid_0/pid_98
+[    9.057801][  T104] recovery: Writing BCB boot-recovery recovery
+[    9.071255][  T104] recovery: --fastboot
+[    9.081573][  T104] recovery: 
+[    9.115336][  T104] recovery: [libfs_mgr] superblock s_max_mnt_count:65535,/dev/block/by-name/cache
+[    9.162050][  T104] EXT4-fs (vda5): mounted filesystem 22b74bf8-ed3e-5458-bc6a-53779012d742 r/w with ordered data mode. Quota mode: none.
+[    9.174425][  T104] recovery: [libfs_mgr] check_fs(): mount(/dev/block/by-name/cache,/cache,ext4)=0: Success
+[    9.195207][  T104] EXT4-fs (vda5): unmounting filesystem 22b74bf8-ed3e-5458-bc6a-53779012d742.
+[    9.217747][  T104] recovery: [libfs_mgr] umount_retry(): unmount(/cache) succeeded
+[    9.227576][  T104] recovery: [libfs_mgr] Running /system/bin/e2fsck on /dev/block/vda5
+[    9.419061][  T104] e2fsck: cache: clean, 14/12800 files, 1838/12800 blocks
+[    9.441764][  T104] recovery: [libfs_mgr] fsck on /cache took 315ms
+[    9.462364][  T104] EXT4-fs (vda5): mounted filesystem 22b74bf8-ed3e-5458-bc6a-53779012d742 r/w with ordered data mode. Quota mode: none.
+[    9.471093][  T104] recovery: [libfs_mgr] __mount(source=/dev/block/by-name/cache,target=/cache,type=ext4)=0: Success
+[    9.489596][  T104] recovery: Can't read /cache/recovery/last_locale: No such file or directory
+[    9.539345][  T104] recovery: vkeys: could not open /sys/board_properties/virtualkeys.tablet2multitouch
+[    9.551178][  T104] recovery: Failed to read max brightness: No such file or directory
+[    9.560119][  T104] recovery: Screensaver disabled
+[    9.874212][  T104] recovery: Starting recovery (pid 104) on Thu Jan  1 00:00:08 1970
+[    9.881673][  T104] recovery: 
+[    9.889782][  T104] recovery: locale is [en-US]
+[   10.943102][  T104] recovery: Our IPv6 link-local address is fe80::5054:ff:fe12:3456
+[   10.951099][  T104] recovery: Our IPv4 address is 10.0.2.15
+[   10.963429][    T1] init: processing action (sys.usb.config=none && sys.usb.configfs=0) from (/system/etc/init/hw/init.rc:170)
+[   10.991532][    T1] init: processing action (sys.usb.config=fastboot) from (/system/etc/init/hw/init.rc:167)
+[   11.001161][    T1] init: starting service 'fastbootd'...
+[   11.035945][    T1] libprocessgroup: Failed to find NormalIoPriority process profile
+[   11.057687][    T1] init: ... started service 'fastbootd' has pid 123
+[   11.066971][    T1] init: Command 'start fastbootd' action=sys.usb.config=fastboot (/system/etc/init/hw/init.rc:168) took 66ms and succeeded
+[   11.075839][    T1] init: processing action (sys.usb.config=fastboot && sys.usb.configfs=0) from (/system/etc/init/hw/init.rc:188)
+[   11.120773][  T104] recovery: Clearing BCB
+[   11.346327][   T96] servicemanager: Caller(pid=123,uid=0,sid=u:r:fastbootd:s0) Found android.hardware.boot.IBootControl/default in recovery VINTF manifest.
+[   11.366977][  T123] libbinder.BackendUnifiedServiceManager: Thread Pool max thread count is 0. Cannot cache binder as linkToDeath cannot be implemented. serviceName: android.hardware.boot.IBootControl/default
+[   11.388236][  T123] fastbootd: Using AIDL version of IBootControl
+[   11.396949][  T123] libbinder.BpBinder: Linking to death on android.hardware.boot.IBootControl but there are no threads (yet?) listening to incoming transactions. See ProcessState::startThreadPool and ProcessState::setThreadPoolMaxThreadCount. Generally you should setup the binder threadpool before other initialization steps.
+[   11.419447][   T96] servicemanager: Caller(pid=123,uid=0,sid=u:r:fastbootd:s0) Found android.hardware.health.IHealth/default in recovery VINTF manifest.
+[   11.430633][  T123] libbinder.BackendUnifiedServiceManager: Thread Pool max thread count is 0. Cannot cache binder as linkToDeath cannot be implemented. serviceName: android.hardware.health.IHealth/default
+[   11.450533][   T96] servicemanager: Caller(pid=123,uid=0,sid=u:r:fastbootd:s0) Found android.hardware.fastboot.IFastboot/default in recovery VINTF manifest.
+[   11.461723][  T123] libbinder.BackendUnifiedServiceManager: Thread Pool max thread count is 0. Cannot cache binder as linkToDeath cannot be implemented. serviceName: android.hardware.fastboot.IFastboot/default
+[   11.480059][  T123] fastbootd: Found and using AIDL fastboot service
+[   11.502513][  T123] fastbootd: [libfstab] Using Android DT directory /proc/device-tree/firmware/android/
+[   11.535193][  T123] EXT4-fs (vda5): unmounting filesystem 22b74bf8-ed3e-5458-bc6a-53779012d742.
