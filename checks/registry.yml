@@ -113,7 +113,7 @@ checks:
   # merged from checks/fragments/logtest.yml
   - id: CHK-LOGTEST
     command: checks/check_logtest.py
-    what: all eight log sources were live line by line for the whole attempt, and every countdown cycle left a verdict that holds
+    what: all eight log sources were live line by line for the whole attempt, no source was past 60 s of heartbeat age at a cycle start, and every countdown cycle left a verdict that holds
     serves: plan
     invoked_by:
       - kind: workflow
@@ -135,7 +135,7 @@ checks:
   # merged from checks/fragments/ledger-admit.yml
   - id: CHK-LEDGER-ADMIT
     command: checks/check_ledger_admit.py
-    what: a proposed ledger entry differs from its parent in exactly its named variable and its config_sha is not already in the ledger
+    what: a proposed ledger entry differs from its parent in exactly its named variable, its config_sha is the DEF-3 hash of the config map it admits, and that map carries what the dispatch fixes and nothing about the run
     serves: plan
     invoked_by:
       - kind: workflow

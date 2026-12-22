@@ -1,9 +1,9 @@
 # Rules with no mechanical check
 
-coverage: 11/79 rows of the plan are enforced by a check that exists in this repository and that a workflow runs.
+coverage: 13/79 rows of the plan are enforced by a check that exists in this repository and that a workflow runs.
 
 60 rows are unenforced: 19 the plan declares UNENFORCED, 2 name a check the plan marks as not landed, 39 name a check that does not exist here.
-10 more rows name a field, function or symbol instead of a check.
+8 more rows name a field, function or symbol instead of a check.
 
 ## Unenforced
 
@@ -70,8 +70,6 @@ coverage: 11/79 rows of the plan are enforced by a check that exists in this rep
 
 ## Enforced by a symbol, not a check
 
-- `A8` Control lane pinned: arm64, 4 cores, `-m 8192`, ramfb 1280x800; 12288 wave-2 only: names `config_sha`
-- `B4` Heartbeat every 10 s/source; age >15 s = FAIL; cycle-start age >60 s = FAIL before challenge: names `alive()`
 - `C1` Branch per log source per attempt: exactly 8 `logs/<run>/<source>`, orphan, one file, first heartbeat pre-lane: names `log_branches`
 - `C12` Verifier runs log-agent side, never owner side; identity in verdict: names `verifier_party`
 - `C13` Clock offset ≤100 ms preflight, recorded: names `clock_offset_ms`

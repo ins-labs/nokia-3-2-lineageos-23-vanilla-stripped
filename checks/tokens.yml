@@ -29,8 +29,9 @@ tokens:
     why: no executable named alert-latency in this repository
 
   - token: alive()
-    kind: not-a-check
-    why: a function inside the log agent, not an executable file
+    kind: runnable
+    check: CHK-LOGTEST
+    why: the design's function, decided from the lane's artefacts by CHK-LOGTEST (age >15 s in cycle, >60 s at a cycle start)
 
   - token: announce-before-exec
     kind: not-landed
@@ -73,8 +74,9 @@ tokens:
     why: a field in the preflight record (the measured clock offset), not an executable
 
   - token: config_sha
-    kind: not-a-check
-    why: a hash field compared against the dispatched inputs, not an executable
+    kind: runnable
+    check: CHK-LEDGER-ADMIT
+    why: not an executable itself, but DEF-3 defines the hash it holds and CHK-LEDGER-ADMIT recomputes it from the config map
 
   - token: contradictions()
     kind: not-a-check

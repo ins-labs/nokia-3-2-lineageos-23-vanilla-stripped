@@ -86,36 +86,31 @@ expect "the row and its rule are named" 'row A1 is not enforced: the plan declar
 run_case "a row whose check is not landed"   34 LANE-ROW-UNENFORCED    --lane "$cases/not-landed.yml"
 expect "the missing check is named" 'not landed in this repository: alert-latency'
 run_case "rows that are only symbols"        34 LANE-ROW-UNENFORCED    --lane "$cases/symbol-only.yml"
-expect "a symbol is named as a symbol" 'it names `config_sha`, a field, function or symbol rather than a check'
-expect "a symbol is named as a symbol (2)" 'it names `alive()`, a field, function or symbol rather than a check'
+expect "a symbol is named as a symbol" 'it names `ack_latency_s`, a field, function or symbol rather than a check'
+expect "a symbol is named as a symbol (2)" 'it names `clock_offset_ms`, a field, function or symbol rather than a check'
 
 echo
 echo "== the real lane this bar was built for"
-run_case "the control lane manifest"         34 LANE-ROW-UNENFORCED    --lane checks/lanes/gsi-boot-test-control.yml
-expect "A8 is named"  'row A8 is not enforced'
-expect "B4 is named"  'row B4 is not enforced'
-total=$((total + 1))
-if [ "$(printf '%s\n' "$out" | grep -c 'FATAL COVERAGE-LANE LANE-ROW-UNENFORCED')" = "2" ]; then
-  echo "    PROOF OK: exactly the two rows this lane needs and does not have"
-else
-  echo "    PROOF FAIL: expected exactly 2 unenforced rows"
-  fails=$((fails + 1))
-fi
+run_case "the control lane manifest"         0 -    --lane checks/lanes/gsi-boot-test-control.yml
+expect "the lane is admitted by name" 'PASS COVERAGE-LANE lane=gsi-boot-test-control admitted'
+expect "and it says how many rows" 'rows:     13 declared, all enforced by a landed, invoked check'
+refute "A8 is no longer a refusal" 'row A8 is not enforced'
+refute "B4 is no longer a refusal" 'row B4 is not enforced'
 
 echo
 echo "== the override: narrow, attributable, and loud"
-run_case "override with no reason"           37 LANE-OVERRIDE-UNATTRIBUTED --lane checks/lanes/gsi-boot-test-control.yml --allow-pre-rules
+run_case "override with no reason"           37 LANE-OVERRIDE-UNATTRIBUTED --lane "$cases/unenforced-declared.yml" --allow-pre-rules
 run_case "override cannot waive an unknown row" 32 LANE-ROW-UNKNOWN --lane "$cases/unknown-row.yml" --allow-pre-rules --allow-pre-rules-reason "waiving anyway"
 refute "the unknown row is still refused under override" 'PRE-RULES lane='
 
 total=$((total + 1))
-echo "--- override with a reason, on the real control lane"
+echo "--- override with a reason, on a lane that still has a row to go past"
 export GITHUB_STEP_SUMMARY="$work/summary.md"
 export GITHUB_ACTOR="proof"
 export GITHUB_RUN_ID="0000"
 export GITHUB_RUN_ATTEMPT="1"
 : > "$GITHUB_STEP_SUMMARY"
-out=$( cd "$repo" && python3 checks/coverage.py --lane checks/lanes/gsi-boot-test-control.yml \
+out=$( cd "$repo" && python3 checks/coverage.py --lane "$cases/unenforced-declared.yml" \
         --allow-pre-rules --allow-pre-rules-reason "proof: showing the stamped override" 2>&1 )
 rc=$?
 printf '%s\n' "$out" | sed 's/^/    /'
@@ -124,13 +119,13 @@ sed 's/^/    /' "$GITHUB_STEP_SUMMARY"
 if [ "$rc" != 0 ]; then
   echo "    PROOF FAIL: exit $rc, wanted 0"
   fails=$((fails + 1))
-elif ! printf '%s' "$out" | grep -q '^PRE-RULES lane=gsi-boot-test-control actor=proof run=0000 attempt=1'; then
+elif ! printf '%s' "$out" | grep -q '^PRE-RULES lane=fixture-unenforced-declared actor=proof run=0000 attempt=1'; then
   echo "    PROOF FAIL: the run does not say who took it past its rows"
   fails=$((fails + 1))
 else
   echo "    PROOF OK: exit 0, PRE-RULES stamped with the actor, the run and the reason"
 fi
-for row in A8 B4; do
+for row in A1; do
   expect "PRE-RULES names $row" "PRE-RULES row $row is not enforced"
   total=$((total + 1))
   if grep -q "$row" "$GITHUB_STEP_SUMMARY"; then
@@ -173,11 +168,11 @@ echo "--- checks/coverage.py with no arguments"
 out=$( cd "$repo" && python3 checks/coverage.py 2>&1 )
 rc=$?
 printf '%s\n' "$out" | sed 's/^/    /'
-if [ "$rc" = 0 ] && printf '%s' "$out" | grep -q 'coverage: 11/79 rows enforced' \
+if [ "$rc" = 0 ] && printf '%s' "$out" | grep -q 'coverage: 13/79 rows enforced' \
    && printf '%s' "$out" | grep -q '^PASS: '; then
-  echo "    PROOF OK: exit 0, 11/79, PASS"
+  echo "    PROOF OK: exit 0, 13/79, PASS"
 else
-  echo "    PROOF FAIL: the global gate no longer prints 11/79 and PASS at exit 0"
+  echo "    PROOF FAIL: the global gate no longer prints 13/79 and PASS at exit 0"
   fails=$((fails + 1))
 fi
 
