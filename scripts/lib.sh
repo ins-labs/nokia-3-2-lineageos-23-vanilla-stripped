@@ -2,6 +2,12 @@
 # Shared helpers. Source after pins.env.
 set -euo pipefail
 
+# C4's push accounting lives in its own file so it can be tested without a pass around it.
+if [ -n "${BASH_SOURCE[0]:-}" ]; then
+  # shellcheck source=/dev/null
+  . "$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)/push-feed.sh"
+fi
+
 log() { printf '%s %s\n' "$(date -u '+%Y-%m-%dT%H:%M:%SZ')" "$*" >&2; }
 die() { DIE_REASON="$*"; log "FAIL: $*"; exit 1; }
 
@@ -959,10 +965,7 @@ live_publish() { # outdir
   git -C "$dir" add -A >/dev/null 2>&1 || true
   git -C "$dir" -c user.name=live-log -c user.email=live-log@users.noreply.github.com \
     commit -qm "console $(date -u '+%H:%M:%SZ')" >/dev/null 2>&1 || true
-  if timeout 45 git -C "$dir" push -q origin "HEAD:refs/heads/$br" >/dev/null 2>>"$out/live-push.log"; then
-    echo "$(date -u '+%Y-%m-%dT%H:%M:%SZ') pushed console=$(feed_size "$dir/$rel") logcat=$(feed_size "$dir/$lcrel") host=$(feed_size "$dir/$hrel") bytes" >> "$out/live-push.log"
-  else
-    echo "$(date -u '+%Y-%m-%dT%H:%M:%SZ') HARNESS-LIVELOG-FAILED $GITHUB_RUN_ID push rejected or timed out" >> "$out/live-push.log"
-  fi
+  push_feed "$out" "$dir" "$br" \
+    "console=$(feed_size "$dir/$rel") logcat=$(feed_size "$dir/$lcrel") host=$(feed_size "$dir/$hrel") bytes"
   return 0
 }

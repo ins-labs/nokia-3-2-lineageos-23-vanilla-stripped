@@ -132,6 +132,18 @@ case "$MODE" in
       # B15: "push failure 3x = halt". The Loki shipper records a halt marker when three
       # consecutive pushes fail; the attempt stops here rather than running on with a hole in
       # its log. Silence is not health, the same rule as the guest stream ending.
+      # C4: two failed feed pushes in a row halt the pass. Its marker is separate from the Loki
+      # one (B15), so each names its own subject and a pass carrying both records both.
+      if [ -f "$OUT/live-state/push-halt" ]; then
+        why=$(tr '\n' ' ' < "$OUT/live-state/push-halt")
+        line="HARNESS-STREAM-HARDSTOP feed push halted at $(stamp): $why"
+        printf '%s %s\n' "$(stamp)" "$line" >> "$LOG"
+        printf '%s\n' "$line" >&2
+        write_state "$(sed -n 's/.*host=\([a-z]*\).*/\1/p' "$STATE" 2>/dev/null || echo unknown)" dead \
+          "$(sed -n 's/.*restarts=\([0-9]*\).*/\1/p' "$STATE" 2>/dev/null || echo 0)" "hardstop:feed push halted"
+        kill -TERM "$PASS_PID" 2>/dev/null || true
+        exit 1
+      fi
       if [ -f "$OUT/live-state/loki-halt" ]; then
         why=$(tr '\n' ' ' < "$OUT/live-state/loki-halt")
         line="HARNESS-STREAM-HARDSTOP loki push halted at $(stamp): $why"

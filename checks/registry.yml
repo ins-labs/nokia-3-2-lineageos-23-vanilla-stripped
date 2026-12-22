@@ -291,3 +291,14 @@ checks:
         name: rule-enforcement
         file: .github/workflows/rule-enforcement.yml
         marker: checks/check_acl_probe.py
+
+  # merged from the C4 increment
+  - id: CHK-PUSH-MISS
+    command: checks/check_push_miss.py
+    what: the publisher's own record shows one missed push classified as an INFRA_FAIL the pass continued through, a second consecutive miss halting it with the marker the watcher stops on, and a counter that follows the attempts
+    serves: plan
+    invoked_by:
+      - kind: workflow
+        name: rule-enforcement
+        file: .github/workflows/rule-enforcement.yml
+        marker: checks/check_push_miss.py
