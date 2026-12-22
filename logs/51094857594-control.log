@@ -21982,3 +21982,36 @@ HARNESS-WIN-WINDOW-TRY attempt=5 via=windows ss=6703 winerr=none hw_timeout= boo
 [ 1244.485351][    T1] init: Untracked process (pid: 7597 name: (android.hardwar) ppid: 1 pgrp: 7597 state: Z) did not have an associated service entry and will not be reaped
 HARNESS-WIN-WINDOWS-COUNT attempt=5 settings=0 uptime=1244 via=windows
 [ 1244.971770][ T7599] HARNESS-GUEST-SRC dmesg DMESG [    3.688972] usb 1-2: Manufacturer: QEMU
+[ 1245.583262][ T7606] HARNESS-GUEST-SRC tombstone-anr TOMBSTONE-LOOK looked_at=/data/tombstones,/data/anr found=9 utc=2026-12-22T16:01:20Z console=/dev/kmsg
+[ 1245.777700][ T7607] HARNESS-GUEST-SRC dmesg DMESG [    3.694418] usb 1-2: SerialNumber: 68284-0000:00:05.0-2
+[ 1245.869507][  T275] type=1400 audit(1797955281.197:9841): avc:  denied  { append } for  comm="sh" name="kmsg" dev="tmpfs" ino=5 scontext=u:r:init:s0 tcontext=u:object_r:kmsg_device:s0 tclass=chr_file permissive=1
+[ 1246.307608][ T7613] HARNESS-GUEST-SRC dmesg DMESG [    3.732016] input: QEMU QEMU USB Keyboard as /devices/pci0000:00/0000:00:05.0/usb1/1-2/1-2:1.0/0003:0627:0001.0002/input/input2
+[ 1247.114409][ T7615] HARNESS-GUEST-SRC dmesg DMESG [    3.777828] Freeing unused kernel memory: 4992K
+[ 1247.514670][ T7617] HARNESS-GUEST-SRC dmesg DMESG [    3.786096] Run /init as init process
+[ 1248.090711][ T7619] HARNESS-GUEST-SRC dmesg DMESG [    3.792098] with arguments:
+[ 1248.471314][ T7621] HARNESS-GUEST-SRC dmesg DMESG [    3.797491] /init
+[ 1248.886181][ T7624] HARNESS-GUEST-SRC dmesg DMESG [    3.802478] with environment:
+[ 1249.407211][ T7629] HARNESS-GUEST-SRC dmesg DMESG [    3.808083] HOME=/
+[ 1249.727888][ T7632] HARNESS-GUEST-SRC dmesg DMESG [    3.813721] TERM=linux
+[ 1249.980925][ T7634] HARNESS-GUEST-SRC dmesg DMESG [    3.821722] hid-generic 0003:0627:0001.0002: input,hidraw1: USB HID v1.11 Keyboard [QEMU QEMU USB Keyboard] on usb-0000:00:05.0-2/input0
+[ 1250.349792][    T1] init: Untracked process (pid: 7620 name: (crash_dump64) ppid: 1 pgrp: 7612 state: Z) exited with status 0
+[ 1250.370695][    T1] init: Untracked process (pid: 7620 name: (crash_dump64) ppid: 1 pgrp: 7612 state: Z) did not have an associated service entry and will not be reaped
+[ 1250.394069][    T1] init: Untracked process (pid: 7628 name: (binder:6306_2) ppid: 1 pgrp: 7628 state: Z) exited with status 0
+[ 1250.412056][    T1] init: Untracked process (pid: 7628 name: (binder:6306_2) ppid: 1 pgrp: 7628 state: Z) did not have an associated service entry and will not be reaped
+[ 1250.577704][ T7635] HARNESS-GUEST-SRC dmesg DMESG [    3.924773] init: init first stage started!
+[ 1250.931993][ T7638] HARNESS-GUEST-SRC dmesg DMESG [    3.935998] init: Unable to open /lib/modules, skipping module loading.
+[ 1251.488931][  T275] type=1400 audit(1797955286.805:9842): avc:  denied  { getattr } for  comm="pidof" path="pipe:[92647]" dev="pipefs" ino=92647 scontext=u:r:toolbox:s0 tcontext=u:r:init:s0 tclass=fifo_file permissive=1
+[ 1251.515344][ T7640] audit: audit_lost=8584 audit_rate_limit=5 audit_backlog_limit=64
+[ 1251.526654][ T7640] audit: rate limit exceeded
+[ 1251.557947][  T275] logd: HexToBytes: Invalid characters: ", p
+[ 1251.590971][  T275] type=1400 audit(1797955286.805:9843): avc:  denied  { read } for  comm="printf" path="pipe:[66579]" dev="pipefs" ino=66579 scontext=u:r:toolbox:s0 tcontext=u:r:init:s0 tclass=fifo_file permissive=1
+[ 1251.630069][  T275] logd: HexToBytes: Invalid characters: ", p
+[ 1251.658594][  T275] type=1400 audit(1797955286.833:9844): avc:  denied  { read } for  comm="pidof" scontext=u:r:toolbox:s0 tcontext=u:r:init:s0 tclass=file permissive=1
+[ 1251.695607][  T275] type=1400 audit(1797955286.833:9845): avc:  denied  { read } for  comm="pidof" scontext=u:r:toolbox:s0 tcontext=u:r:ueventd:s0 tclass=file permissive=1
+[ 1251.725843][  T275] type=1400 audit(1797955286.841:9846): avc:  denied  { search } for  comm="pidof" name="1" dev="proc" ino=2837 scontext=u:r:toolbox:s0 tcontext=u:r:init:s0 tclass=dir permissive=1
+[ 1251.731303][ T7641] HARNESS-GUEST-SRC dmesg DMESG [    3.948000] init: [libfstab] Using Android DT directory /proc/device-tree/firmware/android/
+[ 1251.786610][  T275] type=1400 audit(1797955286.841:9847): avc:  denied  { open } for  comm="pidof" path="/proc/1/cmdline" dev="proc" ino=2845 scontext=u:r:toolbox:s0 tcontext=u:r:init:s0 tclass=file permissive=1
+[ 1251.830626][  T275] logd: HexToBytes: Invalid size: 17
+[ 1251.866970][  T275] type=1400 audit(1797955286.857:9848): avc:  denied  { search } for  comm="pidof" name="107" dev="proc" ino=1253 scontext=u:r:toolbox:s0 tcontext=u:r:ueventd:s0 tclass=dir permissive=1
+[ 1251.914927][  T275] type=1400 audit(1797955286.861:9849): avc:  denied  { open } for  comm="pidof" path="/proc/107/cmdline" dev="proc" ino=1260 scontext=u:r:toolbox:s0 tcontext=u:r:ueventd:s0 tclass=file permissive=1
+[ 1251.957703][  T275] logd: HexToBytes: Invalid size: 19
