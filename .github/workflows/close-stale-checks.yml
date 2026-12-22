@@ -5,9 +5,15 @@ name: close-stale-checks
 # renders it under the finished run as a job that never finished: run 50992072790 has one from
 # 06:39:54Z with no runner and no steps, and it will outlive the run it belongs to.
 #
-# This closes them. It reads the head of every lane/** branch, finds the in-progress "live pass"
-# check runs on those commits and marks them completed with a neutral conclusion and a summary that
-# says what closed them. Nothing else is touched: no other check run, no other branch, no workflow.
+# This closes them, and only them. It reads the head of every lane/** branch, skips any commit that
+# still has an unfinished lane-boot-control run - there the live-pass check run is telling the truth,
+# because the feed is still publishing - and marks the rest completed with a neutral conclusion and
+# a summary that says what closed them. Nothing else is touched: no other check run, no other branch,
+# no workflow.
+#
+# The first version of this closed the running lane's own check run one second after the orphan,
+# which put a completed neutral check next to a pass that was still going. That is what the skip
+# above exists for.
 #
 # It runs on every lane completion, and it can be run by hand against any branch.
 
@@ -38,9 +44,21 @@ jobs:
           refs=$(curl -sS "${auth[@]}" "${api}/git/refs/heads?per_page=100" | jq -r '.[] | select(.ref|startswith("refs/heads/lane/")) | "\(.ref|sub("refs/heads/";"")) \(.object.sha)"')
           if [ -z "$refs" ]; then echo "no lane branches"; exit 0; fi
           closed=0
+          skipped=0
           while read -r branch sha; do
             [ -n "${sha:-}" ] || continue
             echo "branch ${branch} at ${sha}"
+            # A live pass has an in-progress run on this commit, and its live-pass check run is
+            # telling the truth: the feed is running. Closing it would put a completed neutral
+            # check next to a pass that is still going, which is the same lie in the other
+            # direction. Only a commit with no unfinished lane run is closed.
+            live=$(curl -sS "${auth[@]}" "${api}/actions/runs?head_sha=${sha}&per_page=50" \
+              | jq -r '[.workflow_runs[] | select(.name|startswith("lane boot control")) | select(.status != "completed")] | length')
+            if [ "${live:-0}" -gt 0 ]; then
+              echo "skip ${branch}: ${live} lane run(s) still unfinished on ${sha}"
+              skipped=$((skipped + 1))
+              continue
+            fi
             ids=$(curl -sS "${auth[@]}" "${api}/commits/${sha}/check-runs?per_page=100" \
               | jq -r '.check_runs[] | select(.name|startswith("live pass")) | select(.status != "completed") | .id')
             for id in $ids; do
@@ -51,4 +69,4 @@ jobs:
               [ "$code" = "200" ] && closed=$((closed + 1))
             done
           done <<< "$refs"
-          echo "closed=${closed}"
+          echo "closed=${closed} skipped=${skipped}"
