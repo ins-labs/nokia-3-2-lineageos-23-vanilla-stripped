@@ -19779,3 +19779,35 @@ HARNESS-WIN-SHADE focus= uptime=938
 [  946.073205][    T1] init: Control message: Could not find 'aidl/activity' for ctl.interface_start from pid: 260 (/system/bin/servicemanager)
 [  946.106878][ T7214] servicemanager: Caller(pid=6512,uid=1041,sid=u:r:audioserver:s0) Tried to start aidl service activity as a lazy service, but was unable to. Usually this happens when a service is not installed, but if the service is intended to be used as a lazy service, then it may be configured incorrectly.
 [  946.130687][  T273] type=1400 audit(1797949195.713:9317): avc:  denied  { call } for  comm="dumpsys" scontext=u:r:init:s0 tcontext=u:r:servicemanager:s0 tclass=binder permissive=1
+[  947.022802][  T260] servicemanager: Notifying apexservice they don't (previously: do) have clients when we now have no record of a client
+[  947.063482][ T7059] libbinder.AidlLazyServiceRegistrar: Process has 0 (of 1 available) client(s) in use after notification apexservice has clients: 0
+[  947.087544][  T260] servicemanager: Caller(pid=6512,uid=1041,sid=u:r:audioserver:s0) Since 'activity' could not be found trying to start it as a lazy AIDL service. (if it's not configured to be a lazy service, it may be stuck starting or still starting).
+[  947.094483][ T7059] libbinder.AidlLazyServiceRegistrar: Trying to shut down the service. No clients in use for any service in process.
+[  947.155073][    T1] init: Control message: Could not find 'aidl/activity' for ctl.interface_start from pid: 260 (/system/bin/servicemanager)
+[  947.183961][  T260] servicemanager: Caller(pid=6979,uid=0,sid=u:r:apexd:s0) Unregistering apexservice
+[  947.212291][ T7223] servicemanager: Caller(pid=6512,uid=1041,sid=u:r:audioserver:s0) Tried to start aidl service activity as a lazy service, but was unable to. Usually this happens when a service is not installed, but if the service is intended to be used as a lazy service, then it may be configured incorrectly.
+[  947.230929][  T273] type=1400 audit(1797949196.829:9318): avc:  denied  { read } for  comm="head" name="harness-winerr.txt" dev="vdb" ino=180233 scontext=u:r:toolbox:s0 tcontext=u:object_r:shell_data_file:s0 tclass=file permissive=1
+[  947.246827][  T260] libbinder.BpBinder: onLastStrongRef automatically unlinking death recipients for descriptor: '(not cached)'
+[  947.277623][ T7059] libbinder.AidlLazyServiceRegistrar: Unregistered all clients and exiting
+[  947.280350][  T273] type=1400 audit(1797949196.829:9319): avc:  denied  { open } for  comm="head" path="/data/local/tmp/harness-winerr.txt" dev="vdb" ino=180233 scontext=u:r:toolbox:s0 tcontext=u:object_r:shell_data_file:s0 tclass=file permissive=1
+[  947.342689][  T273] logd: HexToBytes: Invalid characters: ", /
+[  947.381473][    T1] init: Service 'apexd' (pid 6979) exited with status 0 oneshot service took 16.163000 seconds in background
+[  947.411039][    T1] init: Sending SIGKILL to service 'apexd' (pid 6979) process group...
+[  947.455990][    T1] libprocessgroup: Removed cgroup /sys/fs/cgroup/system/uid_0/pid_6979
+[  948.167849][  T260] servicemanager: Caller(pid=6512,uid=1041,sid=u:r:audioserver:s0) Since 'activity' could not be found trying to start it as a lazy AIDL service. (if it's not configured to be a lazy service, it may be stuck starting or still starting).
+[  948.228626][    T1] init: Control message: Could not find 'aidl/activity' for ctl.interface_start from pid: 260 (/system/bin/servicemanager)
+[  948.266856][ T7235] servicemanager: Caller(pid=6512,uid=1041,sid=u:r:audioserver:s0) Tried to start aidl service activity as a lazy service, but was unable to. Usually this happens when a service is not installed, but if the service is intended to be used as a lazy service, then it may be configured incorrectly.
+[  948.699068][  T273] type=1400 audit(1797949198.301:9320): avc:  denied  { search } for  comm="pidof" name="2" dev="proc" ino=5829 scontext=u:r:toolbox:s0 tcontext=u:r:kernel:s0 tclass=dir permissive=1
+[  948.929186][ T7238] audit: audit_lost=8719 audit_rate_limit=5 audit_backlog_limit=64
+[  948.933420][  T273] type=1400 audit(1797949198.333:9321): avc:  denied  { read } for  comm="pidof" scontext=u:r:toolbox:s0 tcontext=u:r:prng_seeder:s0 tclass=file permissive=1
+[  948.945308][ T7238] audit: rate limit exceeded
+[  948.967745][  T273] type=1400 audit(1797949198.525:9322): avc:  denied  { read } for  comm="pidof" scontext=u:r:toolbox:s0 tcontext=u:r:system_suspend:s0 tclass=file permissive=1
+[  949.027972][  T273] type=1400 audit(1797949198.529:9323): avc:  denied  { read } for  comm="pidof" scontext=u:r:toolbox:s0 tcontext=u:r:keystore:s0 tclass=file permissive=1
+[  949.079277][  T273] type=1400 audit(1797949198.529:9324): avc:  denied  { read } for  comm="pidof" scontext=u:r:toolbox:s0 tcontext=u:r:hal_keymint_default:s0 tclass=file permissive=1
+[  949.119228][  T273] type=1400 audit(1797949198.529:9325): avc:  denied  { read } for  comm="pidof" scontext=u:r:toolbox:s0 tcontext=u:r:suspend_blocker:s0 tclass=file permissive=1
+[  949.163237][  T273] type=1400 audit(1797949198.529:9326): avc:  denied  { read } for  comm="pidof" scontext=u:r:toolbox:s0 tcontext=u:r:hal_bootctl_default:s0 tclass=file permissive=1
+[  949.199410][  T273] type=1400 audit(1797949198.529:9327): avc:  denied  { read } for  comm="pidof" scontext=u:r:toolbox:s0 tcontext=u:r:hal_gatekeeper_default:s0 tclass=file permissive=1
+[  949.231360][  T273] type=1400 audit(1797949198.533:9328): avc:  denied  { read } for  comm="pidof" scontext=u:r:toolbox:s0 tcontext=u:r:hal_memtrack_default:s0 tclass=file permissive=1
+[  949.263940][  T260] servicemanager: Caller(pid=6512,uid=1041,sid=u:r:audioserver:s0) Since 'activity' could not be found trying to start it as a lazy AIDL service. (if it's not configured to be a lazy service, it may be stuck starting or still starting).
+[  949.370627][    T1] init: Control message: Could not find 'aidl/activity' for ctl.interface_start from pid: 260 (/system/bin/servicemanager)
+[  949.421810][ T7244] servicemanager: Caller(pid=6512,uid=1041,sid=u:r:audioserver:s0) Tried to start aidl service activity as a lazy service, but was unable to. Usually this happens when a service is not installed, but if the service is intended to be used as a lazy service, then it may be configured incorrectly.
