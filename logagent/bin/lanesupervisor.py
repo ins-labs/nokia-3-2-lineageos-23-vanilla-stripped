@@ -29,6 +29,7 @@ import os
 import signal
 import subprocess
 import sys
+import tempfile
 import time
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -57,6 +58,8 @@ class Supervisor:
         self.run = a.run
         self.cfg = None
         self.verdicts = []
+        self._cache = None       # the scratch repo the grader's refs are fetched into
+        self._fetched = set()
 
     def spawn(self, name, script, extra):
         log = open(os.path.join(self.cfg["out"], f"{name}.log"), "ab")
@@ -240,24 +243,58 @@ class Supervisor:
             return line.split("\t", 1)[0]
         return ""
 
+    def _grader_cache(self):
+        """A scratch repo to read the grader's refs through, created once per lane.
+
+        GitHub serves no git-archive over https, so `git archive --remote` cannot read a public
+        GitHub repo: it exits non-zero, the blob came back empty, and a lane that was never
+        graded closed HANDOVER-PENDING verdict=none exit 0. The ref is fetched instead, shallow,
+        into this scratch repo; no credential is involved on either side.
+        """
+        if self._cache and os.path.isdir(self._cache):
+            return self._cache
+        d = tempfile.mkdtemp(prefix="grader-refs-")
+        subprocess.run(["git", "init", "--quiet", d], capture_output=True)
+        subprocess.run(["git", "-C", d, "remote", "add", "origin", self.a.grader_repo],
+                       capture_output=True)
+        self._cache = d
+        return d
+
     def grader_blob(self, sha, path):
         """One file at one commit of the grader's repo, read-only.
 
-        A local path is read with --git-dir (git archive --remote is not a local-path
-        service); a URL goes through git archive --remote, which needs no credential on a
-        public repository.
+        A local path is read with --git-dir; a URL is fetched into a scratch repo and read with
+        `git show`. Returns None when the file could not be read at all, which the halt path
+        treats as a failure to grade, never as an absent verdict.
         """
         repo = self.a.grader_repo
         if os.path.isdir(repo):
             p = subprocess.run(["git", "--git-dir=" + repo, "show", f"{sha}:{path}"],
                                capture_output=True)
             return p.stdout if p.returncode == 0 else None
-        p = subprocess.run(["git", "archive", "--remote=" + repo, sha, path],
-                           capture_output=True)
-        if p.returncode != 0:
-            return None
-        q = subprocess.run(["tar", "-xO", path], input=p.stdout, capture_output=True)
-        return q.stdout if q.returncode == 0 else None
+        d = self._grader_cache()
+        if sha not in self._fetched:
+            f = subprocess.run(["git", "-C", d, "fetch", "--quiet", "--depth", "1", "--no-tags",
+                                "origin", "refs/heads/" + self.verdict_ref()],
+                               capture_output=True)
+            if f.returncode != 0:
+                return None
+            self._fetched.add(sha)
+        for obj in (sha, "FETCH_HEAD"):
+            p = subprocess.run(["git", "-C", d, "show", f"{obj}:{path}"], capture_output=True)
+            if p.returncode == 0:
+                return p.stdout
+        return None
+
+    def grader_blob_retry(self, sha, path, attempts=3):
+        """The same read, for a transport hiccup rather than an unreadable verdict."""
+        for i in range(attempts):
+            raw = self.grader_blob(sha, path)
+            if raw is not None:
+                return raw
+            if i + 1 < attempts:
+                time.sleep(min(self.a.poll_s, 5))
+        return None
 
     def halt_path(self):
         deadline = time.time() + self.a.handover_wait
@@ -266,13 +303,38 @@ class Supervisor:
             tip = self.grader_tip()
             if tip:
                 if tip != seen:
-                    raw = self.grader_blob(tip, "verdict.json") or b""
+                    raw = self.grader_blob_retry(tip, "verdict.json")
+                    if raw is None:
+                        # A ref that exists and cannot be read is not an absent verdict, and it is
+                        # not a pass. This is where a lane that was never graded used to report
+                        # success: archive --remote failed, the blob arrived as b"", the verdict
+                        # read as absent, and the lane closed HANDOVER-PENDING verdict=none exit 0.
+                        say(f'LANE-STOP reason="the grader\'s verdict ref exists but verdict.json '
+                            f'could not be read" ref={self.verdict_ref()} tip={tip[:12]} '
+                            f'attempts=3 note="an unreadable verdict is not an absent one and '
+                            f'neither is a pass"')
+                        say(f"LANE-END run={self.run} handover=recorded verdict=unreadable "
+                            f"utc={iso()}")
+                        return 6
                     verdict = None
                     if raw.strip():
                         try:
                             verdict = json.loads(raw).get("verdict")
                         except ValueError:
                             verdict = "FAIL"
+                    else:
+                        say(f'LANE-STOP reason="the grader\'s verdict.json is empty" '
+                            f'ref={self.verdict_ref()} tip={tip[:12]} '
+                            f'note="an empty verdict is not an absent one and neither is a pass"')
+                        say(f"LANE-END run={self.run} handover=recorded verdict=empty utc={iso()}")
+                        return 6
+                    if not verdict:
+                        say(f'LANE-STOP reason="the grader\'s verdict.json carries no verdict" '
+                            f'ref={self.verdict_ref()} tip={tip[:12]} '
+                            f'note="a document that does not say PASS or FAIL has not graded this '
+                            f'lane"')
+                        say(f"LANE-END run={self.run} handover=recorded verdict=unstated utc={iso()}")
+                        return 6
                     if verdict:
                         self.verdicts.append(verdict)
                         say(f"VERDICT {verdict} cycle={self._cycle(raw)} tip={tip[:12]} utc={iso()} "

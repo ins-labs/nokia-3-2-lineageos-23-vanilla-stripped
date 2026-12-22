@@ -420,7 +420,31 @@ settle_phase() {
 }
 
 write_exit_code() { # rc
-  { echo "rc=$1"; echo "reason=${DIE_REASON:-completed without die}"; echo "at=$(date -u +%Y-%m-%dT%H:%M:%SZ)"; } > "$OUT/exit-code.txt" 2>/dev/null || true
+  local reason="${DIE_REASON:-}"
+  # A pass that ends without die() still failed for a reason, and that reason is usually in a record
+  # the pass already wrote. Run 51033133420 ended rc=1 with reason="completed without die" while
+  # results.json named the assertion that failed (boot_to_sys_boot_completed: sys.boot_completed
+  # never became 1). An artifact that says only "completed without die" sends a reader to the log
+  # tail to learn what the artifact should have said itself, so name it here, from the record.
+  if [ -z "$reason" ] && [ "${1:-0}" != 0 ] && [ -s "$OUT/results.json" ]; then
+    reason=$(FAILED_OUT="$OUT" python3 - <<'FAILED_PY' 2>/dev/null || true
+import json, os
+path = os.path.join(os.environ["FAILED_OUT"], "results.json")
+try:
+    doc = json.load(open(path))
+except Exception:
+    raise SystemExit(0)
+for test in doc.get("tests", []) or []:
+    if test.get("status") != "fail":
+        continue
+    detail = test.get("detail")
+    note = detail.get("note") if isinstance(detail, dict) else detail
+    print("tests: %s failed%s" % (test.get("name"), (": " + str(note)) if note else ""))
+    break
+FAILED_PY
+)
+  fi
+  { echo "rc=$1"; echo "reason=${reason:-completed without die}"; echo "at=$(date -u +%Y-%m-%dT%H:%M:%SZ)"; } > "$OUT/exit-code.txt" 2>/dev/null || true
   write_verdict "$1"
 }
 
@@ -532,17 +556,37 @@ win_evidence() { # outdir (defaults to $OUT)
     # is printed as a token as well as with its evidence: pixel_check=pass|fail|absent. pass needs
     # the checker's own exit code to be 0: a checker that never ran (rc=4/5) is not a pass however
     # the milestone is worded.
+    # A frame that is not the window the capture was for is not a page. Run 51033133420 recorded
+    # window_state=missing component=none with the launcher focused, and the pixel gate called that
+    # frame "clean-page" and passed it - a verdict about whatever was grabbed, read as a verdict
+    # about Settings. The pixel check only means something about the frame it ran on, so it is
+    # refused, by name, when the window the capture asked for was never found.
     px=$(grep -a 'win-png-pixels ' "$out/milestones.txt" 2>/dev/null | tail -1 || true)
-    if [ -n "$px" ]; then
-      case "$px" in
-        *' rc=0 '*) echo "pixel_check=pass detail=$(printf '%s' "$px" | cut -c1-240)" ;;
-        *)          echo "pixel_check=fail detail=$(printf '%s' "$px" | cut -c1-240)" ;;
-      esac
-    elif grep -qa 'win-png-pixels-rejected' "$out/milestones.txt" 2>/dev/null; then
-      echo "pixel_check=fail detail=$(grep -a 'win-png-pixels-rejected' "$out/milestones.txt" | tail -1 | cut -c1-240)"
-    else
-      echo "pixel_check=absent detail=no pixel verdict recorded for this run"
-    fi
+    case "${wl:-}" in
+      ""|*state=missing*)
+        if [ -n "$px" ]; then
+          if [ -z "${wl:-}" ]; then
+            echo "pixel_check=fail detail=no-window-line: the guest never printed HARNESS-WIN-WINDOW, so the pixel verdict describes whatever frame was captured, not the page this row asks about ($(printf '%s' "$px" | cut -c1-200))"
+          else
+            echo "pixel_check=fail detail=window_state=missing: no real Settings window was found, so the pixel verdict describes whatever frame was captured, not the page this row asks about ($(printf '%s' "${wl:-}" | cut -c1-160))"
+          fi
+        else
+          echo "pixel_check=absent detail=no pixel verdict recorded for this run"
+        fi
+        ;;
+      *)
+        if [ -n "$px" ]; then
+          case "$px" in
+            *' rc=0 '*) echo "pixel_check=pass detail=$(printf '%s' "$px" | cut -c1-240)" ;;
+            *)          echo "pixel_check=fail detail=$(printf '%s' "$px" | cut -c1-240)" ;;
+          esac
+        elif grep -qa 'win-png-pixels-rejected' "$out/milestones.txt" 2>/dev/null; then
+          echo "pixel_check=fail detail=$(grep -a 'win-png-pixels-rejected' "$out/milestones.txt" | tail -1 | cut -c1-240)"
+        else
+          echo "pixel_check=absent detail=no pixel verdict recorded for this run"
+        fi
+        ;;
+    esac
     echo "stream_gate: $(grep -a 'stream-gate ' "$out/milestones.txt" 2>/dev/null | tail -1 | cut -c1-300 || echo 'ABSENT - no stream-gate milestone')"
   } > "$out/win-evidence.txt" 2>/dev/null || true
 }

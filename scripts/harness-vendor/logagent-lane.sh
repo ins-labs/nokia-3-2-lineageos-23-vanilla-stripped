@@ -3,10 +3,16 @@
 #
 # It starts, in order: the eight §15.1 forwarders (each tailing the lane's own capture file),
 # the guest console loop for logcat/dmesg/tombstone-anr (this image has no adbd), waits for all
-# eight log branches, then hands grading to the other party's repo with one
-# repository_dispatch and records its id. It then holds the lane to the grader's verdict ref:
-# on FAIL, STALLED_PIPE or LOG_BRANCH_STALLED it prints the alert that caused it, kills the
-# lane's process group, and exits non-zero.
+# eight log branches, then hands over by pushing the halt-ready ref ins/halt-ready/<run> with the
+# run id and the branch names, and records the push. It then holds the lane to the grader's
+# verdict ref: on FAIL, STALLED_PIPE or LOG_BRANCH_STALLED it prints the alert that caused it,
+# kills the lane's process group, and exits non-zero.
+#
+# The handover needs no dispatch call and no dispatch credential: the grader polls
+# ins/halt-ready/<run> and its own verdict ref on its own schedule, read-only, and the lane holds
+# no key to it. An earlier version of this comment named LOGAGENT_DISPATCH_TARGET, _EVENT and
+# _TOKEN; no code ever read them and the lane workflow never supplied them, so they are gone
+# rather than left here to be believed.
 #
 # It never runs the verifier and never writes moos/ack or moos/verdict: grading belongs to the
 # other party (Moos, 2026-12-22, shape (c)). It never falls back to the owner's GITHUB_TOKEN.
@@ -17,9 +23,6 @@
 #   LOGAGENT_CAPTURES          the captures dir the forwarders tail
 #   LOGAGENT_CONSOLE           the guest console file the pass writes (serial.log)
 #   LOGAGENT_LANE_PGID         the file the lane writes its own process-group id into
-#   LOGAGENT_DISPATCH_TARGET   owner/name of the repo that runs the grader
-#   LOGAGENT_DISPATCH_EVENT    the repository_dispatch event_type the grader listens for
-#   LOGAGENT_DISPATCH_TOKEN    the credential the dispatch itself needs (nothing else)
 #   LOGAGENT_GRADER_REPO       git URL of that repo, read-only, for the verdict ref
 #   LOGAGENT_KILL_PATTERN      optional: pkill -f pattern for a lane that records no process-group id
 #   LOGAGENT_EXIT_FILE         optional: where the supervisor writes its exit code, for a step
