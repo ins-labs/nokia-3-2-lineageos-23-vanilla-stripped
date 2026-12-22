@@ -18,6 +18,7 @@ from datetime import datetime, timezone
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from gitutil import fetch_to_ref, iso, ls_remote, read_blob, remote_ref
+from layout import Layout
 
 STOP = False
 
@@ -39,20 +40,24 @@ def main():
     signal.signal(signal.SIGTERM, on_term)
     cfg = json.load(open(os.path.join(a.work, "config.json")))
     run = cfg["run"]
-    branch = f"announce/{run}"
+    L = Layout(cfg)
+    branch = L.announce
     out = os.path.join(cfg["out"], "acks.jsonl")
     seen_tip = None
+    seen_ack_tip = None
     announce = {}
     acked = {}
     while not STOP:
-        refs = ls_remote(cfg["origin"], ["refs/heads/" + branch])
+        refs = ls_remote(cfg["origin"], ["refs/heads/" + branch, "refs/heads/" + L.ack])
         tip = refs.get("refs/heads/" + branch)
-        if tip and tip != seen_tip:
+        ack_tip = refs.get("refs/heads/" + L.ack)
+        if tip and (tip != seen_tip or ack_tip != seen_ack_tip):
             sha = fetch_to_ref(cfg["logagent_repo"], branch, remote_ref(branch))
+            ack_sha = fetch_to_ref(cfg["logagent_repo"], L.ack, remote_ref(L.ack)) if ack_tip else None
             if sha:
                 visible = iso()
                 a_lines = (read_blob(cfg["logagent_repo"], sha, "announce.jsonl") or b"").decode().splitlines()
-                k_lines = (read_blob(cfg["logagent_repo"], sha, "ack.jsonl") or b"").decode().splitlines()
+                k_lines = (read_blob(cfg["logagent_repo"], ack_sha, "ack.jsonl") or b"").decode().splitlines() if ack_sha else []
                 for ln in a_lines:
                     try:
                         rec = json.loads(ln)
@@ -76,6 +81,7 @@ def main():
                         f.flush()
                         os.fsync(f.fileno())
                 seen_tip = sha
+                seen_ack_tip = ack_tip
         time.sleep(a.interval)
     vals = [v["ack_latency_s"] for v in acked.values()]
     summary = {"n": len(vals), "min": min(vals) if vals else None,

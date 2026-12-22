@@ -40,6 +40,8 @@ def main():
     ap.add_argument("--heartbeat-s", type=float, default=10.0)
     ap.add_argument("--push-every-s", type=float, default=10.0)
     ap.add_argument("--fresh", action="store_true", help="wipe the work dir")
+    ap.add_argument("--owner-party", default="ins")
+    ap.add_argument("--log-agent-party", default="moos")
     a = ap.parse_args()
 
     if a.fresh and os.path.isdir(a.work):
@@ -54,14 +56,23 @@ def main():
     hook_dst = os.path.join(origin, "hooks", "pre-receive")
     shutil.copyfile(hook_src, hook_dst)
     os.chmod(hook_dst, 0o755)
+    with open(os.path.join(origin, "parties.json"), "w") as f:
+        json.dump({"run": a.run, "owner": a.owner_party, "log_agent": a.log_agent_party},
+                  f, indent=2, sort_keys=True)
+        f.flush()
+        os.fsync(f.fileno())
 
     repos = {}
+    refgate = os.path.join(os.path.dirname(os.path.abspath(__file__)), "refgate.py")
     for name in ("attempt", "logagent", "poll"):
         d = os.path.join(a.work, name)
         if not os.path.isdir(d):
             run(["git", "clone", "-q", origin, d])
         run(["git", "-C", d, "config", "user.name", "preflight"])
         run(["git", "-C", d, "config", "user.email", "preflight@system.local"])
+        party = a.log_agent_party if name == "logagent" else a.owner_party
+        run(["git", "-C", d, "config", "remote.origin.receivepack",
+             f"python3 {refgate} {party}"])
         repos[name] = d
 
     ledger = os.path.join(a.out, "ledger.jsonl")
@@ -100,11 +111,16 @@ def main():
             sys.exit(f"preflight: could not create {branch}: {r['stderr']}")
         record("branch-created", branch=branch, tip=r["sha"], mono=mono(), source=src)
 
-    for branch, files in ((f"announce/{a.run}", {"announce.jsonl": b"", "ack.jsonl": b""}),
-                          (f"verdict/{a.run}", {"alerts.jsonl": b"", "verdict.json": b""})):
+    branches = [(f"{a.owner_party}/announce/{a.run}", {"announce.jsonl": b""}),
+                (f"{a.log_agent_party}/ack/{a.run}", {"ack.jsonl": b""}),
+                (f"{a.log_agent_party}/verdict/{a.run}", {"alerts.jsonl": b"", "verdict.json": b""}),
+                (f"{a.owner_party}/halt/{a.run}", {"halt.jsonl": b""})]
+    for branch, files in branches:
         if f"refs/heads/{branch}" in refs_before:
             continue
-        w = BranchWriter(repos["attempt"], branch, "preflight", "preflight@system.local")
+        # each party creates its own refs: the endpoint, not the author, decides
+        owner_repo = repos["logagent"] if branch.startswith(a.log_agent_party + "/") else repos["attempt"]
+        w = BranchWriter(owner_repo, branch, "preflight", "preflight@system.local")
         r = w.commit(files, f"preflight: create {branch} (two files, one writer each)")
         if not r["ok"]:
             sys.exit(f"preflight: could not create {branch}: {r['stderr']}")
@@ -116,14 +132,16 @@ def main():
                   "announce/*": "protected(hook: fast-forward + append-only + one writer per file)",
                   "verdict/*": "protected(hook: fast-forward + one writer)"}
     record("preflight", protection=protection, log_branch_count=len(log_refs),
-           announce_branch=f"announce/{a.run}" in {r.split("refs/heads/")[-1] for r in refs},
-           verdict_branch=f"verdict/{a.run}" in {r.split("refs/heads/")[-1] for r in refs},
+           attempt_refs=sorted(r.split("refs/heads/")[-1] for r in refs
+                              if r.split("refs/heads/")[-1].split("/")[0] in
+                              (a.owner_party, a.log_agent_party)),
            roles={"attempt_owner": "ins", "log_agent": "moos",
                   "cross_party": True,
                   "note": "§15.7 cross-party rule; §15.10 same-party experiment not exercised here"},
            clock_offset_ms=0.0, clock_note="both sides on one host; NTP offset check is trivial locally")
 
     cfg = {
+        "owner_party": a.owner_party, "log_agent_party": a.log_agent_party,
         "origin": origin, "attempt": repos["attempt"], "logagent_repo": repos["logagent"],
         "poll_repo": repos["poll"],
         "run": a.run, "sources": SOURCES, "log_dir": log_dir,

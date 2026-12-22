@@ -17,6 +17,7 @@ import time
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from gitutil import BranchWriter, iso, mono
+from layout import Layout
 
 HARD = 15.0
 
@@ -92,7 +93,7 @@ def main():
 
     # 3. push the announce branch before anything runs.
     data = open(announce_local, "rb").read()
-    writer = BranchWriter(attempt, f"announce/{run}", "owner", "owner@attempt.local")
+    writer = BranchWriter(attempt, Layout(cfg).announce, "owner", "owner@attempt.local")
     r = writer.commit({"announce.jsonl": data}, f"announce {run} {a.action_id} mono={mono():.3f}")
     if not r["ok"]:
         print(f"INFRA_FAIL announce-push action_id={a.action_id} stderr={r['stderr']}")

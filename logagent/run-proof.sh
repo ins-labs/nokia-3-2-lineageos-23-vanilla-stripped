@@ -1,18 +1,17 @@
 #!/bin/sh
-# One command, local only: a bare origin per scenario, four scenarios, the
+# One command, local only: a bare origin per scenario, three scenarios, the
 # measured report.  No network, no credentials, no GitHub write, no browser.
 #
-#   sh run-proof.sh                        # everything, in order
-#   SCENARIOS=run-a sh run-proof.sh        # one stage (used while building)
-#   FRESH=0 SCENARIOS=run-b sh run-proof.sh  # keep the work dir and the out dir
+#   sh run-proof.sh                          # everything, in order
+#   SCENARIOS=run-e sh run-proof.sh          # one stage
+#   FRESH=0 SCENARIOS=run-f sh run-proof.sh  # keep the work dir and the out dir
 set -eu
 HERE=$(cd "$(dirname "$0")" && pwd)
 ROOT=${WORK:-/tmp/gsi-logagent-proof}
 OUT=${OUT:-$HERE/out}
 FRESH=${FRESH:-1}
-SCENARIOS=${SCENARIOS:-"run-a run-b run-c run-d"}
+SCENARIOS=${SCENARIOS:-"run-e run-f run-g"}
 if [ "$FRESH" = 1 ]; then
-  # a previous invocation must not leave a producer or agent behind
   pkill -f 'producer[.]py' 2>/dev/null || true
   pkill -f 'logagent[.]py' 2>/dev/null || true
   pkill -f 'ackmeas[.]py' 2>/dev/null || true
@@ -26,6 +25,6 @@ for RUN in $SCENARIOS; do
   python3 "$HERE/bin/preflight.py" --work "$W" --run "$RUN" --out "$OUT/$RUN" --fresh
   python3 "$HERE/bin/harness.py" "$RUN" --work "$W" --out "$OUT/$RUN"
 done
-if [ "$SCENARIOS" = "run-a run-b run-c run-d" ]; then
+if [ "$SCENARIOS" = "run-e run-f run-g" ]; then
   python3 "$HERE/bin/report.py" --out "$OUT" --repo "$HERE/.."
 fi

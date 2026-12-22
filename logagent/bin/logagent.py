@@ -19,6 +19,7 @@ import time
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from gitutil import (BranchWriter, fetch_to_ref, iso, ls_remote, mono, read_blob,
                      remote_ref)
+from layout import Layout
 
 HARD = 15.0          # heartbeat age that is already a FAIL (§15.3.1)
 PAYLOAD_STALL = 15.0  # heartbeat alive, payload frozen = STALLED_PIPE (§15.3.3)
@@ -57,8 +58,14 @@ class LogAgent:
         self.sources = cfg["sources"]
         self.repo = cfg["logagent_repo"]
         self.origin = cfg["origin"]
-        self.announce_branch = f"announce/{self.run}"
-        self.verdict_branch = f"verdict/{self.run}"
+        self.L = Layout(cfg)
+        self.announce_branch = self.L.announce
+        self.verdict_branch = self.L.verdict
+        self.halt_branch = self.L.halt
+        self.halt_tip = None
+        self.halt_info = {}
+        self.halt_checks = []
+        self.halt_latency = None
         self.prev = {}
         self.cycle_prev_tip = {}
         self.announce_tip = None
@@ -108,11 +115,69 @@ class LogAgent:
         return r
 
     def push_ack(self):
-        w = BranchWriter(self.repo, self.announce_branch, "logagent", "logagent@verifier.local")
+        w = BranchWriter(self.repo, self.L.ack, "logagent", "logagent@verifier.local")
         r = w.commit({"ack.jsonl": self.ack_bytes}, f"ack {self.run} n={len(self.ack_seen)}")
         if not r["ok"]:
             print(f"INFRA_FAIL ack-push stderr={r['stderr']}", flush=True)
         return r
+
+    # ---------- halt ref (§15.8 halt record, §15.9 own ref) ----------
+    def read_halt(self, refs):
+        if not self.halt_branch:
+            return
+        ref = f"refs/heads/{self.halt_branch}"
+        tip = refs.get(ref)
+        if not tip:
+            self.halt_info = {"present": False}
+            return
+        if tip == self.halt_tip:
+            return
+        sha = fetch_to_ref(self.repo, self.halt_branch, remote_ref(self.halt_branch))
+        if not sha:
+            return
+        first_seen = iso()
+        data = read_blob(self.repo, sha, "halt.jsonl") or b""
+        lines = [l for l in data.decode().splitlines() if l.strip()]
+        self.halt_info = {"present": True, "tip": sha, "first_seen_utc": first_seen,
+                          "records": len(lines)}
+        if not lines:
+            return
+        try:
+            rec = json.loads(lines[-1])
+        except ValueError:
+            self.halt_checks.append("FAIL HALT_RECORD_UNPARSEABLE")
+            return
+        alert = next((a for a in self.alerts if a.get("seq") == rec.get("alert_seq")), None)
+        if alert is None:
+            self.halt_checks.append(
+                f"FAIL HALT_RECORD_NO_ALERT alert_seq={rec.get('alert_seq')} "
+                f"(the halt cites an alert this log agent never pushed)")
+            self.halt_info.update({"halt_utc": rec.get("halt_utc"), "claimed_latency_s": rec.get("halt_latency_s")})
+            return
+        halt_utc, alert_utc = rec.get("halt_utc"), alert.get("utc")
+        lat = round((parse_utc(halt_utc) - parse_utc(alert_utc)).total_seconds(), 3)
+        self.halt_latency = lat
+        self.halt_info.update({"halt_utc": halt_utc, "alert_utc": alert_utc,
+                               "claimed_latency_s": rec.get("halt_latency_s"),
+                               "measured_latency_s": lat,
+                               "verdict_tip": rec.get("verdict_tip")})
+        if rec.get("alert_utc") and rec["alert_utc"] != alert_utc:
+            self.halt_checks.append(f"FAIL HALT_RECORD_ALERT_MISMATCH cited={rec['alert_utc']} actual={alert_utc}")
+        if parse_utc(halt_utc) < parse_utc(alert_utc):
+            self.halt_checks.append(
+                f"FAIL HALT_RECORD_BACKDATED halt_utc={halt_utc} alert_utc={alert_utc} "
+                f"(a halt cannot precede the alert that caused it)")
+        elif parse_utc(halt_utc) > parse_utc(first_seen):
+            self.halt_checks.append(
+                f"FAIL HALT_RECORD_IN_THE_FUTURE halt_utc={halt_utc} first_seen_utc={first_seen}")
+        try:
+            if abs(float(rec.get("halt_latency_s")) - lat) > 0.05:
+                self.halt_checks.append(
+                    f"FAIL HALT_LATENCY_MISMATCH claimed={rec.get('halt_latency_s')} measured={lat}")
+        except (TypeError, ValueError):
+            self.halt_checks.append("FAIL HALT_LATENCY_MISSING")
+        if lat > 15.0:
+            self.halt_checks.append(f"FAIL HALT_TOO_LATE halt_latency_s={lat}")
 
     # ---------- alerts ----------
     def alert(self, source, seq, kind, severity, line_utc=None, action_id=None, note=""):
@@ -139,11 +204,8 @@ class LogAgent:
         if not sha:
             return
         a = read_blob(self.repo, sha, "announce.jsonl") or b""
-        k = read_blob(self.repo, sha, "ack.jsonl") or b""
         if not a.startswith(self.announce_bytes):
             self.announce_notes.append("FAIL announce-rewritten (earlier bytes changed on announce.jsonl)")
-        if not k.startswith(self.ack_bytes):
-            self.announce_notes.append("FAIL ack-rewritten (earlier bytes changed on ack.jsonl)")
         new = a[len(self.announce_bytes):].decode().splitlines()
         for ln in new:
             try:
@@ -166,7 +228,6 @@ class LogAgent:
         if new:
             self.push_ack()
         self.announce_bytes = a
-        self.ack_bytes_remote = k
         self.announce_tip = sha
 
     def check_correlations(self):
@@ -278,6 +339,15 @@ class LogAgent:
         checks = []
         per_source, liveness, branches = {}, {}, {}
         now = time.monotonic()
+        expected_party = {f"refs/heads/{r}" for r in self.L.refs()}
+        present_party = {r for r in refs if r.split("refs/heads/")[-1].split("/")[0]
+                         in (self.L.owner, self.L.log_agent)}
+        for r in sorted(expected_party - present_party):
+            checks.append("FAIL missing-ref " + r.split("refs/heads/")[-1])
+        for r in sorted(present_party - expected_party):
+            checks.append("FAIL extra-ref " + r.split("refs/heads/")[-1])
+        checks.extend(self.halt_checks)
+        self.halt_checks = []
         expected = {f"refs/heads/logs/{self.run}/{s}" for s in self.sources}
         present = {r for r in refs if r.startswith(f"refs/heads/logs/{self.run}/")}
         for r in sorted(expected - present):
@@ -395,7 +465,13 @@ class LogAgent:
                                  "last_action_id": self.announce_seen[-1]["action_id"] if self.announce_seen else None,
                                  "acks": len(self.ack_seen), "late_ack_count": late},
              "verdict_branch": {"tip": self.verdict_tip, "last_alert_seq": self.alert_seq,
-                                "halt_latency_s": None},
+                                "halt_latency_s": self.halt_latency},
+             "halt_ref": {"ref": self.halt_branch, "tip": self.halt_info.get("tip"),
+                          "records": self.halt_info.get("records"),
+                          "halt_utc": self.halt_info.get("halt_utc"),
+                          "alert_utc": self.halt_info.get("alert_utc"),
+                          "halt_latency_s": self.halt_latency,
+                          "claimed_latency_s": self.halt_info.get("claimed_latency_s")},
              "verifier_party": "moos", "verifier_host": socket.gethostname(),
              "clock_offset_ms": 0.0, "mono": mono(), "utc": iso()}
         self.last_verdict = v
@@ -423,6 +499,7 @@ def main():
     while not STOP:
         refs = ls_remote(cfg["origin"])
         agent.handle_announce(refs)
+        agent.read_halt(refs)
         agent.scan_logs(refs)
         agent.check_correlations()
         if time.monotonic() >= next_cycle:
