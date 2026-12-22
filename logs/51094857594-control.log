@@ -8924,3 +8924,118 @@ HARNESS-PERF-CONFIG uptime=33 hw_timeout= boot_hw_timeout=10
 [  213.414297][    T1] init: Parsing file /apex/com.android.wifi/etc/mainline_supplicant.rc...
 [  213.423648][    T1] init: Parsing file /apex/com.google.cf.health/etc/android.hardware.health-service.cuttlefish.rc...
 [  213.669791][ T1419] linkerconfig: Failed to open file /system/etc/vndkcorevariant.libraries.txt: No such file or directory
+[  214.412968][    T1] init: linkerconfig generated /linkerconfig with mounted APEX modules info
+[  214.421330][    T1] init: Command 'perform_apex_config' action=post-fs-data (/system/etc/init/hw/init.rc:1069) took 1545ms and succeeded
+[  214.434309][    T1] init: starting service 'system_aconfigd_socket_service'...
+[  214.447731][    T1] init: Created socket '/dev/socket/aconfigd_system', mode 666, user 1000, group 1000
+[  214.518835][    T1] init: ... started service 'system_aconfigd_socket_service' has pid 1422
+[  214.526690][    T1] init: Command 'start system_aconfigd_socket_service' action=post-fs-data (/system/etc/init/hw/init.rc:1071) took 96ms and succeeded
+[  214.539229][    T1] init: starting service 'mainline_aconfigd_init'...
+[  214.593168][    T1] init: ... started service 'mainline_aconfigd_init' has pid 1423
+[  214.601473][    T1] init: SVC_EXEC service 'mainline_aconfigd_init' pid 1423 (uid 1000 gid 1000+0 context default) started; waiting...
+[  214.609578][    T1] init: Command 'exec_start mainline_aconfigd_init' action=post-fs-data (/system/etc/init/hw/init.rc:1072) took 75ms and succeeded
+[  214.818076][  T263] servicemanager: Notifying apexservice they don't (previously: do) have clients when we now have no record of a client
+[  214.836180][ T1415] libbinder.AidlLazyServiceRegistrar: Process has 0 (of 1 available) client(s) in use after notification apexservice has clients: 0
+[  214.850314][ T1415] libbinder.AidlLazyServiceRegistrar: Shutdown prevented by forcePersist override flag.
+[  214.957499][    T1] init: Service 'system_aconfigd_socket_service' (pid 1422) exited with status 0 oneshot service took 0.489000 seconds in background
+[  214.966659][    T1] init: Sending SIGKILL to service 'system_aconfigd_socket_service' (pid 1422) process group...
+[  214.990666][    T1] libprocessgroup: Removed cgroup /sys/fs/cgroup/system/uid_1000/pid_1422
+[  215.679482][    T1] init: Service 'mainline_aconfigd_init' (pid 1423) exited with status 0 waiting took 1.121000 seconds
+[  215.687245][    T1] init: Sending SIGKILL to service 'mainline_aconfigd_init' (pid 1423) process group...
+[  215.697657][    T1] libprocessgroup: Removed cgroup /sys/fs/cgroup/system/uid_1000/pid_1423
+[  215.713596][    T1] init: starting service 'mainline_aconfigd_socket_service'...
+[  215.724287][    T1] init: Created socket '/dev/socket/aconfigd_mainline', mode 666, user 1000, group 1000
+[  215.782394][    T1] init: ... started service 'mainline_aconfigd_socket_service' has pid 1427
+[  215.791082][    T1] init: Command 'start mainline_aconfigd_socket_service' action=post-fs-data (/system/etc/init/hw/init.rc:1073) took 78ms and succeeded
+[  215.810768][    T1] init: starting service 'derive_sdk'...
+[  215.877049][    T1] init: ... started service 'derive_sdk' has pid 1428
+[  215.885541][    T1] init: SVC_EXEC service 'derive_sdk' pid 1428 (uid 9999 gid 9999+0 context default) started; waiting...
+[  215.894414][    T1] init: Command 'exec_start derive_sdk' action=post-fs-data (/system/etc/init/hw/init.rc:1078) took 87ms and succeeded
+[  216.026130][    T1] init: Service 'mainline_aconfigd_socket_service' (pid 1427) exited with status 0 oneshot service took 0.282000 seconds in background
+[  216.036108][    T1] init: Sending SIGKILL to service 'mainline_aconfigd_socket_service' (pid 1427) process group...
+[  216.046932][    T1] libprocessgroup: Removed cgroup /sys/fs/cgroup/system/uid_1000/pid_1427
+[  216.183635][    T1] init: Service 'derive_sdk' (pid 1428) exited with status 0 waiting took 0.355000 seconds
+[  216.191529][    T1] init: Sending SIGKILL to service 'derive_sdk' (pid 1428) process group...
+[  216.202217][    T1] libprocessgroup: Removed cgroup /sys/fs/cgroup/system/uid_9999/pid_1428
+[  216.220460][    T1] init: starting service 'exec 14 (/system/bin/vdc --wait cryptfs init_user0)'...
+[  216.269192][    T1] init: ... started service 'exec 14 (/system/bin/vdc --wait cryptfs init_user0)' has pid 1429
+[  216.278417][    T1] init: SVC_EXEC service 'exec 14 (/system/bin/vdc --wait cryptfs init_user0)' pid 1429 (uid 0 gid 0+0 context default) started; waiting...
+[  216.287909][    T1] init: Command 'init_user0' action=post-fs-data (/system/etc/init/hw/init.rc:1080) took 69ms and succeeded
+[  216.516795][ T1429] libbinder.BackendUnifiedServiceManager: Thread Pool max thread count is 0. Cannot cache binder as linkToDeath cannot be implemented. serviceName: vold
+[  216.532459][ T1429] vdc: Waited 0ms for vold
+[  216.645948][  T286] vold: keystore2 Keystore generateKey returned service specific error: -67
+[  216.655068][  T286] vold: Failed to generate rollback-resistant key.  This is expected if keystore doesn't support rollback resistance.  Falling back to non-rollback-resistant key.
+[  217.363742][    T1] init: Service 'exec 14 (/system/bin/vdc --wait cryptfs init_user0)' (pid 1429) exited with status 0 waiting took 1.123000 seconds
+[  217.373576][    T1] init: Sending SIGKILL to service 'exec 14 (/system/bin/vdc --wait cryptfs init_user0)' (pid 1429) process group...
+[  217.386975][    T1] libprocessgroup: Removed cgroup /sys/fs/cgroup/system/uid_0/pid_1429
+[  217.681130][  T275] type=1400 audit(217.592:1113): avc:  denied  { write } for  comm="printf" path="/dev/hvc1" dev="tmpfs" ino=1065 scontext=u:r:toolbox:s0 tcontext=u:object_r:console_device:s0 tclass=chr_file permissive=1
+[  217.722569][  T275] logd: HexToBytes: Invalid size: 11
+[  217.923301][  T275] type=1400 audit(217.836:1114): avc:  denied  { getattr } for  comm="printf" path="/dev/hvc1" dev="tmpfs" ino=1065 scontext=u:r:toolbox:s0 tcontext=u:object_r:console_device:s0 tclass=chr_file permissive=1
+[  217.946254][  T275] logd: HexToBytes: Invalid size: 11
+[  217.976115][    T1] selinux: SELinux: Skipping restorecon on directory(/data/system/shutdown-checkpoints)
+[  217.993903][  T275] type=1400 audit(217.904:1115): avc:  denied  { write } for  comm="logcat" path="pipe:[6253]" dev="pipefs" ino=6253 scontext=u:r:logpersist:s0 tcontext=u:r:init:s0 tclass=fifo_file permissive=1
+[  218.020063][  T275] logd: HexToBytes: Invalid size: 13
+[  218.546743][    T1] init: Command 'restorecon --recursive --skip-ce /data' action=post-fs-data (/system/etc/init/hw/init.rc:1083) took 1146ms and succeeded
+[  218.560014][    T1] init: starting service 'derive_classpath'...
+[  218.641961][    T1] init: ... started service 'derive_classpath' has pid 1440
+[  218.653786][    T1] init: SVC_EXEC service 'derive_classpath' pid 1440 (uid 1000 gid 1000+1 context default) started; waiting...
+[  218.667151][    T1] init: Command 'exec_start derive_classpath' action=post-fs-data (/system/etc/init/hw/init.rc:1087) took 109ms and succeeded
+[  218.830052][  T275] type=1400 audit(218.744:1116): avc:  denied  { read } for  comm="grep" path="pipe:[6253]" dev="pipefs" ino=6253 scontext=u:r:toolbox:s0 tcontext=u:r:init:s0 tclass=fifo_file permissive=1
+[  218.848178][  T275] logd: HexToBytes: Invalid size: 13
+[  218.881117][  T275] type=1400 audit(218.792:1117): avc:  denied  { write } for  comm="pidof" path="pipe:[17240]" dev="pipefs" ino=17240 scontext=u:r:toolbox:s0 tcontext=u:r:init:s0 tclass=fifo_file permissive=1
+[  218.901734][  T275] logd: HexToBytes: Invalid characters: ", p
+[  219.076764][  T275] type=1400 audit(218.988:1118): avc:  denied  { getattr } for  comm="pidof" path="pipe:[17240]" dev="pipefs" ino=17240 scontext=u:r:toolbox:s0 tcontext=u:r:init:s0 tclass=fifo_file permissive=1
+[  219.094978][  T275] logd: HexToBytes: Invalid characters: ", p
+[  219.107097][    T1] init: Service 'derive_classpath' (pid 1440) exited with status 0 waiting took 0.522000 seconds
+[  219.110844][  T275] type=1400 audit(218.992:1119): avc:  denied  { read } for  comm="pidof" scontext=u:r:toolbox:s0 tcontext=u:r:init:s0 tclass=file permissive=1
+[  219.117598][    T1] init: Sending SIGKILL to service 'derive_classpath' (pid 1440) process group...
+[  219.132998][  T275] type=1400 audit(218.992:1120): avc:  denied  { read } for  comm="pidof" scontext=u:r:toolbox:s0 tcontext=u:r:kernel:s0 tclass=file permissive=1
+[  219.149856][    T1] libprocessgroup: Removed cgroup /sys/fs/cgroup/system/uid_1000/pid_1440
+[  219.174420][  T275] type=1400 audit(218.992:1121): avc:  denied  { read } for  comm="pidof" scontext=u:r:toolbox:s0 tcontext=u:r:vendor_init:s0 tclass=file permissive=1
+[  219.215527][    T1] init: starting service 'art_boot'...
+[  219.217635][  T275] type=1400 audit(218.996:1122): avc:  denied  { search } for  comm="pidof" name="1" dev="proc" ino=2837 scontext=u:r:toolbox:s0 tcontext=u:r:init:s0 tclass=dir permissive=1
+[  219.279827][  T275] type=1400 audit(218.996:1123): avc:  denied  { open } for  comm="pidof" path="/proc/1/cmdline" dev="proc" ino=2845 scontext=u:r:toolbox:s0 tcontext=u:r:init:s0 tclass=file permissive=1
+[  219.310622][  T275] logd: HexToBytes: Invalid size: 17
+[  219.325250][  T275] type=1400 audit(218.996:1124): avc:  denied  { search } for  comm="pidof" name="2" dev="proc" ino=5748 scontext=u:r:toolbox:s0 tcontext=u:r:kernel:s0 tclass=dir permissive=1
+[  219.354531][  T275] type=1400 audit(218.996:1125): avc:  denied  { open } for  comm="pidof" path="/proc/2/cmdline" dev="proc" ino=5841 scontext=u:r:toolbox:s0 tcontext=u:r:kernel:s0 tclass=file permissive=1
+[  219.358550][    T1] init: ... started service 'art_boot' has pid 1444
+[  219.409589][    T1] init: SVC_EXEC service 'art_boot' pid 1444 (uid 0 gid 0+0 context default) started; waiting...
+[  219.411281][  T275] logd: HexToBytes: Invalid size: 17
+[  219.416816][    T1] init: Command 'exec_start art_boot' action=post-fs-data (/system/etc/init/hw/init.rc:1093) took 211ms and succeeded
+[  219.450874][  T275] type=1400 audit(219.004:1126): avc:  denied  { sys_ptrace } for  comm="pidof" capability=19  scontext=u:r:toolbox:s0 tcontext=u:r:toolbox:s0 tclass=capability permissive=1
+[  219.476338][  T275] type=1400 audit(219.004:1127): avc:  denied  { read } for  comm="pidof" scontext=u:r:toolbox:s0 tcontext=u:r:ueventd:s0 tclass=file permissive=1
+[  219.503045][  T275] type=1400 audit(219.004:1128): avc:  denied  { read } for  comm="pidof" scontext=u:r:toolbox:s0 tcontext=u:r:prng_seeder:s0 tclass=file permissive=1
+[  219.530353][  T275] type=1400 audit(219.004:1129): avc:  denied  { read } for  comm="pidof" scontext=u:r:toolbox:s0 tcontext=u:r:logd:s0 tclass=file permissive=1
+[  219.561534][  T275] type=1400 audit(219.008:1130): avc:  denied  { read } for  comm="pidof" scontext=u:r:toolbox:s0 tcontext=u:r:lmkd:s0 tclass=file permissive=1
+[  219.589040][  T275] type=1400 audit(219.008:1131): avc:  denied  { read } for  comm="pidof" scontext=u:r:toolbox:s0 tcontext=u:r:servicemanager:s0 tclass=file permissive=1
+[  219.623027][  T275] type=1400 audit(219.008:1132): avc:  denied  { read } for  comm="pidof" scontext=u:r:toolbox:s0 tcontext=u:r:hwservicemanager:s0 tclass=file permissive=1
+[  219.655361][  T275] type=1400 audit(219.008:1133): avc:  denied  { read } for  comm="pidof" scontext=u:r:toolbox:s0 tcontext=u:r:vold:s0 tclass=file permissive=1
+[  219.685614][  T275] type=1400 audit(219.008:1134): avc:  denied  { read } for  comm="pidof" scontext=u:r:toolbox:s0 tcontext=u:r:system_suspend:s0 tclass=file permissive=1
+[  219.723922][  T275] type=1400 audit(219.008:1135): avc:  denied  { read } for  comm="pidof" scontext=u:r:toolbox:s0 tcontext=u:r:keystore:s0 tclass=file permissive=1
+[  219.730986][    T1] init: Service 'art_boot' (pid 1444) exited with status 0 waiting took 0.457000 seconds
+[  219.746061][  T275] type=1400 audit(219.008:1136): avc:  denied  { read } for  comm="pidof" scontext=u:r:toolbox:s0 tcontext=u:r:hal_keymint_default:s0 tclass=file permissive=1
+[  219.757711][    T1] init: Sending SIGKILL to service 'art_boot' (pid 1444) process group...
+[  219.774464][  T275] type=1400 audit(219.008:1137): avc:  denied  { read } for  comm="pidof" scontext=u:r:toolbox:s0 tcontext=u:r:suspend_blocker:s0 tclass=file permissive=1
+[  219.796298][    T1] libprocessgroup: Removed cgroup /sys/fs/cgroup/system/uid_0/pid_1444
+[  219.809661][  T275] type=1400 audit(219.008:1138): avc:  denied  { read } for  comm="pidof" scontext=u:r:toolbox:s0 tcontext=u:r:hal_bootctl_default:s0 tclass=file permissive=1
+[  219.847897][    T1] init: starting service 'odsign'...
+[  219.858088][  T275] type=1400 audit(219.008:1139): avc:  denied  { read } for  comm="pidof" scontext=u:r:toolbox:s0 tcontext=u:r:hal_gatekeeper_default:s0 tclass=file permissive=1
+[  219.894991][  T275] type=1400 audit(219.012:1140): avc:  denied  { read } for  comm="pidof" scontext=u:r:toolbox:s0 tcontext=u:r:tombstoned:s0 tclass=file permissive=1
+[  219.916959][  T275] type=1400 audit(219.012:1141): avc:  denied  { read } for  comm="pidof" scontext=u:r:toolbox:s0 tcontext=u:r:apexd:s0 tclass=file permissive=1
+[  219.938734][    T1] init: ... started service 'odsign' has pid 1448
+[  219.940111][  T275] type=1400 audit(219.012:1142): avc:  denied  { search } for  comm="pidof" name="106" dev="proc" ino=1207 scontext=u:r:toolbox:s0 tcontext=u:r:vendor_init:s0 tclass=dir permissive=1
+[  219.950884][    T1] init: Command 'start odsign' action=post-fs-data (/system/etc/init/hw/init.rc:1098) took 106ms and succeeded
+[  219.974562][  T275] type=1400 audit(219.012:1143): avc:  denied  { open } for  comm="pidof" path="/proc/106/cmdline" dev="proc" ino=1215 scontext=u:r:toolbox:s0 tcontext=u:r:vendor_init:s0 tclass=file permissive=1
+[  220.007340][  T275] logd: HexToBytes: Invalid size: 19
+[  220.022249][  T275] type=1400 audit(219.016:1144): avc:  denied  { search } for  comm="pidof" name="107" dev="proc" ino=1253 scontext=u:r:toolbox:s0 tcontext=u:r:ueventd:s0 tclass=dir permissive=1
+[  220.052241][  T275] type=1400 audit(219.016:1145): avc:  denied  { open } for  comm="pidof" path="/proc/107/cmdline" dev="proc" ino=1260 scontext=u:r:toolbox:s0 tcontext=u:r:ueventd:s0 tclass=file permissive=1
+[  220.077655][  T275] logd: HexToBytes: Invalid size: 19
+[  220.093834][  T275] type=1400 audit(219.020:1146): avc:  denied  { open } for  comm="pidof" path="/proc/252/cmdline" dev="proc" ino=2980 scontext=u:r:toolbox:s0 tcontext=u:r:prng_seeder:s0 tclass=file permissive=1
+[  220.120251][  T275] logd: HexToBytes: Invalid size: 19
+[  220.134090][  T275] type=1400 audit(219.020:1147): avc:  denied  { search } for  comm="pidof" name="260" dev="proc" ino=5173 scontext=u:r:toolbox:s0 tcontext=u:r:logd:s0 tclass=dir permissive=1
+[  220.159832][  T275] type=1400 audit(219.024:1148): avc:  denied  { open } for  comm="pidof" path="/proc/260/cmdline" dev="proc" ino=5176 scontext=u:r:toolbox:s0 tcontext=u:r:logd:s0 tclass=file permissive=1
+[  220.185519][  T275] logd: HexToBytes: Invalid size: 19
+[  220.199175][  T275] type=1400 audit(219.024:1149): avc:  denied  { read } for  comm="pidof" scontext=u:r:toolbox:s0 tcontext=u:r:lmkd:s0 tclass=file permissive=1
+[  220.230986][  T275] type=1400 audit(219.024:1150): avc:  denied  { search } for  comm="pidof" name="262" dev="proc" ino=177 scontext=u:r:toolbox:s0 tcontext=u:r:lmkd:s0 tclass=dir permissive=1
+[  220.263336][  T275] type=1400 audit(219.024:1151): avc:  denied  { open } for  comm="pidof" path="/proc/262/cmdline" dev="proc" ino=180 scontext=u:r:toolbox:s0 tcontext=u:r:lmkd:s0 tclass=file permissive=1
+[  220.306981][  T275] logd: HexToBytes: Invalid size: 19
