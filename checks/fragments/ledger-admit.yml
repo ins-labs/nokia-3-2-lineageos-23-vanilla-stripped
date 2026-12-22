@@ -20,8 +20,7 @@ version: 2
 checks:
   - id: CHK-LEDGER-ADMIT
     command: checks/check_ledger_admit.py
-    what: a proposed ledger entry differs from its parent in exactly its named variable and its config_sha is not already in the ledger
-    serves: plan
+    what: a proposed ledger entry differs from its parent in exactly its named variable and its config_sha is not already in the ledger    serves: plan
     invoked_by:
       - kind: workflow
         name: rule-enforcement
@@ -47,10 +46,28 @@ checks:
 #
 # That is what lets row A8 ("Control lane pinned: arm64, 4 cores, -m 8192, ramfb 1280x800") be
 # enforced by a landed check at all: `config_sha` was a field nothing tied to a map, so a lane
-# could claim the pin by typing a string. It is not the whole of A8, and the check's docstring
-# says so: the map is never compared with the dispatch record, because these artefacts carry
-# none, and DEF-3's included side has no literal key vocabulary, so a key that is neither
-# excluded nor an identity value is admitted and printed with its name.
+# could claim the pin by typing a string.
+#
+# 2026-12-22, second pass: both halves the note above used to leave open are closed, and the
+# check refuses instead of admitting on a weaker property.
+#
+#   - DEF-3's included side is a closed vocabulary (LEDGER-CONFIG-KEY-UNKNOWN). The literal names
+#     are DEF-3's own list and its own examples - `qemu.machine`, `qemu.cpu`, `qemu.smp`,
+#     `qemu.mem_mb`, `qemu.accel`, `qemu.devices`, `qemu.hostfwd`, `qemu.vnc`, `harness.commit`,
+#     `harness.stage`, `image.digest`, `image.commit`, `capture.size`, `doom.boot_s`,
+#     `doom.settle_s`, `doom.cap_s` - plus the four `guest.` families DEF-3 names without
+#     enumerating their leaves (rc lines, props, `settings put` keys, packages disabled). A key
+#     outside that list is refused, not printed.
+#   - The map is bound to the dispatch record (LEDGER-DISPATCH-MISMATCH, LEDGER-DISPATCH-KEY-MISSING,
+#     LEDGER-DISPATCH-UNBOUND): `scripts/vm.sh` writes the exact QEMU argv to
+#     `$OUT/qemu-cmdline.txt` one line before QEMU starts, and every QEMU value DEF-3 lists is read
+#     out of that argv and compared with the map. A row with no record is refused, because without
+#     one the check can only prove the map hashes to the string the row records.
+#   - The DEF-3 categories no artefact records today - harness commit and stage, image digest and
+#     commit, capture size, doom timings, the `guest.` families - are refused when the map carries
+#     them (LEDGER-DISPATCH-KEY-UNBOUND), and the refusal names the artefact that would have to
+#     exist. A8's `ramfb 1280x800` half is one of these: the argv proves the ramfb device and
+#     nothing about the capture size.
 #
 # The owner's edit that reclassifies A8's token, with the lock and the fixture that has to move
 # with it, is in checks/fragments/a8-b4-owner-edits.md: one file holding two agents' pending
