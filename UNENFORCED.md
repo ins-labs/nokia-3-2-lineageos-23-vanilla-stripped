@@ -1,8 +1,8 @@
 # Rules with no mechanical check
 
-coverage: 30/80 rows of the plan are enforced by a check that exists in this repository and that a workflow runs.
+coverage: 31/80 rows of the plan are enforced by a check that exists in this repository and that a workflow runs.
 
-43 rows are unenforced: 19 the plan declares UNENFORCED, 1 name a check the plan marks as not landed, 23 name a check that does not exist here.
+42 rows are unenforced: 19 the plan declares UNENFORCED, 1 name a check the plan marks as not landed, 22 name a check that does not exist here.
 8 more rows name a field, function or symbol instead of a check.
 
 ## Unenforced
@@ -42,7 +42,6 @@ coverage: 30/80 rows of the plan are enforced by a check that exists in this rep
 - `D11` Taint: correcting entry cites action_ids; tainted results never count: the named check is not landed in this repository: taint-out
 - `D12` Standing section cap 150 lines/16,384 B; journal unbounded: the named check is not landed in this repository: section-cap
 - `D13` Cross-review first; self-merge only after 300 s measured timeout, verifier exit 0 still required: the named check is not landed in this repository: merge-timestamp
-- `D14` Random probe ≤1/epoch off halt path; 2 misses = halt: the named check is not landed in this repository: probe-record
 - `D2` RACE.md sole rendered view, once per epoch, never hand-edited: the named check is not landed in this repository: render-byte-compare
 - `D5` Evidence resolvable only: 40-hex commit+path+line hash, or verdict cycle; else rejected/tainted: the named check is not landed in this repository: evidence-validate
 - `D6` Epoch prefix-pinned reads; epoch filter forbidden: the named check is not landed in this repository: pinned_prefix

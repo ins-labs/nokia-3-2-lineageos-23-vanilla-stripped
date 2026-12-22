@@ -274,6 +274,18 @@ checks:
         file: .github/workflows/rule-enforcement.yml
         marker: checks/check_non_ff.py
 
+  # D14's record side. The answer side is CHK-CONTEXT-EPOCH; this decides that the probe itself is
+  # the scarce, one-per-epoch event the row describes, with nonces that cannot be replayed.
+  - id: CHK-PROBE-RECORD
+    command: checks/check_probe_record.py
+    what: at most one probe per epoch, no nonce reused across probes, and no probe issued on a unit's halt path
+    serves: plan
+    invoked_by:
+      - kind: workflow
+        name: rule-enforcement
+        file: .github/workflows/rule-enforcement.yml
+        marker: checks/check_probe_record.py
+
   # merged from the C7/B11 increment
   - id: CHK-STREAM-GATE
     command: checks/check_stream_gate.py
