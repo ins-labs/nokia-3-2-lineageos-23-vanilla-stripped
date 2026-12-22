@@ -1,8 +1,8 @@
 # Rules with no mechanical check
 
-coverage: 0/79 rows of the plan are enforced by a check that exists in this repository and that a workflow runs.
+coverage: 6/79 rows of the plan are enforced by a check that exists in this repository and that a workflow runs.
 
-69 rows are unenforced: 19 the plan declares UNENFORCED, 2 name a check the plan marks as not landed, 48 name a check that does not exist here.
+63 rows are unenforced: 19 the plan declares UNENFORCED, 2 name a check the plan marks as not landed, 42 name a check that does not exist here.
 10 more rows name a field, function or symbol instead of a check.
 
 ## Unenforced
@@ -36,18 +36,12 @@ coverage: 0/79 rows of the plan are enforced by a check that exists in this repo
 - `A3` STEP-01 baseline = post-rebase commit, never `0259ddea`: the named check is not landed in this repository: baseline-pin
 - `A4` STEP-02 remove 30,000-byte floor; frame PASS = `frame_code in (0,1)`, never 500-edge rule: the named check is not landed in this repository: fixtures-4of4
 - `A9` Phase doom: boot 900 s, settle +1800 s, cap 2700 s: the named check is not landed in this repository: phase-doom
-- `B1` No attempt starts/continues unless all 8 log sources live line-by-line; failure halts, lane killed: the named check is not landed in this repository: logtest.py
 - `B10` Verifier crash = FAIL; watchdog `verifier.alive` age >20 s or PID dead = FAIL/kill: the named check is not landed in this repository: verifier-watchdog
 - `B11` STALLED_PIPE byte-counter watchdog every 5 s; heartbeat-only advancement = FAIL: the named check is not landed in this repository: stalled-pipe
 - `B12` Log agent read-only on logs/, writable replies/ only; cross-write probe must fail pre-lane: the named check is not landed in this repository: acl-probe
 - `B13` verdict.json atomic every cycle, full schema; missing/stale/unparseable/absent field = FAIL: the named check is not landed in this repository: verdict-schema
 - `B14` Instant reactions per source (ANR, panic, OOM, reset, pid churn, tombstone) same pass: the named check is not landed in this repository: alert-latency
 - `B15` Loki push every line, scoped token vault-only; push failure 3x = halt: the named check is not landed in this repository: loki-push
-- `B2` Exactly 8 sources: serial-hvc1, logcat, dmesg, tombstone-anr, qemu, actions, heartbeat, loki; missing file = FAIL, never quiet source: the named check is not landed in this repository: log_liveness
-- `B3` Per-line seq+offset+host-mono prefix; seq gap = FAIL: the named check is not landed in this repository: seq-gap
-- `B5` Countdown: first cycle 1 s, later random 60–600 s; at zero last-5 lines of EVERY log ASAP: the named check is not landed in this repository: logtest.py
-- `B6` Last-5 byte-for-byte within reported offset prefix; mismatch = fabricated/stale = FAIL: the named check is not landed in this repository: prefix-compare
-- `B7` Random nonce canary per source per cycle; missing = FAIL: the named check is not landed in this repository: canary
 - `B8` Latency: host p95 ≤5 s, guest p95 ≤15 s, hard FAIL >15 s, no reply 60 s = FAIL; p50/p95 recorded: the named check is not landed in this repository: latency-tier
 - `B9` Host monotonic is only latency clock; guest timestamps never subtracted: the named check is not landed in this repository: clock-domain
 - `C10` Per-party refs exactly 4: announce/ack/verdict/halt, one writer each, party-first: the named check is not landed in this repository: ref-count

@@ -109,3 +109,14 @@ checks:
         name: rule-enforcement
         file: .github/workflows/rule-enforcement.yml
         marker: checks/check_context_epoch.py
+
+  # merged from checks/fragments/logtest.yml
+  - id: CHK-LOGTEST
+    command: checks/check_logtest.py
+    what: all eight log sources were live line by line for the whole attempt, and every countdown cycle left a verdict that holds
+    serves: plan
+    invoked_by:
+      - kind: workflow
+        name: rule-enforcement
+        file: .github/workflows/rule-enforcement.yml
+        marker: checks/check_logtest.py
