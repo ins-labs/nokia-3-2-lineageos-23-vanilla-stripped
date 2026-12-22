@@ -1,0 +1,346 @@
+#!/usr/bin/env python3
+"""The lane's log-agent supervisor: bring the owner side up, hand over, and halt on a FAIL.
+
+Moos's ruling (2026-12-22): the grader is the other party's, it polls the public refs on its
+own schedule, and the lane holds no credential for it.  So this does, in this order:
+
+  1. preflight: the owner's refs (`ins/announce`, `ins/halt`, `ins/halt-ready`) and the eight
+     `logs/<run>/<src>` branches, then one forwarder per source, each tailing the lane's own
+     capture file.
+  2. the guest console loop (logcat, dmesg, tombstone-anr off the console: this image has no
+     adbd) and its readiness check.  A guest feed with no guest line in it is not quiet, it is
+     uncaptured: `GUEST-FEED-ABSENT`, the lane stops.
+  3. the handover: `ins/halt-ready/<run>` is pushed with the run id, the eight branch names and
+     a timestamp, and the push result is printed.  A reader can tell "handed over" from
+     "tried and failed": `HANDOVER ... push=ok` or `LANE-STOP reason="the handover push failed"`.
+  4. the halt path, and only the halt path: if `moos/verdict/<run>` already exists on the
+     grader's public repo and says FAIL / STALLED_PIPE / LOG_BRANCH_STALLED, print the alert
+     that caused it, then kill the lane's process group, then exit 5.  The lane may learn
+     "the grader said FAIL"; it can never conclude PASS on its own.  If no verdict has appeared
+     by `--handover-wait`, it records `HANDOVER-PENDING` and lets the job finish rather than
+     holding a runner on another repo's schedule.
+
+Record lines: LANE-START, FORWARDER, GUEST-FEED, READY, HANDOVER, VERDICT, ALERT, KILL,
+LANE-FAIL, HANDOVER-PENDING, LANE-END, LANE-STOP.
+"""
+import argparse
+import json
+import os
+import signal
+import subprocess
+import sys
+import time
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+HALT_ON = {"FAIL", "STALLED_PIPE", "LOG_BRANCH_STALLED"}
+sys.path.insert(0, HERE)
+from gitutil import BranchWriter, iso, ls_remote  # noqa: E402
+from layout import Layout  # noqa: E402
+
+STOP = False
+
+
+def on_term(signum, frame):
+    global STOP
+    STOP = True
+
+
+def say(line):
+    print(line, flush=True)
+
+
+class Supervisor:
+    def __init__(self, a):
+        self.a = a
+        self.children = {}
+        self.work = a.work
+        self.run = a.run
+        self.cfg = None
+        self.verdicts = []
+
+    def spawn(self, name, script, extra):
+        log = open(os.path.join(self.cfg["out"], f"{name}.log"), "ab")
+        p = subprocess.Popen([sys.executable, os.path.join(HERE, script)] + extra,
+                             stdout=log, stderr=subprocess.STDOUT, cwd=self.work)
+        self.children[name] = p
+        return p
+
+    def stop_children(self):
+        for name, p in list(self.children.items()):
+            if p.poll() is None:
+                p.terminate()
+        time.sleep(0.4)
+        for name, p in list(self.children.items()):
+            if p.poll() is None:
+                p.kill()
+
+    # ---------- 1 and 2: the owner side ----------
+    def start_owner_side(self):
+        os.makedirs(self.work, exist_ok=True)
+        extra = ["--work", self.work, "--run", self.run, "--captures", self.a.captures,
+                 "--preflight", "--cycle-min", str(self.a.cycle_min),
+                 "--cycle-max", str(self.a.cycle_max),
+                 "--reply-timeout", str(self.a.reply_timeout)]
+        for item in self.a.capture:
+            extra += ["--capture", item]
+        p = subprocess.run([sys.executable, os.path.join(HERE, "lanestart.py")] + extra,
+                           capture_output=True, text=True, cwd=self.work)
+        for line in p.stdout.splitlines():
+            say(f"FORWARDER {line}")
+        if p.returncode != 0:
+            say(f'LANE-STOP reason="forwarders did not start rc={p.returncode}" '
+                f'detail="{p.stderr.strip()[:200]}"')
+            return 3
+        self.cfg = json.load(open(os.path.join(self.work, "config.json")))
+        # the lane writes its process-group id where the lane keeps its own files; point the
+        # run's config at it, so a grader that shares this host can find the lane it grades
+        if self.a.lane_pgid_file:
+            self.cfg["lane_pgid_file"] = self.a.lane_pgid_file
+            with open(os.path.join(self.work, "config.json"), "w") as f:
+                json.dump(self.cfg, f, indent=2, sort_keys=True)
+
+        guest = subprocess.Popen([sys.executable, os.path.join(HERE, "guestfeed.py"),
+                                  "--console", self.a.console, "--out", self.a.captures,
+                                  "--ready-wait", str(self.a.guest_ready_wait)],
+                                 stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True)
+        self.children["guestfeed"] = guest
+        deadline = time.time() + self.a.guest_ready_wait + 10
+        while time.time() < deadline and not STOP:
+            line = guest.stdout.readline()
+            if line:
+                say(f"GUEST-FEED {line.strip()}")
+                if line.startswith("GUEST-FEED-READY"):
+                    break
+                if line.startswith("GUEST-FEED-ABSENT") or line.startswith("GUEST-FEED-FAIL"):
+                    say('LANE-STOP reason="the guest console loop did not capture every guest '
+                        'source; an empty feed is not a quiet source" '
+                        f'detail="{line.strip()[:200]}"')
+                    return 4
+            elif guest.poll() is not None:
+                say(f'LANE-STOP reason="guest console loop exited rc={guest.returncode}"')
+                return 4
+        else:
+            say('LANE-STOP reason="guest console loop produced no readiness record in time"')
+            return 4
+
+        deadline = time.time() + self.a.branch_wait
+        want = {f"refs/heads/logs/{self.run}/{s}" for s in self.cfg["sources"]}
+        missing = sorted(want)
+        while time.time() < deadline and not STOP:
+            refs = ls_remote(self.cfg["origin"])
+            missing = sorted(want - set(refs))
+            if not missing:
+                say(f"READY branches={len(want)} run={self.run}")
+                return 0
+            time.sleep(0.5)
+        say('LANE-STOP reason="log branches missing" missing=' + ",".join(missing))
+        return 4
+
+    # ---------- 3: the handover ----------
+    def handover(self):
+        L = Layout(self.cfg)
+        branches = [f"logs/{self.run}/{s}" for s in self.cfg["sources"]]
+        record = {"run": self.run, "variant": self.a.variant, "repo": self.a.owner_repo,
+                  "owner_party": self.a.owner_party, "log_agent_party": self.a.log_agent_party,
+                  "branches": branches + [f"{self.a.owner_party}/announce/{self.run}",
+                                          f"{self.a.owner_party}/halt/{self.run}"],
+                  "log_count": len(branches), "utc": iso()}
+        body = (json.dumps(record, indent=2, sort_keys=True) + "\n").encode()
+        if self.a.fail_handover:
+            # test only: the same line a reader sees when the push is refused, without having to
+            # find a way to make git refuse it
+            say(f'LANE-STOP reason="the handover push failed" ref={L.halt_ready} '
+                f'detail="forced by --fail-handover (test only)" '
+                f'note="tried and failed is not handed over"')
+            return 3
+        # the owner's clone, not the bare origin: a clone is where `origin` is a remote
+        w = BranchWriter(self.cfg["attempt"], L.halt_ready, "owner", "owner@attempt.local")
+        r = w.commit({"halt-ready.json": body}, f"halt-ready {self.run} branches={len(branches)}")
+        if not r["ok"]:
+            say(f'LANE-STOP reason="the handover push failed" ref={L.halt_ready} '
+                f'detail="{r["stderr"].strip()[:200]}" '
+                f'note="tried and failed is not handed over"')
+            return 3
+        say(f"HANDOVER run={self.run} ref={L.halt_ready} branches={len(branches)} "
+            f"push=ok tip={r['sha'][:12]} utc={iso()} "
+            f'note="the grader polls this ref on its own schedule; the lane holds no key to it"')
+        return 0
+
+    # ---------- 4: the halt path ----------
+    def lane_pgid(self):
+        try:
+            return int(open(self.a.lane_pgid_file).read().strip())
+        except (OSError, ValueError):
+            return None
+
+    def kill_lane(self, verdict):
+        pgid = self.lane_pgid()
+        say(f"KILL verdict={verdict} pgid={pgid} utc={iso()} signal=TERM")
+        if pgid:
+            try:
+                os.killpg(pgid, signal.SIGTERM)
+            except ProcessLookupError:
+                pass
+            for _ in range(20):
+                try:
+                    os.killpg(pgid, 0)
+                except ProcessLookupError:
+                    break
+                time.sleep(0.1)
+            else:
+                try:
+                    os.killpg(pgid, signal.SIGKILL)
+                    say(f"KILL verdict={verdict} pgid={pgid} utc={iso()} signal=KILL")
+                except ProcessLookupError:
+                    pass
+
+    def verdict_ref(self):
+        L = Layout(self.cfg)
+        return L.verdict
+
+    def grader_tip(self):
+        """The verdict ref on the grader's public repo, read-only and unauthenticated."""
+        ref = "refs/heads/" + self.verdict_ref()
+        p = subprocess.run(["git", "ls-remote", "--heads", self.a.grader_repo, ref],
+                           capture_output=True, text=True)
+        if p.returncode != 0:
+            return None
+        for line in p.stdout.splitlines():
+            return line.split("\t", 1)[0]
+        return ""
+
+    def grader_blob(self, sha, path):
+        """One file at one commit of the grader's repo, read-only.
+
+        A local path is read with --git-dir (git archive --remote is not a local-path
+        service); a URL goes through git archive --remote, which needs no credential on a
+        public repository.
+        """
+        repo = self.a.grader_repo
+        if os.path.isdir(repo):
+            p = subprocess.run(["git", "--git-dir=" + repo, "show", f"{sha}:{path}"],
+                               capture_output=True)
+            return p.stdout if p.returncode == 0 else None
+        p = subprocess.run(["git", "archive", "--remote=" + repo, sha, path],
+                           capture_output=True)
+        if p.returncode != 0:
+            return None
+        q = subprocess.run(["tar", "-xO", path], input=p.stdout, capture_output=True)
+        return q.stdout if q.returncode == 0 else None
+
+    def halt_path(self):
+        deadline = time.time() + self.a.handover_wait
+        seen = None
+        while not STOP:
+            tip = self.grader_tip()
+            if tip:
+                if tip != seen:
+                    raw = self.grader_blob(tip, "verdict.json") or b""
+                    verdict = None
+                    if raw.strip():
+                        try:
+                            verdict = json.loads(raw).get("verdict")
+                        except ValueError:
+                            verdict = "FAIL"
+                    if verdict:
+                        self.verdicts.append(verdict)
+                        say(f"VERDICT {verdict} cycle={self._cycle(raw)} tip={tip[:12]} utc={iso()} "
+                            f'note="reported by the grader, not concluded by this lane"')
+                    if verdict in HALT_ON:
+                        alerts = (self.grader_blob(tip, "alerts.jsonl") or b"").decode(
+                            "utf-8", "replace").splitlines()
+                        for line in alerts[-4:]:
+                            try:
+                                al = json.loads(line)
+                            except ValueError:
+                                continue
+                            if al.get("severity") == "halt":
+                                say(f"ALERT utc={al.get('utc')} pattern={al.get('pattern')} "
+                                    f'note="{str(al.get("note"))[:160]}"')
+                        self.kill_lane(verdict)
+                        say(f"LANE-FAIL verdict={verdict} run={self.run} utc={iso()}")
+                        return 5
+                    seen = tip
+            if time.time() >= deadline:
+                last = self.verdicts[-1] if self.verdicts else None
+                if last is None:
+                    say(f"HANDOVER-PENDING run={self.run} ref={self.verdict_ref()} utc={iso()} "
+                        f'note="no verdict from the grader yet; the lane does not grade itself '
+                        f'and does not wait on another repo\'s schedule"')
+                    say(f"LANE-END run={self.run} handover=recorded verdict=none utc={iso()}")
+                    return 0
+                say(f"LANE-END run={self.run} handover=recorded verdicts={len(self.verdicts)} "
+                    f"last={last} utc={iso()} note=\"reported, not concluded\"")
+                return 0
+            time.sleep(self.a.poll_s)
+        last = self.verdicts[-1] if self.verdicts else None
+        say(f"LANE-END run={self.run} handover=recorded verdict={last or 'none'} utc={iso()}")
+        return 0
+
+    @staticmethod
+    def _cycle(raw):
+        try:
+            return json.loads(raw).get("cycle")
+        except (ValueError, TypeError):
+            return None
+
+
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--work", required=True)
+    ap.add_argument("--run", required=True)
+    ap.add_argument("--captures", required=True)
+    ap.add_argument("--console", required=True)
+    ap.add_argument("--lane-pgid-file", required=True)
+    ap.add_argument("--capture", action="append", default=[])
+    ap.add_argument("--cycle-min", type=float, default=60.0)
+    ap.add_argument("--cycle-max", type=float, default=600.0)
+    ap.add_argument("--reply-timeout", type=float, default=60.0)
+    ap.add_argument("--branch-wait", type=float, default=60.0)
+    ap.add_argument("--guest-ready-wait", type=float, default=120.0)
+    ap.add_argument("--handover-wait", type=float, default=0.0,
+                    help="seconds to look for an existing verdict after the handover (0 = look "
+                         "once and record handover-pending if there is none)")
+    ap.add_argument("--poll-s", type=float, default=5.0)
+    ap.add_argument("--variant", default=os.environ.get("VARIANT_LABEL", ""))
+    ap.add_argument("--owner-repo", default=os.environ.get("GITHUB_REPOSITORY", ""))
+    ap.add_argument("--owner-party", default="ins")
+    ap.add_argument("--log-agent-party", default="moos")
+    ap.add_argument("--grader-repo", default=os.environ.get("LOGAGENT_GRADER_REPO", ""))
+    ap.add_argument("--fail-handover", action="store_true",
+                    help="test only: take the handover-failure branch")
+    a = ap.parse_args()
+
+    signal.signal(signal.SIGTERM, on_term)
+    signal.signal(signal.SIGINT, on_term)
+
+    if not a.grader_repo:
+        say('LANE-STOP reason="LOGAGENT_GRADER_REPO is not set: the lane cannot read the halt '
+            'path\'s verdict ref" note="nothing was started; there is no credential to fall back '
+            'to and the lane does not grade itself"')
+        return 3
+
+    s = Supervisor(a)
+    say(f"LANE-START run={a.run} owner_repo={a.owner_repo} variant={a.variant} "
+        f"grader_repo={a.grader_repo} work={a.work} "
+        f'note="no credential: the lane writes owner refs only and never writes a verdict"')
+    rc = s.start_owner_side()
+    if rc != 0:
+        s.stop_children()
+        return rc
+    rc = s.handover()
+    if rc != 0:
+        s.stop_children()
+        return rc
+    try:
+        return s.halt_path()
+    finally:
+        s.stop_children()
+
+
+if __name__ == "__main__":
+    try:
+        sys.exit(main())
+    except Exception as exc:
+        say(f'LANE-STOP reason="supervisor crashed: {type(exc).__name__}: {exc}"')
+        sys.exit(7)

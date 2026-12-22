@@ -7,6 +7,7 @@ Ref layout (15.9, party first so the write ACL is a prefix rule):
     refs/heads/<log-agent>/ack/<run>     ack.jsonl
     refs/heads/<log-agent>/verdict/<run> alerts.jsonl, verdict.json
     refs/heads/<owner>/halt/<run>        halt.jsonl
+    refs/heads/<owner>/halt-ready/<run>  halt-ready.json
     refs/heads/logs/<run>/<source>       <source>.log
 
 The writer is the party bound to the receive-pack endpoint ($PARTY, set by
@@ -66,6 +67,7 @@ def main():
         f"refs/heads/{log_agent}/ack/{run}": (log_agent, {"ack.jsonl"}),
         f"refs/heads/{log_agent}/verdict/{run}": (log_agent, {"alerts.jsonl", "verdict.json"}),
         f"refs/heads/{owner}/halt/{run}": (owner, {"halt.jsonl"}),
+        f"refs/heads/{owner}/halt-ready/{run}": (owner, {"halt-ready.json"}),
     }
     journal_path = os.path.join(gd, "refs-journal.jsonl")
     journal = {}

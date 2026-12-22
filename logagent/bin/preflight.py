@@ -129,7 +129,8 @@ def main():
     branches = [(f"{a.owner_party}/announce/{a.run}", {"announce.jsonl": b""}),
                 (f"{a.log_agent_party}/ack/{a.run}", {"ack.jsonl": b""}),
                 (f"{a.log_agent_party}/verdict/{a.run}", {"alerts.jsonl": b"", "verdict.json": b""}),
-                (f"{a.owner_party}/halt/{a.run}", {"halt.jsonl": b""})]
+                (f"{a.owner_party}/halt/{a.run}", {"halt.jsonl": b""}),
+                (f"{a.owner_party}/halt-ready/{a.run}", {"halt-ready.json": b""})]
     for branch, files in branches:
         if f"refs/heads/{branch}" in refs_before:
             continue

@@ -179,22 +179,6 @@ class Verifier:
         except (OSError, ValueError):
             return None
 
-    def append_alert(self, rec):
-        """Append one alert to the verdict ref, re-reading on a race with the log agent."""
-        for _ in range(4):
-            refs = ls_remote(self.repo, ["refs/heads/" + self.L.verdict])
-            tip = refs.get("refs/heads/" + self.L.verdict)
-            if tip:
-                tip = fetch_to_ref(self.repo, self.L.verdict, remote_ref(self.L.verdict)) or tip
-            data = (read_blob(self.repo, tip, "alerts.jsonl") if tip else b"") or b""
-            body = data + (json.dumps(rec, sort_keys=True) + "\n").encode()
-            w = BranchWriter(self.repo, self.L.verdict, "verifier", "verifier@logagent.local")
-            r = w.commit({"alerts.jsonl": body}, f"alert {self.run} {rec.get('pattern')}")
-            if r["ok"]:
-                return r
-            self.clock.sleep(0.15)
-        return r
-
     def push_verdict(self, v):
         path = os.path.join(self.cfg.get("out") or ".", "verdict.json")
         self.write_json(path, v)
@@ -414,12 +398,8 @@ class Verifier:
             "verifier_party": "moos", "verifier_host": socket.gethostname(),
             "mono": mono(), "utc": iso(),
         }
-        if verdict != "PASS":
-            self.append_alert({"seq": 0, "utc": iso(), "mono": mono(), "source": "-",
-                               "log_seq": 0, "pattern": "VERDICT_FAIL", "action_id": None,
-                               "severity": "halt", "line_utc": None,
-                               "note": f"cycle {self.cycle}: "
-                                       + "; ".join(checks + agent_checks)[:400]})
+        # alerts.jsonl has exactly one writer, the log agent: the verifier carries its own
+        # findings in verdict.json and nothing else.  The halt path reads both.
         r = self.push_verdict(v)
         self.records.append({"cycle": self.cycle, "verdict": verdict, "checks": checks,
                              "verdict_pushed": r["ok"], "tip": r["sha"]})

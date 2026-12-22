@@ -1,0 +1,63 @@
+#!/usr/bin/env python3
+"""A stand-in for the lane: it writes the captures the forwarders tail, and its own pgid.
+
+Not the real pass — the real one boots QEMU.  This exists so the supervisor, the forwarders,
+the guest console loop and the alert-then-kill path can be proved end to end without a guest.
+It writes, in the shape the real lane writes them:
+
+    captures/serial.log        the guest console, with logcat/dmesg/tombstone lines in it
+    captures/qemu.raw.log      QEMU's own -D trace
+    captures/actions.feed      the step's tee
+    captures/heartbeat.feed    STATE/EVENTS
+    captures/loki.feed         the push result
+
+usage: fake_lane.py --captures <dir> --pgid-file <path> [--no-guest] [--tick 1.0]
+"""
+import argparse
+import os
+import signal
+import sys
+import time
+
+ap = argparse.ArgumentParser()
+ap.add_argument("--captures", required=True)
+ap.add_argument("--pgid-file", required=True)
+ap.add_argument("--no-guest", action="store_true", help="write no guest console lines at all")
+ap.add_argument("--tick", type=float, default=1.0)
+a = ap.parse_args()
+
+os.makedirs(a.captures, exist_ok=True)
+os.setsid()                      # the lane's own process group, which the supervisor kills
+with open(a.pgid_file, "w") as f:
+    f.write(str(os.getpgid(0)))
+
+console = open(os.path.join(a.captures, "serial.log"), "a", buffering=1)
+qemu = open(os.path.join(a.captures, "qemu.raw.log"), "a", buffering=1)
+actions = open(os.path.join(a.captures, "actions.feed"), "a", buffering=1)
+heartbeat = open(os.path.join(a.captures, "heartbeat.feed"), "a", buffering=1)
+loki = open(os.path.join(a.captures, "loki.feed"), "a", buffering=1)
+
+STOP = False
+
+
+def on_term(signum, frame):
+    global STOP
+    STOP = True
+
+
+signal.signal(signal.SIGTERM, on_term)
+i = 0
+while not STOP:
+    i += 1
+    if not a.no_guest:
+        console.write(f"[{i:6d}.000000] kernel: binder: {i}:{i} transaction ok\n")
+        console.write(f"I/ActivityManager: Start proc {1200 + i}:com.android.settings/u0a87\n")
+        if i % 7 == 0:
+            console.write("watcher: /data/anr unchanged\n")
+    qemu.write(f"qemu: vcpu 0 tick={i} qmp query-status running\n")
+    actions.write(f"ACTION id=A-{i:04d} step=STEP-06\n")
+    heartbeat.write(f"LANE phase=boot tick={i}\n")
+    loki.write(f"loki: push ok run tick={i}\n")
+    time.sleep(a.tick)
+console.write("LANE exit\n")
+sys.exit(0)

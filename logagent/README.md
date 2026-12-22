@@ -99,3 +99,27 @@ reader never grades itself, and one file still has one writer.
 - The log agent's scan cycle (`cycle_s`, 12 s) is not the countdown: it is the
   in-cycle bound of §15.3.1 (heartbeat age ≤15 s), which a 60 s countdown
   cannot measure.
+
+## In a real lane (`logagent: on` in `.github/workflows/harness.yml`)
+
+The lane runs the owner side only. It never runs the verifier, never writes
+`moos/ack` or `moos/verdict`, and holds no credential for the other party
+(Moos, 2026-12-22, shape (c): the grader is the other party's, on its own
+schedule).
+
+| step | what happens | record line |
+|---|---|---|
+| 1 | `scripts/harness-vendor/logagent-lane.sh` starts the supervisor | `LANE-START` |
+| 2 | preflight: `ins/announce`, `ins/halt`, `ins/halt-ready` and the eight `logs/<run>/<src>` branches, then one forwarder per source tailing the lane's own capture file | `FORWARDER ...` |
+| 3 | the guest console loop routes logcat, dmesg and tombstone-anr off the console (this image has no adbd), and refuses to be ready until a real guest line has reached each feed | `GUEST-FEED transport=console-loop ...`, `GUEST-FEED-READY`, or `GUEST-FEED-ABSENT` |
+| 4 | all eight branches present | `READY branches=8` |
+| 5 | the handover: `ins/halt-ready/<run>` pushed with the run id, the eight branch names and a timestamp | `HANDOVER ... push=ok tip=...`, or `LANE-STOP reason="the handover push failed"` |
+| 6 | the halt path: `moos/verdict/<run>` is read-only, unauthenticated. FAIL / STALLED_PIPE / LOG_BRANCH_STALLED prints the alert, kills the lane's process group, exits 5. No verdict by `--handover-wait` is `HANDOVER-PENDING`, exit 0 | `VERDICT`, `ALERT`, `KILL`, `LANE-FAIL`, `HANDOVER-PENDING`, `LANE-END` |
+
+The lane never concludes PASS. `LANE-END ... last=PASS` means the grader said
+so, and says `note="reported, not concluded"` in the same line. The lane's own
+CHK-LOGTEST step runs `--logs-only`: the countdown artefacts belong to the
+grader, so the step decides the eight sources and says the cycles are not
+decided there.
+
+Proof: `sh fixtures/proof_lane.sh {unconfigured|guest-absent|handover-failed|pending|fail|clean}`.

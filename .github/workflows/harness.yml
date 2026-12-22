@@ -46,6 +46,11 @@ on:
         type: choice
         options: ["off", "on"]
         default: "off"
+      logagent:
+        description: "on = start the eight §15.1 forwarders and the guest console loop for this pass, push the handover ref ins/halt-ready, and halt the lane if the other party's grader has already said FAIL; off = capture as today"
+        type: choice
+        options: ["off", "on"]
+        default: "off"
       variant_label:
         description: "short name for this run, shown in the run title and the live log"
         default: "base"
@@ -322,6 +327,35 @@ jobs:
           fi
           df -h "$ROM_WORK"
 
+      - name: Start the log agent stack (forwarders, guest console loop, handover)
+        if: inputs.logagent == 'on'
+        env:
+          LOGAGENT_WORK: /mnt/romtest/logagent-${{ matrix.variant }}
+          LOGAGENT_RUN: ${{ github.run_id }}-${{ matrix.variant }}
+          LOGAGENT_CAPTURES: /mnt/romtest/out-${{ matrix.variant }}/captures
+          LOGAGENT_CONSOLE: /mnt/romtest/out-${{ matrix.variant }}/serial.log
+          LOGAGENT_LANE_PGID: /mnt/romtest/out-${{ matrix.variant }}/lane.pgid
+          LOGAGENT_GRADER_REPO: ${{ vars.LOGAGENT_GRADER_REPO }}
+          VARIANT_LABEL: ${{ inputs.variant_label }}
+        run: |
+          set -uo pipefail
+          chmod +x scripts/harness-vendor/logagent-lane.sh
+          nohup ./scripts/harness-vendor/logagent-lane.sh > /mnt/romtest/logagent-lane.out 2>&1 &
+          echo "$!" > /mnt/romtest/logagent-lane.pid
+          sleep 8
+          cat /mnt/romtest/logagent-lane.out || true
+          if ! kill -0 "$(cat /mnt/romtest/logagent-lane.pid)" 2>/dev/null; then
+            echo "::error::the log agent supervisor stopped within 8 s; see /mnt/romtest/logagent-lane.out"
+            exit 1
+          fi
+          {
+            echo "### log agent"
+            echo
+            echo '```'
+            cat /mnt/romtest/logagent-lane.out || true
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"
+
       - name: Run the pass
         id: harness-pass
         env:
@@ -472,6 +506,58 @@ jobs:
           # the pass's verdict: a boot that never arrived, a missing PNG or a mismatched hash has
           # to turn the run red. 124 is the ceiling firing, which is a failure too.
           exit "$rc"
+
+      - name: Hold the lane to the handover and the grader's halt path
+        if: always() && inputs.logagent == 'on'
+        run: |
+          set -uo pipefail
+          pidf=/mnt/romtest/logagent-lane.pid
+          [ -f "$pidf" ] || { echo "::error::no log agent supervisor pid; the lane was never handed over"; exit 1; }
+          pid=$(cat "$pidf")
+          rc=0
+          kill -TERM "$pid" 2>/dev/null || true
+          for _ in $(seq 1 30); do
+            kill -0 "$pid" 2>/dev/null || break
+            sleep 1
+          done
+          if kill -0 "$pid" 2>/dev/null; then kill -KILL "$pid" 2>/dev/null || true; rc=1; fi
+          wait "$pid" 2>/dev/null || rc=$?
+          {
+            echo "### log agent supervisor"
+            echo
+            echo '```'
+            cat /mnt/romtest/logagent-lane.out || true
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"
+          cat /mnt/romtest/logagent-lane.out || true
+          if grep -q "^HANDOVER-PENDING " /mnt/romtest/logagent-lane.out 2>/dev/null; then
+            echo "::warning::handover recorded; no verdict from the grader yet. This lane is PENDING, not passed."
+          fi
+          if [ "$rc" -ne 0 ]; then
+            echo "::error::the log agent supervisor exited $rc: the grader's verdict halted the lane, or the handover failed"
+            exit 1
+          fi
+
+      - name: CHK-LOGTEST on this run's logs (the lane's own half)
+        if: always() && inputs.logagent == 'on'
+        run: |
+          set -uo pipefail
+          RUN="${{ github.run_id }}-${{ matrix.variant }}"
+          WORK=/mnt/romtest/logagent-${{ matrix.variant }}
+          # --logs-only on purpose: the countdown artefacts (challenge/reply) belong to the
+          # grader, in the grader's repo. This step decides the eight sources only, and says so.
+          python3 checks/check_logtest.py --run-dir "$WORK/logs/$RUN" --logs-only
+          rc=$?
+          if [ "$rc" -eq 0 ]; then
+            echo "CHK-LOGTEST: the eight sources pass on logs/$RUN (cycles NOT decided here: the countdown verdict is the grader's)"
+            exit 0
+          fi
+          if [ "$rc" -eq 1 ]; then
+            echo "::error::CHK-LOGTEST FAILED on the lane's own logs/$RUN: not a lane that passed B1"
+            exit 1
+          fi
+          echo "::error::CHK-LOGTEST could not decide (exit $rc): this lane is INCONCLUSIVE, not passed"
+          exit 1
 
       - name: Stop the live log publisher
         if: always()
