@@ -3281,3 +3281,151 @@
 01-01 00:01:43.770     1     1 E init    : File /system/bin/sh (labeled "u:object_r:shell_exec:s0") has incorrect label or no domain transition from u:r:init:s0 to another SELinux domain defined. Have you configured your service correctly? https://source.android.com/security/selinux/device-policy#label_new_services_and_address_denials
 01-01 00:01:43.788     1     1 I init    : starting service 'harness-probe'...
 01-01 00:01:43.831     1     1 I init    : ... started service 'harness-probe' has pid 1142
+01-01 00:01:43.841     1     1 I init    : Command 'start harness-probe' action=boot (/vendor/etc/init/zz-harness-serial.rc:54) took 72ms and succeeded
+01-01 00:01:43.853     1     1 I init    : Service 'exec 19 (/system/bin/gsid run-startup-tasks)' (pid 1134) exited with status 0 oneshot service took 0.414000 seconds in background
+01-01 00:01:43.868     1     1 I init    : Sending SIGKILL to service 'exec 19 (/system/bin/gsid run-startup-tasks)' (pid 1134) process group...
+01-01 00:01:43.876     1     1 I libprocessgroup: Removed cgroup /sys/fs/cgroup/system/uid_0/pid_1134
+01-01 00:01:43.894     1     1 I init    : processing action (enable_property_trigger) from (<Builtin Action>:0)
+01-01 00:01:43.832   301   301 I auditd  : type=1400 audit(0.0:69): avc:  denied  { write } for  comm="logcat" path="pipe:[5449]" dev="pipefs" ino=5449 scontext=u:r:logpersist:s0 tcontext=u:r:init:s0 tclass=fifo_file permissive=1
+01-01 00:01:43.897   273   273 E logd    : HexToBytes: Invalid size: 13
+01-01 00:01:43.905     1     1 I init    : processing action (bootreceiver.enable=1 && ro.product.cpu.abilist64=*) from (/system/etc/init/hw/init.rc:697)
+01-01 00:01:43.916     1     1 I auditd  : type=1400 audit(0.0:70): avc:  denied  { write } for  comm="init" name="error_report_end" dev="tracefs" ino=15610 scontext=u:r:init:s0 tcontext=u:object_r:debugfs_bootreceiver_tracing:s0 tclass=dir permissive=1
+01-01 00:01:43.972     1     1 I init    : processing action (net.tcp_def_init_rwnd=*) from (/system/etc/init/hw/init.rc:1316)
+01-01 00:01:43.982     1     1 I init    : processing action (sys.usb.config=none && sys.usb.configfs=0) from (/system/etc/init/hw/init.usb.rc:32)
+01-01 00:01:43.932     1     1 I auditd  : type=1400 audit(0.0:71): avc:  denied  { add_name } for  comm="init" name="enable" scontext=u:r:init:s0 tcontext=u:object_r:debugfs_bootreceiver_tracing:s0 tclass=dir permissive=1
+01-01 00:01:44.015     1     1 I init    : processing action (ro.vendor.graphics=swiftshader) from (/vendor/etc/init/hw/init.virt.rc:42)
+01-01 00:01:44.038     1     1 I init    : processing action (apexd.status=ready && ro.product.cpu.abilist64=*) from (/system/etc/init/hw/init.boringssl.zygote64.rc:3)
+01-01 00:01:44.053     1     1 I init    : starting service 'boringssl_self_test_apex64'...
+01-01 00:01:44.101     1     1 I init    : ... started service 'boringssl_self_test_apex64' has pid 1145
+01-01 00:01:44.113     1     1 I init    : SVC_EXEC service 'boringssl_self_test_apex64' pid 1145 (uid 9999 gid 0+0 context default) started; waiting...
+01-01 00:01:44.140     1     1 I init    : Command 'exec_start boringssl_self_test_apex64' action=apexd.status=ready && ro.product.cpu.abilist64=* (/system/etc/init/hw/init.boringssl.zygote64.rc:4) took 89ms and succeeded
+01-01 00:01:44.096  1143  1143 I auditd  : type=1400 audit(0.0:72): avc:  denied  { getattr } for  comm="id" path="pipe:[13875]" dev="pipefs" ino=13875 scontext=u:r:toolbox:s0 tcontext=u:r:init:s0 tclass=fifo_file permissive=1
+01-01 00:01:44.165   273   273 E logd    : HexToBytes: Invalid characters: ", p
+01-01 00:01:44.256  1146  1146 I auditd  : type=1400 audit(0.0:73): avc:  denied  { read } for  comm="cut" name="uptime" dev="proc" ino=4026531992 scontext=u:r:toolbox:s0 tcontext=u:object_r:proc_uptime:s0 tclass=file permissive=1
+01-01 00:01:44.311     1     1 I init    : Service 'boringssl_self_test_apex64' (pid 1145) exited with status 0 waiting took 0.243000 seconds
+01-01 00:01:44.349     1     1 I init    : Sending SIGKILL to service 'boringssl_self_test_apex64' (pid 1145) process group...
+01-01 00:01:44.280  1146  1146 I auditd  : type=1400 audit(0.0:74): avc:  denied  { open } for  comm="cut" path="/proc/uptime" dev="proc" ino=4026531992 scontext=u:r:toolbox:s0 tcontext=u:object_r:proc_uptime:s0 tclass=file permissive=1
+01-01 00:01:44.370     1     1 I libprocessgroup: Removed cgroup /sys/fs/cgroup/system/uid_9999/pid_1145
+01-01 00:01:44.378   273   273 E logd    : HexToBytes: Invalid characters: ", /
+01-01 00:01:44.284  1146  1146 I auditd  : type=1400 audit(0.0:75): avc:  denied  { getattr } for  comm="cut" path="/proc/uptime" dev="proc" ino=4026531992 scontext=u:r:toolbox:s0 tcontext=u:object_r:proc_uptime:s0 tclass=file permissive=1
+01-01 00:01:44.410     1     1 I init    : processing action (security.perf_harden=1) from (/system/etc/init/init-perfetto.rc:23)
+01-01 00:01:44.421   273   273 E logd    : HexToBytes: Invalid characters: ", /
+01-01 00:01:44.434     1     1 I init    : processing action (init.svc.audioserver=running) from (/system/etc/init/audioserver.rc:43)
+01-01 00:01:44.324   302   302 I auditd  : type=1400 audit(0.0:76): avc:  denied  { read } for  comm="grep" path="pipe:[5449]" dev="pipefs" ino=5449 scontext=u:r:toolbox:s0 tcontext=u:r:init:s0 tclass=fifo_file permissive=1
+01-01 00:01:44.444     1     1 I init    : Command 'start vendor.audio-hal' action=init.svc.audioserver=running (/system/etc/init/audioserver.rc:44) took 0ms and failed: service vendor.audio-hal not found
+01-01 00:01:44.445   273   273 E logd    : HexToBytes: Invalid size: 13
+01-01 00:01:44.445     1     1 I init    : service 'vendor.audio-hal-aidl' requested start, but it is already running (flags: 4, pid: 1106, started 2487ms ago)
+01-01 00:01:44.478     1     1 I init    : service 'vendor.audio-effect-hal-aidl' requested start, but it is already running (flags: 4, pid: 1107, started 2414ms ago)
+01-01 00:01:44.344  1150  1150 I auditd  : type=1400 audit(0.0:77): avc:  denied  { write } for  comm="cat" path="pipe:[14863]" dev="pipefs" ino=14863 scontext=u:r:toolbox:s0 tcontext=u:r:init:s0 tclass=fifo_file permissive=1
+01-01 00:01:44.493   273   273 E logd    : HexToBytes: Invalid characters: ", p
+01-01 00:01:44.494     1     1 I init    : Command 'start vendor.audio-hal-4-0-msd' action=init.svc.audioserver=running (/system/etc/init/audioserver.rc:47) took 0ms and failed: service vendor.audio-hal-4-0-msd not found
+01-01 00:01:44.539     1     1 I init    : Command 'start audio_proxy_service' action=init.svc.audioserver=running (/system/etc/init/audioserver.rc:48) took 0ms and failed: service audio_proxy_service not found
+01-01 00:01:44.554     1     1 I init    : processing action (ro.persistent_properties.ready=true) from (/system/etc/init/bootstat.rc:57)
+01-01 00:01:44.564     1     1 I init    : processing action (ro.persistent_properties.ready=true) from (/system/etc/init/bootstat.rc:61)
+01-01 00:01:44.573     1     1 I init    : starting service 'exec 20 (/system/bin/bootstat --set_system_boot_reason)'...
+01-01 00:01:44.556  1147  1147 I auditd  : type=1400 audit(0.0:78): avc:  denied  { getattr } for  comm="cut" path="pipe:[13928]" dev="pipefs" ino=13928 scontext=u:r:toolbox:s0 tcontext=u:r:init:s0 tclass=fifo_file permissive=1
+01-01 00:01:44.613   273   273 E logd    : HexToBytes: Invalid characters: ", p
+01-01 00:01:44.619     1     1 I init    : ... started service 'exec 20 (/system/bin/bootstat --set_system_boot_reason)' has pid 1151
+01-01 00:01:44.631     1     1 I init    : Command 'exec_background - system log -- /system/bin/bootstat --set_system_boot_reason' action=ro.persistent_properties.ready=true (/system/etc/init/bootstat.rc:64) took 59ms and succeeded
+01-01 00:01:44.620  1150  1150 I auditd  : type=1400 audit(0.0:79): avc:  denied  { read } for  comm="cat" name="harness-nonce" dev="dm-4" ino=501 scontext=u:r:toolbox:s0 tcontext=u:object_r:unlabeled:s0 tclass=file permissive=1
+01-01 00:01:44.657     1     1 I init    : Service 'harness-probe' (pid 1142) exited with status 0 oneshot service took 0.849000 seconds in background
+01-01 00:01:44.665     1     1 I init    : Sending SIGKILL to service 'harness-probe' (pid 1142) process group...
+01-01 00:01:44.624  1150  1150 I auditd  : type=1400 audit(0.0:80): avc:  denied  { open } for  comm="cat" path="/vendor/etc/harness-nonce" dev="dm-4" ino=501 scontext=u:r:toolbox:s0 tcontext=u:object_r:unlabeled:s0 tclass=file permissive=1
+01-01 00:01:44.686     1     1 I libprocessgroup: Removed cgroup /sys/fs/cgroup/system/uid_0/pid_1142
+01-01 00:01:44.702   273   273 E logd    : HexToBytes: Invalid size: 27
+01-01 00:01:44.726     1     1 I init    : processing action (bootreceiver.enable=1 && ro.product.cpu.abilist64=*) from (/system/etc/init/dmesgd.rc:7)
+01-01 00:01:44.738     1     1 I init    : Command 'rm /data/misc/dmesgd/sent_reports.txt' action=bootreceiver.enable=1 && ro.product.cpu.abilist64=* (/system/etc/init/dmesgd.rc:9) took 0ms and failed: unlink() failed: No such file or directory
+01-01 00:01:44.753     1     1 I init    : processing action (drm.service.enabled=true) from (/system/etc/init/drmserver_dynamic.rc:3)
+01-01 00:01:44.762     1     1 I init    : starting service 'drm'...
+01-01 00:01:44.806     1     1 I init    : ... started service 'drm' has pid 1153
+01-01 00:01:44.813     1     1 I init    : Command 'start drm' action=drm.service.enabled=true (/system/etc/init/drmserver_dynamic.rc:4) took 52ms and succeeded
+01-01 00:01:44.829     1     1 I init    : Service 'harness-ident' (pid 1138) exited with status 0 oneshot service took 1.163000 seconds in background
+01-01 00:01:44.845     1     1 I init    : Sending SIGKILL to service 'harness-ident' (pid 1138) process group...
+01-01 00:01:44.859     1     1 I libprocessgroup: Removed cgroup /sys/fs/cgroup/system/uid_0/pid_1138
+01-01 00:01:44.885     1     1 I init    : processing action (persist.heapprofd.enable= && traced.lazy.heapprofd=) from (/system/etc/init/heapprofd.rc:49)
+01-01 00:01:44.910   261   261 I servicemanager: Caller(pid=1107,uid=1041,sid=u:r:hal_audio_default:s0) Found android.hardware.audio.effect.IFactory/default in device VINTF manifest.
+01-01 00:01:44.925     1     1 I init    : processing action (security.perf_harden=1) from (/system/etc/init/init-perfetto.rc:23)
+01-01 00:01:44.934     1     1 I init    : Service 'exec 20 (/system/bin/bootstat --set_system_boot_reason)' (pid 1151) exited with status 0 oneshot service took 0.347000 seconds in background
+01-01 00:01:44.961     1     1 I init    : Sending SIGKILL to service 'exec 20 (/system/bin/bootstat --set_system_boot_reason)' (pid 1151) process group...
+01-01 00:01:44.974     1     1 I libprocessgroup: Removed cgroup /sys/fs/cgroup/system/uid_1000/pid_1151
+01-01 00:01:44.994     1     1 I init    : processing action (kcmdline.binder=*) from (/system/etc/init/kcmdlinectrl.rc:20)
+01-01 00:01:45.006     1     1 I init    : start_waiting_for_property("kcmdline.loaded", "1"): already set
+01-01 00:01:45.032     1     1 I init    : starting service 'exec 21 (/system/bin/kcmdlinectrl store binder c)'...
+01-01 00:01:45.070   261   261 I servicemanager: Caller(pid=1106,uid=1041,sid=u:r:hal_audio_default:s0) Found android.hardware.audio.core.IConfig/default in device VINTF manifest.
+01-01 00:01:45.070     1     1 I init    : ... started service 'exec 21 (/system/bin/kcmdlinectrl store binder c)' has pid 1154
+01-01 00:01:45.103     1     1 I init    : SVC_EXEC service 'exec 21 (/system/bin/kcmdlinectrl store binder c)' pid 1154 (uid 0 gid 0+0 context default) started; waiting...
+01-01 00:01:45.114     1     1 I init    : Command 'exec -- /system/bin/kcmdlinectrl store binder ${kcmdline.binder:-c}' action=kcmdline.binder=* (/system/etc/init/kcmdlinectrl.rc:22) took 83ms and succeeded
+01-01 00:01:45.124   261   261 I servicemanager: Caller(pid=1106,uid=1041,sid=u:r:hal_audio_default:s0) Found android.hardware.audio.core.IModule/default in device VINTF manifest.
+01-01 00:01:45.157   261   261 I servicemanager: Caller(pid=1106,uid=1041,sid=u:r:hal_audio_default:s0) Found android.hardware.audio.core.IModule/r_submix in device VINTF manifest.
+01-01 00:01:45.185   261   261 I servicemanager: Caller(pid=1106,uid=1041,sid=u:r:hal_audio_default:s0) Found android.hardware.bluetooth.audio.IBluetoothAudioProviderFactory/default in device VINTF manifest.
+01-01 00:01:45.204   261   261 I servicemanager: Caller(pid=1106,uid=1041,sid=u:r:hal_audio_default:s0) Found android.hardware.audio.core.IModule/bluetooth in device VINTF manifest.
+01-01 00:01:45.256  1154  1154 I auditd  : type=1400 audit(0.0:81): avc:  denied  { read } for  comm="kcmdlinectrl" name="fstab.virtio" dev="dm-4" ino=273 scontext=u:r:kcmdlinectrl:s0 tcontext=u:object_r:unlabeled:s0 tclass=file permissive=1
+01-01 00:01:45.264  1154  1154 I auditd  : type=1400 audit(0.0:82): avc:  denied  { open } for  comm="kcmdlinectrl" path="/vendor/etc/fstab.virtio" dev="dm-4" ino=273 scontext=u:r:kcmdlinectrl:s0 tcontext=u:object_r:unlabeled:s0 tclass=file permissive=1
+01-01 00:01:45.327   273   273 E logd    : HexToBytes: Invalid characters: ", /
+01-01 00:01:45.344     1     1 I init    : Service 'exec 21 (/system/bin/kcmdlinectrl store binder c)' (pid 1154) exited with status 0 waiting took 0.289000 seconds
+01-01 00:01:45.264  1154  1154 I auditd  : type=1400 audit(0.0:83): avc:  denied  { getattr } for  comm="kcmdlinectrl" path="/vendor/etc/fstab.virtio" dev="dm-4" ino=273 scontext=u:r:kcmdlinectrl:s0 tcontext=u:object_r:unlabeled:s0 tclass=file permissive=1
+01-01 00:01:45.355   273   273 E logd    : HexToBytes: Invalid characters: ", /
+01-01 00:01:45.358     1     1 I init    : Sending SIGKILL to service 'exec 21 (/system/bin/kcmdlinectrl store binder c)' (pid 1154) process group...
+01-01 00:01:45.374     1     1 I libprocessgroup: Removed cgroup /sys/fs/cgroup/system/uid_0/pid_1154
+01-01 00:01:45.382     1     1 I init    : processing action (debug.atrace.user_initiated= && persist.traced.enable=1) from (/system/etc/init/perfetto.rc:64)
+01-01 00:01:45.391     1     1 I init    : starting service 'traced_probes'...
+01-01 00:01:45.414   261   261 I servicemanager: Caller(pid=1120,uid=1041,sid=u:r:audioserver:s0) Found android.hardware.audio.core.IModule/default in device VINTF manifest.
+01-01 00:01:45.434   261   261 I servicemanager: Caller(pid=1120,uid=1041,sid=u:r:audioserver:s0) Found android.hardware.audio.effect.IFactory/default in device VINTF manifest.
+01-01 00:01:45.459     1     1 I init    : ... started service 'traced_probes' has pid 1163
+01-01 00:01:45.468     1     1 I init    : Command 'start traced_probes' action=debug.atrace.user_initiated= && persist.traced.enable=1 (/system/etc/init/perfetto.rc:65) took 78ms and succeeded
+01-01 00:01:45.482     1     1 I init    : processing action (persist.traced.enable=1) from (/system/etc/init/perfetto.rc:76)
+01-01 00:01:45.504     1     1 I init    : starting service 'traced'...
+01-01 00:01:45.514     1     1 I init    : Created socket '/dev/socket/traced_consumer', mode 666, user 0, group 0
+01-01 00:01:45.524     1     1 I init    : Created socket '/dev/socket/traced_producer', mode 666, user 0, group 0
+01-01 00:01:45.567     1     1 I init    : ... started service 'traced' has pid 1165
+01-01 00:01:45.571   261   261 I servicemanager: Caller(pid=1120,uid=1041,sid=u:r:audioserver:s0) Found android.hardware.audio.effect.IFactory/default in device VINTF manifest.
+01-01 00:01:45.581     1     1 I init    : Command 'start traced' action=persist.traced.enable=1 (/system/etc/init/perfetto.rc:95) took 78ms and succeeded
+01-01 00:01:45.600   261   261 I servicemanager: Caller(pid=1120,uid=1041,sid=u:r:audioserver:s0) Found android.hardware.audio.core.IModule/default in device VINTF manifest.
+01-01 00:01:45.609     1     1 I init    : service 'traced_probes' requested start, but it is already running (flags: 132, pid: 1163, started 194ms ago)
+01-01 00:01:45.645     1     1 I init    : processing action (ro.persistent_properties.ready=true) from (/system/etc/init/perfetto.rc:129)
+01-01 00:01:45.654     1     1 I init    : processing action (persist.debug.perfetto.persistent_sysui_tracing_for_bugreport=) from (/system/etc/init/perfetto.rc:188)
+01-01 00:01:45.638  1070  1070 I snet_event_log: [200284993,-1,]
+01-01 00:01:45.665     1     1 I init    : processing action (persist.traced_perf.enable= && sys.init.perf_lsm_hooks=1 && traced.lazy.traced_perf=) from (/system/etc/init/traced_perf.rc:44)
+01-01 00:01:45.684     1     1 I init    : processing action (persist.sys.phh.mainkeys=*) from (/system/etc/init/vndk.rc:29)
+01-01 00:01:45.694     1     1 I init    : processing action (persist.bluetooth.system_audio_hal.enabled=*) from (/system/etc/init/vndk.rc:96)
+01-01 00:01:45.705     1     1 I init    : starting service 'exec 22 (/system/bin/phh-prop-handler.sh persist.bluetooth.system_audio_hal.enabled)'...
+01-01 00:01:45.743     1     1 I init    : ... started service 'exec 22 (/system/bin/phh-prop-handler.sh persist.bluetooth.system_audio_hal.enabled)' has pid 1167
+01-01 00:01:45.763     1     1 I init    : SVC_EXEC service 'exec 22 (/system/bin/phh-prop-handler.sh persist.bluetooth.system_audio_hal.enabled)' pid 1167 (uid 0 gid 0+0 context u:r:phhsu_daemon:s0) started; waiting...
+01-01 00:01:45.782     1     1 I init    : Command 'exec u:r:phhsu_daemon:s0 root -- /system/bin/phh-prop-handler.sh persist.bluetooth.system_audio_hal.enabled' action=persist.bluetooth.system_audio_hal.enabled=* (/system/etc/init/vndk.rc:97) took 78ms and succeeded
+01-01 00:01:46.185   261   261 I servicemanager: Caller(pid=1133,uid=1000,sid=u:r:surfaceflinger:s0) Found android.hardware.graphics.allocator.IAllocator/default in device VINTF manifest.
+01-01 00:01:46.211   261   261 I servicemanager: Caller(pid=1133,uid=1000,sid=u:r:surfaceflinger:s0) Since 'android.hardware.graphics.allocator.IAllocator/default' could not be found trying to start it as a lazy AIDL service. (if it's not configured to be a lazy service, it may be stuck starting or still starting).
+01-01 00:01:46.258     1     1 E init    : Control message: Could not find 'aidl/android.hardware.graphics.allocator.IAllocator/default' for ctl.interface_start from pid: 261 (/system/bin/servicemanager)
+01-01 00:01:46.283  1184  1184 I servicemanager: Caller(pid=1133,uid=1000,sid=u:r:surfaceflinger:s0) Tried to start aidl service android.hardware.graphics.allocator.IAllocator/default as a lazy service, but was unable to. Usually this happens when a service is not installed, but if the service is intended to be used as a lazy service, then it may be configured incorrectly.
+01-01 00:01:46.408  1070  1070 I boot_progress_preload_start: 106408
+01-01 00:01:46.760     1     1 I init    : starting service 'hidl_memory'...
+01-01 00:01:46.818     1     1 I init    : ... started service 'hidl_memory' has pid 1189
+01-01 00:01:46.829     1     1 I init    : Sending SIGKILL to service 'audioserver' (pid 1120) process group...
+01-01 00:01:46.872     1     1 I libprocessgroup: Removed cgroup /sys/fs/cgroup/system/uid_1041/pid_1120
+01-01 00:01:46.882     1     1 I init    : Control message: Processed ctl.restart for 'audioserver' from pid: 1188 (setprop ctl.restart audioserver)
+01-01 00:01:46.891     1     1 I init    : Service 'audioserver' (pid 1120) received SIGKILL
+01-01 00:01:46.898     1     1 I init    : Sending SIGKILL to service 'audioserver' (pid 1120) process group...
+01-01 00:01:46.906     1     1 E libprocessgroup: Failed to write 1 to /sys/fs/cgroup/system/uid_1041/pid_1120/cgroup.kill: No such file or directory
+01-01 00:01:46.916     1     1 E libprocessgroup: Failed to open /sys/fs/cgroup/system/uid_1041/pid_1120/cgroup.procs: No such file or directory
+01-01 00:01:46.925     1     1 I init    : Command 'restart vendor.audio-hal' action=onrestart (<Service 'audioserver' onrestart>:1) took 0ms and failed: service vendor.audio-hal not found
+01-01 00:01:46.939     1     1 I init    : Sending SIGKILL to service 'vendor.audio-hal-aidl' (pid 1106) process group...
+01-01 00:01:46.965     1     1 I libprocessgroup: Removed cgroup /sys/fs/cgroup/system/uid_1041/pid_1106
+01-01 00:01:46.979     1     1 I init    : Sending SIGKILL to service 'vendor.audio-effect-hal-aidl' (pid 1107) process group...
+01-01 00:01:46.936   302   302 I auditd  : type=1400 audit(0.0:84): avc:  denied  { read } for  comm="grep" path="pipe:[5449]" dev="pipefs" ino=5449 scontext=u:r:toolbox:s0 tcontext=u:r:init:s0 tclass=fifo_file permissive=1
+01-01 00:01:47.009     1     1 I libprocessgroup: Removed cgroup /sys/fs/cgroup/system/uid_1041/pid_1107
+01-01 00:01:47.019   273   273 E logd    : HexToBytes: Invalid size: 13
+01-01 00:01:47.028     1     1 I init    : Command 'restart vendor.audio-hal-4-0-msd' action=onrestart (<Service 'audioserver' onrestart>:4) took 0ms and failed: service vendor.audio-hal-4-0-msd not found
+01-01 00:01:47.041     1     1 I init    : Command 'restart audio_proxy_service' action=onrestart (<Service 'audioserver' onrestart>:5) took 0ms and failed: service audio_proxy_service not found
+01-01 00:01:47.058     1     1 I init    : Service 'vendor.audio-hal-aidl' (pid 1106) received SIGKILL
+01-01 00:01:47.065     1     1 I init    : Sending SIGKILL to service 'vendor.audio-hal-aidl' (pid 1106) process group...
+01-01 00:01:47.072     1     1 E libprocessgroup: Failed to write 1 to /sys/fs/cgroup/system/uid_1041/pid_1106/cgroup.kill: No such file or directory
+01-01 00:01:47.079     1     1 E libprocessgroup: Failed to open /sys/fs/cgroup/system/uid_1041/pid_1106/cgroup.procs: No such file or directory
+01-01 00:01:47.093     1     1 I init    : Service 'vendor.audio-effect-hal-aidl' (pid 1107) received SIGKILL
+01-01 00:01:47.099     1     1 I init    : Sending SIGKILL to service 'vendor.audio-effect-hal-aidl' (pid 1107) process group...
+01-01 00:01:47.107     1     1 E libprocessgroup: Failed to write 1 to /sys/fs/cgroup/system/uid_1041/pid_1107/cgroup.kill: No such file or directory
+01-01 00:01:47.114     1     1 E libprocessgroup: Failed to open /sys/fs/cgroup/system/uid_1041/pid_1107/cgroup.procs: No such file or directory
+01-01 00:01:47.124     1     1 I init    : Service 'hidl_memory' (pid 1189) exited with status 0
+01-01 00:01:47.130     1     1 I init    : Sending SIGKILL to service 'hidl_memory' (pid 1189) process group...
+01-01 00:01:47.138     1     1 I libprocessgroup: Removed cgroup /sys/fs/cgroup/system/uid_1000/pid_1189
+01-01 00:01:47.154     1     1 I init    : starting service 'vendor.audio-hal-aidl'...
+01-01 00:01:47.195     1     1 I init    : ... started service 'vendor.audio-hal-aidl' has pid 1193
+01-01 00:01:47.203     1     1 I init    : starting service 'vendor.audio-effect-hal-aidl'...
