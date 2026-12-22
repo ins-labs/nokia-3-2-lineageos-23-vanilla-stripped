@@ -22646,3 +22646,48 @@ HARNESS-WIN-WINDOWS-COUNT attempt=14 settings=0 uptime=1311 via=windows
 [ 1321.267490][T10188] HARNESS-GUEST-SRC dmesg DMESG [   22.255277] init: Command 'start servicemanager' action=init (/system/etc/init/hw/init.rc:503) took 145ms and succeeded
 [ 1321.771960][T10194] HARNESS-GUEST-SRC dmesg DMESG [   22.268259] init: Service 'harness-ident' (pid 260) exited with status 0 oneshot service took 1.362000 seconds in background
 [ 1322.347862][T10198] HARNESS-GUEST-SRC dmesg DMESG [   22.279983] init: Sending SIGKILL to service 'harness-ident' (pid 260) process group...
+[ 1323.186597][T10204] HARNESS-GUEST-SRC dmesg DMESG [   22.296849] libprocessgroup: Removed cgroup /sys/fs/cgroup/system/uid_0/pid_260
+[ 1323.318819][  T279] type=1400 audit(1797953986.118:12229): avc:  denied  { call } for  comm="cmd" scontext=u:r:init:s0 tcontext=u:r:servicemanager:s0 tclass=binder permissive=1
+[ 1323.396063][  T279] logd: Skipping entries from slow reader, pid 6013, fd 14, from LogBuffer::Prune()
+[ 1323.506819][  T279] type=1400 audit(1797953986.162:12230): avc:  denied  { call } for  comm="cmd" scontext=u:r:init:s0 tcontext=u:r:system_server:s0 tclass=binder permissive=1
+[ 1323.568671][  T279] type=1400 audit(1797953986.166:12231): avc:  denied  { transfer } for  comm="cmd" scontext=u:r:init:s0 tcontext=u:r:system_server:s0 tclass=binder permissive=1
+[ 1323.605124][  T279] type=1400 audit(1797953986.238:12232): avc:  denied  { call } for  comm="binder:9209_5" scontext=u:r:system_server:s0 tcontext=u:r:init:s0 tclass=binder permissive=1
+[ 1323.968099][T10208] HARNESS-GUEST-SRC dmesg DMESG [   22.305462] init: Unable to set property 'ro.logd.kernel' from uid:1036 gid:1036 pid:264: Read-only property was already set
+[ 1324.658153][T10216] HARNESS-GUEST-SRC dmesg DMESG [   22.328852] init: starting service 'hwservicemanager'...
+[ 1325.326792][T10222] HARNESS-GUEST-SRC dmesg DMESG [   22.379025] logd: libprocessgroup: A JoinCgroup action in the SystemMemoryProcess profile is used for controller memory in the cgroup v2 hierarchy and will be ignored
+[ 1325.426872][T10221] HARNESS-GUEST-SRC tombstone-anr TOMBSTONE-LOOK looked_at=/data/tombstones,/data/anr found=15 utc=2026-12-22T15:39:47Z console=/dev/kmsg
+[ 1325.683208][  T279] type=1400 audit(1797953988.486:12233): avc:  denied  { search } for  comm="pidof" name="2" dev="proc" ino=776 scontext=u:r:toolbox:s0 tcontext=u:r:kernel:s0 tclass=dir permissive=1
+[ 1325.732756][T10225] audit: audit_lost=11698 audit_rate_limit=5 audit_backlog_limit=64
+[ 1325.740325][  T279] type=1400 audit(1797953988.534:12234): avc:  denied  { read } for  comm="pidof" scontext=u:r:toolbox:s0 tcontext=u:r:prng_seeder:s0 tclass=file permissive=1
+[ 1325.743474][T10225] audit: rate limit exceeded
+[ 1325.824946][  T279] type=1400 audit(1797953988.534:12235): avc:  denied  { read } for  comm="pidof" scontext=u:r:toolbox:s0 tcontext=u:r:system_suspend:s0 tclass=file permissive=1
+[ 1325.889492][  T279] type=1400 audit(1797953988.534:12236): avc:  denied  { read } for  comm="pidof" scontext=u:r:toolbox:s0 tcontext=u:r:hal_keymint_default:s0 tclass=file permissive=1
+[ 1325.962880][  T279] type=1400 audit(1797953988.534:12237): avc:  denied  { read } for  comm="pidof" scontext=u:r:toolbox:s0 tcontext=u:r:hal_gatekeeper_default:s0 tclass=file permissive=1
+[ 1326.011563][  T279] type=1400 audit(1797953988.534:12238): avc:  denied  { read } for  comm="pidof" scontext=u:r:toolbox:s0 tcontext=u:r:gpuservice:s0 tclass=file permissive=1
+[ 1326.450331][T10232] HARNESS-GUEST-SRC dmesg DMESG [   22.442988] init: ... started service 'hwservicemanager' has pid 268
+[ 1326.995016][  T279] type=1400 audit(1797953989.794:12272): avc:  denied  { read } for  comm="cut" name="uptime" dev="proc" ino=4026531992 scontext=u:r:toolbox:s0 tcontext=u:object_r:proc_uptime:s0 tclass=file permissive=1
+HARNESS-WIN-SHADE focus=mCurrentFocus=null uptime=1326
+[ 1327.039912][  T279] type=1400 audit(1797953989.794:12273): avc:  denied  { open } for  comm="cut" path="/proc/uptime" dev="proc" ino=4026531992 scontext=u:r:toolbox:s0 tcontext=u:object_r:proc_uptime:s0 tclass=file permissive=1
+[ 1327.099372][  T279] logd: HexToBytes: Invalid characters: ", /
+[ 1327.128283][  T279] type=1400 audit(1797953989.806:12274): avc:  denied  { getattr } for  comm="cut" path="/proc/uptime" dev="proc" ino=4026531992 scontext=u:r:toolbox:s0 tcontext=u:object_r:proc_uptime:s0 tclass=file permissive=1
+[ 1327.166965][    T1] init: Untracked process (pid: 10248 name: (crash_dump64) ppid: 1 pgrp: 10235 state: Z) exited with status 0
+[ 1327.191045][  T279] logd: HexToBytes: Invalid characters: ", /
+[ 1327.206709][    T1] init: Untracked process (pid: 10248 name: (crash_dump64) ppid: 1 pgrp: 10235 state: Z) did not have an associated service entry and will not be reaped
+[ 1327.222916][T10246] HARNESS-GUEST-SRC dmesg DMESG [   22.460024] init: Command 'start hwservicemanager' action=init (/system/etc/init/hw/init.rc:504) took 132ms and succeeded
+[ 1327.249074][    T1] init: Untracked process (pid: 10251 name: (android.hardwar) ppid: 1 pgrp: 10251 state: Z) exited with status 0
+[ 1327.278597][    T1] init: Untracked process (pid: 10251 name: (android.hardwar) ppid: 1 pgrp: 10251 state: Z) did not have an associated service entry and will not be reaped
+[ 1327.401716][  T267] servicemanager: Caller(pid=9209,uid=1000,sid=u:r:system_server:s0) Could not find vendor.lineage.health.IChargingControl/default in the VINTF manifest. No alternative instances declared in VINTF.
+[ 1327.470324][  T267] servicemanager: Caller(pid=9209,uid=1000,sid=u:r:system_server:s0) Could not find vendor.lineage.health.IFastCharge/default in the VINTF manifest. No alternative instances declared in VINTF.
+[ 1327.629921][  T279] type=1400 audit(1797953990.430:12275): avc:  denied  { write } for  comm="sh" name="harness-winerr.txt" dev="vdb" ino=16393 scontext=u:r:init:s0 tcontext=u:object_r:shell_data_file:s0 tclass=file permissive=1 bug=b/77873135
+[ 1327.632448][T10262] audit: audit_lost=11731 audit_rate_limit=5 audit_backlog_limit=64
+[ 1327.655206][  T267] servicemanager: Caller(pid=9209,uid=1000,sid=u:r:system_server:s0) Could not find android.hardware.authsecret.IAuthSecret/default in the VINTF manifest. No alternative instances declared in VINTF.
+[ 1327.679088][T10262] audit: rate limit exceeded
+[ 1327.694246][  T279] type=1400 audit(1797953990.430:12276): avc:  denied  { open } for  comm="sh" path="/data/local/tmp/harness-winerr.txt" dev="vdb" ino=16393 scontext=u:r:init:s0 tcontext=u:object_r:shell_data_file:s0 tclass=file permissive=1 bug=b/77873135
+[ 1327.748449][  T279] logd: HexToBytes: Invalid characters: ", /
+[ 1327.828028][  T271] logd: Skipping entries from slow reader, pid 6013, fd 14, from LogBuffer::Prune()
+[ 1327.872104][  T271] logd: Skipping entries from slow reader, pid 6013, fd 14, from LogBuffer::Prune()
+[ 1328.114321][T10259] HARNESS-GUEST-SRC dmesg DMESG [   22.479370] init: Command 'start vndservicemanager' action=init (/system/etc/init/hw/init.rc:505) took 0ms and failed: service vndservicemanager not found
+[ 1328.334857][    T1] init: Untracked process (pid: 10263 name: (crash_dump64) ppid: 1 pgrp: 10256 state: Z) exited with status 0
+[ 1328.366427][    T1] init: Untracked process (pid: 10263 name: (crash_dump64) ppid: 1 pgrp: 10256 state: Z) did not have an associated service entry and will not be reaped
+[ 1328.434877][    T1] init: Untracked process (pid: 10266 name: (binder:288_2) ppid: 1 pgrp: 10266 state: Z) exited with status 0
+[ 1328.466532][    T1] init: Untracked process (pid: 10266 name: (binder:288_2) ppid: 1 pgrp: 10266 state: Z) did not have an associated service entry and will not be reaped
