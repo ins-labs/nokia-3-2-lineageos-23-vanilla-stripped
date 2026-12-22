@@ -168,7 +168,12 @@ while [ ! -f "$OUT/live-state/stop-console-stream" ]; do
     fi
   fi
   now=$(date +%s)
-  if [ $((now - last_hb)) -ge 60 ]; then
+  # The heartbeat is a message to a human-facing channel that wakes an agent, and at one per 60
+  # seconds a 60-minute lane costs sixty turns for sixty lines that carry nothing actionable. It
+  # is therefore off unless a lane asks for it: CONSOLE_HEARTBEAT=1 restores the old behaviour.
+  # The event posts above are unconditional - boot_completed, flash-done, FAIL, ERROR and the
+  # guest HARNESS-WIN lines are the ones worth waking for.
+  if [ "${CONSOLE_HEARTBEAT:-0}" = 1 ] && [ $((now - last_hb)) -ge 60 ]; then
     t=$(guest_clock); li=$(last_init); st="$t|$li"
     if [ "$st" != "$last_hb_state" ] && [ -n "$t" ]; then
       post "heartbeat | guest t=${t}s | $li"
