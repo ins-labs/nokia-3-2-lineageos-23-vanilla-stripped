@@ -2118,3 +2118,10 @@
 01-01 00:00:22.611     1     1 I init    : Command 'exec u:r:modprobe:s0 -- /system/bin/modprobe -d /system/lib/modules zram.ko' action=early-init (/vendor/etc/init/zram.rc:8) took 83ms and succeeded
 01-01 00:00:22.859   254   254 I zram    : Added device: zram0
 01-01 00:00:22.879     1     1 I init    : Service 'exec 2 (/system/bin/modprobe -d /system/lib/modules zram.ko)' (pid 254) exited with status 0 waiting took 0.328000 seconds
+01-01 00:00:22.889     1     1 I init    : Sending SIGKILL to service 'exec 2 (/system/bin/modprobe -d /system/lib/modules zram.ko)' (pid 254) process group...
+01-01 00:00:22.902     1     1 I libprocessgroup: Removed cgroup /sys/fs/cgroup/system/uid_0/pid_254
+01-01 00:00:22.913     1     1 I init    : processing action (early-init) from (/vendor/etc/init/zz-harness-serial.rc:49)
+01-01 00:00:22.927     1     1 E init    : File /system/bin/sh (labeled "u:object_r:shell_exec:s0") has incorrect label or no domain transition from u:r:init:s0 to another SELinux domain defined. Have you configured your service correctly? https://source.android.com/security/selinux/device-policy#label_new_services_and_address_denials
+01-01 00:00:22.950     1     1 I init    : starting service 'harness-ident'...
+01-01 00:00:22.916   256   256 I auditd  : type=1400 audit(0.0:4): avc:  denied  { execute_no_trans } for  comm="init" path="/system/bin/sh" dev="dm-2" ino=604 scontext=u:r:init:s0 tcontext=u:object_r:shell_exec:s0 tclass=file permissive=1
+01-01 00:00:23.009     1     1 I init    : ... started service 'harness-ident' has pid 256

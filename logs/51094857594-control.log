@@ -24431,3 +24431,53 @@ HARNESS-WIN-WINDOWS-COUNT attempt=15 settings=source-failed uptime=1550 via=unav
 [ 1558.979342][  T275] logd: HexToBytes: Invalid characters: ", /
 [ 1558.998513][  T275] type=1400 audit(1797955594.197:12545): avc:  denied  { search } for  comm="ls" name="tombstones" dev="vdb" ino=49153 scontext=u:r:toolbox:s0 tcontext=u:object_r:tombstone_data_file:s0 tclass=dir permissive=1
 [ 1559.058346][T10256] HARNESS-GUEST-SRC dmesg DMESG [   21.954058] init: starting service 'prng_seeder'...
+[ 1559.688124][  T263] servicemanager: Caller(pid=9335,uid=1000,sid=u:r:system_server:s0) Could not find android.hardware.oemlock.IOemLock/default in the VINTF manifest. No alternative instances declared in VINTF.
+[ 1559.914718][  T275] type=1400 audit(1797955595.265:12546): avc:  denied  { getattr } for  comm="ls" path="/data/anr" dev="vdb" ino=114689 scontext=u:r:toolbox:s0 tcontext=u:object_r:anr_data_file:s0 tclass=dir permissive=1
+[ 1559.964002][  T275] logd: HexToBytes: Invalid size: 11
+[ 1559.974554][T10265] HARNESS-GUEST-SRC dmesg DMESG [   21.970278] init: Created socket '/dev/socket/prng_seeder', mode 666, user 1092, group 1092
+[ 1559.986666][  T275] type=1400 audit(1797955595.265:12547): avc:  denied  { read } for  comm="ls" name="anr" dev="vdb" ino=114689 scontext=u:r:toolbox:s0 tcontext=u:object_r:anr_data_file:s0 tclass=dir permissive=1
+[ 1560.034100][  T275] type=1400 audit(1797955595.265:12548): avc:  denied  { open } for  comm="ls" path="/data/anr" dev="vdb" ino=114689 scontext=u:r:toolbox:s0 tcontext=u:object_r:anr_data_file:s0 tclass=dir permissive=1
+[ 1560.081718][  T275] logd: HexToBytes: Invalid size: 11
+[ 1560.119059][  T275] type=1400 audit(1797955595.265:12549): avc:  denied  { search } for  comm="ls" name="anr" dev="vdb" ino=114689 scontext=u:r:toolbox:s0 tcontext=u:object_r:anr_data_file:s0 tclass=dir permissive=1
+[ 1560.728366][T10271] HARNESS-GUEST-SRC dmesg DMESG [   22.052838] init: ... started service 'prng_seeder' has pid 252
+[ 1561.654963][T10275] HARNESS-GUEST-SRC dmesg DMESG [   22.062299] init: Command 'start prng_seeder' action=early-init (/system/etc/init/prng_seeder.rc:6) took 114ms and succeeded
+[ 1561.725069][T10276] HARNESS-GUEST-SRC tombstone-anr TOMBSTONE-LOOK looked_at=/data/tombstones,/data/anr found=16 utc=2026-12-22T16:06:36Z console=/dev/kmsg
+[ 1561.871657][  T275] type=1400 audit(1797955597.221:12550): avc:  denied  { call } for  comm="cmd" scontext=u:r:init:s0 tcontext=u:r:servicemanager:s0 tclass=binder permissive=1
+[ 1562.521663][T10281] HARNESS-GUEST-SRC dmesg DMESG [   22.074412] init: processing action (ro.product.cpu.abilist64=* && early-init) from (/vendor/etc/boringssl_self_test.zygote64.rc:1)
+[ 1563.221763][T10291] HARNESS-GUEST-SRC dmesg DMESG [   22.091076] init: starting service 'boringssl_self_test64_vendor'...
+[ 1563.500381][  T275] type=1400 audit(1797955598.849:12551): avc:  denied  { transfer } for  comm="servicemanager" scontext=u:r:servicemanager:s0 tcontext=u:r:init:s0 tclass=binder permissive=1
+[ 1563.553993][  T275] type=1400 audit(1797955598.893:12552): avc:  denied  { call } for  comm="cmd" scontext=u:r:init:s0 tcontext=u:r:system_server:s0 tclass=binder permissive=1
+[ 1563.632308][  T275] type=1400 audit(1797955598.897:12553): avc:  denied  { transfer } for  comm="cmd" scontext=u:r:init:s0 tcontext=u:r:system_server:s0 tclass=binder permissive=1
+[ 1563.724679][  T275] type=1400 audit(1797955598.937:12554): avc:  denied  { call } for  comm="binder:9335_3" scontext=u:r:system_server:s0 tcontext=u:r:init:s0 tclass=binder permissive=1
+[ 1563.757668][    T1] init: Service 'exec 37 (/system/bin/extra_free_kbytes.sh 12000)' (pid 10227) exited with status 0 oneshot service took 9.605000 seconds in background
+[ 1563.819687][  T275] type=1400 audit(1797955599.165:12555): avc:  denied  { execute_no_trans } for  comm="sh" path="/system/bin/dumpsys" dev="dm-2" ino=331 scontext=u:r:init:s0 tcontext=u:object_r:system_file:s0 tclass=file permissive=1
+[ 1563.869604][  T275] logd: HexToBytes: Invalid size: 21
+[ 1563.872546][    T1] init: Sending SIGKILL to service 'exec 37 (/system/bin/extra_free_kbytes.sh 12000)' (pid 10227) process group...
+[ 1563.951356][    T1] libprocessgroup: Removed cgroup /sys/fs/cgroup/system/uid_0/pid_10227
+[ 1564.021951][    T1] init: Untracked process (pid: 10297 name: (crash_dump64) ppid: 1 pgrp: 10290 state: Z) exited with status 0
+[ 1564.057303][    T1] init: Untracked process (pid: 10297 name: (crash_dump64) ppid: 1 pgrp: 10290 state: Z) did not have an associated service entry and will not be reaped
+[ 1564.385183][    T1] init: Untracked process (pid: 10300 name: (android.hardwar) ppid: 1 pgrp: 10300 state: Z) exited with status 0
+[ 1564.430207][    T1] init: Untracked process (pid: 10300 name: (android.hardwar) ppid: 1 pgrp: 10300 state: Z) did not have an associated service entry and will not be reaped
+[ 1564.875312][T10302] HARNESS-GUEST-SRC dmesg DMESG [   22.172299] init: ... started service 'boringssl_self_test64_vendor' has pid 253
+[ 1565.066950][  T275] type=1400 audit(1797955600.405:12556): avc:  denied  { write } for  comm="dumpsys" path="pipe:[122315]" dev="pipefs" ino=122315 scontext=u:r:system_server:s0 tcontext=u:r:init:s0 tclass=fifo_file permissive=1
+[ 1565.113288][  T275] logd: HexToBytes: Invalid size: 15
+[ 1565.188049][  T275] type=1400 audit(1797955600.537:12557): avc:  denied  { read } for  comm="pidof" scontext=u:r:toolbox:s0 tcontext=u:r:kernel:s0 tclass=file permissive=1
+[ 1565.221889][T10309] audit: audit_lost=10756 audit_rate_limit=5 audit_backlog_limit=64
+[ 1565.240037][  T275] type=1400 audit(1797955600.561:12558): avc:  denied  { read } for  comm="pidof" scontext=u:r:toolbox:s0 tcontext=u:r:vendor_init:s0 tclass=file permissive=1
+[ 1565.263186][T10309] audit: rate limit exceeded
+[ 1565.286020][  T275] type=1400 audit(1797955600.561:12559): avc:  denied  { sys_ptrace } for  comm="pidof" capability=19  scontext=u:r:toolbox:s0 tcontext=u:r:toolbox:s0 tclass=capability permissive=1
+[ 1565.346132][  T275] type=1400 audit(1797955600.565:12560): avc:  denied  { search } for  comm="pidof" name="2" dev="proc" ino=5748 scontext=u:r:toolbox:s0 tcontext=u:r:kernel:s0 tclass=dir permissive=1
+[ 1565.379759][  T275] type=1400 audit(1797955600.565:12561): avc:  denied  { open } for  comm="pidof" path="/proc/2/cmdline" dev="proc" ino=5841 scontext=u:r:toolbox:s0 tcontext=u:r:kernel:s0 tclass=file permissive=1
+[ 1565.430876][  T275] logd: HexToBytes: Invalid size: 17
+[ 1565.672034][   T12] binder: release 10305:10313 transaction 143619 out, still active
+[ 1565.688852][T10314] HARNESS-GUEST-SRC dmesg DMESG [   22.183871] init: SVC_EXEC service 'boringssl_self_test64_vendor' pid 253 (uid 0 gid 0+0 context default) started; waiting...
+[ 1565.970502][ T9524] binder: 9524:9335 reply target not found
+[ 1566.025443][ T9524] binder: 9335:9524 transaction reply to 0:0 failed 143690/29189/0, code 0 size 4-0 line 3365
+[ 1566.149268][ T9524] binder: send failed reply for transaction 143619, target dead
+[ 1566.302504][  T275] type=1400 audit(1797955601.649:12666): avc:  denied  { read } for  comm="cut" name="uptime" dev="proc" ino=4026531992 scontext=u:r:toolbox:s0 tcontext=u:object_r:proc_uptime:s0 tclass=file permissive=1
+HARNESS-WIN-SHADE focus=mCurrentFocus=null uptime=1566
+[ 1566.355070][  T275] type=1400 audit(1797955601.649:12667): avc:  denied  { open } for  comm="cut" path="/proc/uptime" dev="proc" ino=4026531992 scontext=u:r:toolbox:s0 tcontext=u:object_r:proc_uptime:s0 tclass=file permissive=1
+[ 1566.395624][T10318] HARNESS-GUEST-SRC dmesg DMESG [   22.194681] init: Command 'exec_start boringssl_self_test64_vendor' action=ro.product.cpu.abilist64=* && early-init (/vendor/etc/boringssl_self_test.zygote64.rc:2) took 110ms and succeeded
+[ 1566.433888][  T275] logd: HexToBytes: Invalid characters: ", /
+[ 1566.495030][  T275] type=1400 audit(1797955601.661:12668): avc:  denied  { getattr } for  comm="cut" path="/proc/uptime" dev="proc" ino=4026531992 scontext=u:r:toolbox:s0 tcontext=u:object_r:proc_uptime:s0 tclass=file permissive=1
+[ 1566.599419][  T275] logd: HexToBytes: Invalid characters: ", /
