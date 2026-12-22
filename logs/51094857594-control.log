@@ -24654,3 +24654,28 @@ HARNESS-WIN-WINDOW-TRY attempt=17 via=windows ss=9335 winerr=none hw_timeout= bo
 [ 1602.866546][T10609] HARNESS-GUEST-SRC tombstone-anr TOMBSTONE-LOOK looked_at=/data/tombstones,/data/anr found=16 utc=2026-12-22T16:07:17Z console=/dev/kmsg
 HARNESS-WIN-WINDOWS-COUNT attempt=17 settings=0 uptime=1602 via=windows
 [ 1602.998540][T10614] HARNESS-GUEST-SRC dmesg DMESG [   24.000322] audit: type=1400 audit(23.912:10): avc:  denied  { read } for  pid=259 comm="cat" name="harness-nonce" dev="dm-4" ino=504 scontext=u:r:toolbox:s0 tcontext=u:object_r:unlabeled:s0 tclass=file permissive=1
+[ 1603.806594][T10617] HARNESS-GUEST-SRC dmesg DMESG [   24.017318] init: starting service 'lmkd'...
+[ 1604.084250][T10624] HARNESS-GUEST-SRC dmesg DMESG [   24.054995] audit: type=1400 audit(23.912:11): avc:  denied  { open } for  pid=259 comm="cat" path="/vendor/etc/harness-nonce" dev="dm-4" ino=504 scontext=u:r:toolbox:s0 tcontext=u:object_r:unlabeled:s0 tclass=file permissive=1
+[ 1604.636161][T10629] HARNESS-GUEST-SRC dmesg DMESG [   24.063643] init: Created socket '/dev/socket/lmkd', mode 660, user 1000, group 1000
+[ 1605.016436][  T263] servicemanager: Caller(pid=9335,uid=1000,sid=u:r:system_server:s0) Could not find vendor.lineage.health.IChargingControl/default in the VINTF manifest. No alternative instances declared in VINTF.
+[ 1605.030966][T10637] HARNESS-GUEST-SRC dmesg DMESG [   24.168782] init: ... started service 'lmkd' has pid 262
+[ 1605.046777][  T263] servicemanager: Caller(pid=9335,uid=1000,sid=u:r:system_server:s0) Could not find vendor.lineage.health.IFastCharge/default in the VINTF manifest. No alternative instances declared in VINTF.
+[ 1605.177975][  T263] servicemanager: Caller(pid=9335,uid=1000,sid=u:r:system_server:s0) Could not find android.hardware.authsecret.IAuthSecret/default in the VINTF manifest. No alternative instances declared in VINTF.
+[ 1605.422932][T10644] HARNESS-GUEST-SRC dmesg DMESG [   24.179278] init: Command 'start lmkd' action=init (/system/etc/init/hw/init.rc:500) took 163ms and succeeded
+[ 1606.001846][T10646] HARNESS-GUEST-SRC dmesg DMESG [   24.201066] init: starting service 'servicemanager'...
+[ 1606.385363][  T275] type=1400 audit(1797955641.733:12846): avc:  denied  { read } for  comm="pidof" scontext=u:r:toolbox:s0 tcontext=u:r:logd:s0 tclass=file permissive=1
+[ 1606.436069][  T275] type=1400 audit(1797955641.773:12847): avc:  denied  { read } for  comm="pidof" scontext=u:r:toolbox:s0 tcontext=u:r:init:s0 tclass=file permissive=1
+[ 1606.447776][T10648] audit: audit_lost=10984 audit_rate_limit=5 audit_backlog_limit=64
+[ 1606.493939][  T275] type=1400 audit(1797955641.777:12848): avc:  denied  { open } for  comm="pidof" path="/proc/260/cmdline" dev="proc" ino=5176 scontext=u:r:toolbox:s0 tcontext=u:r:logd:s0 tclass=file permissive=1
+[ 1606.525852][T10648] audit: rate limit exceeded
+[ 1606.546488][T10649] HARNESS-GUEST-SRC dmesg DMESG [   24.290236] init: ... started service 'servicemanager' has pid 263
+[ 1606.641027][  T275] logd: HexToBytes: Invalid size: 19
+[ 1606.710305][  T275] type=1400 audit(1797955641.777:12849): avc:  denied  { open } for  comm="pidof" path="/proc/277/cmdline" dev="proc" ino=5546 scontext=u:r:toolbox:s0 tcontext=u:r:init:s0 tclass=file permissive=1
+[ 1606.752975][  T275] logd: HexToBytes: Invalid size: 19
+[ 1606.766692][  T275] type=1400 audit(1797955641.777:12850): avc:  denied  { search } for  comm="pidof" name="286" dev="proc" ino=257 scontext=u:r:toolbox:s0 tcontext=u:r:vold:s0 tclass=dir permissive=1
+[ 1606.789051][  T275] type=1400 audit(1797955641.781:12851): avc:  denied  { read } for  comm="pidof" scontext=u:r:toolbox:s0 tcontext=u:r:tombstoned:s0 tclass=file permissive=1
+[ 1606.843592][  T275] type=1400 audit(1797955641.781:12852): avc:  denied  { open } for  comm="pidof" path="/proc/1029/cmdline" dev="proc" ino=15574 scontext=u:r:toolbox:s0 tcontext=u:r:tombstoned:s0 tclass=file permissive=1
+[ 1606.919756][  T275] logd: HexToBytes: Invalid characters: ", /
+[ 1606.954021][  T275] type=1400 audit(1797955641.789:12853): avc:  denied  { search } for  comm="pidof" name="1558" dev="proc" ino=21098 scontext=u:r:toolbox:s0 tcontext=u:r:logpersist:s0 tclass=dir permissive=1
+[ 1607.011565][  T275] type=1400 audit(1797955641.789:12854): avc:  denied  { search } for  comm="pidof" name="1563" dev="proc" ino=19306 scontext=u:r:toolbox:s0 tcontext=u:r:hal_audio_sysbta:s0 tclass=dir permissive=1
+[ 1607.263511][T10652] HARNESS-GUEST-SRC dmesg DMESG [   24.301592] init: Command 'start servicemanager' action=init (/system/etc/init/hw/init.rc:503) took 106ms and succeeded
