@@ -20567,3 +20567,46 @@ HARNESS-WIN-WINDOWS-COUNT attempt=5 settings=0 uptime=1076 via=windows
 [ 1084.451415][  T279] type=1400 audit(1797953747.030:9429): avc:  denied  { open } for  comm="ls" path="/data/tombstones" dev="vdb" ino=212993 scontext=u:r:toolbox:s0 tcontext=u:object_r:tombstone_data_file:s0 tclass=dir permissive=1
 [ 1084.478794][  T279] logd: HexToBytes: Invalid characters: ", /
 [ 1084.495069][  T279] type=1400 audit(1797953747.038:9430): avc:  denied  { search } for  comm="ls" name="tombstones" dev="vdb" ino=212993 scontext=u:r:toolbox:s0 tcontext=u:object_r:tombstone_data_file:s0 tclass=dir permissive=1
+[ 1084.826566][ T7821] audit: audit_lost=9350 audit_rate_limit=5 audit_backlog_limit=64
+[ 1084.850158][ T7821] audit: rate limit exceeded
+[ 1084.899881][ T7825] HARNESS-GUEST-SRC dmesg DMESG [   11.692073] selinux: 		/product/etc/selinux/product_file_contexts
+[ 1085.339627][ T7829] HARNESS-GUEST-SRC dmesg DMESG [   11.698919] selinux: 		/vendor/etc/selinux/vendor_file_contexts
+[ 1085.652876][ T7831] HARNESS-GUEST-SRC dmesg DMESG [   11.705562] selinux: 		/odm/etc/selinux/odm_file_contexts
+[ 1085.836837][ T7832] HARNESS-GUEST-SRC tombstone-anr TOMBSTONE-LOOK looked_at=/data/tombstones,/data/anr found=10 utc=2026-12-22T15:35:48Z console=/dev/kmsg
+[ 1086.215549][ T7834] HARNESS-GUEST-SRC dmesg DMESG [   11.979074] init: init second stage started!
+[ 1086.659854][ T7839] HARNESS-GUEST-SRC dmesg DMESG [   12.130909] selinux: SELinux: Loaded file context from:
+[ 1087.013335][ T7844] HARNESS-GUEST-SRC dmesg DMESG [   12.138029] selinux: 		/system/etc/selinux/plat_file_contexts
+[ 1087.399956][ T7847] HARNESS-GUEST-SRC dmesg DMESG [   12.144003] selinux: 		/system_ext/etc/selinux/system_ext_file_contexts
+[ 1087.800966][ T7850] HARNESS-GUEST-SRC dmesg DMESG [   12.150049] selinux: 		/product/etc/selinux/product_file_contexts
+[ 1087.947794][  T279] type=1400 audit(1797953750.750:9436): avc:  denied  { call } for  comm="cmd" scontext=u:r:init:s0 tcontext=u:r:servicemanager:s0 tclass=binder permissive=1
+[ 1087.970887][  T279] type=1400 audit(1797953750.762:9437): avc:  denied  { transfer } for  comm="servicemanager" scontext=u:r:servicemanager:s0 tcontext=u:r:init:s0 tclass=binder permissive=1
+[ 1088.015586][  T279] type=1400 audit(1797953750.770:9438): avc:  denied  { call } for  comm="cmd" scontext=u:r:init:s0 tcontext=u:r:system_server:s0 tclass=binder permissive=1
+[ 1088.058975][  T279] type=1400 audit(1797953750.770:9439): avc:  denied  { transfer } for  comm="cmd" scontext=u:r:init:s0 tcontext=u:r:system_server:s0 tclass=binder permissive=1
+[ 1088.099015][  T279] type=1400 audit(1797953750.774:9440): avc:  denied  { call } for  comm="binder:6748_4" scontext=u:r:system_server:s0 tcontext=u:r:init:s0 tclass=binder permissive=1
+[ 1088.331229][ T7853] HARNESS-GUEST-SRC dmesg DMESG [   12.158807] selinux: 		/vendor/etc/selinux/vendor_file_contexts
+[ 1088.728355][  T267] servicemanager: Caller(pid=6748,uid=1000,sid=u:r:system_server:s0) Could not find android.hardware.thermal.IThermal/default in the VINTF manifest. No alternative instances declared in VINTF.
+[ 1088.865096][ T7861] HARNESS-GUEST-SRC dmesg DMESG [   12.167667] selinux: 		/odm/etc/selinux/odm_file_contexts
+[ 1089.052106][  T279] type=1400 audit(1797953751.854:9441): avc:  denied  { call } for  comm="binder:6748_4" scontext=u:r:system_server:s0 tcontext=u:r:init:s0 tclass=binder permissive=1
+[ 1089.487529][ T7867] HARNESS-GUEST-SRC dmesg DMESG [   12.733325] init: [libfstab] Using Android DT directory /proc/device-tree/firmware/android/
+[ 1089.603702][  T267] servicemanager: Caller(pid=6748,uid=1000,sid=u:r:system_server:s0) Could not find vendor.lineage.touch.IHighTouchPollingRate/default in the VINTF manifest. No alternative instances declared in VINTF.
+[ 1089.716447][  T267] servicemanager: Caller(pid=6748,uid=1000,sid=u:r:system_server:s0) Could not find vendor.lineage.touch.IGloveMode/default in the VINTF manifest. No alternative instances declared in VINTF.
+[ 1089.764555][  T267] servicemanager: Caller(pid=6748,uid=1000,sid=u:r:system_server:s0) Could not find vendor.lineage.touch.IStylusMode/default in the VINTF manifest. No alternative instances declared in VINTF.
+[ 1089.797055][  T279] type=1400 audit(1797953752.590:9442): avc:  denied  { write } for  comm="dumpsys" path="pipe:[94540]" dev="pipefs" ino=94540 scontext=u:r:system_server:s0 tcontext=u:r:init:s0 tclass=fifo_file permissive=1
+[ 1089.834593][  T279] logd: HexToBytes: Invalid characters: ", p
+[ 1090.018440][  T267] servicemanager: Caller(pid=6748,uid=1000,sid=u:r:system_server:s0) Could not find android.hardware.input.processor.IInputProcessor/default in the VINTF manifest. No alternative instances declared in VINTF.
+[ 1090.178770][ T7876] HARNESS-GUEST-SRC dmesg DMESG [   12.756561] init: Init cannot set 'ro.boot.insecure_adb' to '1': Read-only property was already set
+[ 1090.396355][  T279] type=1400 audit(1797953753.198:9443): avc:  denied  { read } for  comm="cut" name="uptime" dev="proc" ino=4026531992 scontext=u:r:toolbox:s0 tcontext=u:object_r:proc_uptime:s0 tclass=file permissive=1
+HARNESS-WIN-SHADE focus=mCurrentFocus=null uptime=1090
+[ 1090.435030][  T279] type=1400 audit(1797953753.198:9444): avc:  denied  { open } for  comm="cut" path="/proc/uptime" dev="proc" ino=4026531992 scontext=u:r:toolbox:s0 tcontext=u:object_r:proc_uptime:s0 tclass=file permissive=1
+[ 1090.474641][  T279] logd: HexToBytes: Invalid characters: ", /
+[ 1090.490895][  T279] type=1400 audit(1797953753.198:9445): avc:  denied  { getattr } for  comm="cut" path="/proc/uptime" dev="proc" ino=4026531992 scontext=u:r:toolbox:s0 tcontext=u:object_r:proc_uptime:s0 tclass=file permissive=1
+[ 1090.534431][  T279] logd: HexToBytes: Invalid characters: ", /
+[ 1090.628278][ T7883] HARNESS-GUEST-SRC dmesg DMESG [   12.763707] init: Init cannot set 'ro.boot.console' to 'hvc0': Read-only property was already set
+[ 1090.870002][  T279] type=1400 audit(1797953753.670:9446): avc:  denied  { write } for  comm="sh" name="harness-winerr.txt" dev="vdb" ino=16393 scontext=u:r:init:s0 tcontext=u:object_r:shell_data_file:s0 tclass=file permissive=1 bug=b/77873135
+[ 1090.923689][  T279] type=1400 audit(1797953753.694:9447): avc:  denied  { open } for  comm="sh" path="/data/local/tmp/harness-winerr.txt" dev="vdb" ino=16393 scontext=u:r:init:s0 tcontext=u:object_r:shell_data_file:s0 tclass=file permissive=1 bug=b/77873135
+[ 1090.971400][  T279] logd: HexToBytes: Invalid characters: ", /
+[ 1091.003020][  T279] type=1400 audit(1797953753.698:9448): avc:  denied  { execute_no_trans } for  comm="sh" path="/system/bin/dumpsys" dev="dm-2" ino=331 scontext=u:r:init:s0 tcontext=u:object_r:system_file:s0 tclass=file permissive=1
+[ 1091.039142][  T279] logd: HexToBytes: Invalid size: 21
+[ 1091.268891][ T7887] HARNESS-GUEST-SRC dmesg DMESG [   12.793341] init: Overriding previous property 'ro.cp_system_other_odex':'1' with new value '0'
+[ 1091.279082][  T279] type=1400 audit(1797953754.078:9449): avc:  denied  { transfer } for  comm="servicemanager" scontext=u:r:servicemanager:s0 tcontext=u:r:init:s0 tclass=binder permissive=1
+[ 1091.374145][  T279] type=1400 audit(1797953754.174:9450): avc:  denied  { write } for  comm="logcat" path="pipe:[70426]" dev="pipefs" ino=70426 scontext=u:r:logpersist:s0 tcontext=u:r:init:s0 tclass=fifo_file permissive=1
