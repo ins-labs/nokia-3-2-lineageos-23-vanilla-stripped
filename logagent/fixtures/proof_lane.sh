@@ -4,6 +4,7 @@
 #   sh fixtures/proof_lane.sh unconfigured   # no grader repo configured -> LANE-STOP, nothing started
 #   sh fixtures/proof_lane.sh guest-absent   # no guest lines -> GUEST-FEED-ABSENT, lane stops
 #   sh fixtures/proof_lane.sh handover-failed # the halt-ready push is refused -> LANE-STOP, "tried and failed"
+#   sh fixtures/proof_lane.sh capture-absent  # a pass stream never starts -> CAPTURE-ABSENT, lane stops
 #   sh fixtures/proof_lane.sh pending        # handover recorded, no verdict yet -> HANDOVER-PENDING
 #   sh fixtures/proof_lane.sh fail           # the grader's verdict says FAIL -> ALERT printed, then the kill
 #   sh fixtures/proof_lane.sh clean          # the grader's verdict says PASS -> the lane reports it, never concludes it
@@ -38,6 +39,7 @@ case "$CASE" in
   guest-absent) LANE_ARGS="--no-guest"; SUP_ARGS="--guest-ready-wait 3" ;;
   pending)      LANE_ARGS=""; SUP_ARGS="--handover-wait 6 --poll-s 2" ;;
   handover-failed) LANE_ARGS=""; SUP_ARGS="--fail-handover" ;;
+  capture-absent) LANE_ARGS="--no-ready loki"; SUP_ARGS="--capture-wait 5" ;;
   fail)         LANE_ARGS=""; SUP_ARGS="--handover-wait 40 --poll-s 2" ;;
   clean)        LANE_ARGS=""; SUP_ARGS="--handover-wait 45 --poll-s 2" ;;
   *) echo "unknown case $CASE" >&2; exit 2 ;;
@@ -119,6 +121,9 @@ PY
     ;;
   guest-absent)
     grep -n "GUEST-FEED-ABSENT\|LANE-STOP" "$W/supervisor.out" || true
+    ;;
+  capture-absent)
+    grep -n "CAPTURE-READY\|CAPTURE-ABSENT\|LANE-STOP" "$W/supervisor.out" || true
     ;;
 esac
 

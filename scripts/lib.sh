@@ -8,7 +8,15 @@ if [ -n "${BASH_SOURCE[0]:-}" ]; then
   . "$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)/push-feed.sh"
 fi
 
-log() { printf '%s %s\n' "$(date -u '+%Y-%m-%dT%H:%M:%SZ')" "$*" >&2; }
+# §15.1 source 6 (actions): every step line the pass prints is a line of the run's
+# actions stream.  logagent-capture.sh is a no-op unless the lane turned the log
+# agent on, so this costs a lane that did not one `[ -n ]` per line.
+LOGCAP="$(cd "$(dirname "${BASH_SOURCE[0]:-$0}")" 2>/dev/null && pwd)/logagent-capture.sh"
+log() {
+  printf '%s %s\n' "$(date -u '+%Y-%m-%dT%H:%M:%SZ')" "$*" >&2
+  [ -n "${LOGAGENT_CAPTURES:-}" ] && [ -x "$LOGCAP" ] && "$LOGCAP" actions "$*" 2>/dev/null
+  return 0
+}
 die() { DIE_REASON="$*"; log "FAIL: $*"; exit 1; }
 
 WORK="${ROM_WORK:-${RUNNER_TEMP:-/tmp}/romtest}"
@@ -37,6 +45,11 @@ milestone() { # outdir name [detail]
     guest=${guest:-unobserved}
   fi
   printf '%s\t%s\t%s\t%s\n' "${line%% *}" "$name" "$phase" "$guest" | tee -a "$out/phase-clocks.tsv" >&2
+  # §15.1 source 7 (heartbeat): the lane's own state.  A milestone is the strongest
+  # heartbeat there is - it is the lane saying where it is.
+  [ -n "${LOGAGENT_CAPTURES:-}" ] && [ -x "$LOGCAP" ] && \
+    "$LOGCAP" heartbeat "STATE phase=$phase milestone=$name guest_uptime_s=$guest" 2>/dev/null
+  return 0
 
 }
 

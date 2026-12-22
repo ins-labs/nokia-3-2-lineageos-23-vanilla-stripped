@@ -23,6 +23,8 @@ ap = argparse.ArgumentParser()
 ap.add_argument("--captures", required=True)
 ap.add_argument("--pgid-file", required=True)
 ap.add_argument("--no-guest", action="store_true", help="write no guest console lines at all")
+ap.add_argument("--no-ready", action="append", default=[],
+                help="do not write this source's capture-readiness record")
 ap.add_argument("--no-qemu-raw", action="store_true",
                 help="do not write QEMU's raw trace: a QEMU-shaped stub owns that file")
 ap.add_argument("--tick", type=float, default=1.0)
@@ -38,6 +40,11 @@ qemu = open(os.path.join(a.captures, "qemu.raw.log"), "a", buffering=1)
 actions = open(os.path.join(a.captures, "actions.feed"), "a", buffering=1)
 heartbeat = open(os.path.join(a.captures, "heartbeat.feed"), "a", buffering=1)
 loki = open(os.path.join(a.captures, "loki.feed"), "a", buffering=1)
+
+for _src in ("actions", "heartbeat", "loki"):
+    if _src not in a.no_ready:
+        with open(os.path.join(a.captures, f"{_src}.feed.ready"), "w") as _f:
+            _f.write(f"CAPTURE-READY src={_src} transport=fake-lane pid={os.getpid()}\n")
 
 STOP = False
 

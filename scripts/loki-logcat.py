@@ -13,6 +13,7 @@ import json
 import os
 from pathlib import Path
 import re
+import subprocess
 import sys
 import time
 from urllib import request, parse, error
@@ -62,13 +63,35 @@ consecutive_failures = 0
 HALT_AFTER = 3
 
 
+def capture_loki(line):
+    """§15.1 source 8 (loki): the push result, into the capture file the forwarder tails.
+
+    A no-op unless the lane turned the log agent on (LOGAGENT_CAPTURES unset), so a lane
+    that did not opt in writes exactly what it wrote before.  It goes through
+    scripts/logagent-capture.sh so the readiness record has one implementation.
+    """
+    directory = os.environ.get('LOGAGENT_CAPTURES')
+    if not directory:
+        return
+    helper = Path(__file__).resolve().parent / 'logagent-capture.sh'
+    if not helper.is_file():
+        return
+    try:
+        subprocess.run([str(helper), 'loki', line], check=False, timeout=5,
+                       stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+    except (OSError, subprocess.SubprocessError):
+        pass
+
+
 def record_push(result, batch_lines):
     stamp = time.strftime('%Y-%m-%dT%H:%M:%SZ', time.gmtime())
+    line = ('{} source=guest-logcat result={} batch={} captured={} sent={} pending={} '
+            'consecutive_failures={} last_push={}'.format(
+                stamp, result, batch_lines, captured, sent, len(pending),
+                consecutive_failures, status_code))
     with pushes.open('a') as stream:
-        stream.write('{} source=guest-logcat result={} batch={} captured={} sent={} pending={} '
-                     'consecutive_failures={} last_push={}\n'.format(
-                         stamp, result, batch_lines, captured, sent, len(pending),
-                         consecutive_failures, status_code))
+        stream.write(line + '\n')
+    capture_loki(line)
 
 
 def halt(reason):

@@ -136,6 +136,27 @@ class Supervisor:
         say('LANE-STOP reason="log branches missing" missing=' + ",".join(missing))
         return 4
 
+    def wait_captures(self):
+        """The three streams the pass owns must have written a line before grading is handed over.
+
+        A capture file that exists but only ever carries the forwarder's own heartbeats is not a
+        captured source: the readiness record is written by the pass itself, on its first line.
+        """
+        want = list(self.a.require_captures)
+        deadline = time.time() + self.a.capture_wait
+        missing = want
+        while time.time() < deadline and not STOP:
+            missing = [s for s in want
+                       if not os.path.exists(os.path.join(self.a.captures, f"{s}.feed.ready"))]
+            if not missing:
+                say(f"CAPTURE-READY streams={len(want)} run={self.run} sources={','.join(want)}")
+                return 0
+            time.sleep(0.5)
+        say('LANE-STOP reason="a capture stream never became live" missing=' + ",".join(missing)
+            + ' note="the pass writes the capture file the forwarder tails; an empty stream with '
+              'the forwarder\'s own heartbeats is not a captured source"')
+        return 4
+
     # ---------- 3: the handover ----------
     def handover(self):
         L = Layout(self.cfg)
@@ -298,6 +319,10 @@ def main():
     ap.add_argument("--reply-timeout", type=float, default=60.0)
     ap.add_argument("--branch-wait", type=float, default=60.0)
     ap.add_argument("--guest-ready-wait", type=float, default=120.0)
+    ap.add_argument("--capture-wait", type=float, default=180.0,
+                    help="how long the pass's own capture streams may take to write their first line")
+    ap.add_argument("--require-captures", action="append", default=None,
+                    help="capture streams the pass must start (default actions, heartbeat, loki)")
     ap.add_argument("--handover-wait", type=float, default=0.0,
                     help="seconds to look for an existing verdict after the handover (0 = look "
                          "once and record handover-pending if there is none)")
@@ -320,11 +345,17 @@ def main():
             'to and the lane does not grade itself"')
         return 3
 
+    if not a.require_captures:
+        a.require_captures = ["actions", "heartbeat", "loki"]
     s = Supervisor(a)
     say(f"LANE-START run={a.run} owner_repo={a.owner_repo} variant={a.variant} "
         f"grader_repo={a.grader_repo} work={a.work} "
         f'note="no credential: the lane writes owner refs only and never writes a verdict"')
     rc = s.start_owner_side()
+    if rc != 0:
+        s.stop_children()
+        return rc
+    rc = s.wait_captures()
     if rc != 0:
         s.stop_children()
         return rc

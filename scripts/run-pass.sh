@@ -34,6 +34,15 @@ esac
 OUT="$WORK/out-$VARIANT"
 rm -rf "$OUT"; mkdir -p "$OUT"
 printf 'host_utc\tmilestone\tphase\tguest_uptime_s\n' > "$OUT/phase-clocks.tsv"
+# §15.1 source 7: a heartbeat every 10 s for the life of the pass, so the stream is never
+# quiet for more than the 15 s B4 allows even between milestones.  The loop ends when this
+# script does: $$ is this shell's pid, so the subshell sees it disappear.
+if [ -n "${LOGAGENT_CAPTURES:-}" ] && [ -x "$LOGCAP" ]; then
+  ( while kill -0 $$ 2>/dev/null; do
+      "$LOGCAP" heartbeat "STATE phase=${PHASE:-pass} tick pid=$$" || true
+      sleep 10
+    done ) &
+fi
 # A9's phase record: `<guest uptime in seconds> <phase>` per line, appended as each boundary is
 # crossed and never rewritten, read by checks/check_phase_doom.py. All four boundaries are written
 # here: vm-start (guest uptime is zero by definition at kernel start), boot-completed (when the

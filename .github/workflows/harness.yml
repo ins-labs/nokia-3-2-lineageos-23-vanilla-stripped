@@ -354,6 +354,9 @@ jobs:
       - name: Run the pass
         id: harness-pass
         env:
+          # the pass writes the three capture streams it owns (actions, heartbeat, loki)
+          # here; empty when the log agent is off, which makes every writer a no-op
+          LOGAGENT_CAPTURES: ${{ vars.HARNESS_LOGAGENT == 'on' && format('/mnt/romtest/out-{0}/captures', matrix.variant) || '' }}
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           ROM_WORK: /mnt/romtest
           SLACK_WEBHOOK_URL: ${{ secrets.SLACK_WEBHOOK_URL }}
