@@ -16513,3 +16513,24 @@ HARNESS-STABILITY system_server=3818 uptime=634
 [  706.168832][  T279] type=1400 audit(1779626397.992:4985): avc:  denied  { open } for  comm="pidof" path="/proc/3584/cmdline" dev="proc" ino=43525 scontext=u:r:toolbox:s0 tcontext=u:r:hal_audio_default:s0 tclass=file permissive=1
 [  706.191247][  T279] logd: HexToBytes: Invalid characters: ", /
 [  706.203142][  T279] type=1400 audit(1779626397.992:4986): avc:  denied  { search } for  comm="pidof" name="3818" dev="proc" ino=47805 scontext=u:r:toolbox:s0 tcontext=u:r:system_server:s0 tclass=dir permissive=1
+[  707.576902][  T267] servicemanager: Caller(pid=3818,uid=1000,sid=u:r:system_server:s0) Found android.frameworks.sensorservice.ISensorManager/default in framework VINTF manifest.
+[  707.706414][  T279] type=1400 audit(1779626407.132:4987): avc:  denied  { read } for  comm="InputReader" name="country" dev="sysfs" ino=27301 scontext=u:r:system_server:s0 tcontext=u:object_r:sysfs:s0 tclass=file permissive=1
+[  707.770261][  T279] type=1400 audit(1779626407.132:4988): avc:  denied  { open } for  comm="InputReader" path="/sys/devices/pci0000:00/0000:00:05.0/usb1/1-2/1-2:1.0/0003:0627:0001.0002/country" dev="sysfs" ino=27301 scontext=u:r:system_server:s0 tcontext=u:object_r:sysfs:s0 tclass=file permissive=1
+[  707.823883][  T279] logd: HexToBytes: Invalid size: 83
+[  707.848326][  T279] type=1400 audit(1779626407.132:4989): avc:  denied  { getattr } for  comm="InputReader" path="/sys/devices/pci0000:00/0000:00:05.0/usb1/1-2/1-2:1.0/0003:0627:0001.0002/country" dev="sysfs" ino=27301 scontext=u:r:system_server:s0 tcontext=u:object_r:sysfs:s0 tclass=file permissive=1
+[  707.879162][  T279] logd: HexToBytes: Invalid size: 83
+[  708.024381][    T1] init: Sending SIGKILL to service 'idmap2d' (pid 4183) process group...
+[  708.113039][    T1] libprocessgroup: Removed cgroup /sys/fs/cgroup/system/uid_1000/pid_4183
+[  708.135090][    T1] init: Control message: Processed ctl.stop for 'idmap2d' from pid: 3818 (system_server)
+[  708.217164][    T1] init: Service 'idmap2d' (pid 4183) received SIGKILL
+[  708.249443][    T1] init: Sending SIGKILL to service 'idmap2d' (pid 4183) process group...
+[  708.276563][    T1] libprocessgroup: Failed to write 1 to /sys/fs/cgroup/system/uid_1000/pid_4183/cgroup.kill: No such file or directory
+[  708.302061][    T1] libprocessgroup: Failed to open /sys/fs/cgroup/system/uid_1000/pid_4183/cgroup.procs: No such file or directory
+[  710.134815][    T1] init: processing action (sys.sysctl.extra_free_kbytes=*) from (/system/etc/init/hw/init.rc:1307)
+[  710.229255][    T1] init: starting service 'exec 26 (/system/bin/extra_free_kbytes.sh 12000)'...
+[  710.596010][    T1] init: ... started service 'exec 26 (/system/bin/extra_free_kbytes.sh 12000)' has pid 4277
+[  710.693353][    T1] init: Command 'exec_background -- /system/bin/extra_free_kbytes.sh ${sys.sysctl.extra_free_kbytes}' action=sys.sysctl.extra_free_kbytes=* (/system/etc/init/hw/init.rc:1308) took 518ms and succeeded
+[  711.898590][    T1] init: processing action (persist.sys.theme=*) from (/vendor/etc/init/hw/init.virt.rc:18)
+[  711.976153][    T1] init: starting service 'vendor.grub-editenv-set-android_theme'...
+[  712.473011][    T1] init: ... started service 'vendor.grub-editenv-set-android_theme' has pid 4281
+[  712.544336][    T1] init: Command 'start vendor.grub-editenv-set-android_theme' action=persist.sys.theme=* (/vendor/etc/init/hw/init.virt.rc:19) took 585ms and succeeded
