@@ -262,6 +262,18 @@ checks:
         file: .github/workflows/lane-boot-control.yml
         marker: checks/check_publisher_timer.py
 
+  # C3: the branch advanced only by fast-forward. Decided on the tip the push started from, which
+  # every push event carries, so it needs no ledger and no lane.
+  - id: CHK-NON-FF-DENY
+    command: checks/check_non_ff.py
+    what: a branch's recorded tip is an ancestor of its new tip, so no commit that was there is gone
+    serves: plan
+    invoked_by:
+      - kind: workflow
+        name: rule-enforcement
+        file: .github/workflows/rule-enforcement.yml
+        marker: checks/check_non_ff.py
+
   # merged from the C7/B11 increment
   - id: CHK-STREAM-GATE
     command: checks/check_stream_gate.py

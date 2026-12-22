@@ -1,8 +1,8 @@
 # Rules with no mechanical check
 
-coverage: 29/80 rows of the plan are enforced by a check that exists in this repository and that a workflow runs.
+coverage: 30/80 rows of the plan are enforced by a check that exists in this repository and that a workflow runs.
 
-44 rows are unenforced: 19 the plan declares UNENFORCED, 1 name a check the plan marks as not landed, 24 name a check that does not exist here.
+43 rows are unenforced: 19 the plan declares UNENFORCED, 1 name a check the plan marks as not landed, 23 name a check that does not exist here.
 8 more rows name a field, function or symbol instead of a check.
 
 ## Unenforced
@@ -36,7 +36,6 @@ coverage: 29/80 rows of the plan are enforced by a check that exists in this rep
 - `C10` Per-party refs exactly 4: announce/ack/verdict/halt, one writer each, party-first: the named check is not landed in this repository: ref-count
 - `C14` Both log agents deployment-proven pre-lane (test ack, verdict, 1 s challenge byte-exact): the named check is not landed in this repository: deployment-preflight
 - `C18` Experiment 5+5: identical conditions, assignment sole variable, INFRA_FAIL replaced, metrics LLM-free from branches, decision before attempt 11, tie = cross-party: the named check is not landed in this repository: experiment-ledger
-- `C3` Fast-forward only; force-push/amend/rebase/squash/truncate = tampering = FAIL: the named check is not landed in this repository: non-ff-deny
 - `C5` Branch protection state recorded pre-lane; creation/deletion ledger-recorded; retention PASS 14 d / FAIL 90 d: the named check is not landed in this repository: protection-record
 - `D1` context.jsonl append-only, single writer log agent; submissions handshake, unmatched = FAIL: the named check is not landed in this repository: ctxverify.py --submissions
 - `D10` Withdraw own entry only, pre-gate, corrects cited actions: the named check is not landed in this repository: check_corrects

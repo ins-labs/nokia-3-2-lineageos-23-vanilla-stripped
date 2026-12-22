@@ -70,6 +70,18 @@ jobs:
         if: always()
         run: checks/check_context_epoch.py
 
+      # C3, and it is decided on the one fact a push carries: the tip the branch had before it.
+      # A fast-forward leaves that tip as an ancestor; a force-push, amend, rebase, squash or
+      # truncate removes commits that were there, and the check refuses the shape without claiming
+      # to know who did it or why.
+      - name: CHK-NON-FF-DENY
+        if: always() && github.event_name == 'push' && github.event.before != '0000000000000000000000000000000000000000'
+        run: |
+          set -uo pipefail
+          bash checks/capture_ff_chain.sh . "${{ github.event.before }}" HEAD > "$RUNNER_TEMP/non-ff.txt"
+          cat "$RUNNER_TEMP/non-ff.txt"
+          python3 checks/check_non_ff.py "$RUNNER_TEMP/non-ff.txt"
+
       - name: CHK-LOGTEST
         if: always()
         run: checks/check_logtest.py --selftest
