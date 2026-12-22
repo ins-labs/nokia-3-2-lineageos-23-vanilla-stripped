@@ -1,0 +1,692 @@
+{
+  "lane": "control",
+  "harness_pin": "785907d7f27185750c7c05c1b5cf73c803735765",
+  "harness_head": "e7e3f2237b7f8673d048b86acb569eb883649a32",
+  "qemu_resources": "mem_mb=8192 smp=4 host_mem_kb=16324080 host_nproc=4 source=QEMU_MEM",
+  "run": {
+    "id": "51023913575",
+    "attempt": "1",
+    "repository": "ins-labs/nokia-3-2-lineageos-23-vanilla-stripped",
+    "pushed_sha": "e7e3f2237b7f8673d048b86acb569eb883649a32",
+    "runner_os": "Linux",
+    "runner_arch": "ARM64",
+    "url": "https://github.com/ins-labs/nokia-3-2-lineageos-23-vanilla-stripped/actions/runs/51023913575"
+  },
+  "image": {
+    "path": "/mnt/romtest/base.img",
+    "bytes": 2733260800,
+    "sha256": "fe7bb7f633528ef93aaad7a7b23278960600422946910770593b00a1006fe7d1"
+  },
+  "pass": {
+    "exit_status": null,
+    "reason": "settle: the guest clock stopped being readable while settling (boot_completed 695.653625s, target 2495.654s), and the guest's logcat clock is not readable either, so the settle cannot be measured",
+    "recorded_rc": "1",
+    "finished_at": "2026-12-22T10:39:49Z"
+  },
+  "guest_reached_boot_completed": true,
+  "boot_completed_milestone": {
+    "ts": "2026-12-22T10:26:17Z",
+    "name": "image-boot_completed",
+    "detail": "after 662s, evidence=serial"
+  },
+  "base_boot_completed_milestone": {
+    "ts": "2026-12-22T10:10:24Z",
+    "name": "base-vm-boot_completed",
+    "detail": "after 523s, evidence=adb"
+  },
+  "milestone_count": 125,
+  "milestones": [
+    {
+      "ts": "2026-12-22T10:00:43Z",
+      "name": "settle-tier",
+      "detail": "tier=tcg settle=1800s fraction=1800/1800"
+    },
+    {
+      "ts": "2026-12-22T10:01:11Z",
+      "name": "disk-free-before-convert",
+      "detail": "/dev/root       145G   37G  108G  26% /"
+    },
+    {
+      "ts": "2026-12-22T10:01:16Z",
+      "name": "disk-free-after-convert",
+      "detail": "/dev/root       145G   37G  108G  26% /"
+    },
+    {
+      "ts": "2026-12-22T10:01:22Z",
+      "name": "vendor-vndk-offline",
+      "detail": "losetup failed at 3618635776+387223552"
+    },
+    {
+      "ts": "2026-12-22T10:01:22Z",
+      "name": "esp-boot-listing",
+      "detail": "/mnt/esp/boot/grub/.is_esp_part_on_android_boot_device /mnt/esp/boot/grub/grub.cfg /mnt/esp/boot/grub/grub.cfg.orig "
+    },
+    {
+      "ts": "2026-12-22T10:01:22Z",
+      "name": "esp-grub-cfg",
+      "detail": "insmod normal|insmod gfxmenu|insmod gfxterm_background|insmod android_bootimg_fs|insmod echo|insmod eval|insmod linux|insmod loadenv|insmod loadstring|insmod reboot|insmod serial|insmod sleep|insmod test|insmod true|initrd_no_align_up|search.fs_label PERSIST partition_persist (hd0,gpt4) (hd0,gpt9) (hd1,gpt4) (hd1,gpt9) (hd2,gpt4) (hd2,gpt9)|\tset kernel_cmdline_dynamic=\" androidboot.hw_timeout_multiplier=10 console=ttyAMA0 androidboot.console=ttyAMA0 loglevel=8 androidboot.insecure_adb=1 androidboot.selinux=permissive\"|\t\tset kernel_cmdline_dynamic=\"${kernel_cmdline_dynamic} androidboot.hwui_renderer=${android_hwui_renderer}\"|\t\tset kernel_cmdline_dynamic=\"${kernel_cmdline_dynamic} androidboot."
+    },
+    {
+      "ts": "2026-12-22T10:01:22Z",
+      "name": "boot-partition-structure",
+      "detail": "vendor_boot: {\"kind\": \"vendor_boot\", \"header_version\": 4, \"page_size\": 2048, \"header_size\": 2128, \"vendor_ramdisk_size\": 4474525, \"dtb_size\": 0, \"table_off\": 4478976, \"table_size\": 108, \"table_entry_num\": 1, \"table_entry_size\": 108, \"fragments\": [{\"name\": \"\", \"type\": 1, \"size\": 4474525}], \"ramdisks\": {\"\": {\"bytes\": 4474525, \"compression\": \"lz4-legacy\", \"entry_count\": 223, \"fstab_entries\": [\"system/etc/fstab.virtio\", \"system/etc/fstab.virtio.gsi.sda\", \"system/etc/fstab.virtio.gsi.vdc\"], \"first_stage\": []}}, \"changed\": true, \"fragment\": \"\", \"entry\": \"system/etc/fstab.virtio\", \"before\": [\"/dev/block/vdb /data"
+    },
+    {
+      "ts": "2026-12-22T10:01:22Z",
+      "name": "boot-partition-fstabs",
+      "detail": "vendor_boot: {\"kind\": \"fstabs\", \"path\": \"/mnt/romtest/out-control/first-stage/vendor_boot.img\", \"fragments\": [{\"name\": \"\", \"size\": 4474525, \"fstabs\": [{\"name\": \"system/etc/fstab.virtio\", \"data\": [\"/dev/block/vdb /data ext4 nodev,noatime,nosuid,discard latemount,check,quota,formattable,fileencryption,keydirectory=/metadata/vold/metadata_encryption,checkpoint=block\", \"/dev/block/vdb /data f2fs nodev,noatime,nosuid,discard,reserve_root=32768 latemount,check,quota,formattable,fileencryption,keydirectory=/metadata/vold/metadata_encryption,fscompress,checkpoint=fs\"]}, {\"name\": \"system/etc/fstab.virtio.gsi.sda\", \"data\": [\"/dev/block/vdb /data ext4 nodev,noatime,nosuid,discard latemount,check,quota,formattable,fileencryption,keydirectory=/metadata/vold/metadata_encryption,checkpoint=block\", \"/dev/block/vdb /data f2fs nodev,noatime,nosuid,discard,reserve_root=32768 latemount,check,quota,formattable,fileencryp"
+    },
+    {
+      "ts": "2026-12-22T10:01:23Z",
+      "name": "write-target",
+      "detail": "vendor_boot start=9650176 part=/dev/loop0p11 raw=/mnt/romtest/out-control/vda.raw free=/dev/root 145G 37G 108G 26% /"
+    },
+    {
+      "ts": "2026-12-22T10:01:25Z",
+      "name": "first-stage-fstab-patched",
+      "detail": "partition:vendor_boot {\"kind\": \"vendor_boot\", \"header_version\": 4, \"page_size\": 2048, \"header_size\": 2128, \"vendor_ramdisk_size\": 4474525, \"dtb_size\": 0, \"table_off\": 4478976, \"table_size\": 108, \"table_entry_num\": 1, \"table_entry_size\": 108, \"fragments\": [{\"name\": \"\", \"type\": 1, \"size\": 4474525}], \"changed\": true, \"fragment\": \"\", \"entry\": \"system/etc/fstab.virtio\", \"before\": [\"/dev/block/vdb /data ext4 nodev,noatime,nosuid,discard latemou"
+    },
+    {
+      "ts": "2026-12-22T10:01:25Z",
+      "name": "first-stage-fstab-verified",
+      "detail": "partition:vendor_boot read back: {\"kind\": \"vendor_boot\", \"header_version\": 4, \"page_size\": 2048, \"header_size\": 2128, \"vendor_ramdisk_size\": 4486700, \"dtb_size\": 0, \"table_off\": 4491264, \"table_size\": 108, \"table_entry_num\": 1, \"table_entry_size\": 108, \"fragments\": [{\"name\": \"\", \"type\": 1, \"size\": 4486700}], \"changed\": true, \"fragment\": \"\", \"entry\": \"system/etc/fstab.virtio\", \"before\": [\"/dev/block/vdb /data ext4 nodev,noatime,no"
+    },
+    {
+      "ts": "2026-12-22T10:01:25Z",
+      "name": "boot-partition-structure",
+      "detail": "boot: {\"kind\": \"boot_image\", \"header_version\": 4, \"page_size\": 4096, \"ramdisk_size\": 1433205, \"bytes\": 1433205, \"compression\": \"lz4-legacy\", \"entry_count\": 14, \"fstab_entries\": [], \"first_stage\": [], \"changed\": false, \"reason\": \"no fstab entry with a /data record in the boot ramdisk\", \"entries\": []}"
+    },
+    {
+      "ts": "2026-12-22T10:01:25Z",
+      "name": "boot-partition-fstabs",
+      "detail": "boot: {\"kind\": \"fstabs\", \"path\": \"/mnt/romtest/out-control/first-stage/boot.img\", \"fstabs\": []}"
+    },
+    {
+      "ts": "2026-12-22T10:01:25Z",
+      "name": "boot-partition-no-fstab",
+      "detail": "boot: {\"kind\": \"boot_image\", \"header_version\": 4, \"page_size\": 4096, \"ramdisk_size\": 1433205, \"changed\": false, \"reason\": \"no fstab entry with a /data record in the boot ramdisk\", \"entries\": []}"
+    },
+    {
+      "ts": "2026-12-22T10:01:26Z",
+      "name": "disk-partitions",
+      "detail": "loop0p1:EFI:268435456 loop0p10:BIOS:4194304 loop0p11:vendor_boot:104857600 loop0p2:super:4294967296 loop0p3:misc:1048576 loop0p4:metadata:33554432 loop0p5:cache:52428800 loop0p6:boot:67108864 loop0p7:recovery:67108864 loop0p8:firmware:134217728 loop0p9:persist:16777216 "
+    },
+    {
+      "ts": "2026-12-22T10:01:26Z",
+      "name": "super-first-bytes",
+      "detail": "00000000000000000000000000000000 (expect 6744c661 for LP geometry)"
+    },
+    {
+      "ts": "2026-12-22T10:01:27Z",
+      "name": "vendor-extract-failed",
+      "detail": "no LP geometry magic at offset 0 (found 0x00000000) "
+    },
+    {
+      "ts": "2026-12-22T10:01:27Z",
+      "name": "adb-host-key",
+      "detail": "fingerprint=unreadable source=/home/runner/.android/adbkey.pub share=hostshare/adbkey.pub"
+    },
+    {
+      "ts": "2026-12-22T10:01:38Z",
+      "name": "stream-gate-host",
+      "detail": "stream-gate host=live guest=unknown restarts=0 checked_at=2026-12-22T10:01:38Z host:ok serial.log=329B(+193) qemu-host.log=4237B hvc-console.log=0B qemu_pid=10397"
+    },
+    {
+      "ts": "2026-12-22T10:01:38Z",
+      "name": "run-nonce",
+      "detail": "RUN_NONCE=51023913575-f7f160ca"
+    },
+    {
+      "ts": "2026-12-22T10:01:38Z",
+      "name": "dispatch-flags",
+      "detail": "INSECURE_ADB=on SELINUX=permissive HW_TIMEOUT_MULTIPLIER=10 STAGE_BASE_BOOT=3600 STAGE_ADB_TRIES=unset"
+    },
+    {
+      "ts": "2026-12-22T10:01:38Z",
+      "name": "host-budgets",
+      "detail": "factor 4: base-boot 900->3600s fastboot 600->2400s wipe 300->1200s flash 1200->4800s image-boot 1800->7200s tests 2400->9600s; settle 1800s of 1800s guest (tier tcg), host cap 7800s"
+    },
+    {
+      "ts": "2026-12-22T10:01:38Z",
+      "name": "base-vm-wait-started",
+      "detail": "budget 3600s"
+    },
+    {
+      "ts": "2026-12-22T10:02:28Z",
+      "name": "digest",
+      "detail": "control: 1324 lines in 60s, top [init:476, apexd:74, apexd-bootstrap:68, pci #:55, ACPI:40], new [\u001b[0m\u001b[30m\u001b[40m\u001b[2J\u001b[#;01H\u001b[0m\u001b[37m\u001b[40m, \u001b[2J\u001b[#;01H\u001b[=3h\u001b[2J\u001b[#;01H\u001b[2J\u001b[#;01H\u001b[=3h\u001b[2J\u001b, # pages in range, ##, (blank), /init], silent [-], clock guest t=39.836404s, last \"[   39.836404][  T322] apexd: Decompressing/system/apex/com.android.art.capex to /data/apex/decompressed/com.android.art@361099999.decompres\""
+    },
+    {
+      "ts": "2026-12-22T10:03:28Z",
+      "name": "digest",
+      "detail": "control: 194 lines in 60s, top [init:54, apexd:42, device-mapper:25, EXT4-fs (dm-#):25, libbinder.AidlLazyServiceRegistrar:5], new [EXT4-fs (loop13), EXT4-fs (loop14), EXT4-fs (loop15), EXT4-fs (loop16), EXT4-fs (loop17), EXT4-fs (loop18)], silent [\u001b[0m\u001b[30m\u001b[40m\u001b[2J\u001b[#;01H\u001b[0m\u001b[37m\u001b[40m, \u001b[2J\u001b[#;01H\u001b[=3h\u001b[2J\u001b[#;01H\u001b[2J\u001b[#;01H\u001b[=3h\u001b[2J\u001b, # pages in range, ##, (blank), /init], clock guest t=102.897067s, last \"[  102.897067][  T250] vold: Failed to generate rollback-resistant key.  This is expected if keystore doesn't support rollback resistance.  \""
+    },
+    {
+      "ts": "2026-12-22T10:03:54Z",
+      "name": "noteworthy",
+      "detail": "[  128.708787][  T248] type=1400 audit(128.624:15): avc:  denied  { dyntransition } for  comm=\"adbd\" scontext=u:r:adbd:s0 tcontext=u:r:su:s0 tclass=process permissive=1"
+    },
+    {
+      "ts": "2026-12-22T10:03:55Z",
+      "name": "noteworthy",
+      "detail": "[  129.475453][  T248] type=1400 audit(128.696:25): avc:  denied  { getattr } for  comm=\"adbd\" path=\"/dev/__properties__/u:object_r:system_adbd_prop:s0\" dev=\"tmpfs\" ino=347 scontext=u:r:su:s0 tcontext"
+    },
+    {
+      "ts": "2026-12-22T10:03:56Z",
+      "name": "noteworthy",
+      "detail": "[  130.724496][  T248] type=1400 audit(128.888:50): avc:  denied  { open } for  comm=\"adbd\" path=\"/dev/__properties__/u:object_r:init_service_status_private_prop:s0\" dev=\"tmpfs\" ino=232 scontext=u:r:s"
+    },
+    {
+      "ts": "2026-12-22T10:04:28Z",
+      "name": "digest",
+      "detail": "control: 848 lines in 60s, top [init:337, NetBpfLoad:238, servicemanager:117, type=# audit(#.#:50, UprobeStatsBpfLoad:36], new [BpfLoader, HealthLoop, NetBpfLoad, UprobeStatsBpfLoad, apexd-snapshotde, fs-verity], silent [\u001b[0m\u001b[30m\u001b[40m\u001b[2J\u001b[#;01H\u001b[0m\u001b[37m\u001b[40m, \u001b[2J\u001b[#;01H\u001b[=3h\u001b[2J\u001b[#;01H\u001b[2J\u001b[#;01H\u001b[=3h\u001b[2J\u001b, # pages in range, ##, (blank), /init], clock guest t=163.259996s, last \"[  163.259996][  T831] servicemanager: Caller(pid=559,uid=1041,sid=u:r:audioserver:s0) Tried to start aidl service activity as a lazy servic\""
+    },
+    {
+      "ts": "2026-12-22T10:05:28Z",
+      "name": "digest",
+      "detail": "control: 105 lines in 60s, top [servicemanager:51, init:38, libprocessgroup:5, libbinder.BpBinder:3, type=# audit(#.#:3], new [-], silent [BpfLoader, EXT4-fs (dm-#), EXT4-fs (loop13), EXT4-fs (loop14), EXT4-fs (loop15), EXT4-fs (loop16)], clock guest t=202.100814s, last \"[  202.100814][    T1] libprocessgroup: Removed cgroup /sys/fs/cgroup/system/uid_0/pid_906\""
+    },
+    {
+      "ts": "2026-12-22T10:06:28Z",
+      "name": "digest",
+      "detail": "control: 60 lines in 60s, top [servicemanager:28, type=# audit(#.#:13, logd:7, init:5, libbinder.AidlLazyServiceRegistrar:4], new [-], silent [BpfLoader, HealthLoop, NetBpfLoad, UprobeStatsBpfLoad, apexd-snapshotde, fs-verity], clock guest t=279.656378s, last \"[  279.656378][  T248] logd: HexToBytes: Invalid characters: \", /\""
+    },
+    {
+      "ts": "2026-12-22T10:07:28Z",
+      "name": "digest",
+      "detail": "control: 77 lines in 60s, top [init:52, type=# audit(#.#:9, servicemanager:7, logd:6, libprocessgroup:3], new [-], silent [apexd, healthd, libbinder.AidlLazyServiceRegistrar, libbinder.BpBinder], clock guest t=302.123070s, last \"[  302.123070][    T1] init: Untracked process (pid: 1466 name: (mediaserver) ppid: 1 pgrp: 1466 state: Z) did not have an associated servic\""
+    },
+    {
+      "ts": "2026-12-22T10:08:28Z",
+      "name": "digest",
+      "detail": "control: 335 lines in 60s, top [init:176, libprocessgroup:23, binder:10, type=# audit(#.#:4, # B        # init/initramfs.c:4], new [# B        # init/do_mounts.c, # B        # init/do_mounts_rd.c, # B        # init/initramfs.c, # B        # init/main.c, # pages HighMem/MovableOnly, # pages RAM], silent [apexd, libbinder.AidlLazyServiceRegistrar, libbinder.BpBinder], clock guest t=403.068186s, last \"[  403.068186][  T237] servicemanager: Caller(pid=1621,uid=0,sid=u:r:netd:s0) Found android.system.net.netd.INetd/default in framework VINTF\""
+    },
+    {
+      "ts": "2026-12-22T10:09:28Z",
+      "name": "digest",
+      "detail": "control: 211 lines in 60s, top [servicemanager:124, init:53, type=# audit(#.#:7, libbinder.AidlLazyServiceRegistrar:6, logd:5], new [binder_debug], silent [# B        # init/do_mounts.c, # B        # init/do_mounts_rd.c, # B        # init/initramfs.c, # B        # init/main.c, # pages HighMem/MovableOnly, # pages RAM], clock guest t=463.215073s, last \"[  463.215073][  T237] servicemanager: Caller(pid=1704,uid=1000,sid=u:r:system_server:s0) Could not find android.hardware.gnss.IGnss/default\""
+    },
+    {
+      "ts": "2026-12-22T10:09:45Z",
+      "name": "noteworthy",
+      "detail": "[  480.131229][  T248] type=1400 audit(1789626639.216:112): avc:  denied  { read } for  comm=\"adbd\" path=\"socket:[6945]\" dev=\"sockfs\" ino=6945 scontext=u:r:su:s0 tcontext=u:r:su:s0 tclass=tcp_socket p"
+    },
+    {
+      "ts": "2026-12-22T10:10:01Z",
+      "name": "noteworthy",
+      "detail": "[  496.317703][  T248] type=1400 audit(1797934201.060:128): avc:  denied  { read } for  comm=\"adbd\" path=\"socket:[6945]\" dev=\"sockfs\" ino=6945 scontext=u:r:su:s0 tcontext=u:r:su:s0 tclass=tcp_socket p"
+    },
+    {
+      "ts": "2026-12-22T10:10:24Z",
+      "name": "noteworthy",
+      "detail": "[  519.300249][  T248] type=1400 audit(1797934224.036:149): avc:  denied  { read } for  comm=\"adbd\" path=\"socket:[6945]\" dev=\"sockfs\" ino=6945 scontext=u:r:su:s0 tcontext=u:r:su:s0 tclass=tcp_socket p"
+    },
+    {
+      "ts": "2026-12-22T10:10:24Z",
+      "name": "base-vm-boot_completed",
+      "detail": "after 523s, evidence=adb"
+    },
+    {
+      "ts": "2026-12-22T10:10:24Z",
+      "name": "base-cmdline",
+      "detail": "insecure_adb=yes selinux=permissive dispatched_insecure_adb=on dispatched_selinux=permissive cmdline=console=ttynull stack_depot_disable=on cgroup_disable=pressure kasan.stacktrace=off kvm-arm.mode=protected bootconfig BOOT_IMAGE=(hd0,gpt6)/kernel binder.impl=rust firmware_class.path=/vendor/firmware/ log_buf_len=4M loop.max_part=7 printk.devkmsg=on rw vt.global_cursor_default=0 acpi=nospcr androidboot.verifiedbootstate=orange console=tty0 bootconfig androidboot.hw_timeout_multiplier=10 console=t"
+    },
+    {
+      "ts": "2026-12-22T10:10:25Z",
+      "name": "noteworthy",
+      "detail": "[  519.387974][  T248] type=1400 audit(1797934224.132:150): avc:  denied  { write } for  comm=\"adbd\" path=\"socket:[6945]\" dev=\"sockfs\" ino=6945 scontext=u:r:su:s0 tcontext=u:r:su:s0 tclass=tcp_socket "
+    },
+    {
+      "ts": "2026-12-22T10:10:27Z",
+      "name": "noteworthy",
+      "detail": "[  522.418584][  T248] type=1400 audit(1797934227.160:170): avc:  denied  { write } for  comm=\"adbd\" path=\"socket:[6945]\" dev=\"sockfs\" ino=6945 scontext=u:r:su:s0 tcontext=u:r:su:s0 tclass=tcp_socket "
+    },
+    {
+      "ts": "2026-12-22T10:10:27Z",
+      "name": "base-debuggable",
+      "detail": "debuggable-actions=3 first-debuggable=12.806894 serial-last=520.005797 guest=reachable guest-cmdline=console=ttynull stack_depot_disable=on cgroup_disable=pressure kasan.stacktrace=off kvm-arm.mode=protected bootconfig BOOT_IMAGE=(hd0,gpt6)/kernel binder.impl=rust firmware_class.path=/vendor/firmware ro.debuggable=1 ro.build.type=user ro.secure=0"
+    },
+    {
+      "ts": "2026-12-22T10:10:28Z",
+      "name": "noteworthy",
+      "detail": "[  522.482218][  T248] type=1400 audit(1797934227.172:171): avc:  denied  { read } for  comm=\"adbd\" path=\"socket:[6945]\" dev=\"sockfs\" ino=6945 scontext=u:r:su:s0 tcontext=u:r:su:s0 tclass=tcp_socket p"
+    },
+    {
+      "ts": "2026-12-22T10:10:28Z",
+      "name": "digest",
+      "detail": "control: 301 lines in 60s, top [init:105, type=# audit(#.#:67, logd:41, servicemanager:36, apexd:25], new [droid.bluetooth) ppid], silent [# B        # init/do_mounts.c, # B        # init/do_mounts_rd.c, # B        # init/initramfs.c, # B        # init/main.c, # pages HighMem/MovableOnly, # pages RAM], clock guest t=522.974104s, last \"[  522.974104][  T248] logd: HexToBytes: Invalid size: 17\""
+    },
+    {
+      "ts": "2026-12-22T10:10:28Z",
+      "name": "adb-base-ready",
+      "detail": "yes after at most 180s of bounded reconnects"
+    },
+    {
+      "ts": "2026-12-22T10:10:28Z",
+      "name": "base-usb-state",
+      "detail": "sys-usb-config=init: processing action (sys.usb.config=adb && sys.usb.configfs=0) adbd-start=1 adbd-stopped-actions=0 debuggable-actions=3 format-userdata=1"
+    },
+    {
+      "ts": "2026-12-22T10:10:28Z",
+      "name": "vendor-pull",
+      "detail": ""
+    },
+    {
+      "ts": "2026-12-22T10:10:37Z",
+      "name": "noteworthy",
+      "detail": "[  532.436227][  T248] type=1400 audit(1797934237.176:181): avc:  denied  { write } for  comm=\"adbd\" path=\"socket:[6945]\" dev=\"sockfs\" ino=6945 scontext=u:r:su:s0 tcontext=u:r:su:s0 tclass=tcp_socket "
+    },
+    {
+      "ts": "2026-12-22T10:10:39Z",
+      "name": "noteworthy",
+      "detail": "[  534.286500][  T248] type=1400 audit(1797934239.028:187): avc:  denied  { read } for  comm=\"adbd\" path=\"socket:[6945]\" dev=\"sockfs\" ino=6945 scontext=u:r:su:s0 tcontext=u:r:su:s0 tclass=tcp_socket p"
+    },
+    {
+      "ts": "2026-12-22T10:10:43Z",
+      "name": "noteworthy",
+      "detail": "[  538.343881][  T248] type=1400 audit(1797934243.084:192): avc:  denied  { read } for  comm=\"adbd\" path=\"socket:[6945]\" dev=\"sockfs\" ino=6945 scontext=u:r:su:s0 tcontext=u:r:su:s0 tclass=tcp_socket p"
+    },
+    {
+      "ts": "2026-12-22T10:10:46Z",
+      "name": "noteworthy",
+      "detail": "[  541.299265][  T248] type=1400 audit(1797934246.044:195): avc:  denied  { read } for  comm=\"adbd\" path=\"socket:[6945]\" dev=\"sockfs\" ino=6945 scontext=u:r:su:s0 tcontext=u:r:su:s0 tclass=tcp_socket p"
+    },
+    {
+      "ts": "2026-12-22T10:10:47Z",
+      "name": "noteworthy",
+      "detail": "[  542.587671][  T248] type=1400 audit(1797934247.332:197): avc:  denied  { read } for  comm=\"adbd\" path=\"socket:[6945]\" dev=\"sockfs\" ino=6945 scontext=u:r:su:s0 tcontext=u:r:su:s0 tclass=tcp_socket p"
+    },
+    {
+      "ts": "2026-12-22T10:10:51Z",
+      "name": "noteworthy",
+      "detail": "[  546.663154][  T248] type=1400 audit(1797934251.408:201): avc:  denied  { read } for  comm=\"adbd\" path=\"socket:[6945]\" dev=\"sockfs\" ino=6945 scontext=u:r:su:s0 tcontext=u:r:su:s0 tclass=tcp_socket p"
+    },
+    {
+      "ts": "2026-12-22T10:10:56Z",
+      "name": "noteworthy",
+      "detail": "[  550.950223][  T248] type=1400 audit(1797934255.692:205): avc:  denied  { read } for  comm=\"adbd\" path=\"socket:[6945]\" dev=\"sockfs\" ino=6945 scontext=u:r:su:s0 tcontext=u:r:su:s0 tclass=tcp_socket p"
+    },
+    {
+      "ts": "2026-12-22T10:10:59Z",
+      "name": "noteworthy",
+      "detail": "[  554.695586][  T248] type=1400 audit(1797934259.436:211): avc:  denied  { read } for  comm=\"adbd\" path=\"socket:[6945]\" dev=\"sockfs\" ino=6945 scontext=u:r:su:s0 tcontext=u:r:su:s0 tclass=tcp_socket p"
+    },
+    {
+      "ts": "2026-12-22T10:11:01Z",
+      "name": "noteworthy",
+      "detail": "[  556.307535][  T248] type=1400 audit(1797934261.048:214): avc:  denied  { read } for  comm=\"adbd\" path=\"socket:[6945]\" dev=\"sockfs\" ino=6945 scontext=u:r:su:s0 tcontext=u:r:su:s0 tclass=tcp_socket p"
+    },
+    {
+      "ts": "2026-12-22T10:11:12Z",
+      "name": "noteworthy",
+      "detail": "[  566.285606][  T248] type=1400 audit(1797934271.028:222): avc:  denied  { read } for  comm=\"adbd\" path=\"socket:[6945]\" dev=\"sockfs\" ino=6945 scontext=u:r:su:s0 tcontext=u:r:su:s0 tclass=tcp_socket p"
+    },
+    {
+      "ts": "2026-12-22T10:11:19Z",
+      "name": "noteworthy",
+      "detail": "[  573.407020][  T248] type=1400 audit(1797934278.148:232): avc:  denied  { read } for  comm=\"adbd\" path=\"socket:[6945]\" dev=\"sockfs\" ino=6945 scontext=u:r:su:s0 tcontext=u:r:su:s0 tclass=tcp_socket p"
+    },
+    {
+      "ts": "2026-12-22T10:11:20Z",
+      "name": "vendor-pulled",
+      "detail": "387223552 bytes over adb from /dev/block/mapper/vendor"
+    },
+    {
+      "ts": "2026-12-22T10:11:20Z",
+      "name": "reboot-to-fastbootd",
+      "detail": "budget 2400s"
+    },
+    {
+      "ts": "2026-12-22T10:11:21Z",
+      "name": "noteworthy",
+      "detail": "[  575.692493][  T248] type=1400 audit(1797934280.436:236): avc:  denied  { read write } for  comm=\"adbd\" name=\"0\" dev=\"devpts\" ino=3 scontext=u:r:su:s0 tcontext=u:object_r:devpts:s0 tclass=chr_file p"
+    },
+    {
+      "ts": "2026-12-22T10:11:28Z",
+      "name": "digest",
+      "detail": "control: 611 lines in 60s, top [init:251, libprocessgroup:175, type=# audit(#.#:66, logd:34, apexd-unmount-all:30], new [apexd-unmount-all], silent [droid.bluetooth) ppid, healthd], clock guest t=583.626208s, last \"[  583.626208][ T3029] apexd-unmount-all: Found \"/apex/org.lineageos.device.gralloc@1\" backed by file /vendor/apex/org.lineageos.device.gral\""
+    },
+    {
+      "ts": "2026-12-22T10:12:20Z",
+      "name": "fastbootd-up",
+      "detail": ""
+    },
+    {
+      "ts": "2026-12-22T10:12:20Z",
+      "name": "fastbootd-proof",
+      "detail": "devices=[] is-userspace: yes product: virtio_arm64only"
+    },
+    {
+      "ts": "2026-12-22T10:12:20Z",
+      "name": "vendor-source",
+      "detail": "already have vendor from the base boot, 387223552 bytes"
+    },
+    {
+      "ts": "2026-12-22T10:12:20Z",
+      "name": "vendor-fetched",
+      "detail": "387223552 bytes"
+    },
+    {
+      "ts": "2026-12-22T10:12:20Z",
+      "name": "vendor-fs",
+      "detail": "magic at 0x438: 53ef (53ef = ext4)"
+    },
+    {
+      "ts": "2026-12-22T10:12:20Z",
+      "name": "vendor-fstab-found",
+      "detail": "before=/dev/block/vdb /data ext4 nodev,noatime,nosuid,discard latemount,check,quota,formattable,fileencryption,keydirectory=/metadata/vold/metadata_encryption,checkpoint=block /dev/block/vdb /data f2fs nodev,noatime,nosuid,discard,reserve_root=32768 latemount,check,quota,formattable,fileencryption,keydirec"
+    },
+    {
+      "ts": "2026-12-22T10:12:20Z",
+      "name": "vendor-fstab-rewritten",
+      "detail": "after=/dev/block/vdb /data ext4 nodev,noatime,nosuid,discard latemount,check,quota,formattable,fileencryption,checkpoint=block /dev/block/vdb /data f2fs nodev,noatime,nosuid,discard,reserve_root=32768 latemount,check,quota,formattable,fileencryption,fscompress,checkpoint=fs "
+    },
+    {
+      "ts": "2026-12-22T10:12:20Z",
+      "name": "vendor-vndk-pin-source",
+      "detail": "offline pin did not land (failed: losetup failed at 3618635776+387223552); the in-image pin is the only pin this lane has"
+    },
+    {
+      "ts": "2026-12-22T10:12:20Z",
+      "name": "vendor-vndk-in-image",
+      "detail": "/build.prop: ro.vndk.version=34"
+    },
+    {
+      "ts": "2026-12-22T10:12:21Z",
+      "name": "vendor-patched",
+      "detail": "387223552 bytes, /etc/fstab.virtio rewritten"
+    },
+    {
+      "ts": "2026-12-22T10:12:22Z",
+      "name": "harness-nonce",
+      "detail": "RUN_NONCE=51023913575-f7f160ca written to /vendor/etc/harness-nonce"
+    },
+    {
+      "ts": "2026-12-22T10:12:22Z",
+      "name": "harness-injected-image",
+      "detail": " 492 100644 (1) 0 0 3565 22-Dec-2026 10:12 zz-harness-serial.rc|"
+    },
+    {
+      "ts": "2026-12-22T10:12:22Z",
+      "name": "vendor-flash-started",
+      "detail": "387223552 bytes"
+    },
+    {
+      "ts": "2026-12-22T10:12:28Z",
+      "name": "digest",
+      "detail": "control: 895 lines in 60s, top [init:186, apexd-unmount-all:68, pci #:55, ACPI:40, CPU features:35], new [android.hardware.health-service.cuttlefish, android.hardware.health-service.cuttlefish_recov, apexd-unmount-all, fastbootd, reboot, recovery], silent [binder_alloc, binder_debug, droid.bluetooth) ppid, libbinder.AidlLazyServiceRegistrar, logd, type=# audit(#.#], clock guest t=35.624749s, last \"[   35.624749][  T123] fastbootd: Fastboot command: flash:vendor\""
+    },
+    {
+      "ts": "2026-12-22T10:12:29Z",
+      "name": "vendor-flashed",
+      "detail": ""
+    },
+    {
+      "ts": "2026-12-22T10:12:29Z",
+      "name": "erase-userdata",
+      "detail": "budget 1200s"
+    },
+    {
+      "ts": "2026-12-22T10:12:31Z",
+      "name": "partitions-deleted",
+      "detail": ""
+    },
+    {
+      "ts": "2026-12-22T10:12:31Z",
+      "name": "hw-timeout-multiplier",
+      "detail": "value=1 profile=off set_in=build.prop of the flashed experiment copy lab_only=yes ships=no"
+    },
+    {
+      "ts": "2026-12-22T10:13:01Z",
+      "name": "stream-gate-preflash",
+      "detail": "stream-gate host=live guest=unknown restarts=0 checked_at=2026-12-22T10:13:01Z host:ok serial.log=601781B grew since the previous gate check (prev=329B), quiet in the last 30s qemu-host.log=4237B hvc-console.log=11000B qemu_pid=10397"
+    },
+    {
+      "ts": "2026-12-22T10:13:01Z",
+      "name": "flash-started",
+      "detail": "base.img 2733260800 bytes, budget 4800s"
+    },
+    {
+      "ts": "2026-12-22T10:13:28Z",
+      "name": "digest",
+      "detail": "control: 50 lines in 60s, top [fastbootd:50], new [-], silent [\u001b[0m\u001b[30m\u001b[40m\u001b[2J\u001b[#;01H\u001b[0m\u001b[37m\u001b[40m, \u001b[2J\u001b[#;01H\u001b[=3h\u001b[2J\u001b[#;01H\u001b[2J\u001b[#;01H\u001b[=3h\u001b[2J\u001b, # pages in range, ##, /init, 9p], clock guest t=95.398287s, last \"[   95.398287][  T123] fastbootd: [libfs_mgr] Created logical partition system on device /dev/block/dm-0\""
+    },
+    {
+      "ts": "2026-12-22T10:14:23Z",
+      "name": "flash-done",
+      "detail": ""
+    },
+    {
+      "ts": "2026-12-22T10:14:24Z",
+      "name": "misc-bcb-cleared",
+      "detail": "erased and re-flashed a zeroed block; partition-type:misc: raw Finished. Total time: 0.008s "
+    },
+    {
+      "ts": "2026-12-22T10:14:24Z",
+      "name": "misc-cleared",
+      "detail": ""
+    },
+    {
+      "ts": "2026-12-22T10:14:24Z",
+      "name": "rebooted-into-image",
+      "detail": ""
+    },
+    {
+      "ts": "2026-12-22T10:14:28Z",
+      "name": "digest",
+      "detail": "control: 69 lines in 60s, top [fastbootd:52, init:12, audit:2, reboot:1, UEFI firmware (version #.#-2ubuntu0.# built at #:1], new [-], silent [\u001b[0m\u001b[30m\u001b[40m\u001b[2J\u001b[#;01H\u001b[0m\u001b[37m\u001b[40m, # pages in range, ##, /init, 9p, 9pnet], clock guest t=151.859860s, last \"\u001b[2J\u001b[01;01H\u001b[=3h\u001b[2J\u001b[01;01H\u001b[2J\u001b[01;01H\u001b[=3h\u001b[2J\u001b[01;01H\""
+    },
+    {
+      "ts": "2026-12-22T10:15:14Z",
+      "name": "stream-gate-guest",
+      "detail": "stream-gate host=live guest=live restarts=0 checked_at=2026-12-22T10:15:14Z guest:ok starts=1 ends=0 last_start_line=81"
+    },
+    {
+      "ts": "2026-12-22T10:15:14Z",
+      "name": "guest-logcat-collector-started",
+      "detail": "job=rom-harness run_id=51023913575 variant=control source=guest-logcat stage=image loki=off"
+    },
+    {
+      "ts": "2026-12-22T10:15:14Z",
+      "name": "image-adb-logcat-started",
+      "detail": "buffers=all format=threadtime serial=emulator-5554 parallel_with=guest-logcat"
+    },
+    {
+      "ts": "2026-12-22T10:15:14Z",
+      "name": "image-wait-started",
+      "detail": "budget 7200s"
+    },
+    {
+      "ts": "2026-12-22T10:15:28Z",
+      "name": "digest",
+      "detail": "control: 1755 lines in 60s, top [init:466, type=# audit(#.#:291, logd:269, apexd-bootstrap:77, pci #:55], new [FAT-fs (vda9), HARNESS-BOOT-IDENT nonce=#-f7f160ca uptime=#, HARNESS-MISC cmd=[.............], HARNESS-PERF-CONFIG uptime=# hw_timeout= boot_hw, HARNESS-SCRIPT name=harness-ident pid=# uid=#, HARNESS-SCRIPT name=harness-win pid=# uid=#], silent [\u001b[2J\u001b[#;01H\u001b[=3h\u001b[2J\u001b[#;01H\u001b[2J\u001b[#;01H\u001b[=3h\u001b[2J\u001b, UEFI firmware (version #.#-2ubuntu0.# built at #, fastbootd, reboot], clock guest t=41.987645s, last \"[   41.987645][  T425] EXT4-fs (dm-2): re-mounted 91a1c064-d3f3-55eb-8c0e-d12bb3eaea2c ro.\""
+    },
+    {
+      "ts": "2026-12-22T10:16:28Z",
+      "name": "digest",
+      "detail": "control: 553 lines in 60s, top [type=# audit(#.#:228, logd:207, init:49, mke2fs:12, audit:11], new [EXT4-fs (vdb), au, dit], silent [\u001b[0m\u001b[30m\u001b[40m\u001b[2J\u001b[#;01H\u001b[0m\u001b[37m\u001b[40m, \u001b[2J\u001b[#;01H\u001b[=3h\u001b[2J\u001b[#;01H\u001b[2J\u001b[#;01H\u001b[=3h\u001b[2J\u001b, # pages in range, ##, /init, 9p], clock guest t=106.292972s, last \"[  106.292972][    T1] init: processing action (post-fs-data) from (/system/etc/init/hw/init.rc:707)\""
+    },
+    {
+      "ts": "2026-12-22T10:17:28Z",
+      "name": "digest",
+      "detail": "control: 678 lines in 60s, top [type=# audit(#.#:238, logd:202, apexd:113, init:95, audit:11], new [-], silent [\u001b[0m\u001b[30m\u001b[40m\u001b[2J\u001b[#;01H\u001b[0m\u001b[37m\u001b[40m, # pages in range, ##, /init, 9p, 9pnet], clock guest t=166.315429s, last \"[  166.315429][  T273] logd: HexToBytes: Invalid size: 49\""
+    },
+    {
+      "ts": "2026-12-22T10:18:28Z",
+      "name": "digest",
+      "detail": "control: 1715 lines in 60s, top [type=# audit(#.#:442, init:431, logd:331, NetBpfLoad:238, servicemanager:63], new [EXT4-fs (loop10), EXT4-fs (loop11), EXT4-fs (loop12), EXT4-fs (loop21), EXT4-fs (loop28), EXT4-fs (loop39)], silent [Checkpoint, EXT4-fs (vdb), SELinux, au, audit, dit], clock guest t=226.260177s, last \"[  226.260177][    T1] init: processing action (init.svc.media=*) from (/system/etc/init/mediaserver_dynamic.rc:1)\""
+    },
+    {
+      "ts": "2026-12-22T10:19:28Z",
+      "name": "digest",
+      "detail": "control: 1202 lines in 60s, top [type=# audit(#.#:580, logd:407, servicemanager:137, init:57, audit:10], new [.#][  T273] logd, HARNESS-STABILITY system_server=# uptime=#, [ #, audit_log_start], silent [BpfLoader, EXT4-fs (dm-#), EXT4-fs (loop10), EXT4-fs (loop11), EXT4-fs (loop12), EXT4-fs (loop13)], clock guest t=286.213350s, last \"[  286.213350][ T1845] servicemanager: Caller(pid=1388,uid=1041,sid=u:r:audioserver:s0) Tried to start aidl service activity as a lazy servi\""
+    },
+    {
+      "ts": "2026-12-22T10:20:28Z",
+      "name": "digest",
+      "detail": "control: 726 lines in 60s, top [type=# audit(#.#:331, logd:262, init:69, servicemanager:30, audit:20], new [-], silent [.#][  T273] logd, BpfLoader, EXT4-fs (dm-#), EXT4-fs (loop10), EXT4-fs (loop11), EXT4-fs (loop12)], clock guest t=346.381877s, last \"[  346.381877][  T273] type=1400 audit(1779626108.764:2399): avc:  denied  { read } for  comm=\"pidof\" scontext=u:r:toolbox:s0 tcontext=u:r:a\""
+    },
+    {
+      "ts": "2026-12-22T10:21:28Z",
+      "name": "digest",
+      "detail": "control: 761 lines in 60s, top [type=# audit(#.#:414, logd:309, servicemanager:19, audit:10, init:2], new [context=u], silent [.#][  T273] logd, HARNESS-STABILITY system_server=# uptime=#, SELinux, [ #, healthd, kauditd_printk_skb], clock guest t=406.447519s, last \"[  406.447519][  T273] type=1400 audit(1779626172.516:2868): avc:  denied  { open } for  comm=\"pidof\" path=\"/proc/250/cmdline\" dev=\"proc\" in\""
+    },
+    {
+      "ts": "2026-12-22T10:22:28Z",
+      "name": "digest",
+      "detail": "control: 980 lines in 60s, top [type=# audit(#.#:555, logd:369, servicemanager:22, audit:20, init:7], new [-], silent [SELinux, apexd, context=u, healthd, libbinder.BpBinder], clock guest t=464.468807s, last \"[  464.468807][  T273] logd: HexToBytes: Invalid characters: \", p\""
+    },
+    {
+      "ts": "2026-12-22T10:23:28Z",
+      "name": "digest",
+      "detail": "control: 715 lines in 60s, top [type=# audit(#.#:459, logd:228, init:11, audit:10, servicemanager:3], new [-], silent [apexd, context=u, kauditd_printk_skb, libbinder.AidlLazyServiceRegistrar, libbinder.BpBinder], clock guest t=526.501532s, last \"[  526.501532][  T273] type=1400 audit(1797935004.369:4011): avc:  denied  { open } for  comm=\"getprop\" path=\"/dev/__properties__/u:object_r\""
+    },
+    {
+      "ts": "2026-12-22T10:24:28Z",
+      "name": "digest",
+      "detail": "control: 1012 lines in 60s, top [type=# audit(#.#:402, logd:242, init:144, servicemanager:37, libprocessgroup:23], new [#] type=# audit(#.#, Sending NMI from CPU # to CPUs #,#-#, [ T27, __arm64_sys_mprotect+0x#/0x#, console_flush_all+0x#/0x#, console_unlock+0x#/0x#], silent [kauditd_printk_skb, libbinder.AidlLazyServiceRegistrar], clock guest t=586.402281s, last \"[  586.402281][ T3724] servicemanager: Caller(pid=3596,uid=1041,sid=u:r:audioserver:s0) Tried to start aidl service activity as a lazy servi\""
+    },
+    {
+      "ts": "2026-12-22T10:25:28Z",
+      "name": "digest",
+      "detail": "control: 1186 lines in 60s, top [type=# audit(#.#:564, logd:420, servicemanager:115, init:52, audit:10], new [T273] type=# audit(#.#, [], silent [# B        # init/do_mounts.c, # B        # init/do_mounts_rd.c, # B        # init/initramfs.c, # B        # init/main.c, # pages HighMem/MovableOnly, # pages RAM], clock guest t=646.483201s, last \"[  646.483201][  T273] logd: HexToBytes: Invalid size: 13\""
+    },
+    {
+      "ts": "2026-12-22T10:26:17Z",
+      "name": "image-boot_completed",
+      "detail": "after 662s, evidence=serial"
+    },
+    {
+      "ts": "2026-12-22T10:26:18Z",
+      "name": "live-publish-post-boot",
+      "detail": "publishing the console past boot_completed, pid 32121"
+    },
+    {
+      "ts": "2026-12-22T10:26:18Z",
+      "name": "serial-image",
+      "detail": "hw_timeout_multiplier=1 stream-gate host=live guest=live restarts=0 checked_at=2026-12-22T10:15:14Z guest:ok starts=1 ends=0 last_start_line=81 bytes=2503942 boots=6 vendor-rc-parse=1 harness-lines=73 win-lines=4 guest-t=695.653625"
+    },
+    {
+      "ts": "2026-12-22T10:26:18Z",
+      "name": "settle-clock",
+      "detail": "settling 1800 of A9's 1800 guest seconds (tier tcg), host cap 7800s at 4x, clock serial"
+    },
+    {
+      "ts": "2026-12-22T10:26:18Z",
+      "name": "settle-started",
+      "detail": "budget 1800s on the guest clock, from uptime 695.653625s to 2495.654s; host cap 7800s"
+    },
+    {
+      "ts": "2026-12-22T10:26:28Z",
+      "name": "digest",
+      "detail": "control: 949 lines in 60s, top [type=# audit(#.#:416, logd:286, init:133, apexd:32, audit:25], new [CTL$ /system/bin/am start -a, CTL$ getprop ro.build.version.release, CTL$ getprop ro.lineage.build.version, CTL$ ls /system/system_ext/priv-app/Settings, CTL> #, CTL> #.#], silent [# B        # init/do_mounts.c, # B        # init/do_mounts_rd.c, # B        # init/initramfs.c, # B        # init/main.c, # pages HighMem/MovableOnly, # pages RAM], clock guest t=706.518835s, last \"[  706.518835][   T68] binder: undelivered transaction 78101, process died.\""
+    },
+    {
+      "ts": "2026-12-22T10:27:28Z",
+      "name": "digest",
+      "detail": "control: 363 lines in 60s, top [type=# audit(#.#:161, logd:99, audit:36, init:19, binder:17], new [HARNESS-WIN-ACTIVITY * Task{d2e2e4a ##, HARNESS-WIN-AM attempt=pre-window Starting, HARNESS-WIN-FOCUS attempt=# resumed= topResumedA, HARNESS-WIN-SHADE focus=mCurrentFocus=Window{fee, HARNESS-WIN-WINDOW attempt=# state=found compone, HARNESS-WIN-WINDOW-TRY attempt=# via=windows ss=], silent [CTL$ /system/bin/am start -a, CTL$ getprop ro.build.version.release, CTL$ getprop ro.lineage.build.version, CTL$ ls /system/system_ext/priv-app/Settings, CTL> #, CTL> #.#], clock guest t=766.557277s, last \"[  766.557277][  T273] logd: HexToBytes: Invalid characters: \", p\""
+    },
+    {
+      "ts": "2026-12-22T10:28:28Z",
+      "name": "digest",
+      "detail": "control: 281 lines in 60s, top [type=# audit(#.#:111, logd:68, servicemanager:39, audit:26, init:14], new [/vendor/etc/harness-win.sh[#], HARNESS-ADB phase=attempt-# uptime=# system_serv, HARNESS-LOGCAT-BEAT boot=boot1 at=#-#-22T10, HARNESS-WIN-AM attempt=# Starting, HARNESS-WIN-ANR attempt=# ls=anr_2026-#-#-#-#-#-, HARNESS-WIN-SCREENCAP attempt=# uptime=#], silent [CTL$ /system/bin/am start -a, CTL$ getprop ro.build.version.release, CTL$ getprop ro.lineage.build.version, CTL$ ls /system/system_ext/priv-app/Settings, CTL> #, CTL> #.#], clock guest t=823.680904s, last \"[  823.680904][    T1] init: Untracked process (pid: 5996 name: (system_server) ppid: 1 pgrp: 5996 state: Z) did not have an associated serv\""
+    },
+    {
+      "ts": "2026-12-22T10:29:29Z",
+      "name": "digest",
+      "detail": "control: 658 lines in 60s, top [init:151, type=# audit(#.#:125, logd:84, servicemanager:65, binder:28], new [===WINPNG-STUB iVBORw0KGgoAAAANSUhEUgAABQAAAAMgC, HARNESS-ADB phase=monitor uptime=# system_server, HARNESS-ADB phase=post-capture uptime=# system_s, HARNESS-INPUT node=/dev/input/event1   name, HARNESS-INPUT node=/dev/input/event3   name, HARNESS-WIN-END], silent [/vendor/etc/harness-win.sh[#], HARNESS-ADB phase=attempt-# uptime=# system_serv, HARNESS-LOGCAT-BEAT boot=boot1 at=#-#-22T10, HARNESS-WIN-ACTIVITY * Task{d2e2e4a ##, HARNESS-WIN-AM attempt=# Starting, HARNESS-WIN-AM attempt=pre-window Starting], clock guest t=886.643559s, last \"[  886.643559][ T6781] servicemanager: Caller(pid=6640,uid=1041,sid=u:r:audioserver:s0) Tried to start aidl service activity as a lazy servi\""
+    },
+    {
+      "ts": "2026-12-22T10:30:29Z",
+      "name": "digest",
+      "detail": "control: 514 lines in 60s, top [apexd:124, servicemanager:112, type=# audit(#.#:111, init:61, logd:59], new [ative instances declared in], silent [# B        # init/do_mounts.c, # B        # init/do_mounts_rd.c, # B        # init/initramfs.c, # B        # init/main.c, # pages HighMem/MovableOnly, # pages RAM], clock guest t=946.487935s, last \"[  946.487935][  T273] type=1400 audit(1797935428.657:10667): avc:  denied  { transfer } for  comm=\"cmd\" scontext=u:r:toolbox:s0 tcontext=u:\""
+    },
+    {
+      "ts": "2026-12-22T10:31:18Z",
+      "name": "settle-progress",
+      "detail": "guest clock 996.036522s of 2495.654s on the uptime instrument, 300s of host wait, clock serial"
+    },
+    {
+      "ts": "2026-12-22T10:31:29Z",
+      "name": "digest",
+      "detail": "control: 419 lines in 60s, top [type=# audit(#.#:147, logd:105, servicemanager:77, init:48, audit:34], new [-], silent [# B        # init/do_mounts.c, # B        # init/do_mounts_rd.c, # B        # init/initramfs.c, # B        # init/main.c, # pages HighMem/MovableOnly, # pages RAM], clock guest t=1006.610615s, last \"[ 1006.610615][ T8208] audit: rate limit exceeded\""
+    },
+    {
+      "ts": "2026-12-22T10:32:29Z",
+      "name": "digest",
+      "detail": "control: 579 lines in 60s, top [type=# audit(#.#:144, apexd:124, logd:100, init:84, servicemanager:60], new [-], silent [HARNESS-STABILITY system_server=# uptime=#, ative instances declared in, binder_debug, healthd], clock guest t=1065.154633s, last \"[ 1065.154633][  T273] logd: HexToBytes: Invalid characters: \", p\""
+    },
+    {
+      "ts": "2026-12-22T10:33:29Z",
+      "name": "digest",
+      "detail": "control: 552 lines in 60s, top [init:174, servicemanager:70, type=# audit(#.#:55, logd:52, libprocessgroup:28], new [Sending NMI from CPU # to CPUs #-#, __arm64_sys_futex+0x#/0x#, __schedule+0x#/0x#, arm64_preempt_schedule_irq+0x#/0x#, do_futex+0x#/0x#, do_notify_resume+0x#/0x#], silent [SELinux, apexd, binder_debug, libbinder.BackendUnifiedServiceManager, selinux], clock guest t=1125.858480s, last \"[ 1125.858480][ T9548] servicemanager: Caller(pid=9425,uid=1041,sid=u:r:audioserver:s0) Tried to start aidl service activity as a lazy servi\""
+    },
+    {
+      "ts": "2026-12-22T10:34:29Z",
+      "name": "digest",
+      "detail": "control: 448 lines in 60s, top [servicemanager:142, apexd:124, logd:58, init:57, type=# audit(#.#:42], new [s/fs/cgroup/system/uid_1003/pid_6622], silent [# B        # init/do_mounts.c, # B        # init/do_mounts_rd.c, # B        # init/initramfs.c, # B        # init/main.c, # pages HighMem/MovableOnly, # pages RAM], clock guest t=1186.822091s, last \"[ 1186.822091][  T273] logd: H\""
+    },
+    {
+      "ts": "2026-12-22T10:35:29Z",
+      "name": "digest",
+      "detail": "control: 429 lines in 60s, top [apexd:124, init:93, logd:76, type=# audit(#.#:64, servicemanager:29], new [exToBytes], silent [# B        # init/do_mounts.c, # B        # init/do_mounts_rd.c, # B        # init/initramfs.c, # B        # init/main.c, # pages HighMem/MovableOnly, # pages RAM], clock guest t=1246.742858s, last \"[ 1246.742858][  T273] logd: HexToBytes: Invalid characters: \", p\""
+    },
+    {
+      "ts": "2026-12-22T10:36:19Z",
+      "name": "settle-progress",
+      "detail": "guest clock 1295.130204s of 2495.654s on the uptime instrument, 601s of host wait, clock serial"
+    },
+    {
+      "ts": "2026-12-22T10:36:29Z",
+      "name": "digest",
+      "detail": "control: 109 lines in 60s, top [logd:43, type=# audit(#.#:31, init:14, binder:7, servicemanager:6], new [-], silent [SELinux, apexd, audit, binder_debug, exToBytes, healthd], clock guest t=1305.885311s, last \"[ 1305.885311][  T273] logd: HexToBytes: Invalid characters: \", p\""
+    },
+    {
+      "ts": "2026-12-22T10:37:29Z",
+      "name": "digest",
+      "detail": "control: 251 lines in 60s, top [init:68, logd:60, type=# audit(#.#:53, servicemanager:28, libprocessgroup:16], new [-], silent [SELinux, apexd, exToBytes, libbinder.AidlLazyServiceRegistrar, libbinder.BackendUnifiedServiceManager, selinux], clock guest t=1365.749213s, last \"[ 1365.749213][    T1] libprocessgroup: Removed cgroup /sys/fs/cgroup/system/uid_0/pid_12123\""
+    },
+    {
+      "ts": "2026-12-22T10:38:29Z",
+      "name": "digest",
+      "detail": "control: 20 lines in 60s, top [logd:7, init:4, type=# audit(#.#:4, libprocessgroup:3, servicemanager:2], new [-], silent [binder, binder_alloc, libbinder.BpBinder], clock guest t=1421.834194s, last \"[ 1421.834194][  T268] logd: Skipping entries from slow reader, pid 5387, fd 14, from LogBuffer::Prune()\""
+    },
+    {
+      "ts": "2026-12-22T10:39:29Z",
+      "name": "digest",
+      "detail": "control: 0 lines in 60s, top [-], new [-], silent [binder, binder_alloc, init, libbinder.BpBinder, libprocessgroup, logd], clock guest t=1421.834194s, last \"[ 1421.834194][  T268] logd: Skipping entries from slow reader, pid 5387, fd 14, from LogBuffer::Prune()\""
+    },
+    {
+      "ts": "2026-12-22T10:39:49Z",
+      "name": "settle-failed",
+      "detail": "the guest clock stopped being readable after 811s of the wait, and the logcat clock is not readable either"
+    }
+  ],
+  "capture_png": {
+    "exists": true,
+    "path": "/mnt/romtest/out-control/hostshare/guest-settings.png",
+    "bytes": 5916,
+    "sha256": "e1849a9fdd931ae97a24c1d085e345eaec5683052ac956cac3c770a987eb0d39",
+    "milestone": null
+  },
+  "stream_gate": [
+    "stream-gate host=live guest=live restarts=0 checked_at=2026-12-22T10:15:14Z guest:ok starts=1 ends=0 last_start_line=81"
+  ],
+  "live_feed": {
+    "branch": "run-logs/51023913575",
+    "pass_log_file": "/mnt/romtest/pass-control.out"
+  },
+  "firmware": {
+    "version": "2024.02-2ubuntu0.10",
+    "build": "UEFI firmware (version %s built at %a on %a)"
+  },
+  "vndk_version_requested": "34",
+  "settle_s": "1800",
+  "settle_tier": "tcg",
+  "phases_txt": [
+    "# A9 phase boundaries: <guest uptime in seconds> <phase>, appended as each is crossed",
+    "0.0\tvm-start",
+    "695.653625\tboot-completed",
+    "1421.834194\tpass-end"
+  ]
+}
