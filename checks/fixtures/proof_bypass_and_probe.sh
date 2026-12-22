@@ -270,7 +270,52 @@ PY
 # B4 planted violation: a claim with no answer behind it
 m_probe_unanswered() { rm checks/claims/proof-0001/01.answer.yml; }
 
+# B5: the plan published a new revision. The lock records the epoch this unit worked under as
+# one it has passed through, and every record in the unit still cites that epoch. Nothing about
+# the unit is wrong - it was judged when it was made - so the check must say ARCHIVED and pass.
+# A check that fails here makes the only route to a green gate the deletion of history.
+m_archived() {
+  python3 - <<'PY5'
+import pathlib, re
+lock_p = pathlib.Path('checks/rules.lock'); lock = lock_p.read_text()
+epoch = re.search(r'^rules_sha: (\S+)$', lock, re.M).group(1)
+old = 'a' * 64
+if re.search(r'^epochs:.*$', lock, re.M):
+    lock = re.sub(r'^epochs:.*$', f'epochs: [{old}]', lock, flags=re.M)
+else:
+    lock = lock.replace(f'rules_sha: {epoch}\n',
+                        f'rules_sha: {epoch}\nepochs: [{old}]\n', 1)
+lock_p.write_text(lock)
+for name in ('01.announce.yml', '01.answer.yml', '01.claim.yml'):
+    f = pathlib.Path('checks/claims/proof-0001') / name
+    body = f.read_text()
+    body = re.sub(rf'^(rules_sha|rules_epoch): {epoch}$',
+                  lambda m: f'{m.group(1)}: {old}', body, flags=re.M)
+    f.write_text(body)
+PY5
+}
+
+# B6: the same past epoch, but the unit announced and never claimed. It is still open, so it is
+# not history: it has to be re-announced against the current epoch, and the gate says so.
+m_archived_pending() {
+  m_archived
+  rm checks/claims/proof-0001/01.claim.yml
+}
+
+# B7: an epoch this lock has never been at. Not history - a claim about a revision nobody agreed
+# to - so it stays a finding even though the unit is otherwise complete.
+m_epoch_unknown() {
+  python3 - <<'PY7'
+import pathlib, re
+p = pathlib.Path('checks/claims/proof-0001/01.claim.yml'); t = p.read_text()
+p.write_text(re.sub(r'^rules_epoch: \S+$', 'rules_epoch: ' + 'b' * 64, t, flags=re.M))
+PY7
+}
+
 scenario green                0  m_none
+scenario archived-past-epoch  0  m_archived
+scenario archived-pending    14  m_archived_pending
+scenario epoch-never-agreed  14  m_epoch_unknown
 scenario superseded-text     14  m_superseded_text
 scenario superseded-mapping  18  m_superseded_mapping
 scenario probe-wrong-nonce   16  m_probe_nonce
@@ -278,6 +323,16 @@ scenario probe-unanswered    15  m_probe_unanswered
 
 echo "### the naive hash check on the superseded-text world"
 cat "$work/b-superseded-text/checks/proof-naive.txt" 2>/dev/null || echo "    (not written)"
+echo
+
+echo "### the archived world names the unit instead of failing on it"
+scenarios=$((scenarios + 1))
+if grep -q 'ARCHIVED checks/claims/proof-0001' "$work/archived-past-epoch.out"; then
+  echo "    ARCHIVED named  PASS"
+else
+  echo "    ARCHIVED not named  FAIL"
+  failures=$((failures + 1))
+fi
 echo
 
 echo "proof: $scenarios scenarios, $failures unexpected"

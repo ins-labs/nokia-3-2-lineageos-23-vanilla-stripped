@@ -168,11 +168,15 @@ echo "--- checks/coverage.py with no arguments"
 out=$( cd "$repo" && python3 checks/coverage.py 2>&1 )
 rc=$?
 printf '%s\n' "$out" | sed 's/^/    /'
-if [ "$rc" = 0 ] && grep -q 'coverage: 27/79 rows enforced' <<<"$out" \
+# The denominator is the plan's row count, read from the lock rather than written here: the plan
+# publishes revisions, and a proof that hard-codes the count fails on a plan edit it has nothing
+# to do with, which teaches everyone to update the number instead of reading it.
+plan_rows=$(grep -cE '^  [A-Z]+[0-9]+:$' "$repo/checks/rules.lock")
+if [ "$rc" = 0 ] && grep -qE "^coverage: [1-9][0-9]*/${plan_rows} rows enforced" <<<"$out" \
    && grep -q '^PASS: ' <<<"$out"; then
-  echo "    PROOF OK: exit 0, 22/79, PASS"
+  echo "    PROOF OK: exit 0, $(grep -oE 'coverage: [0-9]+/[0-9]+' <<<"$out"), PASS"
 else
-  echo "    PROOF FAIL: the global gate no longer prints 22/79 and PASS at exit 0"
+  echo "    PROOF FAIL: the global gate no longer prints a count over ${plan_rows} rows and PASS at exit 0"
   fails=$((fails + 1))
 fi
 

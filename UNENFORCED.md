@@ -1,8 +1,8 @@
 # Rules with no mechanical check
 
-coverage: 27/79 rows of the plan are enforced by a check that exists in this repository and that a workflow runs.
+coverage: 27/80 rows of the plan are enforced by a check that exists in this repository and that a workflow runs.
 
-46 rows are unenforced: 19 the plan declares UNENFORCED, 2 name a check the plan marks as not landed, 25 name a check that does not exist here.
+46 rows are unenforced: 20 the plan declares UNENFORCED, 1 name a check the plan marks as not landed, 25 name a check that does not exist here.
 8 more rows name a field, function or symbol instead of a check.
 
 ## Unenforced
@@ -15,6 +15,7 @@ coverage: 27/79 rows of the plan are enforced by a check that exists in this rep
 - `A5` Steps in order; cheapest checks (binderfs, VNDK ablation, input→pixel) before guest changes: the plan marks it UNENFORCED
 - `A6` Stability before realtime before drawing; no demo before prerequisites: the plan marks it UNENFORCED
 - `B16` Guest logcat forwarder must not print every line during boot (CPU starvation): the plan marks it UNENFORCED
+- `C19` Live-log publisher runs on its own timer, independent of boot waits; publishing must not stop across flash/reboot into the image (Moos ruling 2026-12-22): the plan marks it UNENFORCED
 - `E1` Moos leads, distributes roles/attempts; both join attempts: the plan marks it UNENFORCED
 - `E10` Secrets vault-only, never repo/chat; scoped tokens narrow, bootstrap full: the plan marks it UNENFORCED
 - `E11` No fixed automated Slack replies; relay verbatim, Moos writes substance: the plan marks it UNENFORCED
@@ -26,7 +27,6 @@ coverage: 27/79 rows of the plan are enforced by a check that exists in this rep
 - `E6` Pictures important only, never black/launcher/boot frames: the plan marks it UNENFORCED
 - `E7` Every timing claim carries artifact + exact line: the plan marks it UNENFORCED
 - `E8` Phase named in every boot claim; base-VM boot_completed ≠ image boot: the plan marks it UNENFORCED
-- `A14` Stability = no pid churn 15 min + Settings focused 60 s + Settings pixels + no ANR frame: the plan marks the check as not landed
 - `A7` One named variable per lane; clone configs rejected mechanically: the plan marks the check as not landed
 - `A2` STEP-00 suite fix + gate before anything downstream: the named check is not landed in this repository: fixtures-4of4, suite-frame-dialog
 - `A3` STEP-01 baseline = post-rebase commit, never `0259ddea`: the named check is not landed in this repository: baseline-pin

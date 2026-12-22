@@ -690,6 +690,12 @@ def write_unenforced(root, rows, buckets, total):
 
 def write_lock(root, rows, reg_checks, lock, rules_sha):
     pinned = COMMIT_IN_URL.search(lock.get("rules_url") or "")
+    was = (lock.get("rules_sha") or "").strip()
+    history = []
+    for e in ([was] if was and was != rules_sha else []) + list(lock.get("epochs") or []):
+        e = str(e).strip()
+        if e and e != rules_sha and e not in history:
+            history.append(e)
     out = [
         "# checks/rules.lock - what the gate last agreed with.",
         "#",
@@ -698,6 +704,9 @@ def write_lock(root, rows, reg_checks, lock, rules_sha):
         f"rules_url: {lock.get('rules_url', '')}",
         f"plan_sha: {pinned.group(1) if pinned else 'none'}",
         f"rules_sha: {rules_sha}",
+        "# epochs this lock has been through, newest first. A unit whose latest claim cites one of",
+        "# them was judged when it was made; see checks/check_context_epoch.py.",
+        f"epochs: [{', '.join(history)}]",
         "",
         "# row id -> the rule text's hash and the checks that can enforce it today",
         "rows:",

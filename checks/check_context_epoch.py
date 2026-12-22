@@ -30,6 +30,15 @@ the party has announced the epoch it is working against, and both values the ans
 the check that enforces it moves. A party holding an old copy of the tree can produce neither
 value for the current revision.
 
+One exception, and it is about history rather than about claims. The lock records the epochs it
+has been through (`epochs:`, newest first). A unit whose LATEST cycle carries a claim citing one
+of them was judged when it was made: it is reported as ARCHIVED on a NOTE line and nothing else
+about it is judged. Without that, publishing a new revision of the plan turns every record ever
+written into a finding, and the only way to a green gate would be to delete the history - which
+is the one thing a record of who believed what must never reward. A unit that has announced and
+not yet claimed is NOT archived, even when it announced under a past epoch: it is still open, so
+it still has to be probed and answered against the current one.
+
 What it does not prove: that the party used current state while it worked. It proves the party
 could read current state at the moment it answered, and that a stale copy of the plan or of the
 mapping could not have produced the answer. A passing claim means "this party was not working
@@ -142,6 +151,9 @@ def main(argv):
         print(f"FAIL CONFIG {exc}")
         return EXIT_CONFIG
     epoch = (lock.get("rules_sha") or "").strip()
+    # Epochs the lock has passed through. A unit claimed under one of them was judged then.
+    archived_epochs = {str(e).strip() for e in (lock.get("epochs") or [])
+                       if str(e).strip() and str(e).strip() != epoch}
     if not epoch:
         print(f"FAIL CONFIG {LOCK} has no rules_sha")
         return EXIT_CONFIG
@@ -268,6 +280,21 @@ def main(argv):
             findings.fail(EXIT_CONFIG, "CONFIG",
                           f"{CLAIMS}/{unit} cycles are not contiguous from 01: {seqs}")
             continue
+
+        last_claim_path = files[seqs[-1]].get("claim")
+        if last_claim_path is not None and archived_epochs:
+            try:
+                last_claim = parse_yaml(last_claim_path.read_text(encoding="utf-8"),
+                                        f"{CLAIMS}/{unit}/{seqs[-1]:02d}.claim.yml")
+            except YamlError:
+                last_claim = None
+            cited = ((last_claim or {}).get("rules_epoch") or "").strip()
+            if cited in archived_epochs:
+                findings.note(f"ARCHIVED {CLAIMS}/{unit}: its latest claim "
+                              f"{CLAIMS}/{unit}/{seqs[-1]:02d}.claim.yml cites epoch "
+                              f"{cited[:12]}, which this lock has passed through; it was judged "
+                              f"when it was made")
+                continue
 
         previous_claim_at = None
         for seq in seqs:
