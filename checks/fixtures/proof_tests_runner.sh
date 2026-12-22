@@ -25,7 +25,9 @@ report() {  # report <what> <expected exit> <actual exit>
 }
 named() {  # named <file> <pattern> <what>
   total=$((total + 1))
-  if grep -q -- "$2" "$1"; then echo "    $3  PASS"
+  # -F: a fixed string, so a pattern that carries parentheses or dots cannot silently match
+  # something else, and a pattern that names the runner's real text cannot miss it either.
+  if grep -qF -- "$2" "$1"; then echo "    $3  PASS"
   else echo "    $3  FAIL"; sed 's/^/      | /' "$1" | tail -6; fails=$((fails + 1)); fi
 }
 
@@ -57,7 +59,7 @@ mk "$work/c/one" one 0
 mk "$work/c/two" two 3
 bash "$runner" "$work/c" 2 > "$work/c.out" 2>&1; report "one red of two" 1 "$?"
 named "$work/c.out" 'FAILED: .*test_two.py' "the red file is named"
-named "$work/c.out" 'TESTS FAILED (2 files' "the summary says failed"
+named "$work/c.out" 'TESTS FAILED (1 of 2 files)' "the summary says failed"
 
 echo "=== a red test does not stop the ones after it"
 mk "$work/d/a" a 0
