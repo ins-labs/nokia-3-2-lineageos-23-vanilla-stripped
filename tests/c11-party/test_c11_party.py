@@ -76,8 +76,24 @@ def run(shim_uid):
     return proc, record, log, verdict
 
 
+def stranger_uid():
+    """A uid that is not this process's own, derived instead of assumed.
+
+    The case needs exactly one property: a uid that is not us, so that the probe is a stranger
+    and the check has two parties to bind. A hardcoded 1001 was false on the hosted runner, where
+    uid 1001 IS the runner user, so the "stranger" was the lane itself and the case stopped
+    testing the property it claims. The candidates below are walked until one differs from
+    os.getuid(); with three candidates and one uid, at least one always differs, so this cannot
+    fail and cannot turn into a skip. 65534 is nobody on every Linux these lanes run on.
+    """
+    for candidate in (65534, 4242, 31337):
+        if candidate != os.getuid():
+            return candidate
+    raise AssertionError("every candidate stranger uid equals this process's own uid")
+
+
 def case_shimmed_holds():
-    proc, record, log, verdict = run(1001)
+    proc, record, log, verdict = run(stranger_uid())
     assert "verdict=OK" in record, f"probe did not record OK (rc={proc.returncode}): {record or proc.stderr[-400:]}"
     for line in record.splitlines():
         if line.strip():
