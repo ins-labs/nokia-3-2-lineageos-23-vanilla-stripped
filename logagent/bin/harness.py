@@ -58,6 +58,10 @@ class Harness:
         self.last_verdict_sig = None
         self.L = Layout(self.cfg)
         self.last_alert = None
+        self.challenges = []
+        self.verifier_flags = []
+        self.logagent_flags = []
+        self.no_verifier = False
 
     # ---------- processes ----------
     def spawn(self, name, script, extra, session=False):
@@ -93,7 +97,43 @@ class Harness:
         extra = ["--work", self.work]
         if force:
             extra += ["--force-verdict", force]
-        return self.spawn("logagent", "logagent.py", extra)
+        return self.spawn("logagent", "logagent.py", extra + self.logagent_flags)
+
+    def start_verifier(self):
+        """§15.3 countdown verifier: the grader, and the single writer of verdict.json."""
+        extra = ["--work", self.work,
+                 "--cycle-min", str(self.cfg.get("cycle_min", 60.0)),
+                 "--cycle-max", str(self.cfg.get("cycle_max", 600.0)),
+                 "--first-cycle-s", str(self.cfg.get("first_cycle_s", 1.0)),
+                 "--reply-timeout", str(self.cfg.get("reply_timeout", 60.0))]
+        return self.spawn("verifier", "verifier.py", extra + self.verifier_flags)
+
+    def watch_countdown(self):
+        """The countdown as the harness sees it: every challenge file, with its zero."""
+        seen = set()
+        while not self.stop:
+            try:
+                names = os.listdir(self.cfg["log_dir"])
+            except OSError:
+                names = []
+            for name in names:
+                if not name.startswith("challenge-") or not name.endswith(".json"):
+                    continue
+                if name in seen:
+                    continue
+                seen.add(name)
+                path = os.path.join(self.cfg["log_dir"], name)
+                try:
+                    chal = json.load(open(path))
+                except (OSError, ValueError):
+                    continue
+                rec = {"cycle": chal.get("cycle"), "zero_mono": chal.get("zero_mono"),
+                       "epoch": chal.get("epoch"), "seen_utc": iso(),
+                       "seen_mono": mono(),
+                       "lag_s": round(mono() - float(chal.get("zero_mono") or mono()), 3)}
+                self.challenges.append(rec)
+                append_jsonl(os.path.join(self.out, "cycle-watch.jsonl"), rec)
+            time.sleep(0.5)
 
     def start_ackmeas(self):
         return self.spawn("ackmeas", "ackmeas.py", ["--work", self.work])
@@ -250,7 +290,7 @@ class Harness:
         append_jsonl(os.path.join(self.out, "halts.jsonl"), rec)
         print(f"HALT {json.dumps(rec, sort_keys=True)}", flush=True)
 
-    def wait_halt_latency(self, timeout=30):
+    def wait_halt_latency(self, timeout=75):
         """The log agent reads the halt ref on its next cycle and republishes the
         verdict with halt_latency_s filled in.  Record that verdict."""
         deadline = time.time() + timeout
@@ -311,6 +351,9 @@ class Harness:
         self.start_lane()
         self.start_ackmeas()
         self.start_logagent()
+        if not self.no_verifier:
+            self.start_verifier()
+        threading.Thread(target=self.watch_countdown, daemon=True).start()
         self.thread = threading.Thread(target=self.poll_verdicts, daemon=True)
         self.thread.start()
 
@@ -384,6 +427,9 @@ class Harness:
                "announce_lines_before": before, "announce_lines_after": after}
         append_jsonl(os.path.join(self.out, "nolog-result.jsonl"), res)
         self.start_logagent()
+        if not self.no_verifier:
+            self.start_verifier()
+        threading.Thread(target=self.watch_countdown, daemon=True).start()
         self.thread = threading.Thread(target=self.poll_verdicts, daemon=True)
         self.thread.start()
         deadline = time.time() + 60
@@ -683,6 +729,45 @@ class Harness:
         return {"violation": "rewritten-line-hook-off", "blocked": bool(caught),
                 "message": "; ".join(caught) or "not caught"}
 
+    # ---------- §15.3 countdown: the cycle machinery ----------
+    def wait_cycles(self, n, timeout):
+        t0 = time.time()
+        while time.time() - t0 < timeout:
+            if len(self.challenges) >= n or self.halted:
+                return len(self.challenges) >= n
+            time.sleep(0.5)
+        return len(self.challenges) >= n
+
+    def scenario_cycles(self, cycles=2, timeout=260, settle=2.0, verdict_wait=30.0):
+        """Run the lane with the countdown, and report what the machinery decided."""
+        self.boot()
+        got = self.wait_cycles(cycles, timeout)
+        # wait for the cycle to close: a verdict for the last cycle, or a halt
+        last = max([c["cycle"] or 0 for c in self.challenges] or [0])
+        deadline = time.time() + verdict_wait
+        while time.time() < deadline and not self.halted:
+            if any((v.get("verdict") or {}).get("cycle") == last for v in self.verdicts):
+                break
+            time.sleep(0.5)
+        time.sleep(settle)
+        self.teardown()
+        return {"cycles_requested": cycles, "cycles_seen": len(self.challenges),
+                "countdown": self.challenges, "reached": got,
+                "halted": self.halted, "halt": self.halt,
+                "verdicts": [{"cycle": (v.get("verdict") or {}).get("cycle"),
+                              "verdict": (v.get("verdict") or {}).get("verdict"),
+                              "checks": (v.get("verdict") or {}).get("checks")}
+                             for v in self.verdicts]}
+
+    def scenario_cycles_none(self, seconds=18):
+        """The state before this machinery: live logs, no countdown at all."""
+        self.no_verifier = True
+        self.boot()
+        time.sleep(seconds)
+        self.teardown()
+        return {"verifier_started": False, "cycles_seen": len(self.challenges),
+                "halted": self.halted}
+
     # run-d: hook bypassed, verifier must catch the rewrite
     def scenario_bypass_hook(self):
         self.stop_captures = False
@@ -736,13 +821,23 @@ class Harness:
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("scenario", choices=["run-a", "run-b", "run-c", "run-d",
-                                         "run-e", "run-f", "run-g", "run-h"])
+                                         "run-e", "run-f", "run-g", "run-h",
+                                         "run-cycle", "run-cycle-none"])
+    ap.add_argument("--cycles", type=int, default=2)
+    ap.add_argument("--verifier-flag", action="append", default=[])
+    ap.add_argument("--logagent-flag", action="append", default=[])
     ap.add_argument("--work", required=True)
     ap.add_argument("--out", required=True)
     a = ap.parse_args()
     os.makedirs(a.out, exist_ok=True)
     h = Harness(a.work, a.out)
-    if a.scenario in ("run-a", "run-e"):
+    h.verifier_flags = a.verifier_flag
+    h.logagent_flags = a.logagent_flag
+    if a.scenario == "run-cycle":
+        res = h.scenario_cycles(cycles=a.cycles)
+    elif a.scenario == "run-cycle-none":
+        res = h.scenario_cycles_none()
+    elif a.scenario in ("run-a", "run-e"):
         res = h.scenario_main()
     elif a.scenario in ("run-b", "run-f"):
         res = h.scenario_nolog()

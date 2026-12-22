@@ -3,9 +3,17 @@
 
 Polls `announce/<run>` every 2 s, acks each announce line on the branch,
 scans every log branch for halt patterns and pushes alerts immediately, and
-runs the §15.3 verifier each cycle, writing `verdict/<run>/verdict.json`
-(tmp + rename) and pushing it.  It never writes the announce file, never
-writes a log branch, and never runs a lane.
+answers the §15.3 countdown: every `challenge-<n>.json` the verifier writes in
+the lane's log directory gets a `reply-<n>.json` carrying, per source, the
+`seq` and byte `off` of its last reported line plus the last five lines
+verbatim, the challenge's epoch, and whether that cycle's nonce is in the
+prefix it reported.
+
+It does not grade itself (§15.1: the reader does not grade).  Its per-cycle
+observation goes to `logagent-state.json` in the run's out dir, and the
+verifier — the single writer of `verdict.json` — merges it into the verdict.
+It never writes the announce file, never writes a log branch, and never runs a
+lane.
 """
 import argparse
 import json
@@ -22,6 +30,7 @@ from gitutil import (BranchWriter, fetch_to_ref, iso, ls_remote, mono, read_blob
 from layout import Layout
 
 HARD = 15.0          # heartbeat age that is already a FAIL (§15.3.1)
+REPLY_LINES = 5      # §15.3: last 5 lines of every log, byte for byte
 PAYLOAD_STALL = 15.0  # heartbeat alive, payload frozen = STALLED_PIPE (§15.3.3)
 STOP = False
 
@@ -84,6 +93,13 @@ class LogAgent:
         self.last_verdict = None
         self.verdict_tip = None
         self.force = None
+        self.replies_dir = cfg.get("replies_dir")
+        self.answered = set()
+        self.state_path = os.path.join(cfg.get("out") or ".", "logagent-state.json")
+        self.reply_notes = []
+        self.no_replies = False
+        self.forge_lines = False
+        self.stale_epoch = False
         self.bypass = {"verdict": "UNANNOUNCED-CANNOT-PROVE", "threat_model": "accidental",
                        "hits": [], "reason": "not scanned yet"}
 
@@ -96,23 +112,22 @@ class LogAgent:
             print(f"INFRA_FAIL alerts-push stderr={r['stderr']}", flush=True)
         return r
 
-    def push_verdict(self, verdict):
-        path = os.path.join(self.repo, "verdict.json")
+    def publish_state(self, verdict):
+        """This log agent's per-cycle observation, for the verifier to merge.
+
+        The verifier is the single writer of `verdict.json` (§15.3.2: the
+        verifier writes the challenge files and the verdict; the log agent
+        writes replies and alerts).  This file is the reader's half of the
+        verdict, and it stays local to the party that owns both processes.
+        """
+        path = self.state_path
         tmp = path + ".tmp"
         with open(tmp, "w") as f:
             json.dump(verdict, f, indent=2, sort_keys=True)
             f.flush()
             os.fsync(f.fileno())
         os.replace(tmp, path)
-        data = open(path, "rb").read()
-        w = BranchWriter(self.repo, self.verdict_branch, "logagent", "logagent@verifier.local")
-        r = w.commit({"verdict.json": data},
-                     f"verdict {self.run} cycle={verdict['cycle']} {verdict['verdict']}")
-        if r["ok"]:
-            self.verdict_tip = r["sha"]
-        else:
-            print(f"INFRA_FAIL verdict-push cycle={verdict['cycle']} stderr={r['stderr']}", flush=True)
-        return r
+        return {"ok": True, "sha": None}
 
     def push_ack(self):
         w = BranchWriter(self.repo, self.L.ack, "logagent", "logagent@verifier.local")
@@ -327,6 +342,82 @@ class LogAgent:
                        "threat_model": "accidental", "hits": hits, "pgid": pgid}
         return self.bypass
 
+    # ---------- §15.3 challenge / reply ----------
+    def reply_for(self, cycle, chal):
+        """The reply for one challenge: last five lines of every log, byte-bounded.
+
+        `off` is the byte offset of the record's last reported line — the
+        plan's prose, which Moos ruled normative on 2026-12-22 (its sample
+        code slices `data[:off]`, i.e. treats it as the line's end; the prose
+        is what this follows).
+        """
+        sources = {}
+        for src in self.sources:
+            path = os.path.join(self.cfg["log_dir"], f"{src}.log")
+            try:
+                data = open(path, "rb").read()
+            except OSError:
+                sources[src] = {"seq": 0, "off": 0, "lines": [], "canary_seen": False,
+                                "note": "no log file to read"}
+                continue
+            body = data[:-1] if data.endswith(b"\n") else data
+            start = body.rfind(b"\n") + 1
+            last = body[start:]
+            lines = body.split(b"\n")[-REPLY_LINES:]
+            m = re.match(rb"^seq=(\d+) ", last)
+            seq = int(m.group(1)) if m else 0
+            nonce = ((chal.get("canaries") or {}).get(src) or {}).get("nonce") or ""
+            sources[src] = {"seq": seq, "off": start,
+                            "lines": [l.decode("utf-8", "replace") for l in lines],
+                            "canary_seen": bool(nonce) and nonce.encode() in body[:start + len(last)]}
+        epoch = chal.get("epoch")
+        if self.stale_epoch:
+            epoch = f"{epoch}-stale"
+        reply = {"run": self.run, "cycle": cycle, "epoch": epoch,
+                 "reply_utc": iso(), "reply_mono": mono(), "sources": sources}
+        if self.forge_lines:
+            # test only: one line of one source does not match the log, which is
+            # exactly what the verifier's byte-bounded prefix must catch
+            first = self.sources[0]
+            if sources[first]["lines"]:
+                sources[first]["lines"][-1] = sources[first]["lines"][-1] + " FORGED"
+        return reply
+
+    def answer_challenges(self):
+        """Answer every challenge that has no reply yet, atomically, ASAP."""
+        if self.no_replies or not self.replies_dir:
+            return
+        try:
+            names = sorted(os.listdir(self.cfg["log_dir"]))
+        except OSError:
+            return
+        for name in names:
+            m = re.match(r"^challenge-(\d+)\.json$", name)
+            if not m:
+                continue
+            cycle = int(m.group(1))
+            if cycle in self.answered:
+                continue
+            path = os.path.join(self.cfg["log_dir"], name)
+            try:
+                chal = json.load(open(path))
+            except (OSError, ValueError) as exc:
+                self.reply_notes.append(f"FAIL challenge-unreadable {name}: {exc}")
+                self.answered.add(cycle)
+                continue
+            reply = self.reply_for(cycle, chal)
+            os.makedirs(self.replies_dir, exist_ok=True)
+            out = os.path.join(self.replies_dir, f"reply-{cycle}.json")
+            tmp = out + ".tmp"
+            with open(tmp, "w") as f:
+                json.dump(reply, f, indent=2, sort_keys=True)
+                f.flush()
+                os.fsync(f.fileno())
+            os.replace(tmp, out)
+            self.answered.add(cycle)
+            lag = round(mono() - float(chal.get("zero_mono") or mono()), 3)
+            print(f"REPLY cycle={cycle} sources={len(reply['sources'])} lag_s={lag}", flush=True)
+
     # ---------- cycle ----------
     def cycle_run(self, refs):
         inj = os.path.join(self.cfg["work"], "inject-verdict.txt")
@@ -457,6 +548,8 @@ class LogAgent:
             checks.append(f"INJECTED verdict={verdict} (test-only, halts the owner's harness)")
             self.force = None
         v = {"cycle": self.cycle, "verdict": verdict, "checks": checks,
+             "reader_party": self.L.log_agent, "role": "log agent observation (the verifier "
+             "merges this into verdict.json)",
              "per_source": per_source, "ack_latency_s": ack_latency,
              "late_ack_count": late,
              "max_ack_latency_s": max(ack_latency.values()) if ack_latency else None,
@@ -480,7 +573,7 @@ class LogAgent:
             # carry the alert's timestamp, not a verdict that arrived after it
             self.alert("-", 0, f"VERDICT_{verdict}", "halt", line_utc=None,
                        note="; ".join(checks)[:400])
-        self.push_verdict(v)
+        self.publish_state(v)
         print(f"VERDICT cycle={self.cycle} {verdict} checks={len(checks)}", flush=True)
         return v
 
@@ -490,14 +583,24 @@ def main():
     ap.add_argument("--work", required=True)
     ap.add_argument("--force-verdict", default=None)
     ap.add_argument("--cycles", type=int, default=0)
+    ap.add_argument("--no-replies", action="store_true",
+                    help="test only: never answer a challenge (the verifier must fail the lane)")
+    ap.add_argument("--forge-lines", action="store_true",
+                    help="test only: answer with a line that is not in the log")
+    ap.add_argument("--stale-epoch", action="store_true",
+                    help="test only: answer the challenge with an epoch that is not current")
     a = ap.parse_args()
     signal.signal(signal.SIGTERM, on_term)
     cfg = json.load(open(os.path.join(a.work, "config.json")))
     agent = LogAgent(cfg)
     agent.force = a.force_verdict
+    agent.no_replies = a.no_replies
+    agent.forge_lines = a.forge_lines
+    agent.stale_epoch = a.stale_epoch
     next_cycle = time.monotonic() + 2.0
     while not STOP:
         refs = ls_remote(cfg["origin"])
+        agent.answer_challenges()
         agent.handle_announce(refs)
         agent.read_halt(refs)
         agent.scan_logs(refs)

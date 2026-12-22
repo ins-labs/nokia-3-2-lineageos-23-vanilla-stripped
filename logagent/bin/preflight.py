@@ -42,6 +42,11 @@ def main():
     ap.add_argument("--fresh", action="store_true", help="wipe the work dir")
     ap.add_argument("--owner-party", default="ins")
     ap.add_argument("--log-agent-party", default="moos")
+    ap.add_argument("--cycle-min", type=float, default=60.0, help="B5 lower bound (60 s)")
+    ap.add_argument("--cycle-max", type=float, default=600.0, help="B5 upper bound (600 s)")
+    ap.add_argument("--first-cycle-s", type=float, default=1.0, help="§15.3: first cycle 1 s")
+    ap.add_argument("--reply-timeout", type=float, default=60.0, help="§15.3: no reply 60 s = FAIL")
+    ap.add_argument("--epoch", default=None, help="context epoch the replies must echo")
     a = ap.parse_args()
 
     if a.fresh and os.path.isdir(a.work):
@@ -88,9 +93,19 @@ def main():
             os.fsync(f.fileno())
 
     log_dir = os.path.join(a.work, "logs", a.run)
+    reply_dir = os.path.join(a.work, "replies", a.run)
     os.makedirs(log_dir, exist_ok=True)
+    os.makedirs(reply_dir, exist_ok=True)
     os.makedirs(os.path.join(a.work, "in"), exist_ok=True)
     os.makedirs(os.path.join(a.work, "executed"), exist_ok=True)
+
+    # §15.1 source 5: QEMU's own -D trace is written beside the forwarder's file, never into
+    # it.  Moos ruled 2026-12-22 that the forwarder owns logs/<run>/qemu.log, so a config that
+    # points QEMU's raw output at the forwarder's output is refused here, before a lane starts.
+    qemu_raw = os.path.join(a.work, "in", "qemu.raw.log")
+    if os.path.realpath(qemu_raw) == os.path.realpath(os.path.join(log_dir, "qemu.log")):
+        sys.exit("preflight FAIL: QEMU raw output and the forwarder's qemu.log are the same "
+                 "file; one file, one writer (§15.1 source 5)")
 
     refs_before = ls_remote(origin)
     for src in SOURCES:
@@ -131,6 +146,10 @@ def main():
     protection = {"logs/*": "protected(hook: fast-forward + append-only + one writer)",
                   "announce/*": "protected(hook: fast-forward + append-only + one writer per file)",
                   "verdict/*": "protected(hook: fast-forward + one writer)"}
+    record("single-writer", file="logs/%s/qemu.log" % a.run, writer="forwarder",
+           raw_source=qemu_raw,
+           note="§15.1 source 5 raw QEMU output lives in in/qemu.raw.log and is tailed by the "
+                "forwarder; the forwarder is the only writer of logs/<run>/qemu.log")
     record("preflight", protection=protection, log_branch_count=len(log_refs),
            attempt_refs=sorted(r.split("refs/heads/")[-1] for r in refs
                               if r.split("refs/heads/")[-1].split("/")[0] in
@@ -144,9 +163,12 @@ def main():
         "owner_party": a.owner_party, "log_agent_party": a.log_agent_party,
         "origin": origin, "attempt": repos["attempt"], "logagent_repo": repos["logagent"],
         "poll_repo": repos["poll"],
-        "run": a.run, "sources": SOURCES, "log_dir": log_dir,
+        "run": a.run, "sources": SOURCES, "log_dir": log_dir, "replies_dir": reply_dir,
+        "epoch": a.epoch or f"{a.run}-e1", "qemu_raw": qemu_raw,
         "in_dir": os.path.join(a.work, "in"), "work": a.work, "out": a.out,
         "cycle_s": a.cycle_s, "poll_s": a.poll_s,
+        "cycle_min": a.cycle_min, "cycle_max": a.cycle_max,
+        "first_cycle_s": a.first_cycle_s, "reply_timeout": a.reply_timeout,
         "heartbeat_s": a.heartbeat_s, "push_every_s": a.push_every_s,
         "lane_pgid_file": os.path.join(a.work, "lane.pgid"),
         "exempt_cmdlines": ["qemu-system", "logfwd", "producer.py", "lane.py",

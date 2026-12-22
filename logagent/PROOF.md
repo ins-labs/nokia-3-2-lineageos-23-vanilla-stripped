@@ -441,3 +441,55 @@ MISSING attempt config: <dir>/config.json is absent (the attempt's preflight wri
 | `out/run-h/violations.jsonl` | backdated halt, injected verdicts, hook-off rewrite |
 | `out/run-h/verdict-history.jsonl` | the REWRITTEN_LINE check line that caught it |
 
+
+## 9. §15.3 countdown machinery (2026-12-22)
+
+    CHK=<rule-enforcement tree>/checks/check_logtest.py sh fixtures/proof_cycles.sh <case>
+
+Each case is a fresh local origin, a real lane (eight forwarders, the lane
+process, the log agent, the verifier), and CHK-LOGTEST run on that lane's own
+artefacts — not on a fixture built for the check. Measured this session:
+
+| case | fault planted | the verifier's own verdict | CHK-LOGTEST on the same lane |
+|---|---|---|---|
+| `none` | no verifier at all (the state before this work) | — | FAIL `CYCLE-MISSING` |
+| `noreply` | log agent started with `--no-replies`, reply timeout 8 s | FAIL `NO-REPLY` (cycle 1) | FAIL `REPLY-MISSING` |
+| `canary` | `--drop-canary qemu`: the nonce never reaches `qemu.log` | FAIL `CANARY-MISSING src=qemu` | FAIL `CANARY-MISSING src=qemu` |
+| `forge` | `--forge-lines`: reply line 5 altered | FAIL `PREFIX-MISMATCH src=serial-hvc1` | FAIL `PREFIX-MISMATCH src=serial-hvc1` |
+| `epoch` | `--stale-epoch`: reply answers epoch `e1-stale` | FAIL `EPOCH-STALE` | PASS (the check has no epoch notion) |
+| `overrun` | `--body-delay 65` with `--enforce-max 60`: cycle 2 opens 68.3 s after cycle 1 | FAIL `CYCLE-OVERRUN` (cycle 2) | PASS (the check has no upper bound) |
+| `interval-floor` | planted copy of the clean run: cycle 2's `zero_mono` moved 40 s earlier | — | FAIL `CYCLE-INTERVAL` (20.0 s) |
+| `clean` | none | PASS cycle 1, PASS cycle 2, zeros 60.0 s apart | PASS `sources=8 cycles=2 span=71.9s` |
+
+Verifier selftest on a fake clock: 8/8 — zeros in band, 29 s, 601 s, both at
+once, a narrowed band, and three refused bands (`[29,600]`, `[60,601]`,
+`[60,59]`).
+
+The clean lane, per cycle: eight sources reported, `seq`/`off` byte-bounded,
+`latency_s` 0.2-3.5 s (canary to report), every source advancing between
+cycles, and the reply carrying the challenge's epoch. The countdown itself is
+visible to the harness in `cycle-watch.jsonl`, read from the challenge files
+rather than told.
+
+What this establishes: the countdown exists and closes on a verdict the
+harness reads and halts on; each of the four parts (countdown, nonce, reply,
+epoch) has a made-to-fail case naming its own fault, and the same fault is
+named by the check where the check has a name for it; a clean lane's artefacts
+pass CHK-LOGTEST unchanged.
+
+What it does not establish:
+
+- The 600 s end of B5 was proved on a narrowed band (`--enforce-max 60`) so the
+  detector fires in a minute instead of ten. It is the same code path and the
+  plan's 60-600 s is the default, but the ten-minute real run has not been made.
+- CHK-LOGTEST does not enforce B5's upper bound at all: the `overrun` lane
+  (cycle 2 at 68.3 s, legal) and a copy with a 620 s gap both pass the check.
+  Only the ≥60 s floor is decided. That is a one-line addition in
+  `checks/check_logtest.py`, which is not this branch's file.
+- The 15 s canary-to-report bound and the 60 s reply timeout are decided by the
+  verifier, not by the check; the check sees only the artefacts.
+- One host, both parties: §15.3.2's permission separation (agent read-only on
+  `logs/`, writable only on `replies/`) is by directory here, not by uid or ACL.
+- The `epoch` is the attempt's context epoch from the config; this build has no
+  context protocol to change it mid-attempt, so `EPOCH-STALE` is proved against
+  an injected stale reply, not against a real epoch roll.

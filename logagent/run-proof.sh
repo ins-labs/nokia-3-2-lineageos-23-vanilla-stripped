@@ -25,6 +25,7 @@ for RUN in $SCENARIOS; do
   python3 "$HERE/bin/preflight.py" --work "$W" --run "$RUN" --out "$OUT/$RUN" --fresh
   python3 "$HERE/bin/harness.py" "$RUN" --work "$W" --out "$OUT/$RUN"
 done
+# the §15.3 countdown machinery has its own per-case proof: fixtures/proof_cycles.sh
 if [ "$SCENARIOS" = "run-e run-f run-g run-h" ]; then
   python3 "$HERE/bin/report.py" --out "$OUT" --repo "$HERE/.."
 fi
