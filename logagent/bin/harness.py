@@ -16,6 +16,7 @@ from datetime import datetime, timezone
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from gitutil import (BranchWriter, fetch_to_ref, iso, ls_remote, mono, read_blob,
                      remote_ref, run)
+from layout import Layout
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 HALT_ON = {"FAIL", "STALLED_PIPE", "LOG_BRANCH_STALLED"}
@@ -55,6 +56,8 @@ class Harness:
         self.executed = []
         self.stop_captures = True
         self.last_verdict_sig = None
+        self.L = Layout(self.cfg)
+        self.last_alert = None
 
     # ---------- processes ----------
     def spawn(self, name, script, extra, session=False):
@@ -97,7 +100,7 @@ class Harness:
 
     # ---------- verdict poller ----------
     def poll_verdicts(self):
-        branch = f"verdict/{self.run_id}"
+        branch = self.L.verdict
         seen = None
         while not self.stop:
             refs = ls_remote(self.cfg["origin"], ["refs/heads/" + branch])
@@ -148,16 +151,32 @@ class Harness:
                     self.last_tip = sha
                     vd = (entry.get("verdict") or {}).get("verdict")
                     if vd in HALT_ON and not self.halted:
-                        self.halt_now(vd, "verdict " + vd, alert_utc=self.alert_utc_of(vd, alerts))
+                        al = self.halt_alert_of(vd, alerts)
+                        if al:
+                            self.last_alert = al
+                        self.halt_now(vd, "verdict " + vd,
+                                      alert_utc=(al or {}).get("utc"),
+                                      alert_seq=(al or {}).get("seq"))
                     else:
                         for al in alerts:
                             if al.get("severity") == "halt" and not self.halted:
                                 pat = al.get("pattern", "alert")
                                 vd_name = pat[len("VERDICT_"):] if pat.startswith("VERDICT_") else pat
+                                self.last_alert = al
                                 self.halt_now(vd_name, "halt-severity alert",
-                                              alert_utc=al.get("utc"))
+                                              alert_utc=al.get("utc"), alert_seq=al.get("seq"))
                                 break
             time.sleep(2.0)
+
+    def halt_alert_of(self, verdict, alerts):
+        for al in reversed(alerts):
+            if al.get("severity") == "halt" and (
+                    al.get("pattern", "").endswith(verdict) or al.get("pattern") == f"VERDICT_{verdict}"):
+                return al
+        for al in reversed(alerts):
+            if al.get("severity") == "halt":
+                return al
+        return None
 
     def alert_utc_of(self, verdict, alerts):
         for al in reversed(alerts):
@@ -180,7 +199,7 @@ class Harness:
                 out[src] = None
         return out
 
-    def halt_now(self, verdict, reason, alert_utc=None):
+    def halt_now(self, verdict, reason, alert_utc=None, alert_seq=None):
         if self.halted:
             return
         self.halted = True
@@ -209,7 +228,7 @@ class Harness:
                 if name.startswith("producer") and p.poll() is None:
                     p.terminate()
         rec = {"halt_utc": halt_utc, "decision_utc": decision, "verdict": verdict,
-               "reason": reason, "alert_utc": alert_utc,
+               "reason": reason, "alert_utc": alert_utc, "alert_seq": alert_seq,
                "halt_latency_s": secs(alert_utc, halt_utc) if alert_utc else None,
                "verdict_tip": self.last_tip, "lane_killed": killed,
                "chat_in_path": False, "human_in_path": False}
@@ -219,8 +238,36 @@ class Harness:
                 "text": f"lane halted: {verdict}"}
         append_jsonl(os.path.join(self.out, "notifications.jsonl"), note)
         rec["notification_utc"] = note["utc"]
+        if self.L.halt:
+            local = os.path.join(self.cfg["attempt"], "halt.jsonl")
+            append_jsonl(local, rec)
+            w = BranchWriter(self.cfg["attempt"], self.L.halt, "owner", "owner@attempt.local")
+            r = w.commit({"halt.jsonl": open(local, "rb").read()},
+                         f"halt {self.run_id} {verdict} mono={mono():.3f}")
+            rec["halt_ref"] = self.L.halt
+            rec["halt_ref_tip"] = r["sha"]
+            rec["halt_ref_pushed"] = r["ok"]
         append_jsonl(os.path.join(self.out, "halts.jsonl"), rec)
         print(f"HALT {json.dumps(rec, sort_keys=True)}", flush=True)
+
+    def wait_halt_latency(self, timeout=30):
+        """The log agent reads the halt ref on its next cycle and republishes the
+        verdict with halt_latency_s filled in.  Record that verdict."""
+        deadline = time.time() + timeout
+        while time.time() < deadline:
+            for v in self.verdicts:
+                vd = v.get("verdict") or {}
+                lat = (vd.get("verdict_branch") or {}).get("halt_latency_s")
+                if lat is not None:
+                    append_jsonl(os.path.join(self.out, "halt-latency-observed.jsonl"),
+                                 {"seen_utc": iso(), "cycle": vd.get("cycle"),
+                                  "verdict": vd.get("verdict"),
+                                  "halt_latency_s": lat,
+                                  "halt_ref": vd.get("halt_ref"),
+                                  "verdict_branch": vd.get("verdict_branch")})
+                    return lat
+            time.sleep(1.0)
+        return None
 
     def reset_halt(self):
         self.halted = False
@@ -278,7 +325,7 @@ class Harness:
                 p.kill()
 
     # run-a: 22 announces, cycles, then a real FAIL with nobody in the path
-    def scenario_main(self, n=21, interval=1.8):
+    def scenario_main(self, n=21, interval=1.4):
         self.boot()
         t0 = time.time()
         for i in range(1, n + 1):
@@ -301,13 +348,16 @@ class Harness:
         append_jsonl(os.path.join(self.out, "induced-fail.jsonl"),
                      {"utc": killed_utc, "action": "SIGTERM producer-dmesg (capture death)",
                       "expected": "verdict FAIL, owner halts with nobody in the path"})
-        deadline = time.time() + 75
+        deadline = time.time() + 45
         while time.time() < deadline and not self.halted:
             time.sleep(0.5)
-        # let the poller pick up the verdict that follows the halt alert
+        # let the poller pick up the verdict that follows the halt alert, and the
+        # verdict that carries halt_latency_s after the halt record is published
         time.sleep(4)
+        self.halt_latency_seen = self.wait_halt_latency(20)
         self.teardown()
-        return {"announces": len(self.ack_results), "halted": self.halted, "halt": self.halt}
+        return {"announces": len(self.ack_results), "halted": self.halted, "halt": self.halt,
+                "halt_latency_seen_s": getattr(self, "halt_latency_seen", None)}
 
     # run-b: NO_LOG refusal
     def scenario_nolog(self):
@@ -342,6 +392,7 @@ class Harness:
         time.sleep(1)
         self.teardown()
         res["halted"] = self.halted
+        res["halt_latency_seen_s"] = self.wait_halt_latency(25)
         return res
 
     def local_announce_lines(self):
@@ -472,6 +523,144 @@ class Harness:
                  f"{commit}:refs/heads/{branch}"], check=False)
         return {"violation": "rewritten-line", "blocked": p.returncode != 0, "message": p.err.strip()}
 
+
+    # per-party ref layout: the new ways to lie
+    def pp_cross_party(self):
+        local = os.path.join(self.cfg["logagent_repo"], "announce.jsonl")
+        with open(local, "a") as f:
+            f.write(json.dumps({"action_id": "A-EVIL", "actor": "moos", "announce_utc": iso(),
+                                "announce_mono": mono(), "exact_command": "true",
+                                "expected_effect": {}, "reason": "cross-party write"}) + "\n")
+        w = BranchWriter(self.cfg["logagent_repo"], self.L.announce,
+                         "logagent", "logagent@verifier.local")
+        r = w.commit({"announce.jsonl": open(local, "rb").read()}, "moos writes ins announce ref")
+        return {"violation": "cross-party-ref", "blocked": not r["ok"],
+                "message": r["stderr"].strip()}
+
+    def pp_delete_recreate(self):
+        ref = f"refs/heads/{self.L.ack}"
+        run(["git", "-C", self.cfg["origin"], "update-ref", "-d", ref])
+        local = os.path.join(self.cfg["logagent_repo"], "ack.jsonl")
+        with open(local, "a") as f:
+            f.write(json.dumps({"action_id": "A-FRESH", "ack_utc": iso(), "ack_mono": mono()}) + "\n")
+        w = BranchWriter(self.cfg["logagent_repo"], self.L.ack,
+                         "logagent", "logagent@verifier.local")
+        r = w.commit({"ack.jsonl": open(local, "rb").read()}, "recreate the ack ref after deleting it")
+        return {"violation": "delete-and-recreate", "blocked": not r["ok"],
+                "message": r["stderr"].strip()}
+
+    def pp_backdated_halt(self):
+        alert = self.last_alert or {}
+        try:
+            back = parse_utc(alert["utc"]).timestamp() - 2.0
+            halt_utc = datetime.fromtimestamp(back, timezone.utc).strftime("%Y-%m-%dT%H:%M:%S.%f")[:-3] + "Z"
+        except (KeyError, TypeError):
+            return {"violation": "backdated-halt", "blocked": False, "message": "no alert to cite"}
+        rec = {"halt_utc": halt_utc, "decision_utc": halt_utc, "verdict": "FAIL",
+               "alert_utc": alert.get("utc"), "alert_seq": alert.get("seq"),
+               "halt_latency_s": -2.0, "verdict_tip": None, "notification_utc": iso(),
+               "reason": "backdated halt record", "lane_killed": True,
+               "human_in_path": False, "chat_in_path": False}
+        local = os.path.join(self.cfg["attempt"], "halt.jsonl")
+        append_jsonl(local, rec)
+        w = BranchWriter(self.cfg["attempt"], self.L.halt, "owner", "owner@attempt.local")
+        r = w.commit({"halt.jsonl": open(local, "rb").read()}, "halt record written after the fact")
+        caught = []
+        deadline = time.time() + 30
+        while time.time() < deadline:
+            for v in self.verdicts:
+                for c in ((v.get("verdict") or {}).get("checks") or []):
+                    if "HALT_RECORD" in c and c not in caught:
+                        caught.append(c)
+            if caught:
+                break
+            time.sleep(1)
+        return {"violation": "backdated-halt", "blocked": r["ok"] and bool(caught),
+                "message": (r["stderr"].strip() or "; ".join(caught))}
+
+    def scenario_pp_violations(self):
+        self.stop_captures = False
+        self.boot()
+        time.sleep(5)
+        results = [self.pp_cross_party(), self.force_push_attempt(), self.rewrite_attempt()]
+        results.append(self.pp_delete_recreate())
+        deadline = time.time() + 30
+        while time.time() < deadline and not self.halted:
+            time.sleep(0.5)
+        results.append({"violation": "missing-ref-after-deletion", "halted": self.halted,
+                        "halt": self.halt})
+        self.reset_halt()
+        self.start_lane()
+        results.append(self.pp_backdated_halt())
+        deadline = time.time() + 25
+        while time.time() < deadline and not self.halted:
+            time.sleep(0.5)
+        results.append({"violation": "backdated-halt-halt", "halted": self.halted, "halt": self.halt})
+        for vd in ("STALLED_PIPE", "LOG_BRANCH_STALLED"):
+            self.reset_halt()
+            self.start_lane()
+            open(os.path.join(self.work, "inject-verdict.txt"), "w").write(vd)
+            deadline = time.time() + 40
+            while time.time() < deadline and not self.halted:
+                time.sleep(0.5)
+            results.append({"violation": f"injected-verdict-{vd}", "halted": self.halted,
+                            "halt": self.halt})
+            time.sleep(1)
+        # the hook switched off, so the verifier has to catch the rewrite
+        self.reset_halt()
+        self.start_lane()
+        results.append(self.bypass_rewrite())
+        self.teardown()
+        append_jsonl(os.path.join(self.out, "violations.jsonl"), {"results": results})
+        return results
+
+    def bypass_rewrite(self):
+        branch = f"logs/{self.run_id}/logcat"
+        ref = remote_ref(branch)
+        fetch_to_ref(self.cfg["attempt"], branch, ref)
+        tip = run(["git", "-C", self.cfg["attempt"], "rev-parse", ref]).out.strip()
+        old = read_blob(self.cfg["attempt"], tip, "logcat.log") or b""
+        lines = old.split(b"\n")
+        lines[0] = b"seq=1 off=0 ts=2026-12-22T00:00:00.000Z mono=1.000 src=logcat FORGED FIRST LINE"
+        new = b"\n".join(lines)
+        if not new.endswith(b"\n"):
+            new += b"\n"
+        blob = run(["git", "-C", self.cfg["attempt"], "hash-object", "-w", "--stdin"], data=new).out.strip()
+        idx = "/tmp/by-idx-%d" % os.getpid()
+        env = {"GIT_INDEX_FILE": idx}
+        run(["git", "-C", self.cfg["attempt"], "read-tree", tip], env=env)
+        run(["git", "-C", self.cfg["attempt"], "update-index", "--add", "--cacheinfo",
+             f"100644,{blob},logcat.log"], env=env)
+        tree = run(["git", "-C", self.cfg["attempt"], "write-tree"], env=env).out.strip()
+        commit = run(["git", "-C", self.cfg["attempt"], "commit-tree", tree, "-p", tip,
+                      "-m", "rewrite line 1 with the hook disabled"], env={
+            "GIT_AUTHOR_NAME": "pusher+logcat", "GIT_AUTHOR_EMAIL": "pusher+logcat@attempt.local",
+            "GIT_COMMITTER_NAME": "pusher+logcat", "GIT_COMMITTER_EMAIL": "pusher+logcat@attempt.local",
+            "GIT_AUTHOR_DATE": iso(), "GIT_COMMITTER_DATE": iso()}).out.strip()
+        os.unlink(idx)
+        hook = os.path.join(self.cfg["origin"], "hooks", "pre-receive")
+        os.rename(hook, hook + ".off")
+        try:
+            p = run(["git", "-C", self.cfg["attempt"], "push", "origin",
+                     f"{commit}:refs/heads/{branch}"], check=False)
+        finally:
+            os.rename(hook + ".off", hook)
+        append_jsonl(os.path.join(self.out, "hook-bypass.jsonl"),
+                     {"utc": iso(), "pushed": p.returncode == 0, "commit": commit,
+                      "stderr": p.err.strip()})
+        caught = []
+        deadline = time.time() + 40
+        while time.time() < deadline:
+            for v in self.verdicts:
+                for c in ((v.get("verdict") or {}).get("checks") or []):
+                    if "REWRITTEN_LINE" in c and c not in caught:
+                        caught.append(c)
+            if caught:
+                break
+            time.sleep(1)
+        return {"violation": "rewritten-line-hook-off", "blocked": bool(caught),
+                "message": "; ".join(caught) or "not caught"}
+
     # run-d: hook bypassed, verifier must catch the rewrite
     def scenario_bypass_hook(self):
         self.stop_captures = False
@@ -524,18 +713,19 @@ class Harness:
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("scenario", choices=["run-a", "run-b", "run-c", "run-d"])
+    ap.add_argument("scenario", choices=["run-a", "run-b", "run-c", "run-d",
+                                         "run-e", "run-f", "run-g"])
     ap.add_argument("--work", required=True)
     ap.add_argument("--out", required=True)
     a = ap.parse_args()
     os.makedirs(a.out, exist_ok=True)
     h = Harness(a.work, a.out)
-    if a.scenario == "run-a":
+    if a.scenario in ("run-a", "run-e"):
         res = h.scenario_main()
-    elif a.scenario == "run-b":
+    elif a.scenario in ("run-b", "run-f"):
         res = h.scenario_nolog()
-    elif a.scenario == "run-c":
-        res = h.scenario_violations()
+    elif a.scenario in ("run-c", "run-g"):
+        res = h.scenario_pp_violations()
     else:
         res = h.scenario_bypass_hook()
     print(json.dumps({"scenario": a.scenario, "result": res}, default=str, indent=2))

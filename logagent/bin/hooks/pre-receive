@@ -1,27 +1,30 @@
 #!/usr/bin/env python3
-"""pre-receive: branch protection + one-writer-per-file, enforced at the remote.
+"""pre-receive: one party per ref, one writer per file, append-only history.
 
-The local bare repo stands in for the host that would carry `logs/*`,
-`announce/*` and `verdict/*` protection (§15.6).  Every refusal prints one
-DENY line naming the rule, the ref, the file and the offending commit.
+Ref layout (15.9, party first so the write ACL is a prefix rule):
 
-  logs/<run>/<source>  one file <source>.log, writer pusher+<source>@attempt.local,
-                       fast-forward only, append-only
-  announce/<run>       announce.jsonl (owner@attempt.local) + ack.jsonl
-                       (logagent@verifier.local), fast-forward only, append-only
-  verdict/<run>        alerts.jsonl (append-only) + verdict.json (rewritten whole),
-                       writer logagent@verifier.local, fast-forward only
+    refs/heads/<owner>/announce/<run>    announce.jsonl
+    refs/heads/<log-agent>/ack/<run>     ack.jsonl
+    refs/heads/<log-agent>/verdict/<run> alerts.jsonl, verdict.json
+    refs/heads/<owner>/halt/<run>        halt.jsonl
+    refs/heads/logs/<run>/<source>       <source>.log
+
+The writer is the party bound to the receive-pack endpoint ($PARTY, set by
+bin/refgate.py), never a commit author: this hook does not read an author at
+all. A push to a ref outside the pushing party's prefix is refused on the
+channel. Every ref: fast-forward only, no deletion, exactly its file set, and
+append-only for every log, announce.jsonl, ack.jsonl, alerts.jsonl and
+halt.jsonl. refs-journal.jsonl remembers the last accepted tip per ref, so a
+ref deleted out of band cannot be recreated to erase history.
 """
+import json
+import os
 import subprocess
 import sys
 
 ZERO = "0" * 40
 PREFLIGHT = "preflight@system.local"
-WRITERS = {
-    "announce": {"announce.jsonl": "owner@attempt.local", "ack.jsonl": "logagent@verifier.local"},
-    "verdict": {"alerts.jsonl": "logagent@verifier.local", "verdict.json": "logagent@verifier.local"},
-}
-APPEND_ONLY = {"announce": {"announce.jsonl", "ack.jsonl"}, "verdict": {"alerts.jsonl"}}
+APPEND_ONLY = {"announce.jsonl", "ack.jsonl", "alerts.jsonl", "halt.jsonl"}
 
 
 def git(*args):
@@ -33,7 +36,7 @@ def blob(rev_path):
     return p.stdout if p.returncode == 0 else None
 
 
-def rule_for(ref):
+def rule_shared(ref):
     parts = ref.split("/")
     if len(parts) == 5 and parts[:2] == ["refs", "heads"] and parts[2] == "logs":
         return "logs", parts[3], parts[4]
@@ -42,66 +45,133 @@ def rule_for(ref):
     return None, None, None
 
 
-denies = []
+def main():
+    gd = os.environ.get("GIT_DIR", ".")
+    try:
+        cfg = json.load(open(os.path.join(gd, "parties.json")))
+    except (OSError, ValueError):
+        print('DENY no-parties-json reason="the origin has no party map"', file=sys.stderr)
+        sys.exit(1)
+    run = cfg.get("run", "")
+    owner, log_agent = cfg.get("owner", "ins"), cfg.get("log_agent", "moos")
+    party = os.environ.get("PARTY", "")
+    denies = []
 
+    def deny(msg):
+        denies.append(msg)
 
-def deny(msg):
-    denies.append(msg)
+    # per-party: ref -> (party that owns it, exact file set)
+    pp_map = {
+        f"refs/heads/{owner}/announce/{run}": (owner, {"announce.jsonl"}),
+        f"refs/heads/{log_agent}/ack/{run}": (log_agent, {"ack.jsonl"}),
+        f"refs/heads/{log_agent}/verdict/{run}": (log_agent, {"alerts.jsonl", "verdict.json"}),
+        f"refs/heads/{owner}/halt/{run}": (owner, {"halt.jsonl"}),
+    }
+    journal_path = os.path.join(gd, "refs-journal.jsonl")
+    journal = {}
+    if os.path.exists(journal_path):
+        for ln in open(journal_path):
+            try:
+                rec = json.loads(ln)
+                journal[rec["ref"]] = rec["new"]
+            except (ValueError, KeyError):
+                pass
 
+    if not party:
+        print('DENY no-party-context reason="the receive-pack endpoint must name the party"',
+              file=sys.stderr)
+        sys.exit(1)
 
-for line in sys.stdin:
-    line = line.strip()
-    if not line:
-        continue
-    old, new, ref = line.split()
-    kind, run, src = rule_for(ref)
-    if kind is None:
-        continue
-    if new == ZERO:
-        deny(f'DENY deletion ref={ref} reason="deletion forbidden during the attempt (§15.6/§15.8)"')
-        continue
-    if old != ZERO:
-        if git("merge-base", "--is-ancestor", old, new).returncode != 0:
-            deny(f'DENY non-fast-forward ref={ref} old={old[:12]} new={new[:12]} '
-                 f'reason="force-push forbidden on {kind}/*: history is append-only (§15.6/§15.7)"')
+    accepted = []
+    for line in sys.stdin:
+        line = line.strip()
+        if not line:
             continue
-    if kind == "logs":
-        allowed = {f"{src}.log"}
-    else:
-        allowed = set(WRITERS[kind])
-    present = set(git("ls-tree", "-r", "--name-only", new).stdout.split())
+        old, new, ref = line.split()
+        if ref.startswith("refs/heads/logs/"):
+            parts = ref.split("/")
+            src = parts[4]
+            allowed = {f"{src}.log"}
+            if owner != party:
+                deny(f'DENY not-your-ref ref={ref} party={party} owner={owner} '
+                     f'reason="log branches belong to the attempt owner (§15.6/§15.9)"')
+                continue
+            if new == ZERO:
+                deny(f'DENY deletion ref={ref} reason="deletion forbidden during the attempt (§15.6)"')
+                continue
+            if old != ZERO and git("merge-base", "--is-ancestor", old, new).returncode != 0:
+                deny(f'DENY non-fast-forward ref={ref} old={old[:12]} new={new[:12]} '
+                     f'reason="force-push forbidden on logs/*: history is append-only (§15.6)"')
+                continue
+            if old == ZERO and ref in journal:
+                deny(f'DENY ref-recreated ref={ref} journal_tip={journal[ref][:12]} '
+                     f'reason="a ref deleted out of band may not be recreated; history would be erased"')
+                continue
+            check_commit(ref, old, new, allowed, denies, git, blob)
+            accepted.append((ref, new))
+            continue
+        if ref not in pp_map:
+            other = ref.split("/")[2] if ref.startswith("refs/heads/") else "?"
+            deny(f'DENY not-your-ref ref={ref} party={party} owner={other} '
+                 f'reason="a party writes only its own ref (§15.9)"')
+            continue
+        ref_party, allowed = pp_map[ref]
+        if ref_party != party:
+            deny(f'DENY not-your-ref ref={ref} party={party} owner={ref_party} '
+                 f'reason="a party writes only its own ref (§15.9)"')
+            continue
+        if new == ZERO:
+            deny(f'DENY deletion ref={ref} reason="deletion forbidden during the attempt (§15.9)"')
+            continue
+        if old != ZERO and git("merge-base", "--is-ancestor", old, new).returncode != 0:
+            deny(f'DENY non-fast-forward ref={ref} old={old[:12]} new={new[:12]} '
+                 f'reason="force-push forbidden on {ref.split("/")[3]}/*: history is append-only (§15.9)"')
+            continue
+        if old == ZERO and ref in journal:
+            deny(f'DENY ref-recreated ref={ref} journal_tip={journal[ref][:12]} '
+                 f'reason="a ref deleted out of band may not be recreated; history would be erased"')
+            continue
+        check_commit(ref, old, new, allowed, denies, git, blob)
+        accepted.append((ref, new))
+
+    if denies:
+        for d in denies:
+            print(d, file=sys.stderr)
+        sys.exit(1)
+    # journal the accepted tips so an out-of-band deletion cannot be papered over
+    import datetime
+    stamp = datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%dT%H:%M:%S.%fZ")
+    with open(journal_path, "a") as f:
+        for ref, new in accepted:
+            f.write(json.dumps({"ref": ref, "new": new, "utc": stamp}) + "\n")
+        f.flush()
+        os.fsync(f.fileno())
+    return 0
+
+
+def check_commit(ref, old, new, allowed, denies, git_, blob_):
+    present = set(git_("ls-tree", "-r", "--name-only", new).stdout.split())
     for f in sorted(present - allowed):
-        deny(f'DENY unexpected-file ref={ref} file={f} allowed={",".join(sorted(allowed))}')
+        denies.append(f'DENY unexpected-file ref={ref} file={f} allowed={",".join(sorted(allowed))}')
     for f in sorted(allowed - present):
-        deny(f'DENY missing-file ref={ref} file={f} expected="exactly {len(allowed)} file(s) on {ref}"')
-    revs = git("rev-list", f"{old}..{new}" if old != ZERO else new).stdout.split()
+        denies.append(f'DENY missing-file ref={ref} file={f} expected="exactly {len(allowed)} file(s) on {ref}"')
+    revs = git_("rev-list", f"{old}..{new}" if old != ZERO else new).stdout.split()
     for c in revs:
-        author = git("log", "-1", "--format=%ae", c).stdout.strip()
-        changed = git("diff-tree", "--no-commit-id", "--name-only", "-r", c).stdout.split()
-        has_parent = git("rev-parse", "--verify", "--quiet", f"{c}^").returncode == 0
+        changed = git_("diff-tree", "--no-commit-id", "--name-only", "-r", c).stdout.split()
+        has_parent = git_("rev-parse", "--verify", "--quiet", f"{c}^").returncode == 0
         for f in changed:
             if f not in allowed:
                 continue
-            if kind == "logs":
-                expected = f"pusher+{src}@attempt.local"
-            else:
-                expected = WRITERS[kind][f]
-            if old == ZERO and author == PREFLIGHT:
-                pass  # preflight creates the branch with empty files
-            elif author != expected:
-                deny(f'DENY second-writer ref={ref} file={f} commit={c[:12]} author={author} '
-                     f'expected={expected} reason="one writer per file (§15.6/§15.7/§15.8)"')
-            if kind == "logs" or f in APPEND_ONLY.get(kind, set()):
-                prev = (blob(f"{c}^:{f}") if has_parent else None) or ""
-                cur = blob(f"{c}:{f}") or ""
+            if f in APPEND_ONLY:
+                prev = (blob_(f"{c}^:{f}") if has_parent else None) or ""
+                cur = blob_(f"{c}:{f}") or ""
                 if not cur.startswith(prev):
                     off = next((i for i, (a, b) in enumerate(zip(prev, cur)) if a != b),
                                min(len(prev), len(cur)))
-                    deny(f'DENY append-only ref={ref} file={f} commit={c[:12]} '
-                         f'detail="earlier bytes changed at offset {off}" '
-                         f'reason="history is append-only; a rewritten line is forged evidence (§15.6/§15.7)"')
+                    denies.append(f'DENY append-only ref={ref} file={f} commit={c[:12]} '
+                                  f'detail="earlier bytes changed at offset {off}" '
+                                  f'reason="history is append-only; a rewritten line is forged evidence (§15.6/§15.9)"')
 
-if denies:
-    for d in denies:
-        print(d, file=sys.stderr)
-    sys.exit(1)
+
+if __name__ == "__main__":
+    sys.exit(main() or 0)
