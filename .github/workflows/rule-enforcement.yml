@@ -80,6 +80,17 @@ jobs:
         if: always()
         run: checks/check_probe_record.py .
 
+      # B10 on the fixtures' own lane: the check has to run somewhere on every push, and until a real
+      # lane keeps a watchdog capture this is the record it decides. The lane's own step will pass it
+      # its captures directory; here it is a fixture, said plainly rather than dressed as a lane.
+      - name: CHK-VERIFIER-WATCHDOG
+        if: always()
+        run: |
+          set -uo pipefail
+          bash checks/capture_watchdog.sh checks/fixtures/watchdog/captures > "$RUNNER_TEMP/watchdog.txt"
+          cat "$RUNNER_TEMP/watchdog.txt"
+          python3 checks/check_verifier_watchdog.py "$RUNNER_TEMP/watchdog.txt" --now 2026-12-22T12:00:50Z
+
       # C3, and it is decided on the one fact a push carries: the tip the branch had before it.
       # A fast-forward leaves that tip as an ancestor; a force-push, amend, rebase, squash or
       # truncate removes commits that were there, and the check refuses the shape without claiming

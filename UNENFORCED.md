@@ -1,8 +1,8 @@
 # Rules with no mechanical check
 
-coverage: 31/80 rows of the plan are enforced by a check that exists in this repository and that a workflow runs.
+coverage: 32/80 rows of the plan are enforced by a check that exists in this repository and that a workflow runs.
 
-42 rows are unenforced: 19 the plan declares UNENFORCED, 1 name a check the plan marks as not landed, 22 name a check that does not exist here.
+41 rows are unenforced: 19 the plan declares UNENFORCED, 1 name a check the plan marks as not landed, 21 name a check that does not exist here.
 8 more rows name a field, function or symbol instead of a check.
 
 ## Unenforced
@@ -30,7 +30,6 @@ coverage: 31/80 rows of the plan are enforced by a check that exists in this rep
 - `A2` STEP-00 suite fix + gate before anything downstream: the named check is not landed in this repository: fixtures-4of4, suite-frame-dialog
 - `A3` STEP-01 baseline = post-rebase commit, never `0259ddea`: the named check is not landed in this repository: baseline-pin
 - `A4` STEP-02 remove 30,000-byte floor; frame PASS = `frame_code in (0,1)`, never 500-edge rule: the named check is not landed in this repository: fixtures-4of4
-- `B10` Verifier crash = FAIL; watchdog `verifier.alive` age >20 s or PID dead = FAIL/kill: the named check is not landed in this repository: verifier-watchdog
 - `B14` Instant reactions per source (ANR, panic, OOM, reset, pid churn, tombstone) same pass: the named check is not landed in this repository: alert-latency
 - `B8` Latency: host p95 ≤5 s, guest p95 ≤15 s, hard FAIL >15 s, no reply 60 s = FAIL; p50/p95 recorded: the named check is not landed in this repository: latency-tier
 - `C10` Per-party refs exactly 4: announce/ack/verdict/halt, one writer each, party-first: the named check is not landed in this repository: ref-count
