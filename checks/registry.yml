@@ -175,7 +175,7 @@ checks:
   # merged from the A9/A12 increment
   - id: CHK-PHASE-DOOM
     command: checks/check_phase_doom.py
-    what: one lane's phases.txt shows boot <= 900 s, settle >= 1800 s and pass <= 2700 s of guest uptime
+    what: one lane's phases.txt shows boot <= 900 s, a settle at or above the budget in force (1800 s, or 300 s on a lane that declares the TCG tier and its fraction in settle-tier.txt) and a boot+settle envelope <= 2700 s of guest uptime
     serves: plan
     invoked_by:
       - kind: workflow

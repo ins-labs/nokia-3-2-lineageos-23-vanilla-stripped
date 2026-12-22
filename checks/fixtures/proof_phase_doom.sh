@@ -65,6 +65,48 @@ run_case "$cases/duplicate"           1 PHASE-DUPLICATE
 run_case "$cases/missing-phase"       1 PHASE-MISSING
 run_case "$cases/anchor-conflict"     1 PHASE-ANCHOR-CONFLICT
 
+# The TCG tier Moos ruled on 2026-12-22: "Settle 300 guest seconds on TCG, explicit fraction."
+# A lane that declares the tier settles 300 s and states the fraction; a lane that declares
+# nothing keeps the plan's 1800 s, so nothing is softened by silence.
+run_case "$cases/tcg-300"            0 -
+run_case "$cases/tcg-1800"           0 -
+run_case "$cases/tcg-no-fraction"    1 SETTLE-FRACTION-MISSING
+run_case "$cases/undeclared-300"     1 PHASE-SETTLE-SHORT
+run_case "$cases/tcg-200"            1 PHASE-SETTLE-SHORT
+run_case "$cases/tcg-budget-200"     1 SETTLE-TIER-BUDGET
+run_case "$cases/tcg-fraction-wrong" 1 SETTLE-FRACTION-WRONG
+run_case "$cases/tcg-on-kvm"         1 SETTLE-TIER-NOT-TCG
+run_case "$cases/tier-unknown"       1 SETTLE-TIER-UNKNOWN
+run_case "$cases/tier-unparseable"   1 SETTLE-TIER-UNPARSEABLE
+run_case "$cases/tier-duplicate"     1 SETTLE-TIER-DUPLICATE
+run_case "$cases/tier-empty"         1 SETTLE-TIER-EMPTY
+run_case "$cases/tier-no-settle-s"   1 SETTLE-TIER-KEY
+run_case "$cases/tier-stray-key"     1 SETTLE-TIER-KEY
+
+# The failure text has to say which tier it judged and which number it used, so a reader never has
+# to infer whether 300 or 1800 was in force.
+total=$((total + 1))
+echo "--- a declared TCG lane prints the tier and the number"
+out=$(python3 "$check" "$cases/tcg-300" 2>&1)
+if printf '%s' "$out" | grep -q 'tier tcg, 300/1800 of the plan' \
+   && printf '%s' "$out" | grep -q 'settle: budget in force 300s'; then
+  echo "    PROOF OK: tier tcg and 300s are both printed"
+else
+  echo "    PROOF FAIL: the passing TCG run does not print the tier and the budget it judged"
+  fails=$((fails + 1))
+fi
+
+total=$((total + 1))
+echo "--- an undeclared lane prints that no tier was declared and 1800"
+out=$(python3 "$check" "$cases/undeclared-300" 2>&1)
+if printf '%s' "$out" | grep -q 'budget in force is 1800s (no tier declared)' \
+   && printf '%s' "$out" | grep -q 'tier:   none declared'; then
+  echo "    PROOF OK: no tier and 1800s are both printed"
+else
+  echo "    PROOF FAIL: the undeclared refusal does not print the tier it judged and the number"
+  fails=$((fails + 1))
+fi
+
 # The budgets are the plan's numbers, not constants baked into the check: state a tighter boot
 # budget and the same passing lane fails on it.
 run_case "$cases/pass-control"        1 PHASE-BOOT-OVER --boot-s 600

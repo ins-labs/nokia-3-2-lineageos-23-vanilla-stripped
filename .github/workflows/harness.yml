@@ -359,6 +359,11 @@ jobs:
           PERF_PROFILE: ${{ inputs.variant_label == 'perf-timeout4-display1024' && 'timeout4-display1024' || (inputs.variant_label == 'perf-timeout10' || startsWith(inputs.variant_label, 'perf-timeout10-')) && 'timeout10' || startsWith(inputs.variant_label, 'perf-timeout4') && 'timeout4' || startsWith(inputs.variant_label, 'perf-dexopt-verify') && 'dexopt-verify' || startsWith(inputs.variant_label, 'perf-display1024') && 'display1024' || 'off' }}
           VNDK_VERSION: ${{ inputs.vndk }}
           INJECT_MODE: ${{ inputs.inject_mode }}
+          # Moos's ruling of 2026-12-22: a lane that declares the TCG tier settles 300 guest
+          # seconds and states the fraction (300/1800) in its own artifact. Empty = the plan's
+          # 1800 s. Set it as a repository variable, not an input: this workflow is at the
+          # 25-input dispatch limit, and an undeclared lane must keep the full settle.
+          SETTLE_TIER: ${{ vars.SETTLE_TIER }}
         run: |
           set -euo pipefail
           if [ "${{ matrix.variant }}" = control ]; then IMG=/mnt/romtest/base.img; else IMG=/mnt/romtest/stripped.img; fi

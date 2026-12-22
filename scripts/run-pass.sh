@@ -41,9 +41,19 @@ printf 'host_utc\tmilestone\tphase\tguest_uptime_s\n' > "$OUT/phase-clocks.tsv"
 # pass-end (from the single exit path below, so a pass that dies during the settle still records
 # where it ended). Firmware time before the kernel is not in the guest clock and is not added from
 # the host clock; the check prints that exclusion on every run.
-SETTLE_S="${SETTLE_S:-1800}"          # the settle this lane takes, on the guest clock
-SETTLE_OF_S="${SETTLE_OF_S:-1800}"    # what A9 asks for, so a tier that takes less can say so
-SETTLE_TIER="${SETTLE_TIER:-full}"    # full = A9 as written; TCG = the reduced settle Moos ruled for TCG lanes
+# A9's settle, tiered by Moos's ruling of 2026-12-22 ("Settle 300 guest seconds on TCG, explicit
+# fraction"): a lane that declares SETTLE_TIER=tcg settles 300 s instead of 1800, and the pass
+# writes that declaration into the run's own artifact so a check can judge it after the run. A lane
+# that declares nothing keeps the plan's 1800 s. An unknown tier name is a hard stop: a typo must
+# not buy the smaller settle.
+SETTLE_TIER="${SETTLE_TIER:-}"
+case "$SETTLE_TIER" in
+  "")   SETTLE_S="${SETTLE_S:-1800}" ;;
+  tcg)  SETTLE_S="${SETTLE_S:-300}" ;;
+  *)    die "SETTLE_TIER=${SETTLE_TIER} is not a tier this pass knows; the tiers are: tcg, or empty for the plan's 1800 s" ;;
+esac
+# What A9 asks for, so the record can state the fraction this lane is taking.
+SETTLE_OF_S="${SETTLE_OF_S:-1800}"
 SETTLE_GUARD_S="${SETTLE_GUARD_S:-600}"  # how long past the budget to wait for a guest that is not moving
 # The budget above is guest seconds; the wait below is bounded in host seconds, and on a TCG guest
 # the two clocks are far apart. Run 50992072790 measured the guest sustaining about 1 guest second
@@ -53,6 +63,17 @@ SETTLE_GUARD_S="${SETTLE_GUARD_S:-600}"  # how long past the budget to wait for 
 # already finish in a fraction of their budget, while this one waits on sustained guest throughput.
 SETTLE_HOST_FACTOR="${SETTLE_HOST_FACTOR:-25}"
 printf '# A9 phase boundaries: <guest uptime in seconds> <phase>, appended as each is crossed\n' > "$OUT/phases.txt"
+# The tier the lane is taking, in the run's own artifact: checks/check_phase_doom.py reads this
+# file and holds a lane that declares nothing to the plan's 1800 s. The fraction is stated, not
+# inferred, because the shortfall is the thing a reader has to see.
+if [ -n "$SETTLE_TIER" ]; then
+  {
+    printf 'tier=%s\n' "$SETTLE_TIER"
+    printf 'settle_s=%s\n' "$SETTLE_S"
+    printf 'fraction=%s/1800\n' "$SETTLE_S"
+  } > "$OUT/settle-tier.txt"
+  milestone "$OUT" settle-tier "tier=$SETTLE_TIER settle=${SETTLE_S}s fraction=${SETTLE_S}/1800"
+fi
 # The pass has to say why it stopped, not only that it did: a reader who sees rc=1 should not
 # have to reconstruct the reason from the tail of a log. And the artifact owes two files on every
 # exit, not on one path through the script: exit-code.txt was written by a trap that
@@ -113,7 +134,7 @@ settle_phase() {
   # under set -u, so every input needs a default in here and not only at the top of the file.
   SETTLE_HOST_FACTOR="${SETTLE_HOST_FACTOR:-25}"
   SETTLE_OF_S="${SETTLE_OF_S:-1800}"
-  SETTLE_TIER="${SETTLE_TIER:-full}"
+  SETTLE_TIER="${SETTLE_TIER:-}"
   start=$(guest_uptime_now)
   if [ -z "${start:-}" ]; then
     milestone "$OUT" settle-failed "the guest clock could not be read at boot_completed"
@@ -123,7 +144,7 @@ settle_phase() {
   host_start=$(date +%s)
   next_progress=$((host_start + 300))
   SETTLE_HOST_CAP_S=$(( SETTLE_S * SETTLE_HOST_FACTOR + SETTLE_GUARD_S ))
-  milestone "$OUT" settle-tier "tier ${SETTLE_TIER}: settling ${SETTLE_S} of A9's ${SETTLE_OF_S} guest seconds ($(awk -v a="$SETTLE_S" -v b="$SETTLE_OF_S" 'BEGIN{printf "%.3f", (b+0>0)?a/b:0}') of the settle), host cap ${SETTLE_HOST_CAP_S}s at ${SETTLE_HOST_FACTOR}x"
+  milestone "$OUT" settle-clock "settling ${SETTLE_S} of A9's ${SETTLE_OF_S} guest seconds (tier ${SETTLE_TIER:-none}), host cap ${SETTLE_HOST_CAP_S}s at ${SETTLE_HOST_FACTOR}x, clock ${GUEST_CLOCK_SOURCE:-unknown}"
   milestone "$OUT" settle-started "budget ${SETTLE_S}s on the guest clock, from uptime ${start}s to ${end}s; host cap ${SETTLE_HOST_CAP_S}s"
   log "settle: waiting on the guest clock to reach ${end}s (A9's +${SETTLE_S}s after boot_completed at ${start}s)"
   while :; do
