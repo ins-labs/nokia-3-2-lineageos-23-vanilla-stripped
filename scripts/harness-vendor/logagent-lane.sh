@@ -31,8 +31,12 @@ set -uo pipefail
 # The probe runs as the same uid; if these two numbers ever differ, the lane says the separation
 # was not proven rather than assuming it.
 if [ -n "${LOGAGENT_OUT:-}" ]; then
-  printf '%s HARNESS-PARTY-AGENT uid=%s user=%s run=%s\n' \
-    "$(date -u '+%Y-%m-%dT%H:%M:%SZ')" "$(id -u)" "$(id -un)" "${LOGAGENT_RUN:-unknown}" \
+  # C15: the git identity this agent commits as is part of the record, because the verdict branch
+  # is decided by the author and committer on its commits, not by anyone's say-so.
+  printf '%s HARNESS-PARTY-AGENT uid=%s user=%s git_name=%s git_email=%s run=%s\n' \
+    "$(date -u '+%Y-%m-%dT%H:%M:%SZ')" "$(id -u)" "$(id -un)" \
+    "${LOGAGENT_GIT_NAME:-logagent}" "${LOGAGENT_GIT_EMAIL:-logagent@ins-labs.invalid}" \
+    "${LOGAGENT_RUN:-unknown}" \
     > "$LOGAGENT_OUT/party-agent.txt" 2>/dev/null || true
 fi
 

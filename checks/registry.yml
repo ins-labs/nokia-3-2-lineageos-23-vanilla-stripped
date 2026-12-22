@@ -324,3 +324,14 @@ checks:
         name: rule-enforcement
         file: .github/workflows/rule-enforcement.yml
         marker: checks/check_c11_party.py
+
+  # merged from the C15 increment
+  - id: CHK-VERDICT-WRITER
+    command: checks/check_verdict_writer.py
+    what: every commit on the verdict branch was authored and committed by the log agent's own git identity, and that identity is the party C11 proved is not the lane owner, with the refused writer and the branch named
+    serves: plan
+    invoked_by:
+      - kind: workflow
+        name: rule-enforcement
+        file: .github/workflows/rule-enforcement.yml
+        marker: checks/check_verdict_writer.py

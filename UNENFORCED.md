@@ -1,8 +1,8 @@
 # Rules with no mechanical check
 
-coverage: 27/80 rows of the plan are enforced by a check that exists in this repository and that a workflow runs.
+coverage: 28/80 rows of the plan are enforced by a check that exists in this repository and that a workflow runs.
 
-46 rows are unenforced: 20 the plan declares UNENFORCED, 1 name a check the plan marks as not landed, 25 name a check that does not exist here.
+45 rows are unenforced: 20 the plan declares UNENFORCED, 1 name a check the plan marks as not landed, 24 name a check that does not exist here.
 8 more rows name a field, function or symbol instead of a check.
 
 ## Unenforced
@@ -36,7 +36,6 @@ coverage: 27/80 rows of the plan are enforced by a check that exists in this rep
 - `B8` Latency: host p95 ≤5 s, guest p95 ≤15 s, hard FAIL >15 s, no reply 60 s = FAIL; p50/p95 recorded: the named check is not landed in this repository: latency-tier
 - `C10` Per-party refs exactly 4: announce/ack/verdict/halt, one writer each, party-first: the named check is not landed in this repository: ref-count
 - `C14` Both log agents deployment-proven pre-lane (test ack, verdict, 1 s challenge byte-exact): the named check is not landed in this repository: deployment-preflight
-- `C15` Verdict branch sole writer log agent; owner write = FAIL: the named check is not landed in this repository: verdict-writer
 - `C18` Experiment 5+5: identical conditions, assignment sole variable, INFRA_FAIL replaced, metrics LLM-free from branches, decision before attempt 11, tie = cross-party: the named check is not landed in this repository: experiment-ledger
 - `C3` Fast-forward only; force-push/amend/rebase/squash/truncate = tampering = FAIL: the named check is not landed in this repository: non-ff-deny
 - `C5` Branch protection state recorded pre-lane; creation/deletion ledger-recorded; retention PASS 14 d / FAIL 90 d: the named check is not landed in this repository: protection-record
