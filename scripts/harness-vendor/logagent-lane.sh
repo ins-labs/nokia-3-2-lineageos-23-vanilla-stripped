@@ -21,6 +21,9 @@
 #   LOGAGENT_DISPATCH_EVENT    the repository_dispatch event_type the grader listens for
 #   LOGAGENT_DISPATCH_TOKEN    the credential the dispatch itself needs (nothing else)
 #   LOGAGENT_GRADER_REPO       git URL of that repo, read-only, for the verdict ref
+#   LOGAGENT_KILL_PATTERN      optional: pkill -f pattern for a lane that records no process-group id
+#   LOGAGENT_EXIT_FILE         optional: where the supervisor writes its exit code, for a step
+#                              that cannot wait() on a process it did not start
 #
 # Exit: 0 the lane ran and the grader's last verdict was PASS; 3 refused to start (named
 # reason); 4 a piece never came up (named reason); 5 the verdict halted the lane;

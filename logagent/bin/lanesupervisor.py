@@ -196,6 +196,16 @@ class Supervisor:
 
     def kill_lane(self, verdict):
         pgid = self.lane_pgid()
+        if not pgid and self.a.kill_pattern:
+            # A lane that does not record its own process group (the boot-control lane runs the
+            # pass in a later step) is killed by the same pattern the pass's own sweep uses, and
+            # the record says which of the two it was.
+            say(f"KILL verdict={verdict} pgid=none pattern={self.a.kill_pattern} "
+                f"utc={iso()} signal=TERM")
+            subprocess.run(["pkill", "-TERM", "-f", self.a.kill_pattern], check=False)
+            time.sleep(1.0)
+            subprocess.run(["pkill", "-KILL", "-f", self.a.kill_pattern], check=False)
+            return
         say(f"KILL verdict={verdict} pgid={pgid} utc={iso()} signal=TERM")
         if pgid:
             try:
@@ -293,7 +303,10 @@ class Supervisor:
                 say(f"LANE-END run={self.run} handover=recorded verdicts={len(self.verdicts)} "
                     f"last={last} utc={iso()} note=\"reported, not concluded\"")
                 return 0
-            time.sleep(self.a.poll_s)
+            slept = 0.0
+            while slept < self.a.poll_s and not STOP:
+                time.sleep(min(0.5, self.a.poll_s - slept))
+                slept += 0.5
         last = self.verdicts[-1] if self.verdicts else None
         say(f"LANE-END run={self.run} handover=recorded verdict={last or 'none'} utc={iso()}")
         return 0
@@ -304,6 +317,9 @@ class Supervisor:
             return json.loads(raw).get("cycle")
         except (ValueError, TypeError):
             return None
+
+
+a = None                                     # the parsed arguments, for _exit()
 
 
 def main():
@@ -333,8 +349,13 @@ def main():
     ap.add_argument("--owner-party", default="ins")
     ap.add_argument("--log-agent-party", default="moos")
     ap.add_argument("--grader-repo", default=os.environ.get("LOGAGENT_GRADER_REPO", ""))
+    ap.add_argument("--exit-file", default=os.environ.get("LOGAGENT_EXIT_FILE", ""),
+                    help="write the supervisor's exit code here; a later step cannot wait() on it")
+    ap.add_argument("--kill-pattern", default=os.environ.get("LOGAGENT_KILL_PATTERN", ""),
+                    help="pkill -f pattern for a lane that records no process-group id")
     ap.add_argument("--fail-handover", action="store_true",
                     help="test only: take the handover-failure branch")
+    global a
     a = ap.parse_args()
 
     signal.signal(signal.SIGTERM, on_term)
@@ -371,9 +392,23 @@ def main():
         s.stop_children()
 
 
+def _exit(code):
+    f = (a.exit_file if a is not None else "") or os.environ.get("LOGAGENT_EXIT_FILE", "")
+    if f:
+        try:
+            with open(f, "w") as fh:
+                fh.write(f"{code}\n")
+        except OSError:
+            pass
+    sys.exit(code)
+
+
 if __name__ == "__main__":
     try:
-        sys.exit(main())
+        code = main()
+    except SystemExit as exc:
+        code = exc.code if isinstance(exc.code, int) else 1
     except Exception as exc:
         say(f'LANE-STOP reason="supervisor crashed: {type(exc).__name__}: {exc}"')
-        sys.exit(7)
+        code = 7
+    _exit(code)
