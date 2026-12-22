@@ -32,7 +32,7 @@ run_case() { # dir want_rc want_code -- extra args
     fails=$((fails + 1))
     return
   fi
-  if [ "$want_code" != "-" ] && ! printf '%s' "$out" | grep -q "FATAL CHK-RUNNER-LABEL $want_code"; then
+  if [ "$want_code" != "-" ] && ! grep -q "FATAL CHK-RUNNER-LABEL $want_code" <<<"$out"; then
     echo "    PROOF FAIL: no FATAL CHK-RUNNER-LABEL $want_code in the output"
     fails=$((fails + 1))
     return
@@ -62,7 +62,7 @@ echo "--- no lane directory"
 out=$(python3 "$check" "$cases/does-not-exist" 2>&1)
 rc=$?
 printf '%s\n' "$out" | sed 's/^/    /'
-if [ "$rc" = 2 ] && printf '%s' "$out" | grep -q "FATAL CHK-RUNNER-LABEL RUNNER-ARGS"; then
+if [ "$rc" = 2 ] && grep -q "FATAL CHK-RUNNER-LABEL RUNNER-ARGS" <<<"$out"; then
   echo "    PROOF OK: exit 2 RUNNER-ARGS"
 else
   echo "    PROOF FAIL: exit $rc, wanted 2 RUNNER-ARGS"

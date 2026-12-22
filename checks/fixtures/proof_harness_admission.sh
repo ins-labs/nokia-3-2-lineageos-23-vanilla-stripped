@@ -63,7 +63,7 @@ run_variant() { # label want_rc want_code variant
     fails=$((fails + 1))
     return
   fi
-  if [ "$want_code" != "-" ] && ! printf '%s' "$out" | grep -q "FATAL COVERAGE-LANE $want_code"; then
+  if [ "$want_code" != "-" ] && ! grep -q "FATAL COVERAGE-LANE $want_code" <<<"$out"; then
     echo "    PROOF FAIL: no FATAL COVERAGE-LANE $want_code in the output"
     fails=$((fails + 1))
     return
@@ -79,7 +79,7 @@ run_variant() { # label want_rc want_code variant
 
 expect() { # description pattern
   total=$((total + 1))
-  if printf '%s' "$out" | grep -q -- "$2"; then
+  if grep -q -- "$2" <<<"$out"; then
     echo "    PROOF OK: $1"
   else
     echo "    PROOF FAIL: $1 (no '$2' in the output)"
@@ -119,8 +119,8 @@ out=$( cd "$repo" && ALLOW_PRE_RULES=on ALLOW_PRE_RULES_REASON="proof: trying to
         bash checks/admit_variants.sh --lanes-dir "$lanes" gapped 2>&1 )
 rc=$?
 printf '%s\n' "$out" | sed 's/^/    /'
-if [ "$rc" = 38 ] && printf '%s' "$out" | grep -q 'FATAL COVERAGE-LANE LANE-STEP-GAP' \
-   && ! printf '%s' "$out" | grep -q '^PRE-RULES lane='; then
+if [ "$rc" = 38 ] && grep -q 'FATAL COVERAGE-LANE LANE-STEP-GAP' <<<"$out" \
+   && ! grep -q '^PRE-RULES lane=' <<<"$out"; then
   echo "    PROOF OK: exit 38, the override cannot waive a gap and never stamps PRE-RULES"
 else
   echo "    PROOF FAIL: a gap was taken past with an override"
@@ -140,7 +140,7 @@ out=$( cd "$repo" && ALLOW_PRE_RULES=on env -u ALLOW_PRE_RULES_REASON \
         bash checks/admit_variants.sh --lanes-dir "$lanes" unenforced 2>&1 )
 rc=$?
 printf '%s\n' "$out" | sed 's/^/    /'
-if [ "$rc" = 37 ] && printf '%s' "$out" | grep -q 'FATAL ADMISSION NO-REASON'; then
+if [ "$rc" = 37 ] && grep -q 'FATAL ADMISSION NO-REASON' <<<"$out"; then
   echo "    PROOF OK: exit 37, an override nobody signed admits nothing"
 else
   echo "    PROOF FAIL: exit $rc, wanted 37 with FATAL ADMISSION NO-REASON"
@@ -162,8 +162,8 @@ printf '%s\n' "$out" | sed 's/^/    /'
 echo "    -- step summary written by that run:"
 sed 's/^/    /' "$GITHUB_STEP_SUMMARY"
 if [ "$rc" = 0 ] \
-   && printf '%s' "$out" | grep -q '^PRE-RULES lane=harness-unenforced actor=proof run=0000 attempt=1' \
-   && printf '%s' "$out" | grep -q 'PASS ADMISSION variant=unenforced'; then
+   && grep -q '^PRE-RULES lane=harness-unenforced actor=proof run=0000 attempt=1' <<<"$out" \
+   && grep -q 'PASS ADMISSION variant=unenforced' <<<"$out"; then
   echo "    PROOF OK: exit 0, PRE-RULES stamped with the actor, the run and the reason"
   booted unenforced "$rc"
 else
@@ -192,7 +192,7 @@ total=$((total + 1))
 out=$( cd "$repo" && bash checks/admit_variants.sh --lanes-dir "$lanes" '../etc/passwd' 2>&1 )
 rc=$?
 printf '%s\n' "$out" | sed 's/^/    /'
-if [ "$rc" = 2 ] && printf '%s' "$out" | grep -q 'FATAL ADMISSION BAD-VARIANT'; then
+if [ "$rc" = 2 ] && grep -q 'FATAL ADMISSION BAD-VARIANT' <<<"$out"; then
   echo "    PROOF OK: exit 2, a path is not a variant"
 else
   echo "    PROOF FAIL: exit $rc, wanted 2 with FATAL ADMISSION BAD-VARIANT"
@@ -204,7 +204,7 @@ echo "--- admission with no variant named"
 out=$( cd "$repo" && bash checks/admit_variants.sh 2>&1 )
 rc=$?
 printf '%s\n' "$out" | sed 's/^/    /'
-if [ "$rc" = 2 ] && printf '%s' "$out" | grep -q 'FATAL ADMISSION no variant named'; then
+if [ "$rc" = 2 ] && grep -q 'FATAL ADMISSION no variant named' <<<"$out"; then
   echo "    PROOF OK: exit 2, admission of nothing is not a pass"
 else
   echo "    PROOF FAIL: exit $rc, wanted 2"
@@ -218,7 +218,7 @@ echo "--- variant control, on its own manifest"
 out=$( cd "$repo" && bash checks/admit_variants.sh control 2>&1 )
 rc=$?
 printf '%s\n' "$out" | sed 's/^/    /'
-if [ "$rc" = 38 ] && printf '%s' "$out" | grep -q 'FAIL ADMISSION variant=control'; then
+if [ "$rc" = 38 ] && grep -q 'FAIL ADMISSION variant=control' <<<"$out"; then
   echo "    PROOF OK: exit 38, the control variant is refused by name"
 else
   echo "    PROOF FAIL: exit $rc, wanted 38 with FAIL ADMISSION variant=control"
@@ -228,7 +228,7 @@ fi
 # every row it declares is enforced, and what refuses it is the declared gap. A row named here
 # again would mean one of them had been unlanded.
 total=$((total + 1))
-if printf '%s' "$out" | grep -q 'row [A-Z0-9]* is not enforced'; then
+if grep -q 'row [A-Z0-9]* is not enforced' <<<"$out"; then
   echo "    PROOF FAIL: the refusal names an unenforced row; every row this manifest declares is"
   echo "    enforced today, so the refusal should be the declared gap only"
   fails=$((fails + 1))
@@ -242,7 +242,7 @@ echo "--- variant candidate, on its own manifest"
 out=$( cd "$repo" && bash checks/admit_variants.sh candidate 2>&1 )
 rc=$?
 printf '%s\n' "$out" | sed 's/^/    /'
-if [ "$rc" = 38 ] && printf '%s' "$out" | grep -q 'FAIL ADMISSION variant=candidate'; then
+if [ "$rc" = 38 ] && grep -q 'FAIL ADMISSION variant=candidate' <<<"$out"; then
   echo "    PROOF OK: exit 38, the candidate variant is refused by name"
 else
   echo "    PROOF FAIL: exit $rc, wanted 38 with FAIL ADMISSION variant=candidate"
@@ -282,7 +282,7 @@ echo "--- checks/lanes/gsi-boot-test-control.yml"
 out=$( cd "$repo" && python3 checks/coverage.py --lane checks/lanes/gsi-boot-test-control.yml 2>&1 )
 rc=$?
 printf '%s\n' "$out" | grep -E 'FATAL|FAIL|PASS' | sed 's/^/    /'
-if [ "$rc" = 0 ] && printf '%s' "$out" | grep -q 'PASS COVERAGE-LANE lane=gsi-boot-test-control admitted'; then
+if [ "$rc" = 0 ] && grep -q 'PASS COVERAGE-LANE lane=gsi-boot-test-control admitted' <<<"$out"; then
   echo "    PROOF OK: the control lane is admitted, and nothing in this change touched it"
 else
   echo "    PROOF FAIL: the control lane is no longer admitted (exit $rc)"

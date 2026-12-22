@@ -37,7 +37,7 @@ run_case() { # label want_rc want_code -- gate args
     fails=$((fails + 1))
     return
   fi
-  if [ "$want_code" != "-" ] && ! printf '%s' "$out" | grep -q "FATAL COVERAGE-LANE $want_code"; then
+  if [ "$want_code" != "-" ] && ! grep -q "FATAL COVERAGE-LANE $want_code" <<<"$out"; then
     echo "    PROOF FAIL: no FATAL COVERAGE-LANE $want_code in the output"
     fails=$((fails + 1))
     return
@@ -47,7 +47,7 @@ run_case() { # label want_rc want_code -- gate args
 
 expect() { # description pattern
   total=$((total + 1))
-  if printf '%s' "$out" | grep -q -- "$2"; then
+  if grep -q -- "$2" <<<"$out"; then
     echo "    PROOF OK: $1"
   else
     echo "    PROOF FAIL: $1 (no '$2' in the output)"
@@ -57,7 +57,7 @@ expect() { # description pattern
 
 refute() { # description pattern
   total=$((total + 1))
-  if printf '%s' "$out" | grep -q -- "$2"; then
+  if grep -q -- "$2" <<<"$out"; then
     echo "    PROOF FAIL: $1 ('$2' is in the output)"
     fails=$((fails + 1))
   else
@@ -119,7 +119,7 @@ sed 's/^/    /' "$GITHUB_STEP_SUMMARY"
 if [ "$rc" != 0 ]; then
   echo "    PROOF FAIL: exit $rc, wanted 0"
   fails=$((fails + 1))
-elif ! printf '%s' "$out" | grep -q '^PRE-RULES lane=fixture-unenforced-declared actor=proof run=0000 attempt=1'; then
+elif ! grep -q '^PRE-RULES lane=fixture-unenforced-declared actor=proof run=0000 attempt=1' <<<"$out"; then
   echo "    PROOF FAIL: the run does not say who took it past its rows"
   fails=$((fails + 1))
 else
@@ -168,8 +168,8 @@ echo "--- checks/coverage.py with no arguments"
 out=$( cd "$repo" && python3 checks/coverage.py 2>&1 )
 rc=$?
 printf '%s\n' "$out" | sed 's/^/    /'
-if [ "$rc" = 0 ] && printf '%s' "$out" | grep -q 'coverage: 17/79 rows enforced' \
-   && printf '%s' "$out" | grep -q '^PASS: '; then
+if [ "$rc" = 0 ] && grep -q 'coverage: 17/79 rows enforced' <<<"$out" \
+   && grep -q '^PASS: ' <<<"$out"; then
   echo "    PROOF OK: exit 0, 17/79, PASS"
 else
   echo "    PROOF FAIL: the global gate no longer prints 17/79 and PASS at exit 0"

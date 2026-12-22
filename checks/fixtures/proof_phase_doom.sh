@@ -33,7 +33,7 @@ run_case() { # dir want_rc want_code -- extra args
     fails=$((fails + 1))
     return
   fi
-  if [ "$want_code" != "-" ] && ! printf '%s' "$out" | grep -q "FATAL CHK-PHASE-DOOM $want_code"; then
+  if [ "$want_code" != "-" ] && ! grep -q "FATAL CHK-PHASE-DOOM $want_code" <<<"$out"; then
     echo "    PROOF FAIL: no FATAL CHK-PHASE-DOOM $want_code in the output"
     fails=$((fails + 1))
     return
@@ -88,8 +88,8 @@ run_case "$cases/tier-stray-key"     1 SETTLE-TIER-KEY
 total=$((total + 1))
 echo "--- a declared TCG lane prints the tier and the number"
 out=$(python3 "$check" "$cases/tcg-300" 2>&1)
-if printf '%s' "$out" | grep -q 'tier tcg, 300/1800 of the plan' \
-   && printf '%s' "$out" | grep -q 'settle: budget in force 300s'; then
+if grep -q 'tier tcg, 300/1800 of the plan' <<<"$out" \
+   && grep -q 'settle: budget in force 300s' <<<"$out"; then
   echo "    PROOF OK: tier tcg and 300s are both printed"
 else
   echo "    PROOF FAIL: the passing TCG run does not print the tier and the budget it judged"
@@ -99,8 +99,8 @@ fi
 total=$((total + 1))
 echo "--- an undeclared lane prints that no tier was declared and 1800"
 out=$(python3 "$check" "$cases/undeclared-300" 2>&1)
-if printf '%s' "$out" | grep -q 'budget in force is 1800s (no tier declared)' \
-   && printf '%s' "$out" | grep -q 'tier:   none declared'; then
+if grep -q 'budget in force is 1800s (no tier declared)' <<<"$out" \
+   && grep -q 'tier:   none declared' <<<"$out"; then
   echo "    PROOF OK: no tier and 1800s are both printed"
 else
   echo "    PROOF FAIL: the undeclared refusal does not print the tier it judged and the number"
@@ -119,7 +119,7 @@ echo "--- no lane directory"
 out=$(python3 "$check" "$cases/does-not-exist" 2>&1)
 rc=$?
 printf '%s\n' "$out" | sed 's/^/    /'
-if [ "$rc" = 2 ] && printf '%s' "$out" | grep -q "FATAL CHK-PHASE-DOOM PHASE-ARGS"; then
+if [ "$rc" = 2 ] && grep -q "FATAL CHK-PHASE-DOOM PHASE-ARGS" <<<"$out"; then
   echo "    PROOF OK: exit 2 PHASE-ARGS"
 else
   echo "    PROOF FAIL: exit $rc, wanted 2 PHASE-ARGS"

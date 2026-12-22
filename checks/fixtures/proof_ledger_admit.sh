@@ -30,7 +30,7 @@ run_case() { # dir want_rc want_code
     fails=$((fails + 1))
     return
   fi
-  if [ "$want_code" != "-" ] && ! printf '%s' "$out" | grep -q "FATAL CHK-LEDGER-ADMIT $want_code"; then
+  if [ "$want_code" != "-" ] && ! grep -q "FATAL CHK-LEDGER-ADMIT $want_code" <<<"$out"; then
     echo "    PROOF FAIL: no FATAL CHK-LEDGER-ADMIT $want_code in the output"
     fails=$((fails + 1))
     return
