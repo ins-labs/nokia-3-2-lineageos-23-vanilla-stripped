@@ -280,3 +280,14 @@ checks:
         name: rule-enforcement
         file: .github/workflows/rule-enforcement.yml
         marker: checks/check_loki_push.py
+
+  # merged from the B12 increment
+  - id: CHK-ACL-PROBE
+    command: checks/check_acl_probe.py
+    what: the pre-lane probe refused a create and an append inside logs/, allowed both inside replies/, left logs/ and its files read-only, and put every one of those lines in the lane's own log
+    serves: plan
+    invoked_by:
+      - kind: workflow
+        name: rule-enforcement
+        file: .github/workflows/rule-enforcement.yml
+        marker: checks/check_acl_probe.py

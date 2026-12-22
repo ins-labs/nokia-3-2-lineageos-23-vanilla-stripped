@@ -146,6 +146,10 @@ jobs:
           checks/check_loki_push.py checks/fixtures/loki-push/clean \
             --repo checks/fixtures/loki-push/repo-vault
 
+      - name: CHK-ACL-PROBE
+        if: always()
+        run: checks/check_acl_probe.py checks/fixtures/acl-probe/ok
+
       - name: Unenforced rules
         if: always()
         run: |

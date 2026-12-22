@@ -414,6 +414,12 @@ on_exit() {
 }
 trap on_exit EXIT
 
+# B12: the log agent is read-only on logs/ and writable on replies/ only, and that has to be
+# proven on this host before the lane starts. The probe writes its attempts to acl-probe.txt and
+# to milestones.txt (the lane's own log), and a probe that does not hold stops the pass here.
+./acl-probe.sh "$OUT" || die "ACL-PROBE: the log agent's write contract does not hold on this host: $(tail -1 "$OUT/acl-probe.txt" 2>/dev/null)"
+milestone "$OUT" acl-probe-ok "$(tail -1 "$OUT/acl-probe.txt" 2>/dev/null)"
+
 [ -f "$IMG" ] || die "no image at $IMG"
 
 CMDS="${CMDS_FILE:-strip/cmds5.txt}"
