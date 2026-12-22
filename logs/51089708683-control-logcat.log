@@ -756,3 +756,20 @@
 05-24 12:34:38.859  1892  1952 I dvm_lock_sample: [system_server,1,android.ui,676,RootWindowContainer.java,2917,void com.android.server.wm.RootWindowContainer.onDisplayChanged(int),WindowManagerService.java,5932,void com.android.server.wm.WindowManagerService.displayReady(),100]
 05-24 12:34:38.962  1892  1955 I dvm_lock_sample: [system_server,1,android.anim,322,WindowAnimator.java,121,void com.android.server.wm.WindowAnimator.lambda$new$2(long),,0,null,64]
 05-24 12:34:38.983  1892  1952 W Looper  : Slow dispatch took 827ms android.ui app=system_server main=false group=TOP_APP h=android.os.Handler c=android.hardware.display.DisplayManagerGlobal$DisplayListenerDelegate$$ExternalSyntheticLambda0@e73257d m=0
+05-24 12:34:39.013  1892  1952 W Looper  : Slow delivery took 715ms android.ui app=system_server main=false group=TOP_APP h=com.android.server.wm.AppWarnings$UiHandler c=null m=2
+05-24 12:34:39.120  1892  1957 I Watchdog: WAITED_UNTIL_PRE_WATCHDOG
+05-24 12:34:39.435  1892  1954 W system_server: Long monitor contention with owner android.ui (1952) at void com.android.server.wm.RootWindowContainer.onDisplayChanged(int)(RootWindowContainer.java:2938) waiters=1 in void com.android.server.wm.WindowManagerService.getBaseDisplaySize(int, android.graphics.Point) for 543ms
+05-24 12:34:39.436  1892  1954 I dvm_lock_sample: [system_server,1,android.display,543,WindowManagerService.java,6384,void com.android.server.wm.WindowManagerService.getBaseDisplaySize(int, android.graphics.Point),RootWindowContainer.java,2938,void com.android.server.wm.RootWindowContainer.onDisplayChanged(int),100]
+05-24 12:34:39.731  1892  1892 W system_server: Long monitor contention with owner android.display (1954) at void com.android.server.am.ActivityManagerService$LocalService.updateOomLevelsForDisplay(int)(ActivityManagerService.java:17550) waiters=0 in android.content.Intent com.android.server.am.BroadcastController.registerReceiverWithFeatureTraced(android.app.IApplicationThread, java.lang.String, java.lang.String, java.lang.String, android.content.IIntentReceiver, android.content.IntentFilter, java.lang.String, int, int) for 368ms
+05-24 12:34:39.755  1892  1892 I dvm_lock_sample: [system_server,1,main,368,BroadcastController.java,539,android.content.Intent com.android.server.am.BroadcastController.registerReceiverWithFeatureTraced(android.app.IApplicationThread, java.lang.String, java.lang.String, java.lang.String, android.content.IIntentReceiver, android.content.IntentFilter, java.lang.String, int, int),ActivityManagerService.java,17550,void com.android.server.am.ActivityManagerService$LocalService.updateOomLevelsForDisplay(int),73]
+05-24 12:34:40.292  1892  1892 V SystemServerTiming: StartStorageManagerService took to complete: 1532ms
+05-24 12:34:40.292  1892  1892 D SystemServerTiming: StartStorageStatsService
+05-24 12:34:40.642  1892  1892 V SystemServerTiming: StartStorageStatsService took to complete: 350ms
+05-24 12:34:40.643  1892  1892 D SystemServerTiming: StartUiModeManager
+05-24 12:34:40.854  1892  1892 V SystemServerTiming: StartUiModeManager took to complete: 211ms
+05-24 12:34:40.855  1892  1892 D SystemServerTiming: StartLocaleManagerService
+05-24 12:34:40.866  1892  2363 D SystemServerTimingAsync: InitThreadPoolExec:UiModeManager.onStart
+05-24 12:34:41.054  1892  2363 V SystemServerTimingAsync: InitThreadPoolExec:UiModeManager.onStart took to complete: 187ms
+05-24 12:34:36.600  2429  2429 I auditd  : type=1400 audit(0.0:2282): avc:  denied  { read } for  comm="pidof" scontext=u:r:toolbox:s0 tcontext=u:r:bootanim:s0 tclass=file permissive=1
+05-24 12:34:36.600  2429  2429 I pidof   : type=1400 audit(0.0:2282): avc:  denied  { read } for  scontext=u:r:toolbox:s0 tcontext=u:r:bootanim:s0 tclass=file permissive=1
+05-24 12:34:36.600  2429  2429 I auditd  : type=1400 audit(0.0:2283): avc:  denied  { read } for  comm="pidof" scontext=u:r:toolbox:s0 tcontext=u:r:system_server:s0 tclass=file permissive=1
