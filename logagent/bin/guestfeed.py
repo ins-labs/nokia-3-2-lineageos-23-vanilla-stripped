@@ -111,6 +111,7 @@ def main():
     started = time.time()
     pos = 0
     last_ready = 0.0
+    partial_said = False
     while True:
         try:
             with open(a.console, "r", errors="replace") as f:
@@ -133,8 +134,14 @@ def main():
                     if " GUEST-READY " in line or line.split()[2:3] == ["GUEST-READY"]:
                         record_ready(src, line)
                     if " GUEST-NOT-READY " in line:
+                        # The source itself says it cannot be ready, and it says why. Record the
+                        # reason and keep routing the other sources: a guest that never reached
+                        # sys.boot_completed says exactly this about dmesg, and that is a failing
+                        # lane whose evidence the lane exists to collect - not a reason to stop it
+                        # before its own halt point. The source is named missing in the record.
                         say(f"GUEST-FEED-NOT-READY {src} {line[:200]}")
-                        return 5
+                        with open(os.path.join(a.out, f"{src}.feed.notready"), "w") as f:
+                            f.write(line + "\n")
                 continue
             for src, rx in DEFAULT_ROUTES:
                 if rx.search(line):
@@ -160,12 +167,25 @@ def main():
                 say("GUEST-FEED-READY transport=console-loop sources=" + ",".join(ready_srcs)
                     + " " + " ".join(f"{s}={counts[s]}" for s in sorted(counts)))
                 return 0
-            if now - started > a.ready_wait:
-                missing = [s for s in sorted(counts) if counts[s] == 0]
-                say("GUEST-FEED-ABSENT transport=console-loop missing=" + ",".join(missing)
-                    + f" waited_s={a.ready_wait:g} reason=\"no guest line reached these feeds; "
-                      f"they are not captured, not quiet\"")
-                return 5
+            if now - started > a.ready_wait and not partial_said:
+                missing = [s for s in sorted(counts) if s not in ready_srcs]
+                live = [s for s in sorted(counts) if counts[s] > 0]
+                if not live:
+                    say("GUEST-FEED-ABSENT transport=console-loop missing=" + ",".join(missing)
+                        + f" waited_s={a.ready_wait:g} reason=\"no guest line reached any feed; "
+                          f"they are not captured, not quiet\"")
+                    return 5
+                # A lane that never reaches sys.boot_completed never gets dmesg ready, and that is
+                # a failing lane, not an uncaptured one: stopping it here would throw away the
+                # boot evidence the lane exists to collect. The missing source is named in the
+                # record and carried into the handover, so it is not silent, and the lane runs on
+                # to its own halt point.
+                say("GUEST-FEED-PARTIAL transport=console-loop ready=" + ",".join(ready_srcs)
+                    + " missing=" + ",".join(missing)
+                    + f" waited_s={a.ready_wait:g} "
+                      f'note="the sources named missing never became ready; they are named, '
+                      f'not silent, and the lane runs on to its own halt point"')
+                partial_said = True
         time.sleep(a.poll)
 
 

@@ -91,6 +91,21 @@ service harness-live-logcat /system/bin/sh /vendor/etc/harness-live-logcat.sh
 on late-init
     start harness-live-logcat
 
+# The guest sources of §15.1: logcat (its own loop does the emitting), dmesg after boot, and the
+# tombstone poller. The script exits 0 unless /vendor/etc/harness-guest-sources.on exists, and
+# scripts/lib.sh writes that switch only when the log agent is on - so starting it on every lane
+# changes nothing when the log agent is off, which is the invariant lib.sh states.
+#
+# Not oneshot, on purpose: its last loop (the tombstone poller) beats for as long as the guest
+# lives. A oneshot service that never exits is a service init cannot reap; a normal service is
+# restarted if it dies, which is what a poller wants, and init can stop it at shutdown.
+service harness-guest-sources /system/bin/sh /vendor/etc/harness-guest-sources.sh
+    class late_start
+    user root
+    group root system log
+    disabled
+    stdio_to_kmsg
+
 service harness-perf-display /system/bin/sh /vendor/etc/harness-perf-display.sh
     class late_start
     user root
@@ -100,3 +115,4 @@ service harness-perf-display /system/bin/sh /vendor/etc/harness-perf-display.sh
 
 on late-init
     start harness-perf-display
+    start harness-guest-sources

@@ -7,6 +7,8 @@
 #   sh fixtures/proof_lane.sh capture-absent  # a pass stream never starts -> CAPTURE-ABSENT, lane stops
 #   sh fixtures/proof_lane.sh guest-late     # the console appears after the agent starts (the lane's
 #                                            # real shape) -> the loop waits, the lane proceeds
+#   sh fixtures/proof_lane.sh guest-partial  # dmesg never becomes ready (no boot_completed) -> the
+#                                            # lane runs on, the missing source is named in the handover
 #   sh fixtures/proof_lane.sh guest-never    # no guest line for the whole wait -> GUEST-FEED-ABSENT/FAIL, lane stops
 #   sh fixtures/proof_lane.sh pending        # handover recorded, no verdict yet -> HANDOVER-PENDING
 #   sh fixtures/proof_lane.sh fail           # the grader's verdict says FAIL -> ALERT printed, then the kill
@@ -44,6 +46,7 @@ case "$CASE" in
   handover-failed) LANE_ARGS=""; SUP_ARGS="--fail-handover" ;;
   capture-absent) LANE_ARGS="--no-ready loki"; SUP_ARGS="--capture-wait 5" ;;
   guest-late)   LANE_ARGS="--console-delay 15"; SUP_ARGS="--guest-ready-wait 40 --capture-wait 10 --handover-wait 8 --poll-s 2" ;;
+  guest-partial) LANE_ARGS="--no-dmesg-ready"; SUP_ARGS="--guest-ready-wait 5 --capture-wait 10 --handover-wait 6 --poll-s 2" ;;
   guest-never)  LANE_ARGS="--console-delay 600"; SUP_ARGS="--guest-ready-wait 4" ;;
   fail)         LANE_ARGS=""; SUP_ARGS="--handover-wait 40 --poll-s 2" ;;
   clean)        LANE_ARGS=""; SUP_ARGS="--handover-wait 45 --poll-s 2" ;;
@@ -109,7 +112,9 @@ p = subprocess.run(["git", "-C", work + "/attempt", "fetch", "-q", "origin",
                     f"ins/halt-ready/{run}"], capture_output=True, text=True)
 q = subprocess.run(["git", "-C", work + "/attempt", "show", "FETCH_HEAD:halt-ready.json"],
                    capture_output=True, text=True)
-print(q.stdout if q.returncode == 0 else "no halt-ready.json on the origin")
+body = q.stdout if q.returncode == 0 else "no halt-ready.json on the origin"
+print(body)
+open(work + "/halt-ready.json", "w").write(body)
 PY
     ;;
   fail)
@@ -142,6 +147,18 @@ PY
       echo "CASE OK: the lane ran through with a late console: handover push=ok, pending verdict=empty, no stop (wait lines=$waited)"
     else
       echo "CASE FAIL: wait lines=$waited handover=$hand stops=$stop exit=$RC"
+      exit 1
+    fi
+    ;;
+  guest-partial)
+    grep -n "GUEST-FEED-PARTIAL\|GUEST-FEED-STATE\|^HANDOVER \|LANE-STOP" "$W/supervisor.out" | cut -c1-160 || true
+    stop=$(grep -c "^LANE-STOP" "$W/supervisor.out" 2>/dev/null); [ -n "$stop" ] || stop=0
+    if [ "$stop" -eq 0 ] && [ "$RC" -eq 0 ] && grep -q 'GUEST-FEED-PARTIAL' "$W/supervisor.out" \
+       && git --git-dir="$W/agent/origin.git" show "ins/halt-ready/$RUN:halt-ready.json" 2>/dev/null \
+          | grep -q '"guest_feed": "GUEST-FEED-PARTIAL'; then
+      echo "CASE OK: a partial guest feed runs the lane on, and the handover names the missing source"
+    else
+      echo "CASE FAIL: stops=$stop exit=$RC partial=$(grep -c GUEST-FEED-PARTIAL "$W/supervisor.out")"
       exit 1
     fi
     ;;

@@ -21,6 +21,8 @@ GUEST="$REPO/scripts/harness-vendor/harness-guest-sources.sh"
 pkill -f "gsi[-]guest-proof" 2>/dev/null || true
 sleep 0.3
 rm -rf "$W"; mkdir -p "$W/bin" "$W/tomb1" "$W/tomb2"
+# the switch scripts/lib.sh writes into the vendor image when the log agent is on
+SWITCH="$W/harness-guest-sources.on"; printf 'on\n' > "$SWITCH"
 
 # stubs that behave like the guest's binaries
 cat > "$W/bin/logcat" <<'STUB'
@@ -46,6 +48,7 @@ run_guest() { # console booted(0|1) tag
   [ "$booted" = 1 ] && : > "$dir/booted" || rm -f "$dir/booted"
   : > "$console"
   HARNESS_CONSOLE="$console" HARNESS_LOGCAT="$W/bin/logcat" HARNESS_DMESG="$W/bin/dmesg" \
+  HARNESS_GUEST_SOURCES_SWITCH="$SWITCH" HARNESS_BOOT_WAIT_S="${BOOT_WAIT_S:-720}" \
   HARNESS_BOOTPROP="$W/bin/getprop" HARNESS_BOOT_FLAG="$dir/booted" \
   HARNESS_TOMBSTONE_DIRS="$W/tomb1,$W/tomb2" HARNESS_POLL_S=1 \
       sh "$GUEST" > "$dir/guest.out" 2>&1 &
@@ -118,6 +121,33 @@ fi
 
 echo "=== 5. the lane stops when a guest source never reports ready"
 cd "$HERE" && timeout 40 sh fixtures/proof_lane.sh guest-absent 2>&1 | grep -E "^(GUEST-FEED|LANE-STOP)" | cut -c1-140 | sed 's/^/  /'
+
+echo "=== 6. no switch, no output, exit 0: with the log agent off nothing changes in the guest"
+C6="$W/console-6.log"; : > "$C6"
+HARNESS_CONSOLE="$C6" HARNESS_GUEST_SOURCES_SWITCH="$W/no-such-switch.on" HARNESS_BOOT_WAIT_S=2 \
+    sh "$GUEST" > "$W/case6.out" 2>&1; rc6=$?
+lines6=$(wc -l < "$C6")
+if [ "$rc6" -eq 0 ] && [ "$lines6" -eq 0 ]; then
+  echo "  CASE OK: silent, exit 0, console untouched"
+else
+  echo "  CASE FAIL: exit=$rc6 console_lines=$lines6"; FAILED=1
+fi
+
+echo "=== 7. no boot_completed: dmesg is NOT ready, the wait is bounded, and the loop names it"
+C7="$W/console-7.log"; : > "$C7"; mkdir -p "$W/cap7"
+BOOT_WAIT_S=2 G7=$(BOOT_WAIT_S=2 run_guest "$C7" 0 noboot)
+sleep 6
+grep "GUEST-NOT-READY src=dmesg\|TOMBSTONE-LOOK" "$C7" | head -3 | cut -c1-170 | sed 's/^/    /'
+( timeout 12 python3 "$HERE/bin/guestfeed.py" --console "$C7" --out "$W/cap7" --ready-wait 4 \
+    > "$W/cap7.out" 2>&1 ) || true
+grep "GUEST-FEED-PARTIAL\|GUEST-FEED-READY\|GUEST-FEED-ABSENT" "$W/cap7.out" | cut -c1-190 | sed 's/^/    /'
+if grep -q 'GUEST-FEED-PARTIAL' "$W/cap7.out" && grep -q 'missing=dmesg' "$W/cap7.out" \
+   && grep -q 'never read 1 in 2s' "$C7"; then
+  echo "  CASE OK: a guest that never booted leaves dmesg named missing, and the lane is told"
+else
+  echo "  CASE FAIL: no partial naming dmesg, or no bounded wait in the record"; FAILED=1
+fi
+kill "$G7" 2>/dev/null
 
 pkill -f "gsi[-]guest-proof" 2>/dev/null || true
 [ "${FAILED:-0}" = 1 ] && exit 1

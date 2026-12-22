@@ -23,6 +23,15 @@
 # Every path is overridable so the loop can be run on a host against stubs (tests/stream-switch
 # and logagent/fixtures/proof_guest_sources.sh do exactly that).
 set -u
+# The switch is written into the vendor image by scripts/lib.sh only when the log agent is on, so
+# that with the log agent off nothing changes in the guest. The service in zz-harness-serial.rc
+# starts unconditionally (init cannot test a file), and this is where the switch is honoured: no
+# switch, no output, exit 0, silently. HARNESS_GUEST_SOURCES_SWITCH lets a host proof drive both
+# states without a guest.
+SWITCH=${HARNESS_GUEST_SOURCES_SWITCH:-/vendor/etc/harness-guest-sources.on}
+if [ ! -e "$SWITCH" ]; then
+  exit 0
+fi
 CONSOLE=${HARNESS_CONSOLE:-/dev/hvc1}
 LOGCAT=${HARNESS_LOGCAT:-/system/bin/logcat}
 DMESG=${HARNESS_DMESG:-/system/bin/dmesg}
@@ -43,11 +52,16 @@ else
 fi
 
 # --- dmesg: only after the guest says it has booted ---
+# The wait is bounded and the bound is named in the record: a lane that never reaches
+# sys.boot_completed must not leave this loop holding the lane's guest-feed gate open past the
+# lane's own stages. 720 s by default, inside the lane's 1800 s guest gate, overridable so a host
+# proof does not wait it out.
+BOOT_WAIT_S=${HARNESS_BOOT_WAIT_S:-720}
 i=0
-while [ "$i" -lt 360 ]; do
+while [ "$i" -lt "$BOOT_WAIT_S" ]; do
   booted=$("$GETPROP" "$BOOT_MARKER" 2>/dev/null | tr -d '[:space:]')
   [ "$booted" = "1" ] && break
-  i=$((i + 1))
+  i=$((i + 2))
   sleep 2
 done
 if [ "$booted" = "1" ]; then
@@ -62,7 +76,8 @@ if [ "$booted" = "1" ]; then
   fi
 else
   say "dmesg GUEST-NOT-READY src=dmesg transport=console " \
-      "reason=\"$BOOT_MARKER never read 1 in $((i * 2))s; a pre-boot kernel line is not readiness\""
+      "reason=\"$BOOT_MARKER never read 1 in ${i}s; a pre-boot kernel line is not readiness\" " \
+      "waited_s=$i"
 fi
 
 # --- tombstone-anr: a poller that beats whether or not it finds anything ---

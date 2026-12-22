@@ -60,6 +60,8 @@ class Supervisor:
         self.verdicts = []
         self._cache = None       # the scratch repo the grader's refs are fetched into
         self._fetched = set()
+        self.guest_captures = {}
+        self.guest_feed_state = "unknown"   # ready | partial ... | unknown
         self.empty_seen = False  # the grader's verdict.json exists and carries nothing yet
 
     def spawn(self, name, script, extra):
@@ -115,7 +117,16 @@ class Supervisor:
             line = guest.stdout.readline()
             if line:
                 say(f"GUEST-FEED {line.strip()}")
-                if line.startswith("GUEST-FEED-READY"):
+                if line.startswith("GUEST-FEED-READY transport=console-loop"):
+                    # the aggregate line, written only when every source has its readiness record.
+                    # The per-source line ("GUEST-FEED-READY logcat after_boot=no ...") is one
+                    # source, and treating it as the gate let a lane proceed on logcat alone.
+                    self.guest_feed_state = "ready"
+                    break
+                if line.startswith("GUEST-FEED-PARTIAL"):
+                    # some sources are live and some never became ready: the lane runs on, and the
+                    # missing ones are named in the handover record rather than stopping the lane
+                    self.guest_feed_state = line.strip()
                     break
                 if line.startswith("GUEST-FEED-ABSENT") or line.startswith("GUEST-FEED-FAIL"):
                     say('LANE-STOP reason="the guest console loop did not capture every guest '
@@ -129,6 +140,8 @@ class Supervisor:
             say('LANE-STOP reason="guest console loop produced no readiness record in time"')
             return 4
 
+        say(f"GUEST-FEED-STATE {self.guest_feed_state} run={self.run} "
+            f'note="what the guest console loop settled on; a partial is named in the handover"')
         deadline = time.time() + self.a.branch_wait
         want = {f"refs/heads/logs/{self.run}/{s}" for s in self.cfg["sources"]}
         missing = sorted(want)
@@ -156,6 +169,15 @@ class Supervisor:
                        if not os.path.exists(os.path.join(self.a.captures, f"{s}.feed.ready"))]
             if not missing:
                 say(f"CAPTURE-READY streams={len(want)} run={self.run} sources={','.join(want)}")
+                guest = ["logcat", "dmesg", "tombstone-anr"]
+                self.guest_captures = {
+                    s: ("ready" if os.path.exists(os.path.join(self.a.captures, f"{s}.feed.ready"))
+                        else "missing") for s in guest}
+                named = [s for s in guest if self.guest_captures[s] == "missing"]
+                if named:
+                    say(f"CAPTURE-GUEST-PARTIAL missing={','.join(named)} "
+                        f'note="the pass streams are live; these guest sources never became ready '
+                        f'and are named in the handover rather than stopping the lane"')
                 return 0
             time.sleep(0.5)
         say('LANE-STOP reason="a capture stream never became live" missing=' + ",".join(missing)
@@ -171,7 +193,8 @@ class Supervisor:
                   "owner_party": self.a.owner_party, "log_agent_party": self.a.log_agent_party,
                   "branches": branches + [f"{self.a.owner_party}/announce/{self.run}",
                                           f"{self.a.owner_party}/halt/{self.run}"],
-                  "log_count": len(branches), "utc": iso()}
+                  "log_count": len(branches), "guest_feed": self.guest_feed_state,
+                  "guest_captures": self.guest_captures, "utc": iso()}
         body = (json.dumps(record, indent=2, sort_keys=True) + "\n").encode()
         if self.a.fail_handover:
             # test only: the same line a reader sees when the push is refused, without having to
@@ -438,8 +461,11 @@ def main():
         return 3
 
     if not a.require_captures:
-        a.require_captures = ["actions", "heartbeat", "loki",
-                              "logcat", "dmesg", "tombstone-anr"]
+        # The three the pass writes gate the handover. The three the guest emits are recorded
+        # beside them and not required: a lane that never reaches sys.boot_completed never gets
+        # dmesg ready, and that is the failing lane whose evidence the lane exists to collect.
+        # Requiring them here would stop the lane before its own halt point and throw that away.
+        a.require_captures = ["actions", "heartbeat", "loki"]
     s = Supervisor(a)
     say(f"LANE-START run={a.run} owner_repo={a.owner_repo} variant={a.variant} "
         f"grader_repo={a.grader_repo} work={a.work} "

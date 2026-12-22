@@ -25,6 +25,9 @@ ap.add_argument("--pgid-file", required=True)
 ap.add_argument("--no-guest", action="store_true", help="write no guest console lines at all")
 ap.add_argument("--no-ready", action="append", default=[],
                 help="do not write this source's capture-readiness record")
+ap.add_argument("--no-dmesg-ready", action="store_true",
+                help="do not claim dmesg readiness: the shape of a guest that never reaches "
+                     "sys.boot_completed, which is every failing lane")
 ap.add_argument("--no-qemu-raw", action="store_true",
                 help="do not write QEMU's raw trace: a QEMU-shaped stub owns that file")
 ap.add_argument("--tick", type=float, default=1.0)
@@ -68,9 +71,12 @@ i = 0
 while not STOP:
     i += 1
     if not a.no_guest and i == 1:
-        for _src, _extra in (("logcat", "after_boot=no emitter=harness-live-logcat.sh"),
-                             ("dmesg", "after_boot=yes boot_marker=sys.boot_completed"),
-                             ("tombstone-anr", "after_boot=yes looked_at=/data/tombstones,/data/anr found=0")):
+        _sources = [("logcat", "after_boot=no emitter=harness-live-logcat.sh"),
+                    ("dmesg", "after_boot=yes boot_marker=sys.boot_completed"),
+                    ("tombstone-anr", "after_boot=yes looked_at=/data/tombstones,/data/anr found=0")]
+        if a.no_dmesg_ready:
+            _sources = [x for x in _sources if x[0] != "dmesg"]
+        for _src, _extra in _sources:
             console.write(f"HARNESS-GUEST-SRC {_src} GUEST-READY src={_src} "
                           f"transport=console {_extra}\n")
     if not a.no_guest:
