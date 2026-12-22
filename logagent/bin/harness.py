@@ -174,6 +174,18 @@ class Harness:
                     if sig is not None:
                         self.last_verdict_sig = sig
                     self.verdicts.append(entry)
+                    # A halt-severity alert halts even when verdict.json did not change in
+                    # this commit: the log agent pushes alerts without a verdict now, so a
+                    # duplicate verdict does not mean nothing happened.
+                    if not self.halted:
+                        for al in alerts:
+                            if al.get("severity") == "halt":
+                                pat = al.get("pattern", "alert")
+                                vd_name = pat[len("VERDICT_"):] if pat.startswith("VERDICT_") else pat
+                                self.last_alert = al
+                                self.halt_now(vd_name, "halt-severity alert",
+                                              alert_utc=al.get("utc"), alert_seq=al.get("seq"))
+                                break
                     if dup:
                         seen = sha
                         time.sleep(2.0)
@@ -197,15 +209,7 @@ class Harness:
                         self.halt_now(vd, "verdict " + vd,
                                       alert_utc=(al or {}).get("utc"),
                                       alert_seq=(al or {}).get("seq"))
-                    else:
-                        for al in alerts:
-                            if al.get("severity") == "halt" and not self.halted:
-                                pat = al.get("pattern", "alert")
-                                vd_name = pat[len("VERDICT_"):] if pat.startswith("VERDICT_") else pat
-                                self.last_alert = al
-                                self.halt_now(vd_name, "halt-severity alert",
-                                              alert_utc=al.get("utc"), alert_seq=al.get("seq"))
-                                break
+
             time.sleep(2.0)
 
     def halt_alert_of(self, verdict, alerts):
