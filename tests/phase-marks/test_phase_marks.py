@@ -69,7 +69,8 @@ die() { DIE_REASON="$*"; log "FAIL: $*"; exit 1; }
 """
 
 FUNCS = "\n".join(extract_function(n) for n in ("record_clock_source", "guest_clock_source",
-                                                 "guest_uptime_now", "guest_epoch_now", "phase_mark",
+                                                 "guest_uptime_now", "guest_epoch_now",
+                                                 "guest_console_clock", "phase_mark",
                                                  "settle_phase"))
 
 
@@ -188,8 +189,11 @@ date() { if [ "$1" = "+%s" ]; then n=$(cat "$OUT/fake-now"); printf '%s\\n' "$n"
         # The wording changed on purpose. A frozen clock is not proof the guest stopped: on run
         # 51007305295 the uptime clock froze while the guest's logcat stream kept delivering, so the
         # failure now says both instruments were unreadable instead of blaming the guest.
-        check("logcat clock is not readable either" in res.stderr,
-              "and says the fallback instrument was unreadable too, instead of blaming the guest")
+        # The wording moved again with the third rung: run 51018828085 showed that naming two
+        # instruments it never tried was a lie, so the failure now names all three.
+        check("on all three instruments" in res.stderr
+              and "serial prefix, adb logcat, console capture" in res.stderr,
+              "and says all three instruments were unreadable, instead of blaming the guest")
         check("settle-failed" in (out / "milestones.txt").read_text(), "and records the failure")
 
     # 6b. The instrument fails and the guest does not: three identical uptime samples switch the
@@ -213,6 +217,29 @@ sleep() { n=$(cat "$OUT/epoch"); awk -v n="$n" 'BEGIN{printf "%.3f\\n", n + 100}
         check("logcat-epoch" in sources,
               "and the provenance file names the instrument the number came from")
         check("on the epoch instrument" in marks, "and the settle says which instrument it ended on")
+
+    # 6c. adb is dead and the console capture is alive: run 51018828085's situation exactly.
+    #     The uptime clock freezes as it did at 1594.96 s, guest_epoch_now() cannot answer because
+    #     adb does not, and the settle must land on the console capture rather than fail.
+    with tempfile.TemporaryDirectory() as tmp:
+        out = lane(tmp, BASE + IMAGE, len(BASE.encode()))
+        (out / "guest-logcat.txt").write_text("12-22 09:40:00.000  1000  1000 I init: start\n")
+        console = '''adb() { return 1; }
+timeout() { shift; "$@"; }
+sleep() { n=$(cat "$OUT/tick" 2>/dev/null || echo 40); n=$((n + 1)); printf '%s' "$n" > "$OUT/tick";
+  printf '12-22 09:%02d:00.000  1000  1000 I tick\\n' "$n" >> "$OUT/guest-logcat.txt"; }
+'''
+        res = run(driver(tmp, "ADB_SERIAL=\nsettle_phase\n", sleep_stub=console), out)
+        marks = (out / "milestones.txt").read_text()
+        check(res.returncode == 0,
+              f"the settle completes on the console capture: {res.stderr.strip().splitlines()[-1] if res.stderr else ''}")
+        check("settle-clock-switched" in marks and "console capture" in marks,
+              "and the switch to the console capture is a milestone that names the instrument")
+        check("settle-ended" in marks, "and the settle ends there instead of failing the lane")
+        sources = (out / "clock-sources.txt").read_text() if (out / "clock-sources.txt").exists() else ""
+        check("console-logcat" in sources, "and the provenance file names console-logcat")
+        check("on all three instruments" not in res.stderr,
+              "and the failure line that blames three instruments is not reached")
 
     # 7. No guest clock at all when the settle would start: refused before waiting.
     with tempfile.TemporaryDirectory() as tmp:
