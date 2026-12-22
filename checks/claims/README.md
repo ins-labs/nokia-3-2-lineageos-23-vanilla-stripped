@@ -59,6 +59,12 @@ chosen after the announce - and until it arrives there is nothing to answer. A u
 and is not probed within the window is a failure by design (PROBE_UNANSWERED, exit 15): an
 announcement nobody checked is not evidence, and the gate says so instead of quietly passing it.
 
+The first cycle is complete: probed on A9 with nonce `7f3a91c2`, answered with that rule's text
+hash and `CHK-PHASE-DOOM`, claimed at 08:51:20Z. `checks/check_context_epoch.py` reads
+`NOTE 1 claim(s) in 1 unit(s) hold against epoch f1eae4f9a41d`. What it proves is narrow and worth
+keeping narrow: this party could read current state at the moment it answered, and a stale copy of
+the plan or the mapping could not have produced that answer.
+
 While no claim record exists, `checks/coverage.py` prints
 `NOTE no claim records under checks/claims; nothing to answer for` and carries on, as before.
 
