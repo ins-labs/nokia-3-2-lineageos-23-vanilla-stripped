@@ -803,17 +803,16 @@ jobs:
           # ref that carries it. The eight log branches are NOT published - only their names, tips,
           # seq and mono, which the ref itself states, with byte counts taken from the publisher's
           # own sources= field rather than from the branch blobs.
+          #
+          # The ref existing is not the handover existing. Run 51094857594 published a 0-byte
+          # halt-ready.json out of a ref that was there, because this block asked `git show`
+          # whether it worked and never asked what it got. checks/publish_handover.sh reads the
+          # payload: only a non-empty JSON object is published, and an absent ref or a broken
+          # payload writes halt-ready.absent.txt saying which it was. Proved by
+          # checks/fixtures/proof_handover_publish.sh.
           LOG_ORIGIN=/mnt/romtest/logagent-control/origin.git
           LOG_RUN="${GITHUB_RUN_ID}-lane-boot-control"
-          if git -C "$LOG_ORIGIN" rev-parse -q --verify "refs/heads/ins/halt-ready/$LOG_RUN" >/dev/null 2>&1; then
-            if git -C "$LOG_ORIGIN" show "refs/heads/ins/halt-ready/$LOG_RUN:halt-ready.json" > "$dst/halt-ready.json" 2>/dev/null; then
-              echo "handover: $dst/halt-ready.json ($(wc -c < "$dst/halt-ready.json" 2>/dev/null || echo '?') bytes)"
-            else
-              echo "handover: the ref exists but halt-ready.json could not be read from it" > "$dst/halt-ready.absent.txt"
-            fi
-          else
-            echo "handover: no refs/heads/ins/halt-ready/$LOG_RUN in $LOG_ORIGIN" > "$dst/halt-ready.absent.txt"
-          fi
+          sh checks/publish_handover.sh "$LOG_ORIGIN" "$LOG_RUN" "$dst"
           {
             echo "# the eight log refs at evidence time, read from $LOG_ORIGIN"
             echo "# source sha seq mono bytes"
