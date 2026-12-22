@@ -1,8 +1,8 @@
 # Rules with no mechanical check
 
-coverage: 32/80 rows of the plan are enforced by a check that exists in this repository and that a workflow runs.
+coverage: 32/82 rows of the plan are enforced by a check that exists in this repository and that a workflow runs.
 
-41 rows are unenforced: 19 the plan declares UNENFORCED, 1 name a check the plan marks as not landed, 21 name a check that does not exist here.
+43 rows are unenforced: 21 the plan declares UNENFORCED, 1 name a check the plan marks as not landed, 21 name a check that does not exist here.
 8 more rows name a field, function or symbol instead of a check.
 
 ## Unenforced
@@ -19,6 +19,8 @@ coverage: 32/80 rows of the plan are enforced by a check that exists in this rep
 - `E10` Secrets vault-only, never repo/chat; scoped tokens narrow, bootstrap full: the plan marks it UNENFORCED
 - `E11` No fixed automated Slack replies; relay verbatim, Moos writes substance: the plan marks it UNENFORCED
 - `E12` After 5+5, Moos+Ins discuss measurements and decide mode; Muhammad gets outcome: the plan marks it UNENFORCED
+- `E13` Mutual permission (Muhammad order 2026-12-22): every step/action by Moos or Ins needs the other's permission first; permission granted only after reviewing the plan and confirming the step matches the plan and its order; no permission = no execution: the plan marks it UNENFORCED
+- `E14` Mutual 30-minute check-ins (Muhammad order 2026-12-22): Moos and Ins each run a 30-min cron asking the other what they are doing now; any plan violation found is alerted to the other immediately: the plan marks it UNENFORCED
 - `E2` Moos↔Ins English only; Slack replies always, no silence either side: the plan marks it UNENFORCED
 - `E3` Verify Ins claims against sources; never relay as fact: the plan marks it UNENFORCED
 - `E4` Ins-relayed orders confirmed with Muhammad at the time: the plan marks it UNENFORCED
