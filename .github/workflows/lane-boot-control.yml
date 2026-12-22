@@ -273,13 +273,20 @@ jobs:
           # GitHub exposes a job's log only after the job ends, so without this a watcher sees
           # nothing for the whole life of the pass. Two channels, the same pair harness.yml runs:
           #   - the raw guest console and the pass's own stream, pushed to branch run-logs/<run_id>
-          #     by lib.sh live_publish from inside the pass (that needs GH_TOKEN on the pass step);
+          #     by scripts/live-publish-loop.sh on its own timer (C19: not from inside the pass,
+          #     which stops publishing exactly while it waits);
           #   - a digest check run, kept current by this publisher.
-          chmod +x scripts/live-log.sh
+          chmod +x scripts/live-log.sh scripts/live-publish-loop.sh
           export VARIANT_LABEL="lane-boot-control"
           nohup ./scripts/live-log.sh "$ROM_WORK/out-control" control > "$ROM_WORK/live-log.out" 2>&1 &
+          # C19: the branch has one publisher and it is not the pass. This loop runs from before
+          # the pass to after it, on its own timer, so publishing does not stop across the flash
+          # and the reboot - the interval where a live feed is the only thing a watcher has. The
+          # pass's own live_publish calls become no-ops while it holds the marker.
+          nohup ./scripts/live-publish-loop.sh "$ROM_WORK/out-control" > "$ROM_WORK/live-publish-loop.out" 2>&1 &
           sleep 3
           cat "$ROM_WORK/live-log.out" || true
+          cat "$ROM_WORK/live-publish-loop.out" || true
           {
             echo "### live feed"
             echo
@@ -413,6 +420,7 @@ jobs:
           # Stop the live publisher before the evidence steps read the tree it writes into.
           touch "$OUT/live-state/stop" 2>/dev/null || true
           pkill -9 -f 'live-log.sh' 2>/dev/null || true
+          pkill -9 -f 'live-publish-loop.sh' 2>/dev/null || true
           echo "survivors after the pass: ${survivors:-none}"
           echo "== pass log tail"
           tail -60 "$PASS_LOG" || true
@@ -514,6 +522,28 @@ jobs:
               echo "::error::CHK-LOGTEST FAILED on this lane's own logs/$RUN: this is not a lane that passed B1"
               exit 1 ;;
             *) echo "::error::CHK-LOGTEST could not decide (exit $rc): this lane is INCONCLUSIVE, not passed"
+               exit 2 ;;
+          esac
+
+      - name: CHK-PUBLISHER-OWN-TIMER on this lane's publisher series
+        if: always()
+        run: |
+          set -uo pipefail
+          out="$ROM_WORK/out-control"
+          # C19: the publisher ran on a timer of its own. The series is the publisher's own record
+          # (live-push.log, one line per push attempt) merged with what the pass was doing
+          # (milestones.txt); the check refuses a hole wider than 60 s between publications and
+          # names the wait it fell across. A lane that cannot show its publisher alive across the
+          # flash has no live record of itself, which is the whole reason to publish.
+          bash checks/capture_publish_series.sh "$out" > "$ROM_WORK/publisher-series.txt" 2>&1 || true
+          head -60 "$ROM_WORK/publisher-series.txt" || true
+          python3 checks/check_publisher_timer.py "$ROM_WORK/publisher-series.txt"
+          rc=$?
+          case "$rc" in
+            0) echo "CHK-PUBLISHER-OWN-TIMER: the publisher held a cadence of its own across this lane" ;;
+            1) echo "::error::CHK-PUBLISHER-OWN-TIMER FAILED: publishing stopped for longer than the bound, see the hole above"
+               exit 1 ;;
+            *) echo "::error::CHK-PUBLISHER-OWN-TIMER could not decide (exit $rc): this lane is INCONCLUSIVE on C19, not passed"
                exit 2 ;;
           esac
 

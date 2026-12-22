@@ -88,6 +88,16 @@ def part_a():
     port = yaml.safe_load(open(PORT))
     o, p = steps(orig), steps(port)
 
+    # Two steps belong to C19's change rather than to the log agent's, and part A has to say so
+    # instead of pretending they are untouched: the publisher step gains the loop that owns the
+    # branch on its own timer, and the pass step gains the one line that stops that loop. Both are
+    # asserted exactly - the pass run must equal the original with that single line added - so the
+    # exception is a property, not a waiver.
+    PUBLISHER = "Start the live log publisher"
+    PASS_STEP = "Boot pass - untouched GSI as system (harness run-pass.sh, control)"
+    # yaml strips the block indentation, so the line appears at column 0 in the parsed run text
+    C19_KILL = "pkill -9 -f 'live-publish-loop.sh' 2>/dev/null || true\n"
+
     pi, added = 0, []
     for st in o:
         name = st.get("name")
@@ -99,8 +109,18 @@ def part_a():
             continue
         q = p[pi]
         for key in ("if", "run", "with", "continue-on-error", "id", "uses"):
+            if name in (PUBLISHER, PASS_STEP) and key == "run":
+                continue
             if st.get(key) != q.get(key):
                 bad(f"{name}: {key} changed")
+        if name == PUBLISHER:
+            run = q.get("run") or ""
+            for must in ("live-publish-loop.sh", "live-log.sh"):
+                if must not in run:
+                    bad(f"{name}: the ported step does not start {must}")
+        if name == PASS_STEP:
+            if (q.get("run") or "").replace(C19_KILL, "", 1) != (st.get("run") or ""):
+                bad(f"{name}: the ported run differs by more than the C19 stop line")
         eo, ep = dict(st.get("env") or {}), dict(q.get("env") or {})
         lost, changed = set(eo) - set(ep), {k for k in set(eo) & set(ep) if eo[k] != ep[k]}
         extra = set(ep) - set(eo)
@@ -119,10 +139,16 @@ def part_a():
 
     want = ["Start the log agent stack (forwarders, guest console loop, handover)",
             "Hold the lane to the handover and the grader's halt path",
-            "CHK-LOGTEST on this lane's logs (the lane's own half)"]
+            "CHK-LOGTEST on this lane's logs (the lane's own half)",
+            "CHK-PUBLISHER-OWN-TIMER on this lane's publisher series"]
     if added != want:
         bad(f"added steps are {added}, expected {want}")
     for name in want:
+        if name.startswith("CHK-PUBLISHER"):
+            # C19 is not gated on the log agent: every lane publishes, so every lane is judged.
+            if "always()" not in str(step(port, name).get("if")):
+                bad(f"{name}: not gated on always()")
+            continue
         if "vars.HARNESS_LOGAGENT == 'on'" not in str(step(port, name).get("if")):
             bad(f"{name}: not gated on the switch")
 

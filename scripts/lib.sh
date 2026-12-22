@@ -853,6 +853,11 @@ redact() { # stdin -> stdout
 live_publish() { # outdir
   local out=$1 tok=${GH_TOKEN:-${GITHUB_TOKEN:-}}
   [ -n "${GITHUB_RUN_ID:-}" ] && [ -n "${GITHUB_REPOSITORY:-}" ] && [ -n "$tok" ] || return 0
+  # C19: one publisher owns the branch. scripts/live-publish-loop.sh writes this marker when it
+  # starts, and from then on an in-pass call is a no-op - two publishers on one branch collide,
+  # and the pass's own calls stop at exactly the wait where a live feed matters. A lane that does
+  # not start the loop (harness.yml, the smoke workflows) keeps publishing exactly as before.
+  [ -f "$out/live-state/publisher-owns-branch" ] && return 0
   local state="$out/live-state" dir="$out/live-state/repo" variant br repo off size rel
   local lcoff lcsize lcrel lc="$out/guest-logcat.txt"
   local ho hsize hrel hf="$out/qemu-host.log"

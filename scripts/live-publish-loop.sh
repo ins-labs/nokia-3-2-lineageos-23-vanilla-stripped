@@ -31,7 +31,11 @@ rm -f "$stop" 2>/dev/null || true
 # shellcheck source=scripts/lib.sh
 . "$here/lib.sh"
 
-trap 'touch "$stop" 2>/dev/null || true; exit 0' TERM INT
+# Ownership marker, read by live_publish: while this file exists the branch has exactly one
+# publisher, and the pass's own calls become no-ops instead of colliding with this loop.
+printf 'pid=%s started=%s\n' "$$" "$(date -u '+%Y-%m-%dT%H:%M:%SZ')" \
+  > "$state/publisher-owns-branch" 2>/dev/null || true
+trap 'rm -f "$state/publisher-owns-branch" 2>/dev/null || true; touch "$stop" 2>/dev/null || true; exit 0' TERM INT
 
 echo "live-publish-loop: out=$out interval=${interval}s heartbeat=${LIVE_LOG_HEARTBEAT:-30}s" >&2
 tick=0
@@ -43,4 +47,5 @@ while [ ! -f "$stop" ]; do
   live_publish "$out" || true
   sleep "$interval"
 done
+rm -f "$state/publisher-owns-branch" 2>/dev/null || true
 echo "live-publish-loop: stopped after $tick tick(s)" >&2
