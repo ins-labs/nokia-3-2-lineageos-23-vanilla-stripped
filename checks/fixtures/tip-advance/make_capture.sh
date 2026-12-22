@@ -9,8 +9,12 @@
 #
 #   usage: checks/fixtures/tip-advance/make_capture.sh <dir> <case>
 #
-# Cases: pass-control, gap-too-long, big-jump, quiet-gap, not-append-only, chain-broken,
-# clock-backwards, single-commit, empty-branch.
+# Cases: pass-control, gap-too-long, big-jump, big-jump-on-time, quiet-gap, not-append-only,
+# chain-broken, clock-backwards, single-commit, empty-branch.
+#
+# big-jump is lane-7's own shape: 720 s with nothing published, then 2.9 MB in one push. Under C2
+# the size bound came due as soon as 64 KiB had accumulated, long before the 720 s were up, so that
+# push was owed and the feed was silent while it had one.
 set -uo pipefail
 
 here=$(cd "$(dirname "$0")" && pwd)
@@ -52,7 +56,9 @@ case "$case_name" in
   gap-too-long)
     commit 1000 1024; commit 1020 1024; commit 1140 1024; commit 1160 1024 ;;
   big-jump)
-    commit 1000 1024; commit 1020 1024; commit 1140 100000 ;;
+    commit 1000 1024; commit 1020 1024; commit 1740 2970000 ;;
+  big-jump-on-time)
+    commit 1000 1024; commit 1020 1024; commit 1040 100000 ;;
   quiet-gap)
     commit 1000 1024; commit 1020 1024; commit 1140 0; commit 1160 1024 ;;
   not-append-only)

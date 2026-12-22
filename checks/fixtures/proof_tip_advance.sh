@@ -64,10 +64,12 @@ run_file() { # file want_rc want_code
 # The passing case first, so the refusals are refusals and not a blanket no.
 run_generated pass-control        0 -
 run_generated single-commit       0 -
-# A push that took longer than the clock but published more than the size bound is C2's own
-# "or 64 KiB", and a gap in which nothing was committed is not a late push.
-run_generated big-jump            0 -
+# C2 gives the feed two bounds and either being due obliges a push: a big push inside the clock is
+# fine, a gap in which nothing was committed is not late, and a long gap that then published the
+# size bound's worth is the feed going silent with a push owed - lane-7's shape.
+run_generated big-jump-on-time    0 -
 run_generated quiet-gap           0 -
+run_generated big-jump            1 TIP-GAP-TOO-LONG
 run_generated gap-too-long        1 TIP-GAP-LATE
 run_generated not-append-only     1 TIP-NOT-APPEND-ONLY
 run_generated chain-broken        1 TIP-CHAIN-BROKEN

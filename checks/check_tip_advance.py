@@ -20,12 +20,14 @@ The capture, one row per commit in the branch's own order:
 
 What it decides, and how each decision reads C2:
 
-  - **On time, or on size.** For each consecutive pair, the gap between pushes must be at most 60 s,
-    or the push must have published at least 64 KiB. That is the rule's own "every 60 s or 64 KiB":
-    the size bound is what lets a busy feed push less often than the clock, and the clock bound is
-    what stops a quiet feed from leaving bytes unpublished for longer than a minute. A gap over
-    60 s that published more than nothing and less than 64 KiB is `TIP-GAP-LATE` - those bytes sat
-    unpublished past the clock bound without ever reaching the size bound.
+  - **Every 60 s, or as soon as 64 KiB.** C2 gives the feed two bounds, and either one being due
+    obliges a push: 60 s after the last one, or the moment 64 KiB has accumulated. So a gap over
+    60 s is excused only when there was nothing to publish (a quiet feed). Two refusals follow:
+    `TIP-GAP-LATE` when a gap over 60 s published between 1 byte and 64 KiB (the clock bound
+    expired with bytes pending), and `TIP-GAP-TOO-LONG` when it published 64 KiB or more (the size
+    bound itself came due inside the gap, so the feed was silent while it had a push owed). The
+    second is the case that matters in practice: lane-7 published nothing from 10:48:40Z while its
+    console was producing megabytes, and the earlier reading of this clause excused exactly that.
   - **Append-only.** Every row's size must be at least the previous row's, and the sha256 of its
     first `min(size, prev size)` bytes must equal the previous row's blob sha256. That is the
     append-only property decided on content rather than asserted: a rewritten or truncated log
@@ -37,6 +39,8 @@ What it decides, and how each decision reads C2:
 Codes:
 
   TIP-GAP-LATE          a gap over 60 s that published between 1 byte and 64 KiB
+  TIP-GAP-TOO-LONG      a gap over 60 s that published 64 KiB or more: the size bound came due
+                        inside the gap and the feed stayed silent
   TIP-CLOCK-BACKWARDS   a row's committer time is before the row above it
   TIP-NOT-APPEND-ONLY   a row's size shrank, or its prefix is not the previous blob
   TIP-CHAIN-BROKEN      a row's parent is not the row above it, or a commit appears twice
@@ -175,7 +179,12 @@ def check_pace(rows, gap_max, chunk, findings, stats):
                           f"published")
             continue
         if delta >= chunk:
-            stats["on_size"] += 1
+            findings.add("TIP-GAP-TOO-LONG",
+                         f"capture:{row['line']} published {delta} bytes {gap:g}s after the push "
+                         f"before it: C2's size bound came due as soon as {chunk} bytes had "
+                         f"accumulated, which was inside this gap, so the feed was silent while it "
+                         f"had a push owed. A quiet feed is excused by publishing nothing; a busy "
+                         f"one is not")
             continue
         findings.add("TIP-GAP-LATE",
                      f"capture:{row['line']} published {delta} bytes {gap:g}s after the push "
