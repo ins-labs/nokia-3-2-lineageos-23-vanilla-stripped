@@ -2337,3 +2337,13 @@
 01-01 00:00:20.824     1     1 I init    : Sending SIGKILL to service 'exec 2 (/system/bin/modprobe -d /system/lib/modules zram.ko)' (pid 258) process group...
 01-01 00:00:20.837     1     1 I libprocessgroup: Removed cgroup /sys/fs/cgroup/system/uid_0/pid_258
 01-01 00:00:20.847     1     1 I init    : processing action (early-init) from (/vendor/etc/init/zz-harness-serial.rc:49)
+01-01 00:00:20.861     1     1 E init    : File /system/bin/sh (labeled "u:object_r:shell_exec:s0") has incorrect label or no domain transition from u:r:init:s0 to another SELinux domain defined. Have you configured your service correctly? https://source.android.com/security/selinux/device-policy#label_new_services_and_address_denials
+01-01 00:00:20.886     1     1 I init    : starting service 'harness-ident'...
+01-01 00:00:20.860   260   260 I auditd  : type=1400 audit(0.0:4): avc:  denied  { execute_no_trans } for  comm="init" path="/system/bin/sh" dev="dm-2" ino=604 scontext=u:r:init:s0 tcontext=u:object_r:shell_exec:s0 tclass=file permissive=1
+01-01 00:00:20.937     1     1 I init    : ... started service 'harness-ident' has pid 260
+01-01 00:00:20.974     1     1 I init    : Command 'start harness-ident' action=early-init (/vendor/etc/init/zz-harness-serial.rc:50) took 117ms and succeeded
+01-01 00:00:20.986     1     1 I init    : processing action (ConnectEarlyStageSnapuserd) from (<Builtin Action>:0)
+01-01 00:00:20.996     1     1 I init    : processing action (wait_for_coldboot_done) from (<Builtin Action>:0)
+01-01 00:00:21.006     1     1 I init    : start_waiting_for_property("ro.cold_boot_done", "true"): already set
+01-01 00:00:21.017     1     1 I init    : processing action (CheckTradeInModeStatus) from (<Builtin Action>:0)
+01-01 00:00:21.031     1     1 I init    : processing action (SetMmapRndBits) from (<Builtin Action>:0)
