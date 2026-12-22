@@ -20338,3 +20338,62 @@ HARNESS-WIN-SHADE focus= uptime=1039
 [ 1045.840395][  T279] type=1400 audit(1797953708.634:9142): avc:  denied  { write } for  comm="logcat" path="pipe:[70426]" dev="pipefs" ino=70426 scontext=u:r:logpersist:s0 tcontext=u:r:init:s0 tclass=fifo_file permissive=1
 [ 1045.914450][  T279] logd: HexToBytes: Invalid characters: ", p
 [ 1046.226941][ T7406] HARNESS-GUEST-SRC dmesg DMESG [    2.755953] init: [libfstab] ReadFstabFromDt(): failed to read fstab from dt
+[ 1046.368325][    T1] init: processing action (sys.sysctl.extra_free_kbytes=*) from (/system/etc/init/hw/init.rc:1307)
+[ 1046.394226][    T1] init: starting service 'exec 35 (/system/bin/extra_free_kbytes.sh 12000)'...
+[ 1046.521049][    T1] init: ... started service 'exec 35 (/system/bin/extra_free_kbytes.sh 12000)' has pid 7413
+[ 1046.539589][    T1] init: Command 'exec_background -- /system/bin/extra_free_kbytes.sh ${sys.sysctl.extra_free_kbytes}' action=sys.sysctl.extra_free_kbytes=* (/system/etc/init/hw/init.rc:1308) took 156ms and succeeded
+[ 1046.649350][ T7411] HARNESS-GUEST-SRC dmesg DMESG [    2.786838] init: Failed to read vbmeta partitions.
+[ 1046.924704][    T1] init: processing action (persist.sys.theme=*) from (/vendor/etc/init/hw/init.virt.rc:18)
+[ 1046.953089][    T1] init: starting service 'vendor.grub-editenv-set-android_theme'...
+[ 1047.108698][    T1] init: ... started service 'vendor.grub-editenv-set-android_theme' has pid 7417
+[ 1047.135523][    T1] init: Command 'start vendor.grub-editenv-set-android_theme' action=persist.sys.theme=* (/vendor/etc/init/hw/init.virt.rc:19) took 199ms and succeeded
+[ 1047.211609][ T7414] HARNESS-GUEST-SRC dmesg DMESG [    2.876852] init: AVB is not enabled, skip verity setup for '/metadata'
+[ 1047.351305][  T279] type=1400 audit(1797953710.154:9143): avc:  denied  { write } for  comm="sh" name="harness-winerr.txt" dev="vdb" ino=16393 scontext=u:r:init:s0 tcontext=u:object_r:shell_data_file:s0 tclass=file permissive=1 bug=b/77873135
+[ 1047.457206][  T279] type=1400 audit(1797953710.154:9144): avc:  denied  { open } for  comm="sh" path="/data/local/tmp/harness-winerr.txt" dev="vdb" ino=16393 scontext=u:r:init:s0 tcontext=u:object_r:shell_data_file:s0 tclass=file permissive=1 bug=b/77873135
+[ 1047.505544][  T279] logd: HexToBytes: Invalid characters: ", /
+[ 1047.542643][  T279] type=1400 audit(1797953710.154:9145): avc:  denied  { execute_no_trans } for  comm="sh" path="/system/bin/dumpsys" dev="dm-2" ino=331 scontext=u:r:init:s0 tcontext=u:object_r:system_file:s0 tclass=file permissive=1
+[ 1047.600469][  T279] logd: HexToBytes: Invalid size: 21
+[ 1047.631220][  T279] type=1400 audit(1797953710.206:9146): avc:  denied  { read } for  comm="binder:288_4" name="/" dev="vda1" ino=1 scontext=u:r:vold:s0 tcontext=u:object_r:efi_file:s0 tclass=dir permissive=1
+[ 1047.666405][ T7419] HARNESS-GUEST-SRC dmesg DMESG [    2.888619] init: [libfs_mgr] superblock s_max_mnt_count:65535,/dev/block/by-name/metadata
+[ 1047.684540][  T279] type=1400 audit(1797953710.206:9147): avc:  denied  { open } for  comm="binder:288_4" path="/mnt/vendor/EFI" dev="vda1" ino=1 scontext=u:r:vold:s0 tcontext=u:object_r:efi_file:s0 tclass=dir permissive=1
+[ 1047.749028][  T279] logd: HexToBytes: Invalid size: 17
+[ 1047.812475][    T1] init: Service 'vendor.grub-editenv-set-android_theme' (pid 7417) exited with status 0 oneshot service took 0.813000 seconds in background
+[ 1047.823070][  T279] type=1400 audit(1797953710.206:9148): avc:  denied  { ioctl } for  comm="binder:288_4" path="/mnt/vendor/EFI" dev="vda1" ino=1 ioctlcmd=0x5879 scontext=u:r:vold:s0 tcontext=u:object_r:efi_file:s0 tclass=dir permissive=1
+[ 1047.839235][    T1] init: Sending SIGKILL to service 'vendor.grub-editenv-set-android_theme' (pid 7417) process group...
+[ 1047.867195][  T279] logd: HexToBytes: Invalid size: 17
+[ 1047.868696][    T1] libprocessgroup: Removed cgroup /sys/fs/cgroup/system/uid_1000/pid_7417
+[ 1047.901261][  T279] type=1400 audit(1797953710.254:9149): avc:  denied  { read } for  comm="binder:288_4" name="/" dev="vda9" ino=1 scontext=u:r:vold:s0 tcontext=u:object_r:persist_file:s0 tclass=dir permissive=1
+[ 1047.959939][  T267] audit: audit_lost=9121 audit_rate_limit=5 audit_backlog_limit=64
+[ 1047.967126][  T279] type=1400 audit(1797953710.254:9150): avc:  denied  { open } for  comm="binder:288_4" path="/mnt/vendor/persist" dev="vda9" ino=1 scontext=u:r:vold:s0 tcontext=u:object_r:persist_file:s0 tclass=dir permissive=1
+[ 1047.990372][  T267] audit: rate limit exceeded
+[ 1048.002825][  T279] logd: HexToBytes: Invalid size: 21
+[ 1048.003307][  T279] type=1400 audit(1797953710.254:9151): avc:  denied  { ioctl } for  comm="binder:288_4" path="/mnt/vendor/persist" dev="vda9" ino=1 ioctlcmd=0x5879 scontext=u:r:vold:s0 tcontext=u:object_r:persist_file:s0 tclass=dir permissive=1
+[ 1048.003545][  T279] logd: HexToBytes: Invalid size: 21
+[ 1048.005070][ T7424] HARNESS-GUEST-SRC dmesg DMESG [    2.926035] EXT4-fs (vda4): mounted filesystem 7bf2d447-73f4-4daf-b48f-28d0ff40646a r/w with ordered data mode. Quota mode: none.
+[ 1048.224313][  T271] logd: Skipping entries from slow reader, pid 6013, fd 14, from LogBuffer::Prune()
+[ 1048.288276][  T267] servicemanager: Caller(pid=6748,uid=1000,sid=u:r:system_server:s0) Could not find android.hardware.oemlock.IOemLock/default in the VINTF manifest. No alternative instances declared in VINTF.
+[ 1048.890494][ T7431] HARNESS-GUEST-SRC dmesg DMESG [    2.933337] init: [libfs_mgr] check_fs(): mount(/dev/block/by-name/metadata,/metadata,ext4)=0: Success
+[ 1049.758329][ T7444] HARNESS-GUEST-SRC dmesg DMESG [    2.951946] EXT4-fs (vda4): unmounting filesystem 7bf2d447-73f4-4daf-b48f-28d0ff40646a.
+[ 1050.500836][  T279] type=1400 audit(1797953713.290:9157): avc:  denied  { getattr } for  comm="ls" path="/data/anr" dev="vdb" ino=196609 scontext=u:r:toolbox:s0 tcontext=u:object_r:anr_data_file:s0 tclass=dir permissive=1
+[ 1050.596224][  T279] logd: HexToBytes: Invalid size: 11
+[ 1050.630634][  T279] type=1400 audit(1797953713.326:9158): avc:  denied  { read } for  comm="ls" name="anr" dev="vdb" ino=196609 scontext=u:r:toolbox:s0 tcontext=u:object_r:anr_data_file:s0 tclass=dir permissive=1
+[ 1050.683210][  T279] type=1400 audit(1797953713.326:9159): avc:  denied  { open } for  comm="ls" path="/data/anr" dev="vdb" ino=196609 scontext=u:r:toolbox:s0 tcontext=u:object_r:anr_data_file:s0 tclass=dir permissive=1
+[ 1050.698475][ T7456] HARNESS-GUEST-SRC dmesg DMESG [    2.980569] init: [libfs_mgr] umount_retry(): unmount(/metadata) succeeded
+[ 1050.718201][  T279] logd: HexToBytes: Invalid size: 11
+[ 1050.739268][  T279] type=1400 audit(1797953713.334:9160): avc:  denied  { search } for  comm="ls" name="anr" dev="vdb" ino=196609 scontext=u:r:toolbox:s0 tcontext=u:object_r:anr_data_file:s0 tclass=dir permissive=1
+[ 1050.783027][  T279] type=1400 audit(1797953713.334:9161): avc:  denied  { getattr } for  comm="ls" path="/data/anr/anr_2026-12-22-15-32-04-933" dev="vdb" ino=196693 scontext=u:r:toolbox:s0 tcontext=u:object_r:anr_data_file:s0 tclass=file permissive=1
+[ 1050.830557][  T279] logd: HexToBytes: Invalid size: 39
+[ 1051.248102][  T286] audit: audit_lost=9126 audit_rate_limit=5 audit_backlog_limit=64
+[ 1051.255396][ T7463] HARNESS-GUEST-SRC dmesg DMESG [    2.988227] init: [libfs_mgr] Not running /system/bin/e2fsck on /dev/block/vda4 (executable not in system image)
+[ 1051.282856][  T286] audit: rate limit exceeded
+[ 1051.845688][ T7472] HARNESS-GUEST-SRC tombstone-anr TOMBSTONE-LOOK looked_at=/data/tombstones,/data/anr found=9 utc=2026-12-22T15:35:14Z console=/dev/kmsg
+[ 1051.988731][ T7474] HARNESS-GUEST-SRC dmesg DMESG [    3.000377] init: [libfs_mgr] fsck on /metadata took 104ms
+[ 1052.540661][ T7477] HARNESS-GUEST-SRC dmesg DMESG [    3.008293] init: [libfs_mgr] superblock s_max_mnt_count:65535,/dev/block/by-name/metadata
+[ 1052.587622][  T279] type=1400 audit(1797953715.386:9163): avc:  denied  { read } for  comm="pidof" scontext=u:r:toolbox:s0 tcontext=u:r:init:s0 tclass=file permissive=1
+[ 1052.601232][ T7481] audit: audit_lost=9127 audit_rate_limit=5 audit_backlog_limit=64
+[ 1052.630801][  T279] type=1400 audit(1797953715.386:9164): avc:  denied  { read } for  comm="pidof" scontext=u:r:toolbox:s0 tcontext=u:r:vendor_init:s0 tclass=file permissive=1
+[ 1052.646530][ T7481] audit: rate limit exceeded
+[ 1052.682707][  T279] type=1400 audit(1797953715.386:9165): avc:  denied  { read } for  comm="pidof" scontext=u:r:toolbox:s0 tcontext=u:r:ueventd:s0 tclass=file permissive=1
+[ 1052.732988][  T279] type=1400 audit(1797953715.386:9166): avc:  denied  { search } for  comm="pidof" name="1" dev="proc" ino=2450 scontext=u:r:toolbox:s0 tcontext=u:r:init:s0 tclass=dir permissive=1
+[ 1052.762914][  T279] type=1400 audit(1797953715.386:9167): avc:  denied  { open } for  comm="pidof" path="/proc/1/cmdline" dev="proc" ino=75 scontext=u:r:toolbox:s0 tcontext=u:r:init:s0 tclass=file permissive=1
+[ 1052.794467][  T279] logd: HexToBytes: Invalid size: 17
