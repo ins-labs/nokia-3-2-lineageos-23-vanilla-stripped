@@ -70,7 +70,8 @@ die() { DIE_REASON="$*"; log "FAIL: $*"; exit 1; }
 
 FUNCS = "\n".join(extract_function(n) for n in ("record_clock_source", "guest_clock_source",
                                                  "guest_uptime_now", "guest_epoch_now",
-                                                 "guest_console_clock", "phase_mark",
+                                                 "guest_console_clock", "guest_file_clock",
+                                                 "guest_adb_file_clock", "phase_mark",
                                                  "settle_phase"))
 
 
@@ -240,6 +241,29 @@ sleep() { n=$(cat "$OUT/tick" 2>/dev/null || echo 40); n=$((n + 1)); printf '%s'
         check("console-logcat" in sources, "and the provenance file names console-logcat")
         check("on all three instruments" not in res.stderr,
               "and the failure line that blames three instruments is not reached")
+
+    # 6d. The console is dead and adb's logcat capture is alive: run 51023913575's situation, and
+    #     the reason the adb file sits above the console on the ladder. The console capture and the
+    #     serial prefix die together, so a clock read out of either cannot measure that freeze.
+    with tempfile.TemporaryDirectory() as tmp:
+        out = lane(tmp, BASE + IMAGE, len(BASE.encode()))
+        (out / "guest-logcat.txt").write_text("12-22 09:38:00.000  1000  1000 I init: start\n")
+        (out / "logcat-image.txt").write_text("12-22 09:40:00.000  2000  2000 I adb: live\n")
+        adbcap = '''adb() { return 1; }
+timeout() { shift; "$@"; }
+sleep() { n=$(cat "$OUT/tick2" 2>/dev/null || echo 40); n=$((n + 1)); printf '%s' "$n" > "$OUT/tick2";
+  printf '12-22 09:%02d:00.000  2000  2000 I adb tick\\n' "$n" >> "$OUT/logcat-image.txt"; }
+'''
+        res = run(driver(tmp, "ADB_SERIAL=\nsettle_phase\n", sleep_stub=adbcap), out)
+        marks = (out / "milestones.txt").read_text()
+        check(res.returncode == 0,
+              f"the settle completes on adb's logcat capture: {res.stderr.strip().splitlines()[-1] if res.stderr else ''}")
+        check("the adb logcat capture" in marks,
+              "and it says which file instrument it landed on, not just 'a file'")
+        sources = (out / "clock-sources.txt").read_text() if (out / "clock-sources.txt").exists() else ""
+        check("adb-logcat-file" in sources, "and the provenance names adb-logcat-file")
+        console = (out / "guest-logcat.txt").read_text()
+        check(console.count("\n") == 1, "and the dead console capture is not the one it read")
 
     # 7. No guest clock at all when the settle would start: refused before waiting.
     with tempfile.TemporaryDirectory() as tmp:

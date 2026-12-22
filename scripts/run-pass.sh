@@ -170,34 +170,49 @@ guest_epoch_now() { # -> the guest's own wall clock in seconds, from the logcat 
   printf '%s' "$last"
 }
 
-guest_console_clock() { # -> the guest's own clock, in seconds, from the console capture; nothing if absent
-  local out=${OUT:-} file="" last off prev
-  # The capture the pass already keeps: loki-logcat.py copies the guest's threadtime lines verbatim
-  # out of the console. It was flowing at 450 KB when run 51018828085 failed, which is why this
-  # instrument exists - it is the one that does not need adb, and adb is the part of this image that
-  # cannot be trusted. The settle is a delta on this clock, so no year and no epoch are needed.
-  for file in "$out/guest-logcat.txt" "$out/guest-logcat-private/hvc-console.log" "$out/hvc-console.log"; do
-    [ -s "$file" ] && break
-    file=""
-  done
-  [ -n "$file" ] || return 0
+guest_file_clock() { # <file> <state-prefix> <label> -> the guest's own clock from a capture file
+  local file=$1 prefix=$2 label=$3 last off prev
+  [ -s "$file" ] || return 0
+  # The guest's own threadtime stamps: "12-22 09:57:47.123  1234  1234 I tag: msg". Reading a file
+  # the pass is already writing is the whole point - it needs no adb, no year and no epoch, and it
+  # works for a stream that is alive while another is dead.
   last=$(tail -c 262144 "$file" 2>/dev/null \
     | grep -aEo '^[0-9]{2}-[0-9]{2} [0-9]{2}:[0-9]{2}:[0-9]{2}\.[0-9]+' | tail -1 || true)
   [ -n "${last:-}" ] || return 0
   last=$(awk -v s="$last" 'BEGIN{split(s,a," "); split(a[1],d,"-"); split(a[2],t,":");
     printf "%.3f", (d[1] * 31 + d[2]) * 86400 + t[1] * 3600 + t[2] * 60 + t[3]}')
   # Monotonic across midnight: the stamps carry no year, so a value that falls back by more than an
-  # hour is the next day and the offset carries it forward. Kept in files because every read is a
-  # command substitution, and a variable set inside one never comes back out.
-  off=$(cat "$out/.console-clock-offset" 2>/dev/null || echo 0)
-  prev=$(cat "$out/.console-clock-prev" 2>/dev/null || true)
+  # hour is the next day. Kept in files because every read is a command substitution.
+  off=$(cat "$OUT/.${prefix}-clock-offset" 2>/dev/null || echo 0)
+  prev=$(cat "$OUT/.${prefix}-clock-prev" 2>/dev/null || true)
   if [ -n "${prev:-}" ] && awk -v n="$last" -v p="$prev" 'BEGIN{exit !(n + 0 < p + 0 - 3600)}'; then
     off=$(awk -v o="${off:-0}" 'BEGIN{printf "%.0f", o + 86400}')
   fi
-  printf '%s' "$last" > "$out/.console-clock-prev" 2>/dev/null || true
-  printf '%s' "${off:-0}" > "$out/.console-clock-offset" 2>/dev/null || true
-  record_clock_source "$out" console-logcat
+  printf '%s' "$last" > "$OUT/.${prefix}-clock-prev" 2>/dev/null || true
+  printf '%s' "${off:-0}" > "$OUT/.${prefix}-clock-offset" 2>/dev/null || true
+  record_clock_source "$OUT" "$label"
   awk -v n="$last" -v o="${off:-0}" 'BEGIN{printf "%.3f", n + o}'
+}
+
+guest_console_clock() { # -> the guest's own clock from the console capture; nothing if absent
+  local out=${OUT:-} file=""
+  # loki-logcat.py copies the guest's threadtime lines verbatim out of the console. Run 51018828085
+  # failed while this file was still growing, which is why the instrument exists at all.
+  for file in "$out/guest-logcat.txt" "$out/guest-logcat-private/hvc-console.log" "$out/hvc-console.log"; do
+    [ -s "$file" ] && break
+    file=""
+  done
+  [ -n "$file" ] || return 0
+  guest_file_clock "$file" console console-logcat
+}
+
+guest_adb_file_clock() { # -> the guest's own clock from the adb logcat capture; nothing if absent
+  local out=${OUT:-}
+  # Run 51023913575 is why this rung exists and why it sits above the console one: at 10:38:37Z the
+  # console stopped growing and the serial prefix froze with it, while adb's logcat stream kept
+  # delivering for another 50 s. The console capture and the serial prefix die together, so a clock
+  # read out of either cannot measure the freeze it is supposed to survive.
+  guest_file_clock "$out/logcat-image.txt" logcat adb-logcat-file
 }
 
 # Append one A9 boundary, on that clock. A boundary whose guest clock cannot be read is left out
@@ -227,7 +242,7 @@ settle_phase() {
   # The factor's default is set here as well as at the top of the script, so this function is
   # self-sufficient: tests/phase-marks extracts settle_phase() on its own and runs it under
   # set -u, where a top-level default would not exist.
-  local start end now host_start host_now next_progress prev="" stall=0 mode=uptime epoch_start="" epoch_end="" remaining console_start="" console_need=""
+  local start end now host_start host_now next_progress prev="" stall=0 mode=uptime epoch_start="" epoch_end="" remaining console_start="" console_need="" clock_label="" console_reader=""
   # Self-sufficient on purpose: tests/phase-marks extracts this function and runs it alone
   # under set -u, so every input needs a default in here and not only at the top of the file.
   SETTLE_HOST_FACTOR="${SETTLE_HOST_FACTOR:-4}"
@@ -244,13 +259,18 @@ settle_phase() {
       end=$epoch_end
       milestone "$OUT" settle-clock-switched "the uptime clock was not readable at boot_completed; settling on the guest's logcat clock from ${epoch_start} to ${epoch_end}"
     else
-      # Third rung, and the one that needs no adb: the console capture the pass already keeps.
-      console_start=$(guest_console_clock)
+      # Third rung: adb's logcat capture file, which survives the console going quiet.
+      console_start=$(guest_adb_file_clock)
+      clock_label="the adb logcat capture"; console_reader=adb
+      if [ -z "${console_start:-}" ]; then
+        console_start=$(guest_console_clock)
+        clock_label="the console capture"; console_reader=console
+      fi
       if [ -n "${console_start:-}" ]; then
         mode=console
         console_need=$SETTLE_S
         end=$console_need
-        milestone "$OUT" settle-clock-switched "the uptime and adb clocks were not readable at boot_completed; settling on the console capture, ${SETTLE_S}s of budget from ${console_start}s"
+        milestone "$OUT" settle-clock-switched "the uptime and adb clocks were not readable at boot_completed; settling on ${clock_label}, ${SETTLE_S}s of budget from ${console_start}s"
       else
         milestone "$OUT" settle-failed "the guest clock could not be read at boot_completed on any of the three instruments (serial prefix, adb logcat, console capture)"
         die "settle: the guest clock could not be read at boot_completed on any of the three instruments (serial prefix, adb logcat, console capture), so A9's ${SETTLE_S}s settle cannot be measured"
@@ -264,8 +284,8 @@ settle_phase() {
   SETTLE_HOST_CAP_S=$(( SETTLE_S * SETTLE_HOST_FACTOR + SETTLE_GUARD_S ))
   milestone "$OUT" settle-clock "settling ${SETTLE_S} of A9's ${SETTLE_OF_S} guest seconds (tier ${SETTLE_TIER:-none}), host cap ${SETTLE_HOST_CAP_S}s at ${SETTLE_HOST_FACTOR}x, clock $(guest_clock_source)"
   if [ "$mode" = console ]; then
-    milestone "$OUT" settle-started "budget ${SETTLE_S}s on the console capture, ${console_need}s of guest time from ${console_start}s; host cap ${SETTLE_HOST_CAP_S}s"
-    log "settle: waiting on the console capture to advance ${console_need}s of guest time from ${console_start}s"
+    milestone "$OUT" settle-started "budget ${SETTLE_S}s on ${clock_label}, ${console_need}s of guest time from ${console_start}s; host cap ${SETTLE_HOST_CAP_S}s"
+    log "settle: waiting on ${clock_label} to advance ${console_need}s of guest time from ${console_start}s"
   elif [ "$mode" = epoch ]; then
     milestone "$OUT" settle-started "budget ${SETTLE_S}s on the guest's logcat clock, from ${epoch_start}s to ${epoch_end}s; host cap ${SETTLE_HOST_CAP_S}s"
     log "settle: waiting on the guest logcat clock to reach ${epoch_end}s (A9's +${SETTLE_S}s from ${epoch_start}s)"
@@ -275,7 +295,7 @@ settle_phase() {
   fi
   while :; do
     if [ "$mode" = console ]; then
-      now=$(guest_console_clock)
+      if [ "$console_reader" = adb ]; then now=$(guest_adb_file_clock); else now=$(guest_console_clock); fi
       if [ -n "${now:-}" ] && awk -v n="$now" -v c="$console_start" -v r="$console_need" \
            'BEGIN{exit !((n + 0) - (c + 0) >= (r + 0))}'; then
         now=$(awk -v c="$console_start" -v r="$console_need" 'BEGIN{printf "%.3f", c + r}')
@@ -309,11 +329,16 @@ settle_phase() {
         fi
         # Run 51018828085: the serial instrument froze at 1594.96 s and adb answered nothing, while
         # the console capture kept growing. The third rung is the one that was alive.
-        console_start=$(guest_console_clock)
+        console_start=$(guest_adb_file_clock)
+        clock_label="the adb logcat capture"; console_reader=adb
+        if [ -z "${console_start:-}" ]; then
+          console_start=$(guest_console_clock)
+          clock_label="the console capture"; console_reader=console
+        fi
         if [ -n "${console_start:-}" ]; then
           remaining=$(awk -v b="$SETTLE_S" -v d="${now:-$prev}" -v s="$start" 'BEGIN{r=b-(d-s); if(r<0)r=0; printf "%.3f", r}')
           console_need=$remaining
-          milestone "$OUT" settle-clock-switched "the uptime clock stopped at ${now:-nothing} after ${stall} identical samples and adb gave no clock; switching to the console capture, ${remaining}s of budget left, from ${console_start}s"
+          milestone "$OUT" settle-clock-switched "the uptime clock stopped at ${now:-nothing} after ${stall} identical samples and adb gave no clock; switching to ${clock_label}, ${remaining}s of budget left, from ${console_start}s"
           mode=console
           prev=""
           stall=0
@@ -338,7 +363,7 @@ settle_phase() {
     fi
     if [ "$host_now" -ge "$next_progress" ]; then
       if [ "$mode" = console ]; then
-        milestone "$OUT" settle-progress "guest clock advanced $(awk -v n="${now:-0}" -v c="$console_start" 'BEGIN{printf "%.3f", (n + 0) - (c + 0)}')s of ${console_need}s on the console instrument, $((host_now - host_start))s of host wait, clock $(guest_clock_source)"
+        milestone "$OUT" settle-progress "guest clock advanced $(awk -v n="${now:-0}" -v c="$console_start" 'BEGIN{printf "%.3f", (n + 0) - (c + 0)}')s of ${console_need}s on ${clock_label}, $((host_now - host_start))s of host wait, clock $(guest_clock_source)"
       else
         milestone "$OUT" settle-progress "guest clock ${now:-unreadable}s of ${end}s on the ${mode} instrument, $((host_now - host_start))s of host wait, clock $(guest_clock_source)"
       fi
@@ -348,7 +373,7 @@ settle_phase() {
   done
   phase_mark settle-end
   if [ "$mode" = console ]; then
-    milestone "$OUT" settle-ended "guest clock ${now}s, ${console_need}s of guest time reached on the console instrument, $(( $(date +%s) - host_start ))s of host wait"
+    milestone "$OUT" settle-ended "guest clock ${now}s, ${console_need}s of guest time reached on ${clock_label}, $(( $(date +%s) - host_start ))s of host wait"
   else
     milestone "$OUT" settle-ended "guest clock ${now}s, ${SETTLE_S}s of budget reached on the ${mode} instrument, $(( $(date +%s) - host_start ))s of host wait"
   fi
