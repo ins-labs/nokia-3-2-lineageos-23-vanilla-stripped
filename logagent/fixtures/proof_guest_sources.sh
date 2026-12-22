@@ -78,6 +78,30 @@ for s in logcat dmesg tombstone-anr; do
 done
 kill "$G1" 2>/dev/null
 
+echo "=== 1b. the same markers behind the kernel's prefix, as a real console carries them"
+# The console is a kernel console: every guest line arrives behind the kernel's own stamp and task
+# id, e.g. `[  826.296488][ T5323] HARNESS-GUEST-SRC dmesg GUEST-READY src=dmesg ...`. Run
+# 51094857594 carried 3,709,000 bytes of dmesg lines in that form and recorded no dmesg.feed.ready
+# at all, because the loop looked for the marker at column 0. Both forms have to record a
+# readiness, so this case fails if the prefix is ever unhandled again.
+C1B="$W/console-1b.log"; : > "$C1B"
+for _s in logcat dmesg tombstone-anr; do
+  printf '[  826.296488][ T5323] HARNESS-GUEST-SRC %s GUEST-READY src=%s transport=console after_boot=yes\n' "$_s" "$_s" >> "$C1B"
+done
+printf '[  826.400001][ T5323] HARNESS-GUEST-SRC tombstone-anr TOMBSTONE-LOOK looked_at=/data/tombstones found=0\n' >> "$C1B"
+run_loop "$C1B" "$W/cap1b" prefixed
+pref_ready=0
+for s in logcat dmesg tombstone-anr; do
+  [ -f "$W/cap1b/$s.feed.ready" ] && pref_ready=$((pref_ready + 1))
+done
+pref_lines=$(wc -l < "$W/cap1b/dmesg.feed" 2>/dev/null || echo 0)
+if [ "$pref_ready" -eq 3 ] && [ "${pref_lines:-0}" -ge 1 ]; then
+  echo "  CASE OK: all three readiness records written from kernel-prefixed lines (dmesg.feed lines=$pref_lines)"
+else
+  echo "  CASE FAIL: $pref_ready of 3 readiness records written from kernel-prefixed lines (dmesg.feed lines=$pref_lines)"
+  FAILED=1
+fi
+
 echo "=== 2. boot-time kernel lines are not dmesg readiness"
 C2="$W/console-2.log"
 : > "$C2"

@@ -29,6 +29,15 @@ import re
 import sys
 import time
 
+# The guest's marker does not always start the line.  The console is a kernel console, so a
+# real line is `[  826.296488][ T5323] HARNESS-GUEST-SRC dmesg GUEST-READY src=dmesg ...`.
+# Matching the marker at column 0 therefore matched nothing on a real lane while the fixture,
+# which writes it unprefixed, passed: run 51094857594 carried 3,709,000 bytes of dmesg lines
+# and recorded no dmesg.feed.ready at all.  The marker is matched wherever the line puts it,
+# the token after it names the source the line is about, and the rest of the line says
+# ready, not-ready, or neither.
+GUEST_MARKER = re.compile(r"(?:^|\s)HARNESS-GUEST-SRC\s+(\S+)\s?(.*)$")
+
 DEFAULT_ROUTES = [
     # (source, the pattern that means "this line is that source")
     ("logcat", re.compile(r"\b(logcat|[IVDWEF]/[A-Za-z0-9_.]+ *:|ActivityManager|SurfaceFlinger|"
@@ -124,16 +133,17 @@ def main():
             # The guest's own record wins over any host-side guess about what a line is:
             # `HARNESS-GUEST-SRC <src> ...` says which source emitted it, and
             # `GUEST-READY src=<src> ...` is that source's readiness, in its own words.
-            if line.startswith("HARNESS-GUEST-SRC "):
-                parts = line.split()
-                src = parts[1] if len(parts) > 1 else ""
+            m = GUEST_MARKER.search(line)
+            if m:
+                src = m.group(1)
+                rest = m.group(2) or ""
                 if src in feeds:
                     with open(feeds[src], "a") as f:
                         f.write(line + "\n")
                     counts[src] += 1
-                    if " GUEST-READY " in line or line.split()[2:3] == ["GUEST-READY"]:
+                    if rest.startswith("GUEST-READY") or " GUEST-READY " in rest:
                         record_ready(src, line)
-                    if " GUEST-NOT-READY " in line:
+                    if rest.startswith("GUEST-NOT-READY") or " GUEST-NOT-READY " in rest:
                         # The source itself says it cannot be ready, and it says why. Record the
                         # reason and keep routing the other sources: a guest that never reached
                         # sys.boot_completed says exactly this about dmesg, and that is a failing
