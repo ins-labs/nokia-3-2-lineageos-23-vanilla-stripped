@@ -4062,3 +4062,76 @@
 01-01 00:03:10.250   274   274 E logd    : HexToBytes: Invalid characters: ", p
 01-01 00:03:10.272   274   274 E logd    : HexToBytes: Invalid characters: ", p
 01-01 00:03:10.307     1     1 I init    : linkerconfig generated /linkerconfig with mounted APEX modules info
+01-01 00:03:10.315     1     1 I init    : Command 'perform_apex_config' action=post-fs-data (/system/etc/init/hw/init.rc:1069) took 1536ms and succeeded
+01-01 00:03:10.328     1     1 I init    : starting service 'system_aconfigd_socket_service'...
+01-01 00:03:10.340     1     1 I init    : Created socket '/dev/socket/aconfigd_system', mode 666, user 1000, group 1000
+01-01 00:03:10.422     1     1 I init    : ... started service 'system_aconfigd_socket_service' has pid 1195
+01-01 00:03:10.431     1     1 I init    : Command 'start system_aconfigd_socket_service' action=post-fs-data (/system/etc/init/hw/init.rc:1071) took 105ms and succeeded
+01-01 00:03:10.446     1     1 I init    : starting service 'mainline_aconfigd_init'...
+01-01 00:03:10.507     1     1 I init    : ... started service 'mainline_aconfigd_init' has pid 1196
+01-01 00:03:10.516     1     1 I init    : SVC_EXEC service 'mainline_aconfigd_init' pid 1196 (uid 1000 gid 1000+0 context default) started; waiting...
+01-01 00:03:10.525     1     1 I init    : Command 'exec_start mainline_aconfigd_init' action=post-fs-data (/system/etc/init/hw/init.rc:1072) took 84ms and succeeded
+01-01 00:03:10.805     1     1 I init    : Service 'system_aconfigd_socket_service' (pid 1195) exited with status 0 oneshot service took 0.444000 seconds in background
+01-01 00:03:10.816     1     1 I init    : Sending SIGKILL to service 'system_aconfigd_socket_service' (pid 1195) process group...
+01-01 00:03:10.826     1     1 I libprocessgroup: Removed cgroup /sys/fs/cgroup/system/uid_1000/pid_1195
+01-01 00:03:11.395     1     1 I init    : Service 'mainline_aconfigd_init' (pid 1196) exited with status 0 waiting took 0.930000 seconds
+01-01 00:03:11.403     1     1 I init    : Sending SIGKILL to service 'mainline_aconfigd_init' (pid 1196) process group...
+01-01 00:03:11.413     1     1 I libprocessgroup: Removed cgroup /sys/fs/cgroup/system/uid_1000/pid_1196
+01-01 00:03:11.428     1     1 I init    : starting service 'mainline_aconfigd_socket_service'...
+01-01 00:03:11.440     1     1 I init    : Created socket '/dev/socket/aconfigd_mainline', mode 666, user 1000, group 1000
+01-01 00:03:11.492     1     1 I init    : ... started service 'mainline_aconfigd_socket_service' has pid 1197
+01-01 00:03:11.501     1     1 I init    : Command 'start mainline_aconfigd_socket_service' action=post-fs-data (/system/etc/init/hw/init.rc:1073) took 74ms and succeeded
+01-01 00:03:11.519     1     1 I init    : starting service 'derive_sdk'...
+01-01 00:03:11.575     1     1 I init    : ... started service 'derive_sdk' has pid 1198
+01-01 00:03:11.584     1     1 I init    : SVC_EXEC service 'derive_sdk' pid 1198 (uid 9999 gid 9999+0 context default) started; waiting...
+01-01 00:03:11.593     1     1 I init    : Command 'exec_start derive_sdk' action=post-fs-data (/system/etc/init/hw/init.rc:1078) took 77ms and succeeded
+01-01 00:03:11.720     1     1 I init    : Service 'mainline_aconfigd_socket_service' (pid 1197) exited with status 0 oneshot service took 0.261000 seconds in background
+01-01 00:03:11.729     1     1 I init    : Sending SIGKILL to service 'mainline_aconfigd_socket_service' (pid 1197) process group...
+01-01 00:03:11.741     1     1 I libprocessgroup: Removed cgroup /sys/fs/cgroup/system/uid_1000/pid_1197
+01-01 00:03:11.863     1     1 I init    : Service 'derive_sdk' (pid 1198) exited with status 0 waiting took 0.325000 seconds
+01-01 00:03:11.871     1     1 I init    : Sending SIGKILL to service 'derive_sdk' (pid 1198) process group...
+01-01 00:03:11.881     1     1 I libprocessgroup: Removed cgroup /sys/fs/cgroup/system/uid_9999/pid_1198
+01-01 00:03:11.897     1     1 I init    : starting service 'exec 14 (/system/bin/vdc --wait cryptfs init_user0)'...
+01-01 00:03:11.943     1     1 I init    : ... started service 'exec 14 (/system/bin/vdc --wait cryptfs init_user0)' has pid 1199
+01-01 00:03:11.953     1     1 I init    : SVC_EXEC service 'exec 14 (/system/bin/vdc --wait cryptfs init_user0)' pid 1199 (uid 0 gid 0+0 context default) started; waiting...
+01-01 00:03:11.963     1     1 I init    : Command 'init_user0' action=post-fs-data (/system/etc/init/hw/init.rc:1080) took 68ms and succeeded
+01-01 00:03:12.190  1199  1199 W libbinder.BackendUnifiedServiceManager: Thread Pool max thread count is 0. Cannot cache binder as linkToDeath cannot be implemented. serviceName: vold
+01-01 00:03:12.206  1199  1199 D vdc     : Waited 0ms for vold
+01-01 00:03:12.281   282   282 E vold    : keystore2 Keystore generateKey returned service specific error: -67
+01-01 00:03:12.290   282   282 W vold    : Failed to generate rollback-resistant key.  This is expected if keystore doesn't support rollback resistance.  Falling back to non-rollback-resistant key.
+01-01 00:03:12.426   261   261 I servicemanager: Notifying apexservice they don't (previously: do) have clients when we now have no record of a client
+01-01 00:03:12.439  1188  1188 I libbinder.AidlLazyServiceRegistrar: Process has 0 (of 1 available) client(s) in use after notification apexservice has clients: 0
+01-01 00:03:12.449  1188  1188 I libbinder.AidlLazyServiceRegistrar: Shutdown prevented by forcePersist override flag.
+01-01 00:03:12.918     1     1 I init    : Service 'exec 14 (/system/bin/vdc --wait cryptfs init_user0)' (pid 1199) exited with status 0 waiting took 1.001000 seconds
+01-01 00:03:12.928     1     1 I init    : Sending SIGKILL to service 'exec 14 (/system/bin/vdc --wait cryptfs init_user0)' (pid 1199) process group...
+01-01 00:03:12.940     1     1 I libprocessgroup: Removed cgroup /sys/fs/cgroup/system/uid_0/pid_1199
+01-01 00:03:13.422     1     1 I selinux : SELinux: Skipping restorecon on directory(/data/system/shutdown-checkpoints)
+01-01 00:03:13.885     1     1 I init    : Command 'restorecon --recursive --skip-ce /data' action=post-fs-data (/system/etc/init/hw/init.rc:1083) took 930ms and succeeded
+01-01 00:03:13.897     1     1 I init    : starting service 'derive_classpath'...
+01-01 00:03:13.953     1     1 I init    : ... started service 'derive_classpath' has pid 1206
+01-01 00:03:13.963     1     1 I init    : SVC_EXEC service 'derive_classpath' pid 1206 (uid 1000 gid 1000+1 context default) started; waiting...
+01-01 00:03:13.974     1     1 I init    : Command 'exec_start derive_classpath' action=post-fs-data (/system/etc/init/hw/init.rc:1087) took 79ms and succeeded
+01-01 00:03:14.361     1     1 I init    : Service 'derive_classpath' (pid 1206) exited with status 0 waiting took 0.444000 seconds
+01-01 00:03:14.370     1     1 I init    : Sending SIGKILL to service 'derive_classpath' (pid 1206) process group...
+01-01 00:03:14.381     1     1 I libprocessgroup: Removed cgroup /sys/fs/cgroup/system/uid_1000/pid_1206
+01-01 00:03:14.403     1     1 I init    : starting service 'art_boot'...
+01-01 00:03:14.455     1     1 I init    : ... started service 'art_boot' has pid 1207
+01-01 00:03:14.465     1     1 I init    : SVC_EXEC service 'art_boot' pid 1207 (uid 0 gid 0+0 context default) started; waiting...
+01-01 00:03:14.475     1     1 I init    : Command 'exec_start art_boot' action=post-fs-data (/system/etc/init/hw/init.rc:1093) took 75ms and succeeded
+01-01 00:03:14.701     1     1 I init    : Service 'art_boot' (pid 1207) exited with status 0 waiting took 0.279000 seconds
+01-01 00:03:14.713   274   274 E logd    : HexToBytes: Invalid characters: ", p
+01-01 00:03:14.725     1     1 I init    : Sending SIGKILL to service 'art_boot' (pid 1207) process group...
+01-01 00:03:14.750     1     1 I libprocessgroup: Removed cgroup /sys/fs/cgroup/system/uid_0/pid_1207
+01-01 00:03:14.767     1     1 I init    : starting service 'odsign'...
+01-01 00:03:14.817   274   274 E logd    : HexToBytes: Invalid size: 11
+01-01 00:03:14.836     1     1 I init    : ... started service 'odsign' has pid 1208
+01-01 00:03:14.845     1     1 I init    : Command 'start odsign' action=post-fs-data (/system/etc/init/hw/init.rc:1098) took 80ms and succeeded
+01-01 00:03:15.031   274   274 E logd    : HexToBytes: Invalid size: 11
+01-01 00:03:16.157   274   274 E logd    : HexToBytes: Invalid characters: ", p
+01-01 00:03:17.626   274   274 E logd    : HexToBytes: Invalid characters: ", p
+01-01 00:03:18.291   274   274 E logd    : HexToBytes: Invalid characters: ", p
+01-01 00:03:18.855  1208  1208 I fs-verity: sha256 using implementation "sha256-ce" (multibuffer)
+01-01 00:03:18.921   105   105 I init    : Wait for property 'odsign.key.done=1' took 4059ms
+01-01 00:03:18.936     1     1 I init    : starting service 'apexd-snapshotde'...
+01-01 00:03:19.005     1     1 I init    : ... started service 'apexd-snapshotde' has pid 1227
+01-01 00:03:19.015     1     1 I init    : SVC_EXEC service 'apexd-snapshotde' pid 1227 (uid 0 gid 1000+0 context default) started; waiting...
