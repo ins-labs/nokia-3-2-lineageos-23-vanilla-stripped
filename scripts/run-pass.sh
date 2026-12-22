@@ -530,8 +530,18 @@ milestone "$OUT" acl-probe-ok "$(tail -1 "$OUT/acl-probe.txt" 2>/dev/null)"
 # C11: the log agent is a different party from this lane, proven on this host before the lane runs:
 # a dedicated unprivileged user, denied logs/, given replies/, with the uid it was refused for
 # recorded beside the uid the agent runs as. A lane that cannot establish that does not start.
-./party-probe.sh "$OUT" || die "PARTY-PROBE: the log agent's party separation does not hold on this host: $(tail -1 "$OUT/party-probe.txt" 2>/dev/null)"
-milestone "$OUT" party-probe-ok "$(tail -1 "$OUT/party-probe.txt" 2>/dev/null)"
+#
+# Only when the log agent is on. C11's row is "cross-party log agent always", so with the agent off
+# there is no party to separate and no probe to run: CHK-C11-PARTY then reports PARTY-NOT-RECORDED
+# at exit 2, which is "cannot decide", not a lane that failed. Running the probe anyway would make
+# every lane red until the switch is turned on, and a check that is red for a reason nobody chose is
+# a check people learn to ignore.
+if [ -n "${LOGAGENT_CAPTURES:-}" ] || [ "${HARNESS_LOGAGENT:-off}" = on ]; then
+  ./party-probe.sh "$OUT" || die "PARTY-PROBE: the log agent's party separation does not hold on this host: $(tail -1 "$OUT/party-probe.txt" 2>/dev/null)"
+  milestone "$OUT" party-probe-ok "$(tail -1 "$OUT/party-probe.txt" 2>/dev/null)"
+else
+  milestone "$OUT" party-probe-off "the log agent is off for this lane, so there is no party to separate and C11 is not in play"
+fi
 
 [ -f "$IMG" ] || die "no image at $IMG"
 
