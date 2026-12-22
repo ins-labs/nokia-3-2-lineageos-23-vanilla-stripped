@@ -8677,3 +8677,58 @@ HARNESS-BOOT-IDENT nonce=50992072790-577563db uptime=104
 [  360.787019][    T1] init: SVC_EXEC service 'exec 33 (/system/bin/phh-prop-handler.sh persist.sys.phh.xiaomi.dt2w)' pid 4614 (uid 0 gid 0+0 context u:r:phhsu_daemon:s0) started; waiting...
 [  360.806323][    T1] init: Command 'exec u:r:phhsu_daemon:s0 root -- /system/bin/phh-prop-handler.sh persist.sys.phh.xiaomi.dt2w' action=persist.sys.phh.xiaomi.dt2w=* (/system/etc/init/vndk.rc:60) took 113ms and succeeded
 [  360.840738][  T266] logd: Skipping entries from slow reader, pid 3621, fd 14, from LogBuffer::Prune()
+[  361.478726][  T273] type=1400 audit(1797922530.289:357): avc:  denied  { connectto } for  comm=4144422D4A44575020436F6E6E6563 path=006A6477702D636F6E74726F6C scontext=u:r:system_app:s0 tcontext=u:r:adbd_tradeinmode:s0 tclass=unix_stream_socket permissive=1
+[  361.569348][  T273] Decoded path for audit(1797922530.289:357): \x00jdwp-control
+[  361.605872][  T273] type=1400 audit(1797922530.589:358): avc:  denied  { read } for  comm="printf" path="pipe:[39820]" dev="pipefs" ino=39820 scontext=u:r:toolbox:s0 tcontext=u:r:init:s0 tclass=fifo_file permissive=1
+[  361.758988][  T273] logd: HexToBytes: Invalid characters: ", p
+[  362.081723][  T273] type=1400 audit(1797922531.045:359): avc:  denied  { write } for  comm="printf" path="/dev/hvc1" dev="tmpfs" ino=1072 scontext=u:r:toolbox:s0 tcontext=u:object_r:console_device:s0 tclass=chr_file permissive=1
+[  362.118913][  T273] logd: HexToBytes: Invalid size: 11
+[  362.235317][  T273] type=1400 audit(1797922531.213:360): avc:  denied  { getattr } for  comm="printf" path="/dev/hvc1" dev="tmpfs" ino=1072 scontext=u:r:toolbox:s0 tcontext=u:object_r:console_device:s0 tclass=chr_file permissive=1
+[  362.273568][  T273] logd: HexToBytes: Invalid size: 11
+[  363.241999][  T266] logd: Skipping entries from slow reader, pid 3621, fd 14, from LogBuffer::Prune()
+[  363.509719][    T1] init: Service 'exec 33 (/system/bin/phh-prop-handler.sh persist.sys.phh.xiaomi.dt2w)' (pid 4614) exited with status 1 waiting took 2.800000 seconds
+[  363.533792][    T1] init: Sending SIGKILL to service 'exec 33 (/system/bin/phh-prop-handler.sh persist.sys.phh.xiaomi.dt2w)' (pid 4614) process group...
+[  363.550369][  T273] type=1400 audit(1797922532.541:361): avc:  denied  { read } for  comm="printf" path="pipe:[39820]" dev="pipefs" ino=39820 scontext=u:r:toolbox:s0 tcontext=u:r:init:s0 tclass=fifo_file permissive=1
+[  363.552641][    T1] libprocessgroup: Removed cgroup /sys/fs/cgroup/system/uid_0/pid_4614
+[  363.582588][    T1] init: processing action (init.svc.audioserver=running) from (/system/etc/init/audioserver.rc:43)
+[  363.594420][    T1] init: Command 'start vendor.audio-hal' action=init.svc.audioserver=running (/system/etc/init/audioserver.rc:44) took 0ms and failed: service vendor.audio-hal not found
+[  363.614042][    T1] init: service 'vendor.audio-hal-aidl' requested start, but it is already running (flags: 4, pid: 4603, started 3739ms ago)
+[  363.626419][    T1] init: service 'vendor.audio-effect-hal-aidl' requested start, but it is already running (flags: 4, pid: 4607, started 3427ms ago)
+[  363.637833][    T1] init: Command 'start vendor.audio-hal-4-0-msd' action=init.svc.audioserver=running (/system/etc/init/audioserver.rc:47) took 0ms and failed: service vendor.audio-hal-4-0-msd not found
+[  363.645886][  T273] logd: HexToBytes: Invalid characters: ", p
+[  363.653350][    T1] init: Command 'start audio_proxy_service' action=init.svc.audioserver=running (/system/etc/init/audioserver.rc:48) took 0ms and failed: service audio_proxy_service not found
+[  364.383030][  T261] servicemanager: Caller(pid=4607,uid=1041,sid=u:r:hal_audio_default:s0) Found android.hardware.audio.effect.IFactory/default in device VINTF manifest.
+[  365.189622][  T261] servicemanager: Caller(pid=4601,uid=1041,sid=u:r:audioserver:s0) Found android.hardware.audio.core.IModule/default in device VINTF manifest.
+[  365.263980][  T261] servicemanager: Caller(pid=4601,uid=1041,sid=u:r:audioserver:s0) Found android.hardware.audio.effect.IFactory/default in device VINTF manifest.
+[  365.382420][  T261] servicemanager: Caller(pid=4603,uid=1041,sid=u:r:hal_audio_default:s0) Found android.hardware.audio.core.IConfig/default in device VINTF manifest.
+[  365.766598][  T261] servicemanager: Caller(pid=4603,uid=1041,sid=u:r:hal_audio_default:s0) Found android.hardware.audio.core.IModule/default in device VINTF manifest.
+[  365.799057][  T261] servicemanager: Caller(pid=4603,uid=1041,sid=u:r:hal_audio_default:s0) Found android.hardware.audio.core.IModule/r_submix in device VINTF manifest.
+[  365.888231][  T261] servicemanager: Caller(pid=4601,uid=1041,sid=u:r:audioserver:s0) Found android.hardware.audio.effect.IFactory/default in device VINTF manifest.
+[  365.914470][  T261] servicemanager: Caller(pid=4603,uid=1041,sid=u:r:hal_audio_default:s0) Found android.hardware.bluetooth.audio.IBluetoothAudioProviderFactory/default in device VINTF manifest.
+[  365.946425][  T261] servicemanager: Caller(pid=4601,uid=1041,sid=u:r:audioserver:s0) Found android.hardware.audio.core.IModule/default in device VINTF manifest.
+[  365.978759][  T261] servicemanager: Caller(pid=4603,uid=1041,sid=u:r:hal_audio_default:s0) Found android.hardware.audio.core.IModule/bluetooth in device VINTF manifest.
+[  368.118807][  T266] logd: Skipping entries from slow reader, pid 3621, fd 14, from LogBuffer::Prune()
+[  368.207114][  T261] servicemanager: Caller(pid=4601,uid=1041,sid=u:r:audioserver:s0) Found android.hardware.audio.effect.IFactory/default in device VINTF manifest.
+[  368.237885][  T261] servicemanager: Caller(pid=4601,uid=1041,sid=u:r:audioserver:s0) Found android.hardware.audio.core.IModule/default in device VINTF manifest.
+[  368.367181][  T261] servicemanager: Caller(pid=4601,uid=1041,sid=u:r:audioserver:s0) Found android.system.suspend.ISystemSuspend/default in framework VINTF manifest.
+[  369.041595][    T1] init: processing action (persist.sys.phh.xiaomi.dt2w=*) from (/system/etc/init/vndk.rc:59)
+[  369.051592][    T1] init: starting service 'exec 34 (/system/bin/phh-prop-handler.sh persist.sys.phh.xiaomi.dt2w)'...
+[  369.053646][  T261] servicemanager: Caller(pid=4615,uid=1000,sid=u:r:system_app:s0) Could not find vendor.xiaomi.hw.touchfeature.ITouchFeature/default in the VINTF manifest. No alternative instances declared in VINTF.
+[  369.094875][    T1] init: ... started service 'exec 34 (/system/bin/phh-prop-handler.sh persist.sys.phh.xiaomi.dt2w)' has pid 4701
+[  369.110193][    T1] init: SVC_EXEC service 'exec 34 (/system/bin/phh-prop-handler.sh persist.sys.phh.xiaomi.dt2w)' pid 4701 (uid 0 gid 0+0 context u:r:phhsu_daemon:s0) started; waiting...
+[  369.112788][  T261] servicemanager: Caller(pid=4615,uid=1000,sid=u:r:system_app:s0) Could not find vendor.mediatek.hardware.agolddaemon.IAgoldDaemon/default in the VINTF manifest. No alternative instances declared in VINTF.
+[  369.135240][    T1] init: Command 'exec u:r:phhsu_daemon:s0 root -- /system/bin/phh-prop-handler.sh persist.sys.phh.xiaomi.dt2w' action=persist.sys.phh.xiaomi.dt2w=* (/system/etc/init/vndk.rc:60) took 85ms and succeeded
+[  371.075863][  T261] servicemanager: Caller(pid=4601,uid=1041,sid=u:r:audioserver:s0) Found android.hardware.audio.effect.IFactory/default in device VINTF manifest.
+[  371.116236][  T261] servicemanager: Caller(pid=4601,uid=1041,sid=u:r:audioserver:s0) Found android.hardware.audio.core.IModule/default in device VINTF manifest.
+[  371.137233][    T1] init: Service 'exec 34 (/system/bin/phh-prop-handler.sh persist.sys.phh.xiaomi.dt2w)' (pid 4701) exited with status 1 waiting took 2.069000 seconds
+[  371.157366][    T1] init: Sending SIGKILL to service 'exec 34 (/system/bin/phh-prop-handler.sh persist.sys.phh.xiaomi.dt2w)' (pid 4701) process group...
+[  371.169706][    T1] libprocessgroup: Removed cgroup /sys/fs/cgroup/system/uid_0/pid_4701
+[  371.436089][  T273] type=1400 audit(1797922540.425:362): avc:  denied  { getattr } for  comm="printf" path="/dev/hvc1" dev="tmpfs" ino=1072 scontext=u:r:toolbox:s0 tcontext=u:object_r:console_device:s0 tclass=chr_file permissive=1
+[  371.461709][  T273] logd: HexToBytes: Invalid size: 11
+[  371.473964][  T273] type=1400 audit(1797922540.425:363): avc:  denied  { write } for  comm="printf" path="/dev/hvc1" dev="tmpfs" ino=1072 scontext=u:r:toolbox:s0 tcontext=u:object_r:console_device:s0 tclass=chr_file permissive=1
+[  371.499504][  T273] logd: HexToBytes: Invalid size: 11
+[  372.103177][  T273] type=1400 audit(1797922541.089:364): avc:  denied  { write } for  comm="logcat" path="pipe:[39820]" dev="pipefs" ino=39820 scontext=u:r:logpersist:s0 tcontext=u:r:init:s0 tclass=fifo_file permissive=1
+[  372.134355][  T273] logd: HexToBytes: Invalid characters: ", p
+[  373.751829][  T273] type=1400 audit(1797922542.737:365): avc:  denied  { read } for  comm="printf" path="pipe:[39820]" dev="pipefs" ino=39820 scontext=u:r:toolbox:s0 tcontext=u:r:init:s0 tclass=fifo_file permissive=1
+[  373.788440][  T273] logd: HexToBytes: Invalid characters: ", p
+[  374.694726][  T266] logd: Skipping entries from slow reader, pid 3621, fd 14, from LogBuffer::Prune()
