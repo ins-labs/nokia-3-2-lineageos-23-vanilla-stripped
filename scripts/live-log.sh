@@ -53,6 +53,7 @@ PUSH_OK=0
 PUSHES=0
 LAST_VERIFIED=0
 LAST_PUSH_TRY=0
+LAST_PUSH_DONE=0
 BACKOFF=0
 
 api() { # method path [body]
@@ -180,12 +181,19 @@ push_branch() {
   if git -C "$DIR" diff --cached --quiet 2>/dev/null; then
     return 0
   fi
+  # C2 asks for flush+fsync before the commit. Without this the blob git commits can be a page
+  # cache ahead of the disk, and a reader of the branch reads bytes the host has not written.
+  sync -f "$DIR/$LOGFILE_REL" 2>/dev/null || sync
   git -C "$DIR" -c user.name="live-log" -c user.email="live-log@users.noreply.github.com" \
     commit -qm "live console: $VARIANT $(date -u '+%H:%M:%SZ')" >/dev/null 2>&1 || true
   # Explicit refspec: a bare `push origin run-logs/<id>` depends on resolving a local ref by
   # that name and silently did nothing in the first per-run attempt, leaving no branch at all.
   local err
-  if ! err=$(timeout 45 git -C "$DIR" push -q origin "HEAD:refs/heads/$RUNBRANCH" 2>&1); then
+  # C2 gives a push 60 s. A push allowed to sit for 45 s inside the loop, plus the commit before it
+  # and the tail after it, can push the next one past that on its own: run 51007305295 had one 68 s
+  # gap that published 329 bytes, at the QEMU start, with nothing else wrong. The timeout is now
+  # short enough that a slow push is retried by the next cycle instead of holding the loop.
+  if ! err=$(timeout "${PUSH_TIMEOUT:-20}" git -C "$DIR" push -q origin "HEAD:refs/heads/$RUNBRANCH" 2>&1); then
     livelog_fail "push to $RUNBRANCH failed: $(echo "$err" | tail -1)"
     return 1
   fi
@@ -224,6 +232,7 @@ create_check
 # The branch must exist before the guest writes its first line, so a reader can find the channel
 # immediately instead of guessing whether it will appear.
 if push_branch; then
+  LAST_PUSH_DONE=$(date +%s)
   verify_branch || BACKOFF=15
   LAST_PUSH_TRY=$(date +%s)
 else
@@ -239,6 +248,15 @@ while [ ! -f "$STATE/stop" ]; do
       if push_branch; then
         BACKOFF=0
         PUSHES=$((PUSHES + 1))
+        done_at=$(date +%s)
+        if [ "$LAST_PUSH_DONE" -gt 0 ] && [ $((done_at - LAST_PUSH_DONE)) -gt 60 ]; then
+          # Not a failure of the channel but a failure of the rule, and the record has to say which:
+          # the bytes that landed here sat unpublished past C2's clock.
+          printf '%s HARNESS-LIVELOG-LATE push %s landed %ss after the previous one\n' \
+            "$(date -u '+%Y-%m-%dT%H:%M:%SZ')" "$PUSHES" "$((done_at - LAST_PUSH_DONE))" >> "$DIR/$LOGFILE_REL"
+          dbg "late push #$PUSHES: $((done_at - LAST_PUSH_DONE))s since the last one"
+        fi
+        LAST_PUSH_DONE=$done_at
         dbg "pushed #$PUSHES, $(wc -c < "$DIR/$LOGFILE_REL") bytes"
       else
         BACKOFF=$((BACKOFF + 15))
@@ -253,6 +271,6 @@ while [ ! -f "$STATE/stop" ]; do
   tick=$((tick + 1))
   sleep "$INTERVAL"
 done
-if [ "$BRANCH_PUSH" = "1" ]; then tail_to_branch && push_branch; verify_branch; fi
+if [ "$BRANCH_PUSH" = "1" ]; then tail_to_branch && push_branch && LAST_PUSH_DONE=$(date +%s); verify_branch; fi
 update_check
 echo "live-log: stopped, branch $RUNBRANCH, $(wc -c < "$DIR/$LOGFILE_REL" 2>/dev/null || echo 0) bytes" >&2
