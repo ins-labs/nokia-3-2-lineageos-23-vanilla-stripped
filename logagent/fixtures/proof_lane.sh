@@ -5,6 +5,9 @@
 #   sh fixtures/proof_lane.sh guest-absent   # no guest lines -> GUEST-FEED-ABSENT, lane stops
 #   sh fixtures/proof_lane.sh handover-failed # the halt-ready push is refused -> LANE-STOP, "tried and failed"
 #   sh fixtures/proof_lane.sh capture-absent  # a pass stream never starts -> CAPTURE-ABSENT, lane stops
+#   sh fixtures/proof_lane.sh loki-absent    # loki has no live path on this lane -> declared absent,
+#                                            # recorded with its reason, and the lane runs to handover
+#   sh fixtures/proof_lane.sh loki-required  # the same lane with loki required explicitly -> it stops
 #   sh fixtures/proof_lane.sh guest-late     # the console appears after the agent starts (the lane's
 #                                            # real shape) -> the loop waits, the lane proceeds
 #   sh fixtures/proof_lane.sh guest-partial  # dmesg never becomes ready (no boot_completed) -> the
@@ -46,7 +49,9 @@ case "$CASE" in
   guest-absent) LANE_ARGS="--no-guest"; SUP_ARGS="--guest-ready-wait 3" ;;
   pending)      LANE_ARGS=""; SUP_ARGS="--handover-wait 6 --poll-s 2" ;;
   handover-failed) LANE_ARGS=""; SUP_ARGS="--fail-handover" ;;
-  capture-absent) LANE_ARGS="--no-ready loki"; SUP_ARGS="--capture-wait 5" ;;
+  capture-absent) LANE_ARGS="--no-ready heartbeat"; SUP_ARGS="--capture-wait 5" ;;
+  loki-absent)  LANE_ARGS="--no-ready loki"; SUP_ARGS="--capture-wait 5 --handover-wait 8 --poll-s 2" ;;
+  loki-required) LANE_ARGS="--no-ready loki"; SUP_ARGS="--capture-wait 5 --require-captures actions --require-captures heartbeat --require-captures loki" ;;
   guest-late)   LANE_ARGS="--console-delay 15"; SUP_ARGS="--guest-ready-wait 40 --capture-wait 10 --handover-wait 8 --poll-s 2" ;;
   same-party)   LANE_ARGS=""; SUP_ARGS="--owner-party ins --log-agent-party ins --verdict-ref ins/verdict/lane-same-party --verdict-local --handover-wait 30 --poll-s 2" ;;
   guest-partial) LANE_ARGS="--no-dmesg-ready"; SUP_ARGS="--guest-ready-wait 5 --capture-wait 10 --handover-wait 6 --poll-s 2" ;;
@@ -254,7 +259,71 @@ DECL
     fi
     ;;
   capture-absent)
-    grep -n "CAPTURE-READY\|CAPTURE-ABSENT\|LANE-STOP" "$W/supervisor.out" || true
+    # a stream the pass owns and never starts must still stop the lane: that property is what
+    # makes the loki declaration below a statement about loki, not a hole in the rule.
+    grep -n "CAPTURE-READY\|CAPTURE-ABSENT\|LANE-STOP" "$W/supervisor.out" | cut -c1-160 || true
+    if [ "$RC" -eq 4 ] && grep -q 'LANE-STOP reason="a capture stream never became live" missing=heartbeat' "$W/supervisor.out"; then
+      echo "CASE OK: a required stream that never starts stops the lane and is named (heartbeat)"
+    else
+      echo "CASE FAIL: expected exit 4 naming heartbeat, got exit=$RC"
+      exit 1
+    fi
+    ;;
+  loki-absent)
+    # §15.1 source 8 (loki) cannot be live on this lane: the only writer of loki.feed is
+    # scripts/loki-logcat.py, which reads `adb logcat`, and this image has no adbd; the push path
+    # needs LOKI_URL/LOKI_USER/LOKI_TOKEN and lane-boot-control.yml configures none. A lane that
+    # requires it can only wait 30 minutes and exit 4, which is neither live nor recorded. So the
+    # absence is declared and written where the evidence step can carry it, and the lane runs on.
+    grep -n "CAPTURE-ABSENT\|CAPTURE-READY\|^HANDOVER \|LANE-STOP" "$W/supervisor.out" | cut -c1-170 || true
+    stop=$(grep -c "^LANE-STOP" "$W/supervisor.out" 2>/dev/null); [ -n "$stop" ] || stop=0
+    hand=$(grep -c "^HANDOVER .*push=ok" "$W/supervisor.out" 2>/dev/null); [ -n "$hand" ] || hand=0
+    rec="$LOGAGENT_WORK/out/capture-absent/loki.txt"
+    git --git-dir="$W/agent/origin.git" show "ins/halt-ready/$RUN:halt-ready.json" \
+        > "$W/halt-ready.json" 2>/dev/null
+    python3 - "$W/halt-ready.json" "$rec" > "$W/loki.out" 2>&1 <<'LOKI'
+import json, os, sys
+halt, rec = sys.argv[1], sys.argv[2]
+problems = []
+if not os.path.exists(rec):
+    problems.append("no absence record at %s" % rec)
+else:
+    text = open(rec).read()
+    for want in ("loki", "adbd", "LOKI_URL"):
+        if want not in text:
+            problems.append("the record does not say %r: %r" % (want, text[:200]))
+try:
+    doc = json.load(open(halt))
+except Exception as exc:
+    problems.append("the handover record did not parse: %s" % exc)
+    doc = {}
+absent = [a.get("source") for a in doc.get("capture_absent", [])]
+if absent != ["loki"]:
+    problems.append("the handover declares capture_absent=%r, wanted ['loki']" % (absent,))
+print("capture_absent:", absent)
+print("PROBLEMS:", problems or "none")
+sys.exit(1 if problems else 0)
+LOKI
+    cat "$W/loki.out" | sed 's/^/    /'
+    if [ "$stop" -eq 0 ] && [ "$hand" -ge 1 ] && [ "$RC" -eq 0 ] \
+       && grep -q 'CAPTURE-ABSENT src=loki' "$W/supervisor.out" \
+       && grep -q '^PROBLEMS: none' "$W/loki.out"; then
+      echo "CASE OK: loki is declared absent with its reason, the record is in the handover, and the lane ran through to a handover push with no stop"
+    else
+      echo "CASE FAIL: stops=$stop handover=$hand exit=$RC"
+      exit 1
+    fi
+    ;;
+  loki-required)
+    # the declaration is a statement about loki on this lane, not a deletion of the rule: a lane
+    # that names loki explicitly must still refuse to hand over without it.
+    grep -n "CAPTURE-ABSENT\|LANE-STOP" "$W/supervisor.out" | cut -c1-160 || true
+    if [ "$RC" -eq 4 ] && grep -q 'LANE-STOP reason="a capture stream never became live" missing=loki' "$W/supervisor.out"; then
+      echo "CASE OK: a lane that requires loki still stops on it, and names it"
+    else
+      echo "CASE FAIL: expected exit 4 naming loki when loki is required, got exit=$RC"
+      exit 1
+    fi
     ;;
 esac
 

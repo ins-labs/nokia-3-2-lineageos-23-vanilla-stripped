@@ -832,6 +832,16 @@ jobs:
             done
           } > "$dst/sources-manifest.txt" 2>/dev/null || echo "manifest: could not be written"
           echo "manifest: $dst/sources-manifest.txt"
+          # #54: a capture the lane declares it cannot produce is recorded before anything waits
+          # (logagent/bin/lanesupervisor.py, ABSENT_BY_DESIGN) and named in halt-ready.json. The
+          # record lives on the runner otherwise, and the evidence step is the only route off it.
+          if [ -d "$OUT/capture-absent" ]; then
+            cp -a "$OUT/capture-absent" "$dst/capture-absent" 2>/dev/null \
+              && echo "capture-absent: $(ls -1 "$dst/capture-absent" | tr '\n' ' ')" \
+              || echo "capture-absent: could not copy $OUT/capture-absent"
+          else
+            echo "capture-absent: none declared at $OUT/capture-absent"
+          fi
           cd "$work"
           git config user.name "ins-lane-bot"
           git config user.email "ins-lane-bot@users.noreply.github.com"
