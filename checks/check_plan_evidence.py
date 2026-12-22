@@ -78,8 +78,10 @@ def main(argv=None):
     ap.add_argument("--issues-file", default=None)
     ap.add_argument("--evidence", action="append", default=[])
     ap.add_argument("--lane-workflow", action="append", default=None,
-                    help="a workflow that must invoke an implemented row's proof; repeatable "
-                         "(default: the lane workflow and the CI gate)")
+                    help="a workflow that must invoke an implemented row's proof; repeatable. "
+                         "Default: the lane workflow only - a proof that runs in CI and never in a "
+                         "lane is the hollow green #101 names, and a gate that accepted it would "
+                         "certify the thing it exists to catch.")
     a = ap.parse_args(argv)
 
     root = Path(a.root).resolve() if a.root else HERE.parent
@@ -101,11 +103,11 @@ def main(argv=None):
               f"{' '.join(COLUMNS)}: {lines[0][:120]!r}")
         return 2
 
-    # "The gate must invoke it" means a workflow that actually runs on this tree: the lane, which
-    # judges a real run, and the CI gate, which runs the check suite. Either is invocation; a proof
-    # no workflow runs is the fixture-of-itself problem this check exists to catch.
-    workflows = a.lane_workflow or [".github/workflows/lane-boot-control.yml",
-                                    ".github/workflows/rule-enforcement.yml"]
+    # "The gate must invoke it" means a lane runs it. CI running a check proves the check works on
+    # a fixture; it does not prove a lane was graded by it, which is the question this checklist
+    # answers. So the invocation test is the lane workflow, and a proof that only runs in CI leaves
+    # its row a gap (#101: the lane invokes four checks, not the thirteen it is graded on).
+    workflows = a.lane_workflow or [".github/workflows/lane-boot-control.yml"]
     wf_text = ""
     for wf in workflows:
         path = root / wf if not Path(wf).is_absolute() else Path(wf)
@@ -194,8 +196,14 @@ def main(argv=None):
               f"table, {len(rows) - len([r for r in rows if r in seen])} unaccounted")
         return 2
     gaps = sum(1 for line in lines[1:] if line.strip() and line.split("\t")[1].strip() == "gap")
+    lane_gaps = [line.split("\t")[0].strip() for line in lines[1:]
+                 if line.strip() and line.split("\t")[1].strip() == "gap"
+                 and line.split("\t")[6].strip() == "#101"]
     print(f"PASS {ID} {len(rows)} rows accounted: {len(rows) - gaps} implemented, {gaps} gap with "
           f"an open issue, plan {source}")
+    if lane_gaps:
+        print(f"NOTE {ID} {len(lane_gaps)} of those gaps are rows a lane cannot decide, because no "
+              f"lane runs their proof (#101): {' '.join(lane_gaps)}")
     return 0
 
 
