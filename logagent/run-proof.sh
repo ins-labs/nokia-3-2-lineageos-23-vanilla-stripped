@@ -10,7 +10,7 @@ HERE=$(cd "$(dirname "$0")" && pwd)
 ROOT=${WORK:-/tmp/gsi-logagent-proof}
 OUT=${OUT:-$HERE/out}
 FRESH=${FRESH:-1}
-SCENARIOS=${SCENARIOS:-"run-e run-f run-g"}
+SCENARIOS=${SCENARIOS:-"run-e run-f run-g run-h"}
 if [ "$FRESH" = 1 ]; then
   pkill -f 'producer[.]py' 2>/dev/null || true
   pkill -f 'logagent[.]py' 2>/dev/null || true
@@ -25,6 +25,6 @@ for RUN in $SCENARIOS; do
   python3 "$HERE/bin/preflight.py" --work "$W" --run "$RUN" --out "$OUT/$RUN" --fresh
   python3 "$HERE/bin/harness.py" "$RUN" --work "$W" --out "$OUT/$RUN"
 done
-if [ "$SCENARIOS" = "run-e run-f run-g" ]; then
+if [ "$SCENARIOS" = "run-e run-f run-g run-h" ]; then
   python3 "$HERE/bin/report.py" --out "$OUT" --repo "$HERE/.."
 fi

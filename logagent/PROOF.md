@@ -16,14 +16,14 @@ Measured by `bin/ackmeas.py`, which is not the log agent: it polls `announce/<ru
 
 | n | min (s) | median (s) | max (s) | p95 (s) | over 5 s |
 |---|---|---|---|---|---|
-| 21 | 0.355 | 1.487 | 2.512 | 2.386 | 0 |
+| 21 | 0.35 | 1.671 | 2.981 | 2.87 | 0 |
 
 First three rows of `out/run-a/acks.jsonl`:
 
 ```
-{"ack_latency_s": 2.31, "ack_tip": "12634951afdde662aabf5ec9167f557f384a3944", "ack_utc_self": "2026-12-22T04:09:04.441Z", "ack_visible_utc": "2026-12-22T04:09:04.586Z", "action_id": "A-0001", "announce_utc": "2026-12-22T04:09:02.276Z"}
-{"ack_latency_s": 0.355, "ack_tip": "12634951afdde662aabf5ec9167f557f384a3944", "ack_utc_self": "2026-12-22T04:09:04.441Z", "ack_visible_utc": "2026-12-22T04:09:04.586Z", "action_id": "A-0002", "announce_utc": "2026-12-22T04:09:04.231Z"}
-{"ack_latency_s": 0.551, "ack_tip": "de4d32a74598ef95b169fd382c80b830efaf6522", "ack_utc_self": "2026-12-22T04:09:06.557Z", "ack_visible_utc": "2026-12-22T04:09:06.681Z", "action_id": "A-0003", "announce_utc": "2026-12-22T04:09:06.130Z"}
+{"ack_latency_s": 2.461, "ack_tip": "5e4abad34abc8e665e6a09ff43c1fd4b08d189b5", "ack_utc_self": "2026-12-22T04:22:51.362Z", "ack_visible_utc": "2026-12-22T04:22:51.506Z", "action_id": "A-0001", "announce_utc": "2026-12-22T04:22:49.045Z"}
+{"ack_latency_s": 0.424, "ack_tip": "5e4abad34abc8e665e6a09ff43c1fd4b08d189b5", "ack_utc_self": "2026-12-22T04:22:51.362Z", "ack_visible_utc": "2026-12-22T04:22:51.506Z", "action_id": "A-0002", "announce_utc": "2026-12-22T04:22:51.082Z"}
+{"ack_latency_s": 1.475, "ack_tip": "2ce9543f320cd25e632e5ab461afa278233984b3", "ack_utc_self": "2026-12-22T04:22:53.770Z", "ack_visible_utc": "2026-12-22T04:22:54.041Z", "action_id": "A-0003", "announce_utc": "2026-12-22T04:22:52.566Z"}
 ```
 
 ## 2. Tip advancement per cycle, branch seq vs local seq
@@ -33,56 +33,60 @@ Per cycle from `out/run-a/verdict-history.jsonl` (the verdict the log agent push
 | cycle | verdict | branches advancing | max lag (lines) | branch seq / local seq (qemu) |
 |---|---|---|---|---|
 | 1 | PASS | 8/8 | -3 | 2 / 7 |
-| 2 | PASS | 8/8 | -3 | 13 / 18 |
-| 3 | PASS | 8/8 | -5 | 22 / 30 |
-| 4 | PASS | 8/8 | 0 | 41 / 42 |
-| 5 | PASS | 8/8 | 0 | 50 / 53 |
-| 6 | FAIL | 7/8 | 0 | 60 / 64 |
+| 2 | PASS | 8/8 | -5 | 13 / 19 |
+| 3 | PASS | 8/8 | -1 | 22 / 32 |
+| 4 | PASS | 8/8 | 0 | 41 / 44 |
+| 5 | FAIL | 7/8 | 0 | 50 / 55 |
+| 6 | FAIL | 7/8 | 0 | 57 / 57 |
 
-All eight sources at cycle 5:
+All eight sources at cycle 4:
 
 | source | branch tip | branch last_seq | local last_seq | lag (lines) | heartbeat age (s) |
 |---|---|---|---|---|---|
-| actions | d1f8680efa86 | 29 | 29 | 0 | 3.919 |
-| dmesg | 6c312055a254 | 47 | 47 | 0 | 7.084 |
-| heartbeat | 18baac0e1b70 | 57 | 61 | -4 | 3.919 |
-| logcat | 6303eb3f9820 | 50 | 53 | -3 | 3.894 |
-| loki | d2bef8815924 | 49 | 52 | -3 | 3.833 |
-| qemu | a656c595b3c5 | 50 | 53 | -3 | 3.894 |
-| serial-hvc1 | 0d595141b40c | 50 | 53 | -3 | 3.975 |
-| tombstone-anr | 8a283a0eb57f | 50 | 53 | -3 | 3.828 |
+| actions | 601e30d5c427 | 28 | 28 | 0 | 4.951 |
+| dmesg | 08be5ce5a634 | 42 | 42 | 0 | 3.206 |
+| heartbeat | ea9466070113 | 46 | 51 | -5 | 4.553 |
+| logcat | f87fe097ad42 | 40 | 44 | -4 | 4.869 |
+| loki | 0a805a4c790c | 41 | 44 | -3 | 4.334 |
+| qemu | 62151d0b8601 | 41 | 44 | -3 | 4.481 |
+| serial-hvc1 | 6b3f9ec49a81 | 40 | 44 | -4 | 4.793 |
+| tombstone-anr | 33491f71a458 | 40 | 44 | -4 | 4.793 |
 
 ## 3. NO_LOG refusal (heartbeat stopped before the announce)
 
 `run-b`: the `qemu` producer is stopped, the wrapper is asked to run an action 17 s later.
 
 - wrapper exit code: `3`
-- wrapper output: `NO_LOG qemu age=17.0s`
+- wrapper output: `NO_LOG qemu age=16.9s`
 - command executed: `False` (marker file `A-NOLOG.mark` absent)
 - announce lines before/after: `0` / `0` (nothing appended, so nothing to ack)
-- refusal record: `{"action_id": "A-NOLOG", "announce_appended": false, "exact_command": "/bin/sh -c echo ran > /tmp/gsi-logagent-proof/run-b/executed/A-NOLOG.mark", "executed": false, "mono": 931.135, "refused": "NO_LOG", "sources": {"qemu": 17.01}, "utc": "2026-12-22T04:10:41.090Z"}`
+- refusal record: `{"action_id": "A-NOLOG", "announce_appended": false, "exact_command": "/bin/sh -c echo ran > /tmp/gsi-logagent-proof/run-f/executed/A-NOLOG.mark", "executed": false, "mono": 499.788, "refused": "NO_LOG", "sources": {"qemu": 16.88}, "utc": "2026-12-22T04:24:40.303Z"}`
 
 ## 4. FAIL halts with nobody in the path
 
-`run-a`: after 21 announced actions, the `dmesg` capture is killed. The log agent's own cycle finds the dead heartbeat, pushes a halt alert, then the verdict; the owner harness sees it on its 2 s verdict poll and kills the lane before writing any notification.
+`run-e`: after 21 announced actions, the `dmesg` capture is killed. The log agent's own cycle finds the dead heartbeat, pushes a halt alert, then the verdict; the owner harness sees it on its 2 s verdict poll and kills the lane before writing any notification.
 
-- verdict: `FAIL`, alert utc `2026-12-22T04:10:07.079Z`, halt utc `2026-12-22T04:10:08.767Z`, **halt - alert = 1.688 s**
-- lane killed: `True`, notification written after the halt: `2026-12-22T04:10:08.769Z` (chat in path: `False`)
-- verdict tip: `bd05970b857fe897b2e372c045fe08333a090671`
-- verdict checks at halt: `["FAIL CAPTURE_DEAD src=dmesg heartbeat_age_s=19.209", "FAIL LOG_BRANCH_STALLED src=dmesg tip=6c312055a254 unchanged two cycles"]`
+- verdict: `FAIL`, alert utc `2026-12-22T04:23:44.890Z`, halt utc `2026-12-22T04:23:45.435Z`, **halt - alert = 0.545 s**
+- lane killed: `True`, notification written after the halt: `2026-12-22T04:23:45.437Z` (chat in path: `False`)
+- verdict tip: `6aabf5064883fd4f61e6b73ecaa18ac04b30d5e2`
+- verdict checks at halt: `["FAIL CAPTURE_DEAD src=dmesg heartbeat_age_s=15.561", "FAIL LOG_BRANCH_STALLED src=dmesg tip=08be5ce5a634 unchanged two cycles"]`
+
+The halt record has its own ref (`ins/halt/<run>`), so the log agent reads it on its next cycle and republishes the verdict with `halt_latency_s` filled in instead of null:
+
+- verdict cycle 6 `FAIL`: `halt_latency_s = 0.545 s`, halt utc `2026-12-22T04:23:45.435Z` against alert utc `2026-12-22T04:23:44.890Z`, claimed `0.545`, ref `ins/halt/run-e` tip `3f3705f1d73a`
 
 ## 5. Deliberate violations, one per check
 
-### second-writer
+### cross-party-ref
 
 - blocked: `True`
 - exact output:
 
 ```
-remote: DENY second-writer ref=refs/heads/announce/run-c file=announce.jsonl commit=e93f3103eefb author=logagent@verifier.local expected=owner@attempt.local reason="one writer per file (§15.6/§15.7/§15.8)"        
-To /tmp/gsi-logagent-proof/run-c/origin.git
- ! [remote rejected] e93f3103eefbc19957684f7974944796953b1cc5 -> announce/run-c (pre-receive hook declined)
-error: failed to push some refs to '/tmp/gsi-logagent-proof/run-c/origin.git'
+remote: DENY not-your-ref ref=refs/heads/ins/announce/run-g party=moos owner=ins reason="a party writes only its own ref (§15.9)"        
+To /tmp/gsi-logagent-proof/run-g/origin.git
+ ! [remote rejected] f77f760da9222e32cd78380d6051c1b25a22480a -> ins/announce/run-g (pre-receive hook declined)
+error: failed to push some refs to '/tmp/gsi-logagent-proof/run-g/origin.git'
 ```
 
 ### force-push
@@ -91,10 +95,97 @@ error: failed to push some refs to '/tmp/gsi-logagent-proof/run-c/origin.git'
 - exact output:
 
 ```
-remote: DENY non-fast-forward ref=refs/heads/logs/run-c/qemu old=740191e93923 new=b2b79dcd1add reason="force-push forbidden on logs/*: history is append-only (§15.6/§15.7)"        
-To /tmp/gsi-logagent-proof/run-c/origin.git
- ! [remote rejected] b2b79dcd1add0ab75e02eeccae22b47125bb6ea4 -> logs/run-c/qemu (pre-receive hook declined)
-error: failed to push some refs to '/tmp/gsi-logagent-proof/run-c/origin.git'
+remote: DENY non-fast-forward ref=refs/heads/logs/run-g/qemu old=7a57c94fbbb7 new=30a62d6b2b73 reason="force-push forbidden on logs/*: history is append-only (§15.6)"        
+To /tmp/gsi-logagent-proof/run-g/origin.git
+ ! [remote rejected] 30a62d6b2b73a320eaa17c477ee76640957965b8 -> logs/run-g/qemu (pre-receive hook declined)
+error: failed to push some refs to '/tmp/gsi-logagent-proof/run-g/origin.git'
+```
+
+### rewritten-line
+
+- blocked: `False`
+- exact output:
+
+```
+To /tmp/gsi-logagent-proof/run-g/origin.git
+   7a57c94..0b0a864  0b0a8646e9e42d1e7db72f9ba074f15f0aacbc04 -> logs/run-g/qemu
+```
+
+### delete-and-recreate
+
+- blocked: `True`
+- exact output:
+
+```
+remote: DENY ref-recreated ref=refs/heads/moos/ack/run-g journal_tip=a2037eb30eea reason="a ref deleted out of band may not be recreated; history would be erased"        
+To /tmp/gsi-logagent-proof/run-g/origin.git
+ ! [remote rejected] 3835b95421437c9c65a2a4cc0d3f5764a9e472b9 -> moos/ack/run-g (pre-receive hook declined)
+error: failed to push some refs to '/tmp/gsi-logagent-proof/run-g/origin.git'
+```
+
+### missing-ref-after-deletion
+
+- halted: `True`, verdict `FAIL`, halt - alert = 1.794 s
+- reason: `verdict FAIL`
+
+### backdated-halt
+
+- blocked: `True`
+- exact output:
+
+```
+FAIL HALT_RECORD_BACKDATED halt_utc=2026-12-22T04:25:30.148Z alert_utc=2026-12-22T04:25:32.148Z (a halt cannot precede the alert that caused it)
+```
+
+### backdated-halt-halt
+
+- halted: `True`, verdict `FAIL`, halt - alert = 1.766 s
+- reason: `verdict FAIL`
+
+### injected-verdict-STALLED_PIPE
+
+- halted: `True`, verdict `STALLED_PIPE`, halt - alert = 1.477 s
+- reason: `verdict STALLED_PIPE`
+- log agent line: `INJECTED verdict=STALLED_PIPE (test-only, halts the owner's harness)`
+
+### injected-verdict-LOG_BRANCH_STALLED
+
+- halted: `True`, verdict `LOG_BRANCH_STALLED`, halt - alert = 1.156 s
+- reason: `verdict LOG_BRANCH_STALLED`
+- log agent line: `INJECTED verdict=LOG_BRANCH_STALLED (test-only, halts the owner's harness)`
+- log agent line: `INJECTED verdict=LOG_BRANCH_STALLED (test-only, halts the owner's harness)`
+
+### rewritten-line-hook-off
+
+- blocked: `False`
+- exact output:
+
+```
+not caught
+```
+
+### cross-party-ref
+
+- blocked: `True`
+- exact output:
+
+```
+remote: DENY not-your-ref ref=refs/heads/ins/announce/run-g party=moos owner=ins reason="a party writes only its own ref (§15.9)"        
+To /tmp/gsi-logagent-proof/run-g/origin.git
+ ! [remote rejected] f926b949718670ac1a6938403fc1b71813a85805 -> ins/announce/run-g (pre-receive hook declined)
+error: failed to push some refs to '/tmp/gsi-logagent-proof/run-g/origin.git'
+```
+
+### force-push
+
+- blocked: `True`
+- exact output:
+
+```
+remote: DENY non-fast-forward ref=refs/heads/logs/run-g/qemu old=bdf16abbf763 new=0ad9492e10c9 reason="force-push forbidden on logs/*: history is append-only (§15.6)"        
+To /tmp/gsi-logagent-proof/run-g/origin.git
+ ! [remote rejected] 0ad9492e10c9a3b8a0c5349a560f2a2443c19d86 -> logs/run-g/qemu (pre-receive hook declined)
+error: failed to push some refs to '/tmp/gsi-logagent-proof/run-g/origin.git'
 ```
 
 ### rewritten-line
@@ -103,37 +194,197 @@ error: failed to push some refs to '/tmp/gsi-logagent-proof/run-c/origin.git'
 - exact output:
 
 ```
-remote: DENY append-only ref=refs/heads/logs/run-c/qemu file=qemu.log commit=7c870ee25fc7 detail="earlier bytes changed at offset 57" reason="history is append-only; a rewritten line is forged evidence (§15.6/§15.7)"        
-To /tmp/gsi-logagent-proof/run-c/origin.git
- ! [remote rejected] 7c870ee25fc70af88fab85ce785bbaca03973152 -> logs/run-c/qemu (pre-receive hook declined)
-error: failed to push some refs to '/tmp/gsi-logagent-proof/run-c/origin.git'
+remote: DENY append-only ref=refs/heads/logs/run-g/qemu file=qemu.log commit=690268dd2997 detail="earlier bytes changed at offset 56" reason="history is append-only; a rewritten line is forged evidence (§15.6/§15.9)"        
+To /tmp/gsi-logagent-proof/run-g/origin.git
+ ! [remote rejected] 690268dd29976c448c48d4150c65ef6d16e3b5a5 -> logs/run-g/qemu (pre-receive hook declined)
+error: failed to push some refs to '/tmp/gsi-logagent-proof/run-g/origin.git'
 ```
 
-### unannounced-process
+### delete-and-recreate
 
-- halted: `True`, verdict `FAIL`, halt - alert = 1.91 s
-- reason: `verdict FAIL`
-- verifier check line: `FAIL bypass-scan UNANNOUNCED hits=73448:sh,73449:sleep`
+- blocked: `True`
+- exact output:
+
+```
+remote: DENY ref-recreated ref=refs/heads/moos/ack/run-g journal_tip=a5b970349d82 reason="a ref deleted out of band may not be recreated; history would be erased"        
+To /tmp/gsi-logagent-proof/run-g/origin.git
+ ! [remote rejected] ec0e11de630105872ac6875155e71a3a927483f8 -> moos/ack/run-g (pre-receive hook declined)
+error: failed to push some refs to '/tmp/gsi-logagent-proof/run-g/origin.git'
+```
+
+### missing-ref-after-deletion
+
+- halted: `False`, verdict `None`, halt - alert = None s
+
+### backdated-halt
+
+- blocked: `False`
+- exact output:
+
+```
+no alert to cite
+```
+
+### backdated-halt-halt
+
+- halted: `False`, verdict `None`, halt - alert = None s
 
 ### injected-verdict-STALLED_PIPE
 
-- halted: `True`, verdict `STALLED_PIPE`, halt - alert = 1.824 s
+- halted: `True`, verdict `None`, halt - alert = None s
+- log agent line: `INJECTED verdict=STALLED_PIPE (test-only, halts the owner's harness)`
+
+### injected-verdict-LOG_BRANCH_STALLED
+
+- halted: `True`, verdict `None`, halt - alert = None s
+- log agent line: `INJECTED verdict=LOG_BRANCH_STALLED (test-only, halts the owner's harness)`
+- log agent line: `INJECTED verdict=LOG_BRANCH_STALLED (test-only, halts the owner's harness)`
+
+### rewritten-line-hook-off
+
+- blocked: `True`
+- exact output:
+
+```
+FAIL REWRITTEN_LINE src=logcat line=1 offset=27
+```
+
+### cross-party-ref
+
+- blocked: `True`
+- exact output:
+
+```
+remote: DENY not-your-ref ref=refs/heads/ins/announce/run-g party=moos owner=ins reason="a party writes only its own ref (§15.9)"        
+To /tmp/gsi-logagent-proof/run-g/origin.git
+ ! [remote rejected] 6ff93427cc66d828e315539130ac40a2c95f17a0 -> ins/announce/run-g (pre-receive hook declined)
+error: failed to push some refs to '/tmp/gsi-logagent-proof/run-g/origin.git'
+```
+
+### force-push
+
+- blocked: `True`
+- exact output:
+
+```
+remote: DENY non-fast-forward ref=refs/heads/logs/run-g/qemu old=c3ec884d452e new=d91ec27eb6f1 reason="force-push forbidden on logs/*: history is append-only (§15.6)"        
+To /tmp/gsi-logagent-proof/run-g/origin.git
+ ! [remote rejected] d91ec27eb6f127be4b0d0e5bb570b73ec9f1140e -> logs/run-g/qemu (pre-receive hook declined)
+error: failed to push some refs to '/tmp/gsi-logagent-proof/run-g/origin.git'
+```
+
+### rewritten-line
+
+- blocked: `True`
+- exact output:
+
+```
+remote: DENY append-only ref=refs/heads/logs/run-g/qemu file=qemu.log commit=3f9517d1bb61 detail="earlier bytes changed at offset 57" reason="history is append-only; a rewritten line is forged evidence (§15.6/§15.9)"        
+To /tmp/gsi-logagent-proof/run-g/origin.git
+ ! [remote rejected] 3f9517d1bb6179dac8a2dc88693cb631ff145424 -> logs/run-g/qemu (pre-receive hook declined)
+error: failed to push some refs to '/tmp/gsi-logagent-proof/run-g/origin.git'
+```
+
+### delete-and-recreate
+
+- blocked: `True`
+- exact output:
+
+```
+remote: DENY ref-recreated ref=refs/heads/moos/ack/run-g journal_tip=41f15f82bc85 reason="a ref deleted out of band may not be recreated; history would be erased"        
+To /tmp/gsi-logagent-proof/run-g/origin.git
+ ! [remote rejected] 8c6b038f82ea502afb931c993a04798da64531e1 -> moos/ack/run-g (pre-receive hook declined)
+error: failed to push some refs to '/tmp/gsi-logagent-proof/run-g/origin.git'
+```
+
+### missing-ref-after-deletion
+
+- halted: `True`, verdict `FAIL`, halt - alert = 2.42 s
+- reason: `verdict FAIL`
+
+### real-fail-first
+
+- halted: `True`, verdict `FAIL`, halt - alert = 1.978 s
+- reason: `verdict FAIL`
+
+### backdated-halt
+
+- blocked: `True`
+- exact output:
+
+```
+FAIL HALT_RECORD_BACKDATED halt_utc=2026-12-22T04:46:19.215Z alert_utc=2026-12-22T04:46:21.215Z (a halt cannot precede the alert that caused it)
+```
+
+### backdated-halt-halt
+
+- halted: `True`, verdict `FAIL`, halt - alert = 1.164 s
+- reason: `verdict FAIL`
+
+### injected-verdict-STALLED_PIPE
+
+- halted: `True`, verdict `STALLED_PIPE`, halt - alert = 0.675 s
 - reason: `verdict STALLED_PIPE`
 - log agent line: `INJECTED verdict=STALLED_PIPE (test-only, halts the owner's harness)`
 
 ### injected-verdict-LOG_BRANCH_STALLED
 
-- halted: `True`, verdict `LOG_BRANCH_STALLED`, halt - alert = 1.608 s
+- halted: `True`, verdict `LOG_BRANCH_STALLED`, halt - alert = 0.649 s
 - reason: `verdict LOG_BRANCH_STALLED`
 - log agent line: `INJECTED verdict=LOG_BRANCH_STALLED (test-only, halts the owner's harness)`
+- log agent line: `INJECTED verdict=LOG_BRANCH_STALLED (test-only, halts the owner's harness)`
+
+### rewritten-line-hook-off
+
+- blocked: `True`
+- exact output:
+
+```
+FAIL REWRITTEN_LINE src=logcat line=1 offset=27
+```
 
 ### rewritten-line with the hook switched off (verifier catches it)
 
-- pushed with the hook disabled: `True` (commit `cc73212b4b7ec379846d63ef7034fd2de259950f`)
+- pushed with the hook disabled: `True` (commit `92ae098a93297c02ef44d0b22a16a58118925094`)
 - verifier check line: `FAIL REWRITTEN_LINE src=logcat line=1 offset=27`
-- halt: verdict `FAIL`, halt - alert = 1.821 s
+- halt: verdict `FAIL`, halt - alert = 1.978 s
+- halt: verdict `FAIL`, halt - alert = 1.164 s
+- halt: verdict `STALLED_PIPE`, halt - alert = 0.675 s
+- halt: verdict `LOG_BRANCH_STALLED`, halt - alert = 0.649 s
+- halt: verdict `FAIL`, halt - alert = 1.677 s
 
-## 6. What the spec left open, and what I chose
+## 6. Install on any host
+
+`logagent/install.sh` takes a repo, a party and a work dir and needs nothing but python3 and git: no root, no docker, no pip, no network beyond the repo. Every host-specific value is a flag or an env var with a default (`AGENT_REPO`, `AGENT_REF`, `AGENT_PARTY`, `AGENT_WORK`, `AGENT_RUN`, `AGENT_ORIGIN`, `AGENT_ATTEMPT`), so nothing is tied to the machine the proof ran on. It writes `agent.env`, `bin/announce-exec` and `bin/logagent`; `--check` then verifies the install and prints one line per item.
+
+The host must provide: **python3 >= 3.8**, **git >= 2.20**, a POSIX `sh`, a readable `/proc/<pid>/environ` (the bypass scan), a writable work dir, and read access to the attempt's origin. No root, and no network beyond that origin.
+
+Observed here, from `install.sh --check`:
+
+```
+OK      python3 >= 3.8 (Python 3.10.12)
+OK      git >= 2.20 (2.34.1)
+OK      /proc readable (bypass scan)
+OK      code logagent/bin/logagent.py
+OK      wrapper /tmp/agent-install/bin/announce-exec
+OK      attempt config /tmp/gsi-logagent-proof/run-e/config.json
+OK      origin reachable (/tmp/gsi-logagent-proof/run-e/origin.git)
+OK      ref ins/announce/run-e
+OK      8 log branches for run-e
+CHECK PASS
+```
+
+A missing piece names itself instead of dying:
+
+```
+MISSING ref: ins/announce/run-zzz is not on the origin
+MISSING log branches: 0 of 8 for run-zzz
+CHECK FAIL: 5 item(s) missing (above)
+MISSING origin: /tmp/nope.git is not reachable with the credentials on this host
+MISSING attempt config: <dir>/config.json is absent (the attempt's preflight writes it)
+```
+
+## 7. What the spec left open, and what I chose
 
 1. **Commit `2bbb32d3` does not contain §15.6/§15.7/§15.8.** They were added after it (`a5d10c4`, `03c949d`, `6360584`, `78aaaf3`). I read §15.3.3 and §15.5 at `2bbb32d3` and §15.6–§15.9 at the branch tip (`109c863`), and implemented the later text.
 
@@ -156,7 +407,7 @@ error: failed to push some refs to '/tmp/gsi-logagent-proof/run-c/origin.git'
 10. **`line_utc` is an added field on alert lines**, so alert latency against the triggering log line is measurable; the §15.8 alert shape does not carry it.
 
 
-## 7. What this proof does not establish
+## 8. What this proof does not establish
 
 - Anything about a real QEMU guest, adb, or GitHub-hosted runners.
 
@@ -166,21 +417,27 @@ error: failed to push some refs to '/tmp/gsi-logagent-proof/run-c/origin.git'
 
 - Retention/deletion policy (§15.6) and the same-party experiment (§15.10).
 
-## 8. Raw evidence index
+- That a hosted origin can enforce the hook: on a local bare repo we install it, and on a hosted origin the same rules have to be the host's ref rules or a server-side hook. That install is not proven here.
+
+- The agent on a runner image other than this host: `install.sh --check` states what the image must provide, but it has not been run on that image.
+
+## 9. Raw evidence index
 
 | file | holds |
 |---|---|
-| `out/run-a/acks.jsonl` | one line per announce: announce_utc, ack_visible_utc, ack_latency_s |
-| `out/run-a/ack-summary.json` | min / median / max / late count over the run |
-| `out/run-a/verdict-history.jsonl` | every verdict the log agent pushed, with its checks |
-| `out/run-a/local-seq.jsonl` | local log seq per source, sampled every 0.5 s |
-| `out/run-a/halts.jsonl` | halt record: verdict, alert utc, halt utc, latency, notification utc |
-| `out/run-a/notifications.jsonl` | the notification, written after the halt |
-| `out/run-a/ledger.jsonl` | preflight: branch creation tips, protection state, roles |
-| `out/run-b/nolog-result.jsonl` | wrapper exit code, refusal text, whether the command ran |
-| `out/run-b/refusals.jsonl` | the refusal record the wrapper appended |
-| `out/run-c/violations.jsonl` | each deliberate violation and the exact hook output |
-| `out/run-c/verdict-history.jsonl` | the verifier's check lines (bypass scan, injected verdicts) |
-| `out/run-d/hook-bypass.jsonl` | the rewrite pushed with the hook switched off |
-| `out/run-d/verdict-history.jsonl` | the REWRITTEN_LINE check line that caught it |
+| `out/run-e/acks.jsonl` | one line per announce: announce_utc, ack_visible_utc, ack_latency_s |
+| `out/run-e/ack-summary.json` | min / median / max / late count over the run |
+| `out/run-e/verdict-history.jsonl` | every verdict the log agent pushed, with its checks |
+| `out/run-e/local-seq.jsonl` | local log seq per source, sampled every 0.5 s |
+| `out/run-e/halts.jsonl` | halt record: verdict, alert utc, halt utc, latency, notification utc |
+| `out/run-e/notifications.jsonl` | the notification, written after the halt |
+| `out/run-e/ledger.jsonl` | preflight: branch creation tips, protection state, roles |
+| `out/run-f/nolog-result.jsonl` | wrapper exit code, refusal text, whether the command ran |
+| `out/run-f/refusals.jsonl` | the refusal record the wrapper appended |
+| `out/run-g/violations.jsonl` | each deliberate violation and the exact hook output |
+| `out/run-g/verdict-history.jsonl` | the verifier's check lines (bypass scan, injected verdicts) |
+| `out/run-h/hook-bypass.jsonl` | the rewrite pushed with the hook switched off |
+| `out/run-e/halt-latency-observed.jsonl` | the verdict carrying halt_latency_s after the halt ref |
+| `out/run-h/violations.jsonl` | backdated halt, injected verdicts, hook-off rewrite |
+| `out/run-h/verdict-history.jsonl` | the REWRITTEN_LINE check line that caught it |
 

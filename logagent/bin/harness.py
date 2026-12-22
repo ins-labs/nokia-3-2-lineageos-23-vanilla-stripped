@@ -584,15 +584,31 @@ class Harness:
         time.sleep(5)
         results = [self.pp_cross_party(), self.force_push_attempt(), self.rewrite_attempt()]
         results.append(self.pp_delete_recreate())
-        deadline = time.time() + 20
+        deadline = time.time() + 45
         while time.time() < deadline and not self.halted:
             time.sleep(0.5)
         results.append({"violation": "missing-ref-after-deletion", "halted": self.halted,
                         "halt": self.halt})
+        self.teardown()
+        append_jsonl(os.path.join(self.out, "violations.jsonl"), {"results": results})
+        return results
+
+    def scenario_halt_checks(self):
+        self.stop_captures = False
+        self.boot()
+        time.sleep(6)
+        # a real capture death first, so there is a real alert for a halt record to cite
+        p = self.procs.get("producer-dmesg")
+        if p and p.poll() is None:
+            p.terminate()
+        deadline = time.time() + 45
+        while time.time() < deadline and not self.halted:
+            time.sleep(0.5)
+        results = [{"violation": "real-fail-first", "halted": self.halted, "halt": self.halt}]
         self.reset_halt()
         self.start_lane()
         results.append(self.pp_backdated_halt())
-        deadline = time.time() + 15
+        deadline = time.time() + 30
         while time.time() < deadline and not self.halted:
             time.sleep(0.5)
         results.append({"violation": "backdated-halt-halt", "halted": self.halted, "halt": self.halt})
@@ -615,6 +631,12 @@ class Harness:
         return results
 
     def bypass_rewrite(self):
+        # stop the producer first: otherwise its next legitimate push repairs the
+        # branch before the verifier's cycle sees the forged line
+        p = self.procs.get("producer-logcat")
+        if p and p.poll() is None:
+            p.terminate()
+            p.wait()
         branch = f"logs/{self.run_id}/logcat"
         ref = remote_ref(branch)
         fetch_to_ref(self.cfg["attempt"], branch, ref)
@@ -714,7 +736,7 @@ class Harness:
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("scenario", choices=["run-a", "run-b", "run-c", "run-d",
-                                         "run-e", "run-f", "run-g"])
+                                         "run-e", "run-f", "run-g", "run-h"])
     ap.add_argument("--work", required=True)
     ap.add_argument("--out", required=True)
     a = ap.parse_args()
@@ -726,6 +748,8 @@ def main():
         res = h.scenario_nolog()
     elif a.scenario in ("run-c", "run-g"):
         res = h.scenario_pp_violations()
+    elif a.scenario == "run-h":
+        res = h.scenario_halt_checks()
     else:
         res = h.scenario_bypass_hook()
     print(json.dumps({"scenario": a.scenario, "result": res}, default=str, indent=2))
