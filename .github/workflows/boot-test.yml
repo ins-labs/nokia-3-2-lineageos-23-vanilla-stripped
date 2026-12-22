@@ -338,12 +338,12 @@ jobs:
           echo "variant=$VARIANT extra_vendor_props=$EXTRA_VENDOR_PROPS evidence_trigger=$EVIDENCE_TRIGGER anr_mode=$ANR_MODE geom=$GEOM"
           echo "- variant: $VARIANT" >> "$GITHUB_STEP_SUMMARY"
           git clone "$HARNESS_REPO" harness
-          # Pinned to the commit that carries the A9 instrument and tier work. Moos ruled on
-          # 2026-12-22: "Move pin to 785907d7." Before this, a lane dispatched here ran an old
-          # run-pass.sh: no settle-tier.txt writer, so the check correctly held it to 1800 s, and
-          # guest_uptime_now still read the last [seconds] prefix in serial.log, which freezes when
-          # the kernel stops printing, so its settle could never end.
-          git -C harness checkout -q 785907d7f27185750c7c05c1b5cf73c803735765
+          # Pinned to the commit that carries the A9 instrument, the tier work and the VNDK pin
+          # guard. Moos ruled on 2026-12-22: "Move pin to 785907d7", then "VNDK_REQUIRE=1 both lane
+          # and boot-test". 785907d7 has the clock instrument but not the guard, so a
+          # VNDK_REQUIRE=1 here would have been inert; ba0191f2 carries 785907d7 plus the identity
+          # fix and the guard, which is what makes the requirement below mean something.
+          git -C harness checkout -q ba0191f2756e5e7705b7e1c1b1c5160e24e32f66
           echo "harness_head=$(git -C harness rev-parse HEAD)" >> /tmp/fetch-diag.txt
           git -C harness rev-parse HEAD
           echo "harness commit: $(git -C harness rev-parse HEAD)" >> "$GITHUB_STEP_SUMMARY"
@@ -1122,6 +1122,13 @@ jobs:
           ROM_WORK: /mnt/romtest
           INSECURE_ADB: ${{ inputs.insecure_adb || 'on' }}
           SELINUX_MODE: ${{ inputs.selinux_mode || 'permissive' }}
+          # Moos, 2026-12-22: "VNDK_REQUIRE=1 both lane and boot-test." The vendor asks linkerconfig
+          # for a VNDK it does not ship, linkerconfig aborts and no APEX namespace is written, so an
+          # image flashed without the pin dies in a service restart loop (run 50983282755, 25
+          # minutes). VNDK_REQUIRE=1 makes an unset VNDK_VERSION fatal instead of quietly shipping an
+          # unpinned vendor. A variant that wants no pin declares VNDK_VERSION=off.
+          VNDK_VERSION: "34"
+          VNDK_REQUIRE: "1"
           STAGE_BASE_BOOT: "900"
           STAGE_IMAGE_BOOT: ${{ inputs.stage_image_boot || '900' }}
           FSTAB_MODE: patch
