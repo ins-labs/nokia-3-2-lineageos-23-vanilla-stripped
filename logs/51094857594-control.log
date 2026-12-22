@@ -19964,3 +19964,34 @@ HARNESS-WIN-BOOTANIM-DONE waited=0s uptime=936
 [  952.553183][ T5580] HARNESS-GUEST-SRC dmesg DMESG [    0.000000] pcpu-alloc: s175256 r131072 d29544 u335872 alloc=82*4096
 [  952.982766][  T275] type=1400 audit(1797954988.329:7323): avc:  denied  { getattr } for  comm="ls" path="/data/anr" dev="vdb" ino=114689 scontext=u:r:toolbox:s0 tcontext=u:object_r:anr_data_file:s0 tclass=dir permissive=1
 [  953.081338][  T275] logd: HexToBytes: Invalid size: 11
+[  953.115680][  T275] type=1400 audit(1797954988.337:7324): avc:  denied  { read } for  comm="ls" name="anr" dev="vdb" ino=114689 scontext=u:r:toolbox:s0 tcontext=u:object_r:anr_data_file:s0 tclass=dir permissive=1
+[  953.177823][  T275] type=1400 audit(1797954988.337:7325): avc:  denied  { open } for  comm="ls" path="/data/anr" dev="vdb" ino=114689 scontext=u:r:toolbox:s0 tcontext=u:object_r:anr_data_file:s0 tclass=dir permissive=1
+[  953.209110][  T275] logd: HexToBytes: Invalid size: 11
+[  953.230636][  T275] type=1400 audit(1797954988.337:7326): avc:  denied  { search } for  comm="ls" name="anr" dev="vdb" ino=114689 scontext=u:r:toolbox:s0 tcontext=u:object_r:anr_data_file:s0 tclass=dir permissive=1
+[  953.350614][ T5585] HARNESS-GUEST-SRC dmesg DMESG [    0.000000] pcpu-alloc: [0] 0 [0] 1 [0] 2 [0] 3 
+[  954.085167][ T5589] HARNESS-GUEST-SRC dmesg DMESG [    0.000000] Detected PIPT I-cache on CPU0
+[  954.390715][  T275] type=1400 audit(1797954989.737:7327): avc:  denied  { write } for  comm="binder:3907_6" path="pipe:[66803]" dev="pipefs" ino=66803 scontext=u:r:system_server:s0 tcontext=u:r:init:s0 tclass=fifo_file permissive=1
+[  954.420430][  T275] logd: HexToBytes: Invalid characters: ", p
+[  954.497921][  T275] type=1400 audit(1797954989.845:7328): avc:  denied  { call } for  comm="binder:3907_6" scontext=u:r:system_server:s0 tcontext=u:r:init:s0 tclass=binder permissive=1
+[  954.707795][ T5591] HARNESS-GUEST-SRC tombstone-anr TOMBSTONE-LOOK looked_at=/data/tombstones,/data/anr found=11 utc=2026-12-22T15:56:29Z console=/dev/kmsg
+[  954.732347][ T5592] HARNESS-GUEST-SRC dmesg DMESG [    0.000000] CPU features: detected: Address authentication (IMP DEF algorithm)
+[  954.910975][  T275] type=1400 audit(1797954990.257:7329): avc:  denied  { execute_no_trans } for  comm="sh" path="/system/bin/settings" dev="dm-2" ino=601 scontext=u:r:init:s0 tcontext=u:object_r:system_file:s0 tclass=file permissive=1
+[  954.969395][  T275] logd: HexToBytes: Invalid characters: ", /
+[  955.650122][ T5596] HARNESS-GUEST-SRC dmesg DMESG [    0.000000] CPU features: detected: HCRX_EL2 register
+[  955.909000][  T275] type=1400 audit(1797954991.257:7330): avc:  denied  { call } for  comm="cmd" scontext=u:r:init:s0 tcontext=u:r:servicemanager:s0 tclass=binder permissive=1
+[  955.967802][  T275] type=1400 audit(1797954991.317:7331): avc:  denied  { transfer } for  comm="servicemanager" scontext=u:r:servicemanager:s0 tcontext=u:r:init:s0 tclass=binder permissive=1
+[  956.049590][  T275] type=1400 audit(1797954991.393:7332): avc:  denied  { call } for  comm="cmd" scontext=u:r:init:s0 tcontext=u:r:system_server:s0 tclass=binder permissive=1
+[  956.093877][  T275] type=1400 audit(1797954991.393:7333): avc:  denied  { transfer } for  comm="cmd" scontext=u:r:init:s0 tcontext=u:r:system_server:s0 tclass=binder permissive=1
+[  956.290564][ T5601] HARNESS-GUEST-SRC dmesg DMESG [    0.000000] CPU features: detected: Spectre-v4
+[  956.789991][ T5609] HARNESS-GUEST-SRC dmesg DMESG [    0.000000] CPU features: detected: Spectre-BHB
+[  957.057533][  T275] type=1400 audit(1797954992.405:7334): avc:  denied  { write } for  comm="logcat" path="pipe:[66579]" dev="pipefs" ino=66579 scontext=u:r:logpersist:s0 tcontext=u:r:init:s0 tclass=fifo_file permissive=1
+[  957.132053][  T275] logd: HexToBytes: Invalid characters: ", p
+[  957.407004][ T5614] HARNESS-GUEST-SRC dmesg DMESG [    0.000000] alternatives: applying boot alternatives
+[  957.926392][ T5617] HARNESS-GUEST-SRC dmesg DMESG [    0.000000] Kernel command line: console=ttynull stack_depot_disable=on cgroup_disable=pressure kasan.stacktrace=off kvm-arm.mode=protected bootconfig BOOT_IMAGE=(hd0,gpt6)/kernel binder.impl=rust firmware_class.path=/vendor/firmware/ log_buf_len=4M loop.max_part=7 printk.devkmsg=on rw vt.global_cursor_default=0 acpi=nospcr androidboot.verifiedbootstate=orange console=tty0 bootconfig androidboot.hw_timeout_multiplier=10 console=ttyAMA0 androidboot.console=ttyAMA0 loglevel=8 androidboot.insecure_adb=1 androidboot.selinux=permissive androidboot.insecure_adb=1 androidboot.theme=1 androidboot.console=hvc0 androidboot.seriallogging=hvc1 console=ttyAMA0
+[  958.655634][ T5624] HARNESS-GUEST-SRC dmesg DMESG [    0.000000] cgroup: Disabling pressure control group feature
+[  959.269050][ T5626] HARNESS-GUEST-SRC dmesg DMESG [    0.000000] SELinux: Force permissive as requested
+[  959.414234][  T275] type=1400 audit(1797954994.765:7335): avc:  denied  { getattr } for  comm="printf" path="/dev/hvc1" dev="tmpfs" ino=1065 scontext=u:r:toolbox:s0 tcontext=u:object_r:console_device:s0 tclass=chr_file permissive=1
+[  959.457709][  T275] logd: HexToBytes: Invalid size: 11
+[  959.493984][  T275] type=1400 audit(1797954994.765:7336): avc:  denied  { write } for  comm="printf" path="/dev/hvc1" dev="tmpfs" ino=1065 scontext=u:r:toolbox:s0 tcontext=u:object_r:console_device:s0 tclass=chr_file permissive=1
+[  959.533931][  T275] logd: HexToBytes: Invalid size: 11
+[  959.978331][ T5629] HARNESS-GUEST-SRC dmesg DMESG [    0.000000] printk: log buffer data + meta data: 4194304 + 14680064 = 18874368 bytes
