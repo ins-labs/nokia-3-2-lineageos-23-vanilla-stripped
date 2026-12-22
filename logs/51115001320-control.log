@@ -1540,3 +1540,75 @@ console:/ $ [   13.284368][    T1] init: Service 'boringssl_self_test64' (pid 24
 [  105.488244][    T1] init: starting service 'odsign'...
 [  105.545572][    T1] init: ... started service 'odsign' has pid 509
 [  105.555206][    T1] init: Command 'start odsign' action=post-fs-data (/system/etc/init/hw/init.rc:1098) took 68ms and succeeded
+[  110.166132][  T509] fs-verity: sha256 using implementation "sha256-ce" (multibuffer)
+[  110.227667][  T102] init: Wait for property 'odsign.key.done=1' took 4661ms
+[  110.243470][    T1] init: starting service 'apexd-snapshotde'...
+[  110.307438][    T1] init: ... started service 'apexd-snapshotde' has pid 512
+[  110.318069][    T1] init: SVC_EXEC service 'apexd-snapshotde' pid 512 (uid 0 gid 1000+0 context default) started; waiting...
+[  110.328985][    T1] init: Command 'exec_start apexd-snapshotde' action=post-fs-data (/system/etc/init/hw/init.rc:1112) took 86ms and succeeded
+[  110.339916][    T1] init: Sending SIGKILL to service 'odsign' (pid 509) process group...
+[  110.360309][    T1] libprocessgroup: Removed cgroup /sys/fs/cgroup/system/uid_0/pid_509
+[  110.373314][    T1] init: Control message: Processed ctl.stop for 'odsign' from pid: 509 (/system/bin/odsign)
+[  110.389086][    T1] init: Service 'odsign' (pid 509) received SIGKILL
+[  110.397904][    T1] init: Sending SIGKILL to service 'odsign' (pid 509) process group...
+[  110.407479][    T1] libprocessgroup: Failed to write 1 to /sys/fs/cgroup/system/uid_0/pid_509/cgroup.kill: No such file or directory
+[  110.416998][    T1] libprocessgroup: Failed to open /sys/fs/cgroup/system/uid_0/pid_509/cgroup.procs: No such file or directory
+[  110.645270][  T512] apexd: Started. subcommand = --snapshotde
+[  110.675186][  T512] libbinder.BackendUnifiedServiceManager: Thread Pool max thread count is 0. Cannot cache binder as linkToDeath cannot be implemented. serviceName: vold
+[  110.699678][  T512] apexd-snapshotde: Marking APEXd as ready
+[  110.738650][    T1] init: Service 'apexd-snapshotde' (pid 512) exited with status 0 waiting took 0.477000 seconds
+[  110.747926][    T1] init: Sending SIGKILL to service 'apexd-snapshotde' (pid 512) process group...
+[  110.758868][    T1] libprocessgroup: Removed cgroup /sys/fs/cgroup/system/uid_0/pid_512
+[  110.799971][    T1] init: Command 'verity_update_state' action=post-fs-data (/system/etc/init/hw/init.rc:1122) took 1ms and failed: fs_mgr_load_verity_state() failed
+[  110.816313][    T1] init: processing action (post-fs-data) from (/system/etc/init/hw/init.usb.rc:6)
+[  110.835562][    T1] init: Encryption policy of /data/adb set to 1765c1fc1ed50611f5b0242ae75ec1dd v2 modes 1/4 flags 0x2
+[  110.845043][    T1] init: processing action (post-fs-data) from (/system/etc/init/bootstat.rc:9)
+[  110.869017][    T1] init: processing action (post-fs-data) from (/system/etc/init/gsid.rc:17)
+[  110.882525][    T1] init: Not setting encryption policy on: /data/gsi
+[  110.902714][    T1] init: processing action (post-fs-data) from (/system/etc/init/incidentd.rc:21)
+[  110.915810][    T1] init: processing action (post-fs-data) from (/system/etc/init/perfetto.rc:104)
+[  110.924778][    T1] init: Command 'rm /data/misc/perfetto-traces/.guardraildata' action=post-fs-data (/system/etc/init/perfetto.rc:105) took 0ms and failed: unlink() failed: No such file or directory
+[  110.938865][    T1] init: processing action (post-fs-data) from (/system/etc/init/recovery-persist.rc:1)
+[  110.951515][    T1] init: starting service 'exec 9 (/system/bin/recovery-persist)'...
+[  110.996377][    T1] init: ... started service 'exec 9 (/system/bin/recovery-persist)' has pid 513
+[  111.006565][    T1] init: Command 'exec_background - system log -- /system/bin/recovery-persist' action=post-fs-data (/system/etc/init/recovery-persist.rc:3) took 58ms and succeeded
+[  111.022705][    T1] init: processing action (post-fs-data) from (/system/etc/init/wifi.rc:18)
+[  111.036994][    T1] selinux: SELinux: Skipping restorecon on directory(/data/misc/apexdata/com.android.wifi)
+[  111.045980][    T1] init: processing action (post-fs-data) from (/system_ext/etc/init/adb_root.rc:6)
+[  111.054582][    T1] init: Top-level directory needs encryption action, eg mkdir /data/adbroot <mode> <uid> <gid> encryption=Require
+[  111.067363][    T1] init: Encryption policy of /data/adbroot set to 1765c1fc1ed50611f5b0242ae75ec1dd v2 modes 1/4 flags 0x2
+[  111.076794][    T1] init: processing action (post-fs-data) from (/system_ext/etc/init/init.lineage-updater.rc:1)
+[  111.090683][    T1] init: Encryption policy of /data/lineageos_updates set to 1765c1fc1ed50611f5b0242ae75ec1dd v2 modes 1/4 flags 0x2
+[  111.099647][    T1] init: processing action (post-fs-data) from (/product/etc/init/init.openssh.rc:1)
+[  111.113168][    T1] init: Encryption policy of /data/ssh set to 1765c1fc1ed50611f5b0242ae75ec1dd v2 modes 1/4 flags 0x2
+[  111.126333][    T1] init: processing action (load-bpf-programs) from (/system/etc/init/hw/init.rc:1137)
+[  111.141913][    T1] init: starting service 'bpfloader'...
+[  111.199055][    T1] init: ... started service 'bpfloader' has pid 514
+[  111.208993][    T1] init: SVC_EXEC service 'bpfloader' pid 514 (uid 0 gid 0+7 context default) started; waiting...
+[  111.218909][    T1] init: Command 'exec_start bpfloader' action=load-bpf-programs (/system/etc/init/hw/init.rc:1144) took 81ms and succeeded
+[  111.230001][    T1] init: Service 'exec 9 (/system/bin/recovery-persist)' (pid 513) exited with status 0 oneshot service took 0.262000 seconds in background
+[  111.239018][    T1] init: Sending SIGKILL to service 'exec 9 (/system/bin/recovery-persist)' (pid 513) process group...
+[  111.250188][    T1] libprocessgroup: Removed cgroup /sys/fs/cgroup/system/uid_1000/pid_513
+[  111.441827][  T514] NetBpfLoad: NetBpfLoad (/apex/com.android.tethering/bin/netbpfload) api:36/3610 kver:60c0051 (64-on-aarch64) libbpf: v1.4 uid:0 rc:01
+[  111.455407][  T514] NetBpfLoad: Tethering APEX version 361099999
+[  111.465444][  T514] NetBpfLoad: detected 5 of 5: 2025Q4 api:36.1.0
+[  111.493755][  T514] NetBpfLoad: Loading ELF object /apex/com.android.tethering/etc/bpf/mainline/offload.o with license Apache 2.0
+[  111.502145][  T514] NetBpfLoad: Processing ELF object /apex/com.android.tethering/etc/bpf/mainline/offload.o
+[  112.353343][  T514] NetBpfLoad: bpf_create_map[tether_error_map] btf:1 -> 5
+[  112.363645][  T514] NetBpfLoad: map /sys/fs/bpf/tethering/map_offload_tether_error_map id 1
+[  112.374999][  T514] NetBpfLoad: bpf_create_map[tether_stats_map] btf:1 -> 6
+[  112.384808][  T514] NetBpfLoad: map /sys/fs/bpf/tethering/map_offload_tether_stats_map id 2
+[  112.395051][  T514] NetBpfLoad: bpf_create_map[tether_limit_map] btf:1 -> 7
+[  112.403880][  T514] NetBpfLoad: map /sys/fs/bpf/tethering/map_offload_tether_limit_map id 3
+[  112.413214][  T514] NetBpfLoad: bpf_create_map[tether_downstream6_map] btf:1 -> 8
+[  112.421596][  T514] NetBpfLoad: map /sys/fs/bpf/tethering/map_offload_tether_downstream6_map id 4
+[  112.431037][  T514] NetBpfLoad: bpf_create_map[tether_downstream64_map] btf:1 -> 9
+[  112.439497][  T514] NetBpfLoad: map /sys/fs/bpf/tethering/map_offload_tether_downstream64_map id 5
+[  112.450057][  T514] NetBpfLoad: bpf_create_map[tether_upstream6_map] btf:1 -> 10
+[  112.459459][  T514] NetBpfLoad: map /sys/fs/bpf/tethering/map_offload_tether_upstream6_map id 6
+[  112.469439][  T514] NetBpfLoad: bpf_create_map[tether_downstream4_map] btf:1 -> 11
+[  112.479007][  T514] NetBpfLoad: map /sys/fs/bpf/tethering/map_offload_tether_downstream4_map id 7
+[  112.489308][  T514] NetBpfLoad: bpf_create_map[tether_upstream4_map] btf:1 -> 12
+[  112.498711][  T514] NetBpfLoad: map /sys/fs/bpf/tethering/map_offload_tether_upstream4_map id 8
+[  112.508319][  T514] NetBpfLoad: bpf_create_map[tether_dev_map] btf:0 -> 13
+[  112.518163][  T514] NetBpfLoad: map /sys/fs/bpf/tethering/map_offload_tether_dev_map id 9
