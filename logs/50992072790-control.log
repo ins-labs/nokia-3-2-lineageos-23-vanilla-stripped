@@ -2250,3 +2250,113 @@ console:/ $ [    7.165315][    T1] init: Service 'boringssl_self_test64' (pid 24
 [   75.880840][  T236] servicemanager: Caller(pid=736,uid=1000,sid=u:r:system_server:s0) Found android.frameworks.stats.IStats/default in framework VINTF manifest.
 [   75.881147][  T767] servicemanager: Caller(pid=555,uid=1041,sid=u:r:audioserver:s0) Tried to start aidl service activity as a lazy service, but was unable to. Usually this happens when a service is not installed, but if the service is intended to be used as a lazy service, then it may be configured incorrectly.
 [   75.884488][  T236] servicemanager: Caller(pid=736,uid=1000,sid=u:r:system_server:s0) Found android.hardware.memtrack.IMemtrack/default in device VINTF manifest.
+[   76.823180][  T236] servicemanager: Caller(pid=736,uid=1000,sid=u:r:system_server:s0) Found android.system.suspend.ISystemSuspend/default in framework VINTF manifest.
+[   76.856510][  T236] servicemanager: Caller(pid=736,uid=1000,sid=u:r:system_server:s0) Found android.hardware.power.IPower/default in device VINTF manifest.
+[   76.912425][  T236] servicemanager: Caller(pid=555,uid=1041,sid=u:r:audioserver:s0) Since 'activity' could not be found trying to start it as a lazy AIDL service. (if it's not configured to be a lazy service, it may be stuck starting or still starting).
+[   76.939223][    T1] init: Control message: Could not find 'aidl/activity' for ctl.interface_start from pid: 236 (/system/bin/servicemanager)
+[   76.954428][  T236] servicemanager: Caller(pid=736,uid=1000,sid=u:r:system_server:s0) Could not find android.hardware.light.ILights/default in the VINTF manifest. No alternative instances declared in VINTF.
+[   76.973017][  T792] servicemanager: Caller(pid=555,uid=1041,sid=u:r:audioserver:s0) Tried to start aidl service activity as a lazy service, but was unable to. Usually this happens when a service is not installed, but if the service is intended to be used as a lazy service, then it may be configured incorrectly.
+[   77.248914][  T247] type=1400 audit(77.208:58): avc:  denied  { read } for  comm="system_server" name="u:object_r:system_user_mode_emulation_prop:s0" dev="tmpfs" ino=355 scontext=u:r:system_server:s0 tcontext=u:object_r:system_user_mode_emulation_prop:s0 tclass=file permissive=1
+[   77.267784][  T247] type=1400 audit(77.224:59): avc:  denied  { open } for  comm="system_server" path="/dev/__properties__/u:object_r:system_user_mode_emulation_prop:s0" dev="tmpfs" ino=355 scontext=u:r:system_server:s0 tcontext=u:object_r:system_user_mode_emulation_prop:s0 tclass=file permissive=1
+[   77.288209][  T247] logd: HexToBytes: Invalid size: 67
+[   77.295867][  T247] type=1400 audit(77.224:60): avc:  denied  { getattr } for  comm="system_server" path="/dev/__properties__/u:object_r:system_user_mode_emulation_prop:s0" dev="tmpfs" ino=355 scontext=u:r:system_server:s0 tcontext=u:object_r:system_user_mode_emulation_prop:s0 tclass=file permissive=1
+[   77.311732][  T247] logd: HexToBytes: Invalid size: 67
+[   77.321045][  T247] type=1400 audit(77.224:61): avc:  denied  { map } for  comm="system_server" path="/dev/__properties__/u:object_r:system_user_mode_emulation_prop:s0" dev="tmpfs" ino=355 scontext=u:r:system_server:s0 tcontext=u:object_r:system_user_mode_emulation_prop:s0 tclass=file permissive=1
+[   77.335490][  T247] logd: HexToBytes: Invalid size: 67
+[   77.514788][    T1] init: processing action (ro.postinstall.fstab.prefix=/system && sys.cppreopt=requested) from (/system/etc/init/cppreopts.rc:26)
+[   77.530313][    T1] init: [libfstab] Error updating for slotselect
+[   77.539120][    T1] init: [libfstab] ReadFstabFromFileCommon(): failed to load fstab from : '/system/etc/fstab.postinstall'
+[   77.546795][    T1] init: Command 'mount_all /system/etc/fstab.postinstall' action=ro.postinstall.fstab.prefix=/system && sys.cppreopt=requested (/system/etc/init/cppreopts.rc:27) took 22ms and failed: Could not read fstab
+[   77.562706][    T1] init: starting service 'cppreopts'...
+[   77.606009][    T1] init: ... started service 'cppreopts' has pid 801
+[   77.615719][    T1] init: SVC_EXEC service 'cppreopts' pid 801 (uid 0 gid 0+0 context default) started; waiting...
+[   77.628117][    T1] init: Command 'exec_start cppreopts' action=ro.postinstall.fstab.prefix=/system && sys.cppreopt=requested (/system/etc/init/cppreopts.rc:28) took 65ms and succeeded
+[   77.904275][    T1] init: Service 'cppreopts' (pid 801) exited with status 1 waiting took 0.326000 seconds
+[   77.911508][    T1] init: Sending SIGKILL to service 'cppreopts' (pid 801) process group...
+[   77.922692][    T1] libprocessgroup: Removed cgroup /sys/fs/cgroup/system/uid_0/pid_801
+[   77.937535][    T1] init: starting service 'exec 16 (/system/bin/preloads_copy.sh /postinstall)'...
+[   77.952018][  T236] servicemanager: Caller(pid=555,uid=1041,sid=u:r:audioserver:s0) Since 'activity' could not be found trying to start it as a lazy AIDL service. (if it's not configured to be a lazy service, it may be stuck starting or still starting).
+[   77.984597][    T1] init: ... started service 'exec 16 (/system/bin/preloads_copy.sh /postinstall)' has pid 803
+[   77.993173][    T1] init: SVC_EXEC service 'exec 16 (/system/bin/preloads_copy.sh /postinstall)' pid 803 (uid 1000 gid 1000+0 context default) started; waiting...
+[   78.008432][    T1] init: Command 'exec - system system -- /system/bin/preloads_copy.sh /postinstall' action=ro.postinstall.fstab.prefix=/system && sys.cppreopt=requested (/system/etc/init/cppreopts.rc:30) took 71ms and succeeded
+[   78.024599][    T1] init: Control message: Could not find 'aidl/activity' for ctl.interface_start from pid: 236 (/system/bin/servicemanager)
+[   78.033742][  T804] servicemanager: Caller(pid=555,uid=1041,sid=u:r:audioserver:s0) Tried to start aidl service activity as a lazy service, but was unable to. Usually this happens when a service is not installed, but if the service is intended to be used as a lazy service, then it may be configured incorrectly.
+[   78.600327][    T1] init: Service 'exec 16 (/system/bin/preloads_copy.sh /postinstall)' (pid 803) exited with status 0 waiting took 0.633000 seconds
+[   78.611186][    T1] init: Sending SIGKILL to service 'exec 16 (/system/bin/preloads_copy.sh /postinstall)' (pid 803) process group...
+[   78.620685][    T1] libprocessgroup: Removed cgroup /sys/fs/cgroup/system/uid_1000/pid_803
+[   78.631839][    T1] init: [libfstab] Error updating for slotselect
+[   78.641018][    T1] init: [libfstab] ReadFstabFromFileCommon(): failed to load fstab from : '/system/etc/fstab.postinstall'
+[   78.648081][    T1] init: Command 'umount_all /system/etc/fstab.postinstall' action=ro.postinstall.fstab.prefix=/system && sys.cppreopt=requested (/system/etc/init/cppreopts.rc:31) took 19ms and failed: Could not read fstab
+[   78.786037][  T494] apexd: getAllPackages received by ApexService
+[   78.980072][  T236] servicemanager: Caller(pid=555,uid=1041,sid=u:r:audioserver:s0) Since 'activity' could not be found trying to start it as a lazy AIDL service. (if it's not configured to be a lazy service, it may be stuck starting or still starting).
+[   79.005356][    T1] init: Control message: Could not find 'aidl/activity' for ctl.interface_start from pid: 236 (/system/bin/servicemanager)
+[   79.014405][  T812] servicemanager: Caller(pid=555,uid=1041,sid=u:r:audioserver:s0) Tried to start aidl service activity as a lazy service, but was unable to. Usually this happens when a service is not installed, but if the service is intended to be used as a lazy service, then it may be configured incorrectly.
+[   80.008097][  T236] servicemanager: Caller(pid=555,uid=1041,sid=u:r:audioserver:s0) Since 'activity' could not be found trying to start it as a lazy AIDL service. (if it's not configured to be a lazy service, it may be stuck starting or still starting).
+[   80.030489][    T1] init: Control message: Could not find 'aidl/activity' for ctl.interface_start from pid: 236 (/system/bin/servicemanager)
+[   80.039426][  T813] servicemanager: Caller(pid=555,uid=1041,sid=u:r:audioserver:s0) Tried to start aidl service activity as a lazy service, but was unable to. Usually this happens when a service is not installed, but if the service is intended to be used as a lazy service, then it may be configured incorrectly.
+[   81.029738][  T236] servicemanager: Caller(pid=555,uid=1041,sid=u:r:audioserver:s0) Since 'activity' could not be found trying to start it as a lazy AIDL service. (if it's not configured to be a lazy service, it may be stuck starting or still starting).
+[   81.052329][    T1] init: Control message: Could not find 'aidl/activity' for ctl.interface_start from pid: 236 (/system/bin/servicemanager)
+[   81.060424][  T814] servicemanager: Caller(pid=555,uid=1041,sid=u:r:audioserver:s0) Tried to start aidl service activity as a lazy service, but was unable to. Usually this happens when a service is not installed, but if the service is intended to be used as a lazy service, then it may be configured incorrectly.
+[   82.064135][  T236] servicemanager: Caller(pid=555,uid=1041,sid=u:r:audioserver:s0) Since 'activity' could not be found trying to start it as a lazy AIDL service. (if it's not configured to be a lazy service, it may be stuck starting or still starting).
+[   82.088521][    T1] init: Control message: Could not find 'aidl/activity' for ctl.interface_start from pid: 236 (/system/bin/servicemanager)
+[   82.102425][  T815] servicemanager: Caller(pid=555,uid=1041,sid=u:r:audioserver:s0) Tried to start aidl service activity as a lazy service, but was unable to. Usually this happens when a service is not installed, but if the service is intended to be used as a lazy service, then it may be configured incorrectly.
+[   83.087111][  T236] servicemanager: Caller(pid=555,uid=1041,sid=u:r:audioserver:s0) Since 'activity' could not be found trying to start it as a lazy AIDL service. (if it's not configured to be a lazy service, it may be stuck starting or still starting).
+[   83.119053][    T1] init: Control message: Could not find 'aidl/activity' for ctl.interface_start from pid: 236 (/system/bin/servicemanager)
+[   83.131893][  T817] servicemanager: Caller(pid=555,uid=1041,sid=u:r:audioserver:s0) Tried to start aidl service activity as a lazy service, but was unable to. Usually this happens when a service is not installed, but if the service is intended to be used as a lazy service, then it may be configured incorrectly.
+[   84.123469][  T236] servicemanager: Caller(pid=555,uid=1041,sid=u:r:audioserver:s0) Since 'activity' could not be found trying to start it as a lazy AIDL service. (if it's not configured to be a lazy service, it may be stuck starting or still starting).
+[   84.150097][    T1] init: Control message: Could not find 'aidl/activity' for ctl.interface_start from pid: 236 (/system/bin/servicemanager)
+[   84.158550][  T819] servicemanager: Caller(pid=555,uid=1041,sid=u:r:audioserver:s0) Tried to start aidl service activity as a lazy service, but was unable to. Usually this happens when a service is not installed, but if the service is intended to be used as a lazy service, then it may be configured incorrectly.
+[   85.146566][  T236] servicemanager: Caller(pid=555,uid=1041,sid=u:r:audioserver:s0) Since 'activity' could not be found trying to start it as a lazy AIDL service. (if it's not configured to be a lazy service, it may be stuck starting or still starting).
+[   85.177000][    T1] init: Control message: Could not find 'aidl/activity' for ctl.interface_start from pid: 236 (/system/bin/servicemanager)
+[   85.190167][  T820] servicemanager: Caller(pid=555,uid=1041,sid=u:r:audioserver:s0) Tried to start aidl service activity as a lazy service, but was unable to. Usually this happens when a service is not installed, but if the service is intended to be used as a lazy service, then it may be configured incorrectly.
+[   86.181764][  T236] servicemanager: Caller(pid=555,uid=1041,sid=u:r:audioserver:s0) Since 'activity' could not be found trying to start it as a lazy AIDL service. (if it's not configured to be a lazy service, it may be stuck starting or still starting).
+[   86.216168][    T1] init: Control message: Could not find 'aidl/activity' for ctl.interface_start from pid: 236 (/system/bin/servicemanager)
+[   86.224558][  T821] servicemanager: Caller(pid=555,uid=1041,sid=u:r:audioserver:s0) Tried to start aidl service activity as a lazy service, but was unable to. Usually this happens when a service is not installed, but if the service is intended to be used as a lazy service, then it may be configured incorrectly.
+[   87.127165][  T236] servicemanager: Notifying apexservice they don't (previously: do) have clients when we now have no record of a client
+[   87.144344][  T494] libbinder.AidlLazyServiceRegistrar: Process has 0 (of 1 available) client(s) in use after notification apexservice has clients: 0
+[   87.152320][  T494] libbinder.AidlLazyServiceRegistrar: Shutdown prevented by forcePersist override flag.
+[   87.191861][  T236] libbinder.BpBinder: onLastStrongRef automatically unlinking death recipients for descriptor: '(not cached)'
+[   87.237099][  T236] servicemanager: Caller(pid=555,uid=1041,sid=u:r:audioserver:s0) Since 'sensor_privacy' could not be found trying to start it as a lazy AIDL service. (if it's not configured to be a lazy service, it may be stuck starting or still starting).
+[   87.283885][    T1] init: Control message: Could not find 'aidl/sensor_privacy' for ctl.interface_start from pid: 236 (/system/bin/servicemanager)
+[   87.296285][  T830] servicemanager: Caller(pid=555,uid=1041,sid=u:r:audioserver:s0) Tried to start aidl service sensor_privacy as a lazy service, but was unable to. Usually this happens when a service is not installed, but if the service is intended to be used as a lazy service, then it may be configured incorrectly.
+[   88.300369][  T236] servicemanager: Caller(pid=555,uid=1041,sid=u:r:audioserver:s0) Since 'sensor_privacy' could not be found trying to start it as a lazy AIDL service. (if it's not configured to be a lazy service, it may be stuck starting or still starting).
+[   88.319516][    T1] init: Control message: Could not find 'aidl/sensor_privacy' for ctl.interface_start from pid: 236 (/system/bin/servicemanager)
+[   88.331966][  T834] servicemanager: Caller(pid=555,uid=1041,sid=u:r:audioserver:s0) Tried to start aidl service sensor_privacy as a lazy service, but was unable to. Usually this happens when a service is not installed, but if the service is intended to be used as a lazy service, then it may be configured incorrectly.
+[   88.423598][  T236] libbinder.BpBinder: onLastStrongRef automatically unlinking death recipients for descriptor: '(not cached)'
+[   88.493004][  T236] servicemanager: Caller(pid=736,uid=1000,sid=u:r:system_server:s0) Found android.hardware.sensors.ISensors/default in device VINTF manifest.
+[   88.512426][  T236] servicemanager: Caller(pid=736,uid=1000,sid=u:r:system_server:s0) Found android.hardware.health.IHealth/default in device VINTF manifest.
+[   88.582101][  T554] healthd: battery none chg=
+[   90.949749][  T236] servicemanager: Caller(pid=736,uid=1000,sid=u:r:system_server:s0) Found android.hardware.power.IPower/default in device VINTF manifest.
+[   91.135984][  T236] servicemanager: Caller(pid=736,uid=1000,sid=u:r:system_server:s0) Could not find android.hardware.vibrator.IVibratorManager/default in the VINTF manifest. No alternative instances declared in VINTF.
+[   91.153868][  T236] servicemanager: Caller(pid=736,uid=1000,sid=u:r:system_server:s0) Could not find android.hardware.vibrator.IVibrator/default in the VINTF manifest. No alternative instances declared in VINTF.
+[   91.183416][  T236] servicemanager: Caller(pid=736,uid=1000,sid=u:r:system_server:s0) Found android.frameworks.vibrator.IVibratorControlService/default in framework VINTF manifest.
+[   91.199915][  T236] servicemanager: Caller(pid=736,uid=1000,sid=u:r:system_server:s0) Found android.frameworks.vibrator.IVibratorControlService/default in framework VINTF manifest.
+[   91.387835][  T236] servicemanager: Caller(pid=736,uid=1000,sid=u:r:system_server:s0) Found android.frameworks.devicestate.IDeviceStateService/default in framework VINTF manifest.
+[   91.434301][  T236] servicemanager: Caller(pid=736,uid=1000,sid=u:r:system_server:s0) Found android.frameworks.devicestate.IDeviceStateService/default in framework VINTF manifest.
+[   92.296506][  T236] servicemanager: Caller(pid=736,uid=1000,sid=u:r:system_server:s0) Found android.frameworks.sensorservice.ISensorManager/default in framework VINTF manifest.
+[   92.376525][  T247] type=1400 audit(1789626351.124:62): avc:  denied  { read } for  comm="InputReader" name="country" dev="sysfs" ino=27429 scontext=u:r:system_server:s0 tcontext=u:object_r:sysfs:s0 tclass=file permissive=1
+[   92.392133][  T247] type=1400 audit(1789626351.124:63): avc:  denied  { open } for  comm="InputReader" path="/sys/devices/pci0000:00/0000:00:05.0/usb1/1-2/1-2:1.0/0003:0627:0001.0002/country" dev="sysfs" ino=27429 scontext=u:r:system_server:s0 tcontext=u:object_r:sysfs:s0 tclass=file permissive=1
+[   92.411153][  T247] logd: HexToBytes: Invalid size: 83
+[   92.419302][  T247] type=1400 audit(1789626351.124:64): avc:  denied  { getattr } for  comm="InputReader" path="/sys/devices/pci0000:00/0000:00:05.0/usb1/1-2/1-2:1.0/0003:0627:0001.0002/country" dev="sysfs" ino=27429 scontext=u:r:system_server:s0 tcontext=u:object_r:sysfs:s0 tclass=file permissive=1
+[   92.435832][  T247] logd: HexToBytes: Invalid size: 83
+[   93.020786][    T1] init: processing action (sys.sysctl.extra_free_kbytes=*) from (/system/etc/init/hw/init.rc:1307)
+[   93.053969][    T1] init: starting service 'exec 17 (/system/bin/extra_free_kbytes.sh 12000)'...
+[   93.133243][    T1] init: ... started service 'exec 17 (/system/bin/extra_free_kbytes.sh 12000)' has pid 876
+[   93.147261][    T1] init: Command 'exec_background -- /system/bin/extra_free_kbytes.sh ${sys.sysctl.extra_free_kbytes}' action=sys.sysctl.extra_free_kbytes=* (/system/etc/init/hw/init.rc:1308) took 92ms and succeeded
+[   93.384225][    T1] init: processing action (persist.sys.theme=*) from (/vendor/etc/init/hw/init.virt.rc:18)
+[   93.394010][    T1] init: starting service 'vendor.grub-editenv-set-android_theme'...
+[   93.507358][    T1] init: ... started service 'vendor.grub-editenv-set-android_theme' has pid 879
+[   93.523486][    T1] init: Command 'start vendor.grub-editenv-set-android_theme' action=persist.sys.theme=* (/vendor/etc/init/hw/init.virt.rc:19) took 131ms and succeeded
+[   93.642792][  T236] servicemanager: Caller(pid=736,uid=1000,sid=u:r:system_server:s0) Since 'artd' could not be found trying to start it as a lazy AIDL service. (if it's not configured to be a lazy service, it may be stuck starting or still starting).
+[   93.663504][    T1] init: Service 'vendor.grub-editenv-set-android_theme' (pid 879) exited with status 0 oneshot service took 0.204000 seconds in background
+[   93.683419][    T1] init: Sending SIGKILL to service 'vendor.grub-editenv-set-android_theme' (pid 879) process group...
+[   93.708250][    T1] libprocessgroup: Removed cgroup /sys/fs/cgroup/system/uid_1000/pid_879
+[   93.731242][    T1] init: starting service 'artd'...
+[   93.807458][    T1] init: ... started service 'artd' has pid 888
+[   93.819367][    T1] init: Control message: Processed ctl.interface_start for 'aidl/artd' from pid: 236 (/system/bin/servicemanager)
+[   94.296347][  T236] libbinder.BpBinder: onLastStrongRef automatically unlinking death recipients for descriptor: '(not cached)'
+[   94.305180][  T236] servicemanager: Notifying artd they do (previously: don't) have clients when service is guaranteed to be in use
+[   95.818171][    T1] init: Service 'exec 17 (/system/bin/extra_free_kbytes.sh 12000)' (pid 876) exited with status 0 oneshot service took 2.741000 seconds in background
+[   95.831171][    T1] init: Sending SIGKILL to service 'exec 17 (/system/bin/extra_free_kbytes.sh 12000)' (pid 876) process group...
+[   95.839580][    T1] libprocessgroup: Removed cgroup /sys/fs/cgroup/system/uid_0/pid_876
+[   98.350701][    T1] init: Sending SIGKILL to service 'idmap2d' (pid 617) process group...
