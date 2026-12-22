@@ -1,0 +1,397 @@
+name: lane-boot-control
+
+# ONE lane, end to end, on our own repo. No matrix, no dispatch requirement, no secrets.
+# Pushing a lane/** branch is the trigger. The run prints one machine-readable block
+# (-----LANE-EVIDENCE-BEGIN----- ... -----LANE-EVIDENCE-END-----) and mirrors it to the branch
+# evidence/lane-<run_id>, so the result can also be read through the GitHub API without a token.
+#
+# Harness pin: 026bd2930c63feae4cf017b8aa86c60a9b2bc612 (fix/run-pass-sibling-paths, which is
+# 192936c7 plus the fix that makes run-pass.sh call win-capture.sh and screen-expose.sh as
+# siblings). The pin is checked out explicitly and asserted before anything runs.
+#
+# The boot dance follows moos-labs/gsi-boot-test .github/workflows/boot-test.yml@81aefce for the
+# environment it proves (package set, UEFI firmware pin, free space, timeouts). Its harness
+# patches are NOT applied here: they target strings that exist at 71586dc1 and not at this pin,
+# so this lane runs the pin unpatched and lets the harness fail loudly on its own terms.
+#
+# Settings this lane needs, from the harness itself (scripts/lib.sh, scripts/run-pass.sh):
+#   INSECURE_ADB=on   without androidboot.insecure_adb=1 the base VM comes up with
+#                     sys.usb.config=none, adbd never starts and nothing can be flashed.
+#   SELINUX_MODE=permissive  with the flag on, adbd asks for a dyntransition into su, the ROM
+#                     policy denies it and adbd aborts; permissive is the only combination that
+#                     gives both root adb and a live adbd on this VM.
+#   FSTAB_MODE=patch  strips metadata_encryption/keydirectory/forceencrypt from the vendor fstab
+#                     so the flashed image mounts a plain /data instead of dying in cryptfs.
+#   USERDATA_MODE=erase  the image under test formats /data itself.
+
+run-name: "lane boot control (pin 026bd293, attempt ${{ github.run_attempt }})"
+
+on:
+  push:
+    branches: ["lane/**"]
+  workflow_dispatch:
+
+# contents: write is for the evidence branch only. Nothing is pushed to main, no PR, no comment.
+permissions:
+  contents: write
+
+env:
+  HARNESS_PIN: "026bd2930c63feae4cf017b8aa86c60a9b2bc612"
+  ROM_WORK: "/mnt/romtest"
+  PASS_LOG: "/mnt/romtest/pass-control.out"
+  PASS_RC: "/mnt/romtest/pass-control.rc"
+
+concurrency:
+  group: lane-boot-control
+  cancel-in-progress: false
+
+jobs:
+  boot:
+    runs-on: ubuntu-24.04-arm
+    timeout-minutes: 240
+    steps:
+      - name: Checkout the harness at the pin
+        uses: actions/checkout@v4
+        with:
+          ref: "026bd2930c63feae4cf017b8aa86c60a9b2bc612"
+          fetch-depth: 1
+          persist-credentials: false
+
+      - name: Pin check and environment evidence
+        run: |
+          set -euo pipefail
+          head=$(git rev-parse HEAD)
+          echo "checked_out=$head"
+          if [ "$head" != "$HARNESS_PIN" ]; then
+            echo "PIN-MISMATCH: checked out $head, expected $HARNESS_PIN"
+            exit 1
+          fi
+          echo "== host"
+          uname -a
+          echo "arch=$(uname -m) nproc=$(nproc)"
+          free -h || true
+          df -h / "$ROM_WORK" 2>/dev/null || df -h /
+          if [ -e /dev/kvm ]; then echo "kvm=present"; ls -l /dev/kvm; else echo "kvm=absent (TCG lane, expected)"; fi
+          if sudo -n true 2>/dev/null; then echo "sudo=passwordless"; else echo "sudo=NOT-passwordless"; fi
+          echo "== harness tree"
+          ls -1 scripts | head -60
+          {
+            echo "### lane boot control"
+            echo
+            echo "- harness pin: \`$HARNESS_PIN\`"
+            echo "- runner: $(uname -srm), nproc=$(nproc)"
+            echo "- kvm: $( [ -e /dev/kvm ] && echo present || echo absent )"
+          } >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Make room and pick a work volume
+        run: |
+          set -euo pipefail
+          df -h /
+          sudo rm -rf /usr/share/dotnet /opt/ghc /usr/local/lib/android /opt/hostedtoolcache \
+            /usr/local/share/boost /usr/local/.ghcup || true
+          sudo mkdir -p "$ROM_WORK"
+          sudo chown "$(id -u):$(id -g)" "$ROM_WORK"
+          df -h / "$ROM_WORK"
+          free_gb=$(df -BG --output=avail / | tail -1 | tr -dc '0-9')
+          echo "free_gb_on_root=$free_gb"
+          if [ "${free_gb:-0}" -lt 25 ]; then
+            echo "LOW-DISK: ${free_gb}G free on /; the pass needs the 2.7G GSI, the VM disk and the evidence"
+          fi
+
+      - name: Install QEMU, adb, fastboot and pin the UEFI firmware
+        run: |
+          set -euo pipefail
+          source scripts/pins.env
+          # The set below is what the harness itself invokes in a control pass, plus the two
+          # packages the other side's workflow carries: qemu-system-aarch64 + qemu-img
+          # (qemu-system-arm, qemu-utils), debugfs + e2fsck (e2fsprogs), lz4 (boot_fstab.py
+          # decompresses the ESP ramdisk with it), unzip (the VM zip), curl, adb, fastboot,
+          # xz-utils (the GSI is .xz). android-sdk-libsparse-utils, f2fs-tools and python3-pil
+          # are carried for parity with harness.yml; the control pass does not call them.
+          sudo apt-get update
+          sudo DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends \
+            qemu-system-arm qemu-efi-aarch64 qemu-utils e2fsprogs f2fs-tools \
+            android-sdk-libsparse-utils xz-utils lz4 unzip curl adb fastboot python3-pil
+          # The firmware line decides whether this VM boots at all: 2024.02-2ubuntu0.10 reaches
+          # init/apexd, the 2025.11 line never leaves the banner. Pin by version, and if the
+          # pocket no longer carries it, take the pinned .deb from the archive pool and verify
+          # its size and hash before installing it.
+          installed=$(dpkg-query -W -f='${Version}' qemu-efi-aarch64 2>/dev/null || echo none)
+          echo "firmware installed before pin: $installed"
+          if [ "$installed" != "$FIRMWARE_VERSION" ]; then
+            echo "pinning aarch64 firmware to $FIRMWARE_VERSION"
+            if ! sudo DEBIAN_FRONTEND=noninteractive apt-get install -y --allow-downgrades \
+                 "qemu-efi-aarch64=${FIRMWARE_VERSION}"; then
+              echo "apt could not install the pin; fetching $FIRMWARE_DEB_URL"
+              curl -fL --retry 3 -o /tmp/fw.deb "$FIRMWARE_DEB_URL"
+              size=$(stat -c %s /tmp/fw.deb)
+              if [ "$size" != "$FIRMWARE_DEB_SIZE" ]; then
+                echo "FIRMWARE-SIZE-MISMATCH: got $size, pinned $FIRMWARE_DEB_SIZE"
+                exit 1
+              fi
+              echo "$FIRMWARE_DEB_SHA256  /tmp/fw.deb" | sha256sum -c -
+              sudo dpkg -i /tmp/fw.deb
+            fi
+          fi
+          installed=$(dpkg-query -W -f='${Version}' qemu-efi-aarch64 2>/dev/null || echo none)
+          echo "firmware installed after pin: $installed"
+          if [ "$installed" != "$FIRMWARE_VERSION" ]; then
+            echo "FIRMWARE-PIN-FAILED: have $installed, pinned $FIRMWARE_VERSION"
+            exit 1
+          fi
+          firmware_build=$(strings "$FIRMWARE_CODE_FILE" 2>/dev/null | grep -m1 -o 'UEFI firmware (version [^)]*)' || true)
+          echo "firmware_build=${firmware_build:-build-string-not-found}"
+          echo "FIRMWARE_INSTALLED=$installed" >> "$GITHUB_ENV"
+          echo "FIRMWARE_BUILD=$firmware_build" >> "$GITHUB_ENV"
+          {
+            echo "### toolchain"
+            echo
+            echo "- firmware package: $(dpkg-query -W -f='${Package} ${Version}' qemu-efi-aarch64)"
+            echo "- firmware build: ${firmware_build:-not found in $FIRMWARE_CODE_FILE}"
+            echo "- qemu: $(qemu-system-aarch64 --version | head -1)"
+            echo "- adb: $(adb version | head -1)"
+            echo "- fastboot: $(fastboot --version 2>&1 | head -1)"
+            echo "- lz4: $(lz4 --version 2>&1 | head -1)"
+            echo "- e2fsprogs: $(dpkg-query -W -f='${Version}' e2fsprogs)"
+          } >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Fetch the GSI and verify both checksums
+        run: |
+          set -euo pipefail
+          source scripts/pins.env
+          curl -fL --retry 6 --retry-delay 5 -o "$ROM_WORK/source.img.xz" "$GSI_ASSET_URL"
+          got=$(stat -c %s "$ROM_WORK/source.img.xz")
+          echo "downloaded_bytes=$got pinned=$GSI_ASSET_SIZE"
+          if [ "$got" != "$GSI_ASSET_SIZE" ]; then
+            echo "GSI-XZ-SIZE-MISMATCH: got $got, pinned $GSI_ASSET_SIZE"
+            exit 1
+          fi
+          echo "$GSI_ASSET_SHA256  $ROM_WORK/source.img.xz" | sha256sum -c -
+          xz -dc "$ROM_WORK/source.img.xz" > "$ROM_WORK/base.img"
+          rm -f "$ROM_WORK/source.img.xz"
+          got=$(stat -c %s "$ROM_WORK/base.img")
+          echo "raw_bytes=$got pinned=$GSI_RAW_SIZE"
+          if [ "$got" != "$GSI_RAW_SIZE" ]; then
+            echo "GSI-RAW-SIZE-MISMATCH: got $got, pinned $GSI_RAW_SIZE"
+            exit 1
+          fi
+          echo "$GSI_RAW_SHA256  $ROM_WORK/base.img" | sha256sum -c -
+          file "$ROM_WORK/base.img" || true
+          df -h "$ROM_WORK"
+
+      - name: Boot pass - untouched GSI as system (harness run-pass.sh, control)
+        id: pass
+        continue-on-error: true
+        env:
+          ROM_WORK: /mnt/romtest
+          INSECURE_ADB: "on"
+          SELINUX_MODE: "permissive"
+          STAGE_BASE_BOOT: "900"
+          STAGE_IMAGE_BOOT: "1800"
+          FSTAB_MODE: "patch"
+          USERDATA_MODE: "erase"
+          SCREEN: "off"
+          WINCAP: "on"
+          VARIANT_LABEL: "lane-boot-control"
+        run: |
+          set -o pipefail
+          rc=0
+          timeout --signal=TERM --kill-after=60 4200 ./scripts/run-pass.sh control "$ROM_WORK/base.img" full \
+            > "$PASS_LOG" 2>&1 || rc=$?
+          printf '%s\n' "$rc" > "$PASS_RC"
+          echo "PASS_RC=$rc"
+          # A guest that outlives the pass keeps this step open forever: a step does not end
+          # until every process it started is gone, and the upload/evidence steps cannot run
+          # until it does. Sweep unconditionally and say what was still alive.
+          OUT="$ROM_WORK/out-control"
+          survivors=""
+          if [ -f "$OUT/qemu.pid" ] && kill -0 "$(cat "$OUT/qemu.pid")" 2>/dev/null; then
+            survivors="qemu pid $(cat "$OUT/qemu.pid")"
+            kill -9 "$(cat "$OUT/qemu.pid")" 2>/dev/null || true
+          fi
+          left=$(pgrep -f "qemu-system-aarch64.*out-control" 2>/dev/null | tr '\n' ',' || true)
+          if [ -n "$left" ]; then
+            survivors="$survivors stray qemu pids $left"
+            pkill -9 -f "qemu-system-aarch64.*out-control" 2>/dev/null || true
+          fi
+          pkill -9 -f 'stream-gate.sh' 2>/dev/null || true
+          pkill -9 -f 'win-capture' 2>/dev/null || true
+          pkill -9 -f 'fail-fast.sh' 2>/dev/null || true
+          echo "survivors after the pass: ${survivors:-none}"
+          echo "== pass log tail"
+          tail -60 "$PASS_LOG" || true
+
+      - name: Machine-readable evidence block
+        if: always()
+        run: |
+          set -uo pipefail
+          OUT="$ROM_WORK/out-control"
+          echo "== milestones.txt"
+          cat "$OUT/milestones.txt" 2>/dev/null || echo "no milestones.txt"
+          echo "== exit-code.txt"
+          cat "$OUT/exit-code.txt" 2>/dev/null || echo "no exit-code.txt"
+          echo "== win-evidence.txt"
+          cat "$OUT/win-evidence.txt" 2>/dev/null || echo "no win-evidence.txt"
+          python3 - <<'PY'
+          import hashlib, json, os, pathlib
+          out = pathlib.Path("/mnt/romtest/out-control")
+          work = pathlib.Path("/mnt/romtest")
+          def read(p):
+              try:
+                  return p.read_text(errors="replace")
+              except Exception:
+                  return ""
+          def sha256(p):
+              h = hashlib.sha256()
+              with open(p, "rb") as f:
+                  for chunk in iter(lambda: f.read(1 << 20), b""):
+                      h.update(chunk)
+              return h.hexdigest()
+          milestones = []
+          for line in read(out / "milestones.txt").splitlines():
+              parts = line.split(" ", 2)
+              if len(parts) >= 2:
+                  milestones.append({"ts": parts[0], "name": parts[1],
+                                     "detail": parts[2] if len(parts) > 2 else ""})
+          names = [m["name"] for m in milestones]
+          def last(name):
+              for m in reversed(milestones):
+                  if m["name"] == name:
+                      return m
+              return None
+          exitcode = {}
+          for line in read(out / "exit-code.txt").splitlines():
+              if "=" in line:
+                  k, v = line.split("=", 1)
+                  exitcode[k.strip()] = v.strip()
+          try:
+              rc = int(read(work / "pass-control.rc").strip())
+          except Exception:
+              rc = None
+          png = out / "hostshare" / "guest-settings.png"
+          img = work / "base.img"
+          evidence = {
+              "lane": "control",
+              "harness_pin": os.environ.get("HARNESS_PIN", ""),
+              "run": {
+                  "id": os.environ.get("GITHUB_RUN_ID", ""),
+                  "attempt": os.environ.get("GITHUB_RUN_ATTEMPT", ""),
+                  "repository": os.environ.get("GITHUB_REPOSITORY", ""),
+                  "pushed_sha": os.environ.get("GITHUB_SHA", ""),
+                  "runner_os": os.environ.get("RUNNER_OS", ""),
+                  "runner_arch": os.environ.get("RUNNER_ARCH", ""),
+                  "url": "%s/%s/actions/runs/%s" % (
+                      os.environ.get("GITHUB_SERVER_URL", "https://github.com"),
+                      os.environ.get("GITHUB_REPOSITORY", ""),
+                      os.environ.get("GITHUB_RUN_ID", "")),
+              },
+              "image": {
+                  "path": str(img),
+                  "bytes": img.stat().st_size if img.exists() else None,
+                  "sha256": sha256(img) if img.exists() else None,
+              },
+              "pass": {
+                  "exit_status": rc,
+                  "reason": exitcode.get("reason", ""),
+                  "recorded_rc": exitcode.get("rc", ""),
+                  "finished_at": exitcode.get("at", ""),
+              },
+              "guest_reached_boot_completed": "image-boot_completed" in names,
+              "boot_completed_milestone": last("image-boot_completed"),
+              "base_boot_completed_milestone": last("base-vm-boot_completed"),
+              "milestone_count": len(milestones),
+              "milestones": milestones,
+              "capture_png": {
+                  "exists": png.exists() and png.stat().st_size > 0,
+                  "path": str(png),
+                  "bytes": png.stat().st_size if png.exists() else 0,
+                  "sha256": sha256(png) if png.exists() else None,
+                  "milestone": last("win-png-host") or last("win-png-chosen"),
+              },
+              "stream_gate": read(out / "stream-gate.state").strip().splitlines()[-1:] or [""],
+              "firmware": {
+                  "version": os.environ.get("FIRMWARE_INSTALLED", ""),
+                  "build": os.environ.get("FIRMWARE_BUILD", ""),
+              },
+          }
+          text = json.dumps(evidence, indent=2)
+          pathlib.Path("/mnt/romtest/lane-evidence.json").write_text(text + "\n")
+          print("-----LANE-EVIDENCE-BEGIN-----")
+          print(text)
+          print("-----LANE-EVIDENCE-END-----")
+          PY
+          {
+            echo "### evidence"
+            echo
+            echo '```json'
+            cat "$ROM_WORK/lane-evidence.json" 2>/dev/null || echo '{}'
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Upload evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: lane-boot-control-${{ github.run_id }}
+          path: |
+            /mnt/romtest/lane-evidence.json
+            /mnt/romtest/pass-control.out
+            /mnt/romtest/pass-control.rc
+            /mnt/romtest/out-control/milestones.txt
+            /mnt/romtest/out-control/exit-code.txt
+            /mnt/romtest/out-control/win-evidence.txt
+            /mnt/romtest/out-control/serial.log
+            /mnt/romtest/out-control/serial-evidence.txt
+            /mnt/romtest/out-control/guest-console.log
+            /mnt/romtest/out-control/hostshare/guest-settings.png
+            /mnt/romtest/out-control/device-props.txt
+            /mnt/romtest/out-control/logcat-image.txt
+            /mnt/romtest/out-control/host-env.txt
+          if-no-files-found: ignore
+          retention-days: 14
+
+      - name: Publish the evidence to a branch (API-readable, no token needed to read)
+        if: always()
+        continue-on-error: true
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          OUT: /mnt/romtest/out-control
+        run: |
+          set -uo pipefail
+          branch="evidence/lane-${GITHUB_RUN_ID}"
+          work=/tmp/evidence-repo
+          rm -rf "$work"
+          git clone --depth 1 "https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" "$work" || exit 0
+          mkdir -p "$work/evidence/lane-${GITHUB_RUN_ID}"
+          dst="$work/evidence/lane-${GITHUB_RUN_ID}"
+          cp "$ROM_WORK/lane-evidence.json" "$dst/" 2>/dev/null || true
+          cp "$OUT/milestones.txt" "$OUT/exit-code.txt" "$OUT/win-evidence.txt" "$dst/" 2>/dev/null || true
+          cp "$OUT/hostshare/guest-settings.png" "$dst/" 2>/dev/null || true
+          tail -400 "$PASS_LOG" > "$dst/pass-control-tail.log" 2>/dev/null || true
+          cd "$work"
+          git config user.name "ins-lane-bot"
+          git config user.email "ins-lane-bot@users.noreply.github.com"
+          git checkout -q -b "$branch"
+          git add "evidence/lane-${GITHUB_RUN_ID}"
+          git commit -q -m "lane boot control evidence for run ${GITHUB_RUN_ID} [skip ci]" || echo "nothing to commit"
+          for i in 1 2 3; do
+            if git push -q origin "HEAD:refs/heads/$branch"; then echo "evidence pushed to $branch"; break; fi
+            echo "push failed, retry $i"; sleep $((i * 5))
+          done
+
+      - name: Verdict
+        if: always()
+        run: |
+          set -uo pipefail
+          rc=$(cat "$PASS_RC" 2>/dev/null || echo missing)
+          echo "pass exit status: $rc"
+          if [ "$rc" = missing ]; then
+            echo "VERDICT: the pass never wrote an exit status (it did not start or the step was cancelled)"
+            exit 1
+          fi
+          if [ "$rc" = 0 ]; then
+            echo "VERDICT: pass succeeded"
+          else
+            echo "VERDICT: pass exited $rc - see the evidence block above and the uploaded artifact"
+          fi
+          exit "$rc"
