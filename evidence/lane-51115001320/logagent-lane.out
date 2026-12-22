@@ -1,0 +1,12 @@
+ASSIGNMENT owner_party=ins log_agent_party=moos verdict_ref=moos/verdict/51115001320-lane-boot-control verdict_mode=grader-remote arm=cross-party arm_source=branch-default same_party_by_design=false
+LANE-START run=51115001320-lane-boot-control owner_repo=ins-labs/nokia-3-2-lineageos-23-vanilla-stripped variant=lane-boot-control grader_repo=https://github.com/moos-labs/gsi-boot-review.git work=/mnt/romtest/logagent-control note="no credential: the lane writes owner refs only and never writes a verdict"
+FORWARDER forwarder serial-hvc1 pid=9903 capture=/mnt/romtest/out-control/serial.log
+FORWARDER forwarder logcat pid=9904 capture=/mnt/romtest/out-control/guest-logcat.txt
+FORWARDER forwarder dmesg pid=9905 capture=/mnt/romtest/out-control/captures/dmesg.feed
+FORWARDER forwarder tombstone-anr pid=9906 capture=/mnt/romtest/out-control/captures/tombstone.feed
+FORWARDER forwarder qemu pid=9907 capture=/mnt/romtest/out-control/captures/qemu.raw.log
+FORWARDER forwarder actions pid=9908 capture=/mnt/romtest/out-control/captures/actions.feed
+FORWARDER forwarder heartbeat pid=9909 capture=/mnt/romtest/out-control/captures/heartbeat.feed
+FORWARDER forwarder loki pid=9910 capture=/mnt/romtest/out-control/captures/loki.feed
+FORWARDER {"forwarders": 8, "run": "51115001320-lane-boot-control", "captures": "/mnt/romtest/out-control/captures"}
+GUEST-FEED GUEST-FEED transport=console-loop console=/mnt/romtest/out-control/serial.log pid=10206 sources=dmesg,logcat,tombstone-anr note="logcat, dmesg and tombstone-anr come off the console: this image has no adbd"
