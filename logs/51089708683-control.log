@@ -31860,3 +31860,116 @@ HARNESS-ADB phase=monitor uptime=1981 system_server=15962 adb_enabled=unknown pe
 [ 2432.043394][    T1] init: ... started service 'exec 52 (/system/bin/vdc volume abort_fuse)' has pid 20673
 [ 2432.076240][    T1] init: Command 'exec_background - system system -- /system/bin/vdc volume abort_fuse' action=onrestart (<Service 'zygote' onrestart>:1) took 175ms and succeeded
 [ 2432.139162][    T1] init: Command 'write /sys/power/state on' action=onrestart (<Service 'zygote' onrestart>:2) took 13ms and failed: Unable to write to file '/sys/power/state': Unable to write file contents: Invalid argument
+[ 2432.182175][    T1] init: Sending SIGKILL to service 'audioserver' (pid 18700) process group...
+[ 2432.244147][T20672] HARNESS-GUEST-SRC dmesg DMESG [  170.830602] type=1400 audit(166.368:897): avc:  denied  { map } for  comm="getprop" path="/dev/__properties__/u:object_r:composd_vm_vendor_prop:s0" dev="tmpfs" ino=104 scontext=u:r:toolbox:s0 tcontext=u:object_r:composd_vm_vendor_prop:s0 tclass=file permissive=1
+[ 2432.432567][    T1] libprocessgroup: Removed cgroup /sys/fs/cgroup/system/uid_1041/pid_18700
+[ 2432.472653][    T1] init: Command 'restart audioserver' action=onrestart (<Service 'zygote' onrestart>:4) took 290ms and succeeded
+[ 2432.522954][    T1] init: Sending SIGKILL to service 'cameraserver' (pid 18702) process group...
+[ 2432.719572][T20677] HARNESS-GUEST-SRC dmesg DMESG [  170.858160] logd: HexToBytes: Invalid characters: ", /
+[ 2432.744798][    T1] libprocessgroup: Removed cgroup /sys/fs/cgroup/system/uid_1047/pid_18702
+[ 2432.772196][    T1] init: Command 'restart cameraserver' action=onrestart (<Service 'zygote' onrestart>:5) took 249ms and succeeded
+[ 2432.810675][    T1] init: Sending SIGKILL to service 'media' (pid 18704) process group...
+[ 2432.882511][    T1] libprocessgroup: Removed cgroup /sys/fs/cgroup/system/uid_1013/pid_18704
+[ 2432.910456][    T1] init: Command 'restart media' action=onrestart (<Service 'zygote' onrestart>:6) took 100ms and succeeded
+[ 2432.924043][    T1] init: Command 'restart --only-if-running media.tuner' action=onrestart (<Service 'zygote' onrestart>:7) took 0ms and failed: service media.tuner not found
+[ 2432.967387][    T1] init: Sending SIGKILL to service 'netd' (pid 18707) process group...
+[ 2433.035758][    T1] libprocessgroup: Removed cgroup /sys/fs/cgroup/system/uid_0/pid_18707
+[ 2433.054162][    T1] init: Command 'restart netd' action=onrestart (<Service 'zygote' onrestart>:8) took 89ms and succeeded
+[ 2433.066616][    T1] init: Sending SIGKILL to service 'wificond' (pid 18710) process group...
+[ 2433.096572][    T1] libprocessgroup: Removed cgroup /sys/fs/cgroup/system/uid_1010/pid_18710
+[ 2433.118483][    T1] init: Command 'restart wificond' action=onrestart (<Service 'zygote' onrestart>:9) took 51ms and succeeded
+[ 2433.138835][    T1] init: Service 'audioserver' (pid 18700) received SIGKILL
+[ 2433.151265][    T1] init: Sending SIGKILL to service 'audioserver' (pid 18700) process group...
+[ 2433.164723][    T1] libprocessgroup: Failed to write 1 to /sys/fs/cgroup/system/uid_1041/pid_18700/cgroup.kill: No such file or directory
+[ 2433.175884][    T1] libprocessgroup: Failed to open /sys/fs/cgroup/system/uid_1041/pid_18700/cgroup.procs: No such file or directory
+[ 2433.188197][    T1] init: Command 'restart vendor.audio-hal' action=onrestart (<Service 'audioserver' onrestart>:1) took 0ms and failed: service vendor.audio-hal not found
+[ 2433.208451][    T1] init: Sending SIGKILL to service 'vendor.audio-hal-aidl' (pid 18713) process group...
+[ 2433.282440][    T1] libprocessgroup: Removed cgroup /sys/fs/cgroup/system/uid_1041/pid_18713
+[ 2433.298309][T20680] HARNESS-GUEST-SRC dmesg DMESG [  170.879531] type=1400 audit(166.372:898): avc:  denied  { open } for  comm="getprop" path="/dev/__properties__/u:object_r:cpu_variant_prop:s0" dev="tmpfs" ino=107 scontext=u:r:toolbox:s0 tcontext=u:object_r:cpu_variant_prop:s0 tclass=file permissive=1
+[ 2433.309582][    T1] init: Command 'restart vendor.audio-hal-aidl' action=onrestart (<Service 'audioserver' onrestart>:2) took 101ms and succeeded
+[ 2433.339251][    T1] init: Sending SIGKILL to service 'vendor.audio-effect-hal-aidl' (pid 18714) process group...
+[ 2433.386556][    T1] libprocessgroup: Removed cgroup /sys/fs/cgroup/system/uid_1041/pid_18714
+[ 2433.399457][    T1] init: Command 'restart vendor.audio-effect-hal-aidl' action=onrestart (<Service 'audioserver' onrestart>:3) took 60ms and succeeded
+[ 2433.409530][    T1] init: Command 'restart vendor.audio-hal-4-0-msd' action=onrestart (<Service 'audioserver' onrestart>:4) took 0ms and failed: service vendor.audio-hal-4-0-msd not found
+[ 2433.432105][    T1] init: Command 'restart audio_proxy_service' action=onrestart (<Service 'audioserver' onrestart>:5) took 0ms and failed: service audio_proxy_service not found
+[ 2433.475572][    T1] init: Service 'cameraserver' (pid 18702) received SIGKILL
+[ 2433.498383][    T1] init: Sending SIGKILL to service 'cameraserver' (pid 18702) process group...
+[ 2433.523338][    T1] libprocessgroup: Failed to write 1 to /sys/fs/cgroup/system/uid_1047/pid_18702/cgroup.kill: No such file or directory
+[ 2433.547430][    T1] libprocessgroup: Failed to open /sys/fs/cgroup/system/uid_1047/pid_18702/cgroup.procs: No such file or directory
+[ 2433.569458][    T1] init: Service 'media' (pid 18704) received SIGKILL
+[ 2433.586363][    T1] init: Sending SIGKILL to service 'media' (pid 18704) process group...
+[ 2433.602924][    T1] libprocessgroup: Failed to write 1 to /sys/fs/cgroup/system/uid_1013/pid_18704/cgroup.kill: No such file or directory
+[ 2433.615754][    T1] libprocessgroup: Failed to open /sys/fs/cgroup/system/uid_1013/pid_18704/cgroup.procs: No such file or directory
+[ 2433.636456][    T1] init: Service 'netd' (pid 18707) received SIGKILL
+[ 2433.650902][    T1] init: Sending SIGKILL to service 'netd' (pid 18707) process group...
+[ 2433.662181][    T1] libprocessgroup: Failed to write 1 to /sys/fs/cgroup/system/uid_0/pid_18707/cgroup.kill: No such file or directory
+[ 2433.674579][    T1] libprocessgroup: Failed to open /sys/fs/cgroup/system/uid_0/pid_18707/cgroup.procs: No such file or directory
+[ 2433.691576][    T1] init: Command 'restart zygote_secondary' action=onrestart (<Service 'netd' onrestart>:2) took 0ms and failed: service zygote_secondary not found
+[ 2433.712891][T20682] HARNESS-GUEST-SRC dmesg DMESG [  170.900678] logd: HexToBytes: Invalid characters: ", /
+[ 2433.717495][    T1] init: Service 'wificond' (pid 18710) received SIGKILL
+[ 2433.798874][    T1] init: Sending SIGKILL to service 'wificond' (pid 18710) process group...
+[ 2433.829147][    T1] libprocessgroup: Failed to write 1 to /sys/fs/cgroup/system/uid_1010/pid_18710/cgroup.kill: No such file or directory
+[ 2433.844412][    T1] libprocessgroup: Failed to open /sys/fs/cgroup/system/uid_1010/pid_18710/cgroup.procs: No such file or directory
+[ 2433.861455][    T1] init: Service 'vendor.audio-hal-aidl' (pid 18713) received SIGKILL
+[ 2433.880083][    T1] init: Sending SIGKILL to service 'vendor.audio-hal-aidl' (pid 18713) process group...
+[ 2433.898459][    T1] libprocessgroup: Failed to write 1 to /sys/fs/cgroup/system/uid_1041/pid_18713/cgroup.kill: No such file or directory
+[ 2433.911166][    T1] libprocessgroup: Failed to open /sys/fs/cgroup/system/uid_1041/pid_18713/cgroup.procs: No such file or directory
+[ 2433.941256][    T1] init: Service 'vendor.audio-effect-hal-aidl' (pid 18714) received SIGKILL
+[ 2433.964580][    T1] init: Sending SIGKILL to service 'vendor.audio-effect-hal-aidl' (pid 18714) process group...
+[ 2433.990381][    T1] libprocessgroup: Failed to write 1 to /sys/fs/cgroup/system/uid_1041/pid_18714/cgroup.kill: No such file or directory
+[ 2434.016545][    T1] libprocessgroup: Failed to open /sys/fs/cgroup/system/uid_1041/pid_18714/cgroup.procs: No such file or directory
+[ 2434.062885][    T1] init: Untracked process (pid: 19817 name: (ndroid.systemui) ppid: 1 pgrp: 18695 state: Z) received SIGKILL
+[ 2434.095306][    T1] init: Untracked process (pid: 19817 name: (ndroid.systemui) ppid: 1 pgrp: 18695 state: Z) did not have an associated service entry and will not be reaped
+[ 2434.136160][    T1] init: Untracked process (pid: 19919 name: (webview_zygote) ppid: 1 pgrp: 18695 state: Z) received SIGKILL
+[ 2434.155209][    T1] init: Untracked process (pid: 19919 name: (webview_zygote) ppid: 1 pgrp: 18695 state: Z) did not have an associated service entry and will not be reaped
+[ 2434.179019][    T1] init: Untracked process (pid: 20099 name: (rkstack.process) ppid: 1 pgrp: 18695 state: Z) received SIGKILL
+[ 2434.194247][    T1] init: Untracked process (pid: 20099 name: (rkstack.process) ppid: 1 pgrp: 18695 state: Z) did not have an associated service entry and will not be reaped
+[ 2434.226069][    T1] init: Untracked process (pid: 20260 name: (ssioncontroller) ppid: 1 pgrp: 18695 state: Z) received SIGKILL
+[ 2434.236711][    T1] init: Untracked process (pid: 20260 name: (ssioncontroller) ppid: 1 pgrp: 18695 state: Z) did not have an associated service entry and will not be reaped
+[ 2434.268102][    T1] init: Untracked process (pid: 20288 name: (com.android.se) ppid: 1 pgrp: 18695 state: Z) received SIGKILL
+[ 2434.281047][    T1] init: Untracked process (pid: 20288 name: (com.android.se) ppid: 1 pgrp: 18695 state: Z) did not have an associated service entry and will not be reaped
+[ 2434.308455][    T1] init: Untracked process (pid: 20313 name: (me.phh.qcrilam) ppid: 1 pgrp: 18695 state: Z) received SIGKILL
+[ 2434.327599][    T1] init: Untracked process (pid: 20313 name: (me.phh.qcrilam) ppid: 1 pgrp: 18695 state: Z) did not have an associated service entry and will not be reaped
+[ 2434.356688][    T1] init: Untracked process (pid: 20328 name: (m.android.phone) ppid: 1 pgrp: 18695 state: Z) received SIGKILL
+[ 2434.369060][    T1] init: Untracked process (pid: 20328 name: (m.android.phone) ppid: 1 pgrp: 18695 state: Z) did not have an associated service entry and will not be reaped
+[ 2434.392454][    T1] init: Untracked process (pid: 20333 name: (ndroid.settings) ppid: 1 pgrp: 18695 state: Z) received SIGKILL
+[ 2434.394619][T20686] HARNESS-GUEST-SRC dmesg DMESG [  170.915490] type=1400 audit(166.372:899): avc:  denied  { getattr } for  comm="getprop" path="/dev/__properties__/u:object_r:cpu_variant_prop:s0" dev="tmpfs" ino=107 scontext=u:r:toolbox:s0 tcontext=u:object_r:cpu_variant_prop:s0 tclass=file permissive=1
+[ 2434.404543][    T1] init: Untracked process (pid: 20333 name: (ndroid.settings) ppid: 1 pgrp: 18695 state: Z) did not have an associated service entry and will not be reaped
+[ 2434.443307][    T1] init: Service 'exec 52 (/system/bin/vdc volume abort_fuse)' (pid 20673) exited with status 0 oneshot service took 2.502000 seconds in background
+[ 2434.466534][    T1] init: Sending SIGKILL to service 'exec 52 (/system/bin/vdc volume abort_fuse)' (pid 20673) process group...
+[ 2434.486316][    T1] libprocessgroup: Removed cgroup /sys/fs/cgroup/system/uid_1000/pid_20673
+[ 2434.507284][    T1] init: Untracked process (pid: 18721 name: (iptables-restor) ppid: 1 pgrp: 18707 state: Z) received SIGKILL
+[ 2434.522272][    T1] init: Untracked process (pid: 18721 name: (iptables-restor) ppid: 1 pgrp: 18707 state: Z) did not have an associated service entry and will not be reaped
+[ 2434.564299][    T1] init: Untracked process (pid: 18722 name: (ip6tables-resto) ppid: 1 pgrp: 18707 state: Z) received SIGKILL
+[ 2434.600403][    T1] init: Untracked process (pid: 18722 name: (ip6tables-resto) ppid: 1 pgrp: 18707 state: Z) did not have an associated service entry and will not be reaped
+[ 2434.628939][    T1] init: processing action (init.svc.media=*) from (/system/etc/init/mediaserver_dynamic.rc:1)
+[ 2434.652977][    T1] init: starting service 'zygote'...
+[ 2434.674114][    T1] init: Created socket '/dev/socket/zygote', mode 660, user 0, group 1000
+[ 2434.690101][    T1] init: Created socket '/dev/socket/usap_pool_primary', mode 660, user 0, group 1000
+[ 2434.780580][    T1] init: ... started service 'zygote' has pid 20692
+[ 2434.808680][    T1] init: starting service 'audioserver'...
+[ 2434.892316][    T1] init: ... started service 'audioserver' has pid 20697
+[ 2434.916368][    T1] init: starting service 'cameraserver'...
+[ 2434.992536][T20691] HARNESS-GUEST-SRC dmesg DMESG [  170.936921] logd: HexToBytes: Invalid characters: ", /
+[ 2435.158545][    T1] init: ... started service 'cameraserver' has pid 20698
+[ 2435.213644][    T1] init: starting service 'media'...
+[ 2435.455104][    T1] init: ... started service 'media' has pid 20700
+[ 2435.519378][    T1] init: starting service 'netd'...
+[ 2435.574727][    T1] init: Created socket '/dev/socket/dnsproxyd', mode 660, user 0, group 3003
+[ 2435.595393][  T279] type=1400 audit(1797955098.378:20909): avc:  denied  { getattr } for  comm="ls" path="/data/anr/trace_12" dev="vdb" ino=196775 scontext=u:r:toolbox:s0 tcontext=u:object_r:anr_data_file:s0 tclass=file permissive=1
+[ 2435.636595][  T279] logd: HexToBytes: Invalid characters: ", /
+[ 2435.639794][    T1] init: Created socket '/dev/socket/mdns', mode 660, user 0, group 1000
+[ 2435.683505][    T1] init: Created socket '/dev/socket/fwmarkd', mode 660, user 0, group 3003
+[ 2435.839333][T20699] HARNESS-GUEST-SRC dmesg DMESG [  170.948645] type=1400 audit(166.372:900): avc:  denied  { map } for  comm="getprop" path="/dev/__properties__/u:object_r:cpu_variant_prop:s0" dev="tmpfs" ino=107 scontext=u:r:toolbox:s0 tcontext=u:object_r:cpu_variant_prop:s0 tclass=file permissive=1
+[ 2436.037879][  T279] type=1400 audit(1797955098.838:20910): avc:  denied  { getattr } for  comm="printf" path="/dev/hvc1" dev="tmpfs" ino=1086 scontext=u:r:toolbox:s0 tcontext=u:object_r:console_device:s0 tclass=chr_file permissive=1
+[ 2436.071134][  T279] logd: HexToBytes: Invalid size: 11
+[ 2436.105621][  T279] type=1400 audit(1797955098.842:20911): avc:  denied  { write } for  comm="printf" path="/dev/hvc1" dev="tmpfs" ino=1086 scontext=u:r:toolbox:s0 tcontext=u:object_r:console_device:s0 tclass=chr_file permissive=1
+[ 2436.146862][  T279] logd: HexToBytes: Invalid size: 11
+[ 2436.161770][    T1] init: ... started service 'netd' has pid 20703
+[ 2436.189464][    T1] init: starting service 'wificond'...
+[ 2436.524599][    T1] init: ... started service 'wificond' has pid 20708
+[ 2436.539497][    T1] init: starting service 'vendor.audio-hal-aidl'...
+[ 2436.625275][    T1] init: ... started service 'vendor.audio-hal-aidl' has pid 20709
+[ 2436.629594][T20705] HARNESS-GUEST-SRC dmesg DMESG [  170.973345] logd: HexToBytes: Invalid characters: ", /
+[ 2436.656417][    T1] init: starting service 'vendor.audio-effect-hal-aidl'...
+[ 2436.691378][  T279] type=1400 audit(1797955099.486:20912): avc:  denied  { append } for  comm="sh" name="kmsg" dev="tmpfs" ino=5 scontext=u:r:init:s0 tcontext=u:object_r:kmsg_device:s0 tclass=chr_file permissive=1
