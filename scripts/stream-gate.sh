@@ -33,7 +33,17 @@ WAIT=${3:-0}
 STATE="$OUT/stream-gate.state"
 LOG="$OUT/stream-gate.log"
 SERIAL="$OUT/serial.log"
+# The guest console log is not always at the run root. scripts/vm.sh:187-190 moves QEMU's
+# `-serial file:` into guest-logcat-private/ when GUEST_LOGCAT_LOKI=on, so that the Loki push reads
+# a mode-0700 directory, and two other readers already follow the switch: loki-logcat.py:25 and
+# qmp-proof.py:38. This gate did not, so on lane 51115001320 the flag moved the log and the gate
+# looked at the old path and reported `hvc-console.log missing (QEMU is not logging the guest
+# console)` - the pass stopped before its flash with the console 306,905 bytes long on the other
+# serial line. One path rule, read the same way everywhere it is read.
 HVC="$OUT/hvc-console.log"
+if [ "${GUEST_LOGCAT_LOKI:-off}" = on ]; then
+  HVC="$OUT/guest-logcat-private/hvc-console.log"
+fi
 QHOST="$OUT/qemu-host.log"
 
 stamp() { date -u '+%Y-%m-%dT%H:%M:%SZ'; }
