@@ -22516,3 +22516,35 @@ HARNESS-WIN-WINDOWS-COUNT attempt=13 settings=source-failed uptime=1288 via=unav
 [ 1295.170661][  T279] type=1400 audit(1797953957.638:12058): avc:  denied  { read } for  comm="pidof" scontext=u:r:toolbox:s0 tcontext=u:r:keystore:s0 tclass=file permissive=1
 [ 1295.211233][  T279] type=1400 audit(1797953957.638:12059): avc:  denied  { read } for  comm="pidof" scontext=u:r:toolbox:s0 tcontext=u:r:hal_keymint_default:s0 tclass=file permissive=1
 [ 1295.248691][  T279] type=1400 audit(1797953957.638:12060): avc:  denied  { read } for  comm="pidof" scontext=u:r:toolbox:s0 tcontext=u:r:suspend_blocker:s0 tclass=file permissive=1
+[ 1295.875493][  T279] type=1400 audit(1797953958.666:12111): avc:  denied  { getattr } for  comm="printf" path="/dev/hvc1" dev="tmpfs" ino=1086 scontext=u:r:toolbox:s0 tcontext=u:object_r:console_device:s0 tclass=chr_file permissive=1
+[ 1295.927974][  T279] logd: HexToBytes: Invalid size: 11
+[ 1295.972202][ T9969] HARNESS-GUEST-SRC dmesg DMESG [   20.861444] init: File /system/bin/sh (labeled "u:object_r:shell_exec:s0") has incorrect label or no domain transition from u:r:init:s0 to another SELinux domain defined. Have you configured your service correctly? https://source.android.com/security/selinux/device-policy#label_new_services_and_address_denials
+[ 1296.718565][ T9974] HARNESS-GUEST-SRC tombstone-anr TOMBSTONE-LOOK looked_at=/data/tombstones,/data/anr found=14 utc=2026-12-22T15:39:18Z console=/dev/kmsg
+[ 1296.868962][ T9975] HARNESS-GUEST-SRC dmesg DMESG [   20.886399] init: starting service 'harness-ident'...
+[ 1297.417421][ T9980] HARNESS-GUEST-SRC dmesg DMESG [   20.932766] audit: type=1400 audit(20.860:4): avc:  denied  { execute_no_trans } for  pid=260 comm="init" path="/system/bin/sh" dev="dm-2" ino=604 scontext=u:r:init:s0 tcontext=u:object_r:shell_exec:s0 tclass=file permissive=1
+[ 1298.059481][ T9984] HARNESS-GUEST-SRC dmesg DMESG [   20.937421] init: ... started service 'harness-ident' has pid 260
+[ 1298.486107][ T9988] HARNESS-GUEST-SRC dmesg DMESG [   20.974984] init: Command 'start harness-ident' action=early-init (/vendor/etc/init/zz-harness-serial.rc:50) took 117ms and succeeded
+[ 1298.759048][  T279] type=1400 audit(1797953961.562:12112): avc:  denied  { execute_no_trans } for  comm="sh" path="/system/bin/cmd" dev="dm-2" ino=295 scontext=u:r:init:s0 tcontext=u:object_r:system_file:s0 tclass=file permissive=1
+[ 1298.806789][  T279] logd: HexToBytes: Invalid size: 17
+[ 1299.130583][ T9994] HARNESS-GUEST-SRC dmesg DMESG [   20.986195] init: processing action (ConnectEarlyStageSnapuserd) from (<Builtin Action>:0)
+[ 1299.586001][  T279] type=1400 audit(1797953962.386:12113): avc:  denied  { transfer } for  comm="servicemanager" scontext=u:r:servicemanager:s0 tcontext=u:r:init:s0 tclass=binder permissive=1
+[ 1299.627391][  T279] type=1400 audit(1797953962.406:12114): avc:  denied  { call } for  comm="cmd" scontext=u:r:init:s0 tcontext=u:r:system_server:s0 tclass=binder permissive=1
+[ 1299.676644][T10002] HARNESS-GUEST-SRC dmesg DMESG [   20.996316] init: processing action (wait_for_coldboot_done) from (<Builtin Action>:0)
+[ 1299.685910][  T279] type=1400 audit(1797953962.406:12115): avc:  denied  { transfer } for  comm="cmd" scontext=u:r:init:s0 tcontext=u:r:system_server:s0 tclass=binder permissive=1
+[ 1299.734767][  T279] type=1400 audit(1797953962.482:12116): avc:  denied  { call } for  comm="binder:9209_3" scontext=u:r:system_server:s0 tcontext=u:r:init:s0 tclass=binder permissive=1
+[ 1299.898700][    T1] init: Service 'exec 37 (/system/bin/extra_free_kbytes.sh 12000)' (pid 9937) exited with status 0 oneshot service took 7.836000 seconds in background
+[ 1299.967878][    T1] init: Sending SIGKILL to service 'exec 37 (/system/bin/extra_free_kbytes.sh 12000)' (pid 9937) process group...
+[ 1300.033568][    T1] libprocessgroup: Removed cgroup /sys/fs/cgroup/system/uid_0/pid_9937
+[ 1300.471052][T10007] HARNESS-GUEST-SRC dmesg DMESG [   21.006797] init: start_waiting_for_property("ro.cold_boot_done", "true"): already set
+[ 1301.154383][T10013] HARNESS-GUEST-SRC dmesg DMESG [   21.017038] init: processing action (CheckTradeInModeStatus) from (<Builtin Action>:0)
+[ 1301.411499][  T267] servicemanager: Caller(pid=9209,uid=1000,sid=u:r:system_server:s0) Could not find android.hardware.wifi.IWifi/default in the VINTF manifest. No alternative instances declared in VINTF.
+[ 1301.636272][  T267] servicemanager: Caller(pid=9209,uid=1000,sid=u:r:system_server:s0) Found android.hardware.wifi.supplicant.ISupplicant/default in device VINTF manifest.
+[ 1301.672125][  T279] type=1400 audit(1797953964.474:12117): avc:  denied  { write } for  comm="logcat" path="pipe:[70426]" dev="pipefs" ino=70426 scontext=u:r:logpersist:s0 tcontext=u:r:init:s0 tclass=fifo_file permissive=1
+[ 1301.734970][  T279] logd: HexToBytes: Invalid characters: ", p
+[ 1301.777224][  T267] servicemanager: Caller(pid=9209,uid=1000,sid=u:r:system_server:s0) Found android.hardware.wifi.supplicant.ISupplicant/default in device VINTF manifest.
+[ 1301.904408][  T279] type=1400 audit(1797953964.706:12118): avc:  denied  { write } for  comm="dumpsys" path="pipe:[118376]" dev="pipefs" ino=118376 scontext=u:r:system_server:s0 tcontext=u:r:init:s0 tclass=fifo_file permissive=1
+[ 1301.938783][  T279] logd: HexToBytes: Invalid size: 15
+[ 1301.966050][T10023] HARNESS-GUEST-SRC dmesg DMESG [   21.031027] init: processing action (SetMmapRndBits) from (<Builtin Action>:0)
+[ 1302.013395][  T279] type=1400 audit(1797953964.814:12119): avc:  denied  { append } for  comm="sh" name="kmsg" dev="tmpfs" ino=5 scontext=u:r:init:s0 tcontext=u:object_r:kmsg_device:s0 tclass=chr_file permissive=1
+[ 1302.072609][ T3050] binder_debug: 1 callbacks suppressed
+[ 1302.072810][ T3050] binder: undelivered transaction 134020, process died.
