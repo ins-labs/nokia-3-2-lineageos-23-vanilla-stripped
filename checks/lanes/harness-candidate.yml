@@ -1,0 +1,70 @@
+# checks/lanes/harness-candidate.yml - what the harness's candidate variant relies on.
+#
+# The variant this admits is matrix.variant "candidate" in `.github/workflows/harness.yml`: take
+# the stripped image the strip job produced, decompress it, and run the full pass against it,
+# `./scripts/run-pass.sh candidate <stripped.img> full`. The workflow's admission job runs
+# `checks/coverage.py --lane` against this file once per variant, before the boot job exists, and
+# the variant does not start unless every row below is enforced.
+#
+# Derived from this variant's own steps in harness.yml, one comment per row naming the step and
+# what that step would lose if the row were violated. The rows are close to the control variant's
+# because the two variants run the same pass; where this variant's steps differ, the gaps below
+# say so rather than borrowing a row from the control manifest.
+#
+# The manifest covers every stage the variant can be dispatched with. stage=probe is the subset of
+# these steps that still runs without a flash; a row only a full pass relies on is listed once,
+# because the manifest belongs to the variant, not to one stage of it.
+#
+# Not here, and why:
+#   A10  g05-present is a pre-dispatch check: it decides whether a lane may be dispatched, not
+#        whether this variant's steps produced a result.
+#   A13  "invalid index never run" is a rule about how a dispatch is constructed; the variant's
+#        steps do not choose those, the dispatch does.
+#   A15  input-to-pixel is a progress claim, and these steps do not make one.
+lane: harness-candidate
+
+rows:
+  # "Run the pass": the dispatch's inputs are the lane's config, and the strip command file is the
+  # variable this variant is named for. If a second input moved with it the result would not be
+  # attributable to the strip, so the pass relies on one named variable per lane.
+  - A7
+  # "Run the pass": the candidate is only comparable to the control run it is measured against if
+  # both boot in the pinned envelope. The candidate's own inputs inherit the same qemu_mem default
+  # (empty = host-derived, not the row's 8192) and the same free-form qemu_cpu/qemu_machine, so
+  # this row is the pin its result is read against.
+  - A8
+  # "Run the pass" (ceiling 4200 s, image_boot_seconds default 1800): the pass has a boot phase, a
+  # settle phase and a ceiling, and this row is what fixes those three numbers. A stripped image
+  # that booted inside a different envelope would not be the pass the plan describes.
+  - A9
+  # "Install QEMU, adb, fastboot": the candidate boots through the same firmware, and firmware_pin
+  # is a free-form input. That the harness pin is the recorded baseline, and that a bump is its own
+  # variable rather than bundled with the strip change, is this row.
+  - A11
+  # "Install QEMU, adb, fastboot" and "Run the pass": runs_on defaults to ubuntu-24.04-arm but is a
+  # free-form input, and nothing in the job refuses an x86 runner, a non-arm64 guest or KVM. This
+  # row is what makes the measured boot a TCG arm64 boot.
+  - A12
+  # "Summarize flashed-image stability" and "Digest stability incidents": both read the pass's pid,
+  # focus, pixel and ANR evidence for the stripped image, which is this row.
+  - A14
+  # "Run the pass": the eight log sources live line by line for the whole attempt (B1), exactly
+  # eight with a missing file a FAIL (B2), per-line seq/offset/host-mono (B3), heartbeat and both
+  # ages (B4), the countdown's last five lines (B5), byte-for-byte within the offset prefix (B6),
+  # and a per-source nonce canary (B7). The pass's evidence is unreadable without them.
+  - B1
+  - B2
+  - B3
+  - B4
+  - B5
+  - B6
+  - B7
+  # "Run the pass": every operator command runs through the wrapper, and the per-cycle bypass scan
+  # is what turns an unannounced process into a FAIL instead of an invisible one.
+  - C8
+
+gaps:
+  # A step whose reliance the plan does not name is written down here rather than guessed into
+  # `rows:`. One line per step: the step, what it claims, and what is missing.
+  - "step 'Finish pass and report verdict': the job's verdict is run-pass.sh's exit code, and no plan row says what that code means for a harness pass (A18 covers the suite's exit, B13 the log agent's verdict.json); missing: a row that binds run-pass.sh's exit to a verdict"
+  - "steps 'download-artifact' and 'Materialize the image under test': the candidate boots whatever the strip job uploaded, and the only proof that the running image is that artefact is the marker file the pass looks for; no plan row binds the artefact booted to the strip's own record (strip-result.json, removed.paths), and A16's same-artifact triple is about progress claims, not image identity; missing: a row that names the artefact-identity claim for a stripped image"

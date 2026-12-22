@@ -34,9 +34,9 @@ does not decide whether a lane may start.
 
 The lane bar is a different question from that number. The ruling is: a lane is allowed when the
 rows its own steps rely on are enforced, not when the plan is 79/79. A lane declares those rows
-in `checks/lanes/<lane>.yml` (a `lane:` name and one `rows:` list of plan row ids) and
-`--lane <manifest>` admits it only when every declared row is runnable. Its refusals have their
-own codes, above 30, so a lane refusal is never read as a gate failure:
+in `checks/lanes/<lane>.yml` (a `lane:` name, one `rows:` list of plan row ids, and an optional
+`gaps:` list) and `--lane <manifest>` admits it only when every declared row is runnable. Its
+refusals have their own codes, above 30, so a lane refusal is never read as a gate failure:
 
   30  LANE-MANIFEST-EMPTY         the manifest declares no rows
   31  LANE-MANIFEST-MALFORMED     not `lane:` plus one `rows:` list, or an item that is not a row id
@@ -46,11 +46,18 @@ own codes, above 30, so a lane refusal is never read as a gate failure:
   35  LANE-MANIFEST-MISSING       there is no manifest at that path
   36  LANE-GATE-UNSOUND           the gate itself has findings, so no lane is admitted on its numbers
   37  LANE-OVERRIDE-UNATTRIBUTED  `--allow-pre-rules` was set with no reason
+  38  LANE-STEP-GAP               a step's reliance has no plan row, and the manifest says so
+
+A `gaps:` entry is the honest alternative to guessing a row: one line naming the step and what
+the plan does not name for it. A manifest that carries one is refused, because a gap is a row
+that does not exist yet, and it is refused even under `--allow-pre-rules`: the override exists to
+start a lane on rows that are written down and not enforced, not to start it on rows nobody has
+written. A manifest with `gaps: []` declares that every step's reliance is named.
 
 `--allow-pre-rules` waives 34 only, and only with a reason: it prints PRE-RULES and the exact
 rows it went past, into the log and into the step summary. It never waives a missing or
-malformed manifest, an unknown row, or an unsound gate, because a bare override that admits a
-lane without saying what it skipped is the switch this bar exists to replace.
+malformed manifest, an unknown row, an unsound gate or a declared gap, because a bare override
+that admits a lane without saying what it skipped is the switch this bar exists to replace.
 
 The three enforcement buckets, because not every token in the plan is a check:
 
@@ -109,7 +116,8 @@ EXIT_LANE_ROW_UNENFORCED = 34
 EXIT_LANE_MANIFEST_MISSING = 35
 EXIT_LANE_GATE_UNSOUND = 36
 EXIT_LANE_OVERRIDE_UNATTRIBUTED = 37
-LANE_KEYS = ("lane", "rows")
+EXIT_LANE_STEP_GAP = 38
+LANE_KEYS = ("lane", "rows", "gaps")
 
 LOCK = "checks/rules.lock"
 REGISTRY = "checks/registry.yml"
@@ -368,16 +376,19 @@ LANE_TITLES = {
     EXIT_LANE_MANIFEST_MISSING: "LANE-MANIFEST-MISSING",
     EXIT_LANE_GATE_UNSOUND: "LANE-GATE-UNSOUND",
     EXIT_LANE_OVERRIDE_UNATTRIBUTED: "LANE-OVERRIDE-UNATTRIBUTED",
+    EXIT_LANE_STEP_GAP: "LANE-STEP-GAP",
 }
 
 # Which refusal a lane reports when it has more than one: the same convention as the gate, one
 # number names the first thing to fix. A manifest that is not there, or not a manifest, is fixed
 # before any row in it is worth arguing about; a gate that is itself failing is fixed before any
 # row is judged, because a lane admitted on numbers the gate could not produce is admitted on
-# nothing.
+# nothing. A declared gap comes before an unenforced row because it is the deeper problem: no
+# amount of check landing admits a lane whose step the plan has no row for, and unlike an
+# unenforced row it cannot be taken past with an override.
 LANE_ORDER = (EXIT_LANE_MANIFEST_MISSING, EXIT_LANE_MANIFEST_MALFORMED,
               EXIT_LANE_MANIFEST_EMPTY, EXIT_LANE_ROW_DUPLICATE, EXIT_LANE_GATE_UNSOUND,
-              EXIT_LANE_ROW_UNKNOWN, EXIT_LANE_ROW_UNENFORCED,
+              EXIT_LANE_ROW_UNKNOWN, EXIT_LANE_STEP_GAP, EXIT_LANE_ROW_UNENFORCED,
               EXIT_LANE_OVERRIDE_UNATTRIBUTED)
 
 TITLES = {
@@ -708,12 +719,13 @@ def write_lock(root, rows, reg_checks, lock, rules_sha):
 # the lane bar
 # --------------------------------------------------------------------------------------
 def load_lane_manifest(path):
-    """A lane manifest: a `lane:` name and one `rows:` list of plan row ids. Nothing else.
+    """A lane manifest: a `lane:` name, one `rows:` list of plan row ids, an optional `gaps:` list.
 
     Strict on purpose. An unknown key, an item that is not a row id, or a second list would all
     be read as a claim by whoever wrote them and by nobody else, so each is a named refusal with
-    the file's own name in it. Returns (manifest, problems); manifest is None when there is no
-    file to judge.
+    the file's own name in it. `gaps:` is the one optional key: a step whose reliance the plan
+    does not name is written down there rather than guessed into `rows:`. Returns
+    (manifest, problems); manifest is None when there is no file to judge.
     """
     if not path.is_file():
         return None, [(EXIT_LANE_MANIFEST_MISSING,
@@ -771,7 +783,27 @@ def load_lane_manifest(path):
         problems.append((EXIT_LANE_MANIFEST_EMPTY,
                          f"{path} declares an empty `rows:` list; an empty manifest would admit a "
                          f"lane on no claim at all"))
-    return {"lane": lane.strip(), "rows": out, "path": path}, problems
+
+    # `gaps:` is where a step whose reliance the plan does not name is written down instead of
+    # being guessed into `rows:`. Absent means the manifest claims every step's reliance is a
+    # declared row; an empty list says the same thing out loud.
+    declared_gaps = doc.get("gaps")
+    if declared_gaps is None:
+        declared_gaps = []
+    elif isinstance(declared_gaps, str):
+        declared_gaps = [] if not declared_gaps.strip() else [declared_gaps]
+    elif not isinstance(declared_gaps, list):
+        problems.append((EXIT_LANE_MANIFEST_MALFORMED, f"{path} `gaps:` is not a list"))
+        declared_gaps = []
+    gaps = []
+    for item in declared_gaps:
+        if not isinstance(item, str) or not item.strip():
+            problems.append((EXIT_LANE_MANIFEST_MALFORMED,
+                             f"{path} `gaps:` has an item that is not a sentence naming the step "
+                             f"and what is missing: {item!r}"))
+            continue
+        gaps.append(item.strip())
+    return {"lane": lane.strip(), "rows": out, "gaps": gaps, "path": path}, problems
 
 
 def lane_reason(row):
@@ -847,6 +879,12 @@ def lane_bar(root, args, rows, findings):
                 problems.append((EXIT_LANE_ROW_UNENFORCED,
                                  f"row {rid} is not enforced: {lane_reason(row)}. Its rule: "
                                  f"{row['text']}"))
+        # A declared gap is a row that does not exist yet. It is not waivable: the override starts
+        # a lane on rows that are written down and not enforced, not on rows nobody has written.
+        for gap in manifest.get("gaps", []):
+            problems.append((EXIT_LANE_STEP_GAP,
+                             f"lane {manifest['lane']} declares a step whose plan row is missing: "
+                             f"{gap}"))
 
     waived = [msg for code, msg in problems if code == EXIT_LANE_ROW_UNENFORCED]
     blocking = [(code, msg) for code, msg in problems if code != EXIT_LANE_ROW_UNENFORCED]
@@ -854,6 +892,8 @@ def lane_bar(root, args, rows, findings):
     if not problems:
         print(f"lane:     {manifest['lane']} ({args.lane})")
         print(f"rows:     {len(manifest['rows'])} declared, all enforced by a landed, invoked check")
+        if not manifest["gaps"]:
+            print("gaps:     none declared, so every step's reliance is a row above")
         print(f"PASS COVERAGE-LANE lane={manifest['lane']} admitted: every row it declares is "
               f"enforced")
         summary = [f"## Lane admission: {manifest['lane']}", "",

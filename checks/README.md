@@ -18,7 +18,8 @@ to let slide while producing it.
 | `rules.lock` | the plan's `RULES.md` pinned by commit SHA, plus the hash of every row and every check as of the last agreement |
 | `tokens.yml` | what each of the plan's 59 enforcement names actually is: a runnable check, a symbol, or a check that is not landed here |
 | `registry.yml` | the checks this repository has: command, what it decides, who runs it |
-| `lanes/` | one manifest per lane: the plan rows that lane's own steps rely on, which is what the lane bar admits it on |
+| `lanes/` | one manifest per lane, and one per variant of a matrix lane: the plan rows that lane's own steps rely on, which is what the lane bar admits it on |
+| `admit_variants.sh` | runs the lane bar for each named variant of a matrix, on that variant's own manifest |
 | `check_*.py` | one executable per check, each runnable on its own |
 | `claims/` | the epoch and probe record: what a party believed, what it was asked, what it answered |
 | `fixtures/proof.sh` | makes the gate fail on purpose, ten times, and shows it passing |
@@ -84,9 +85,15 @@ rows:
   - A9
 ```
 
-The shape is exactly two keys: `lane`, the lane's name, and `rows`, one flat list of plan row ids.
-No inheritance, no groups, no wildcards, and no other key: a key nothing reads cannot be part of a
+The shape is two required keys and one optional one: `lane`, the lane's name, `rows`, one flat
+list of plan row ids, and `gaps`, a list of the steps whose reliance the plan has no row for. No
+inheritance, no groups, no wildcards, and no other key: a key nothing reads cannot be part of a
 claim. `#` comments are stripped, so each row can carry its rule text beside it.
+
+`gaps` is where a step whose reliance the plan does not name is written down instead of being
+guessed into `rows`. One line per step, saying which step, what it claims, and what is missing.
+A guessed row is worse than a named gap, because it looks like coverage. A manifest with
+`gaps: []` says out loud that every step's reliance is a row above it.
 
 ```
 checks/coverage.py --lane checks/lanes/<lane>.yml
@@ -106,6 +113,7 @@ the reason it is not enforced:
 | 35 | LANE-MANIFEST-MISSING | there is no manifest at that path |
 | 36 | LANE-GATE-UNSOUND | the gate itself has findings, so there is no number to admit a lane on |
 | 37 | LANE-OVERRIDE-UNATTRIBUTED | `--allow-pre-rules` was set with no reason |
+| 38 | LANE-STEP-GAP | a step's reliance has no plan row, and the manifest's `gaps` says so |
 
 A lane is refused on the lowest of those numbers, so one number names the first thing to fix.
 These codes are above 30 on purpose: a lane refusal is never one of the gate's conditions.
@@ -119,13 +127,38 @@ checks/coverage.py --lane checks/lanes/<lane>.yml \
 
 It waives `LANE-ROW-UNENFORCED` only, and only with a reason. The run prints `PRE-RULES` with the
 actor, the run id, the reason and every row it went past, and writes the same list into the job's
-step summary. It cannot waive a missing or malformed manifest, a row that is not in the plan, or a
-gate that is failing: those are refusals to fix, not rows to go past. A bare switch that admits a
-lane without saying what it skipped is the thing this bar replaces.
+step summary. It cannot waive a missing or malformed manifest, a row that is not in the plan, a
+declared gap, or a gate that is failing: those are refusals to fix, not rows to go past. A bare
+switch that admits a lane without saying what it skipped is the thing this bar replaces.
 
 The lane workflow's admission job runs the bar before any lane step. In
 `.github/workflows/boot-test.yml` that is the `admission` job, and `boot` needs it, so the lane
 cannot start without it.
+
+### A matrix gets one manifest per variant
+
+A workflow that boots a matrix of variants cannot be admitted on one shared manifest: the shared
+list would be the union of what every variant needs, so each variant would be admitted on rows it
+does not use and refused on rows another variant needs, and neither would mean anything. So each
+variant gets its own file, `checks/lanes/harness-<variant>.yml`, derived from that variant's own
+steps.
+
+`checks/admit_variants.sh` runs the bar for named variants and is what the workflow calls:
+
+```
+checks/admit_variants.sh [--lanes-dir DIR] VARIANT [VARIANT...]
+```
+
+It refuses a variant with no manifest instead of falling back to a neighbour's, refuses a variant
+name that is not a name (it becomes a path), and exits with the first refusal's code, so the log
+shows the same number the bar chose. In `.github/workflows/harness.yml` the `admission` job is a
+matrix over the same `plan` output the `boot` job consumes, one leg per variant, and `boot` needs
+it. A `stage=strip` dispatch boots nothing, so it admits nothing.
+
+The override there is the same one, with the same limits, read from the repository variables
+`HARNESS_ALLOW_PRE_RULES` and `HARNESS_ALLOW_PRE_RULES_REASON`: that workflow is at the 25-input
+`workflow_dispatch` limit, so a per-dispatch input would mean deleting one of the experiment's
+own.
 
 ## Run it
 
@@ -135,9 +168,11 @@ checks/coverage.py --update-lock      # re-agree: rewrite rules.lock from the cu
 checks/coverage.py --rules-file P     # read the plan from P instead of the lock's source
 checks/coverage.py --min-coverage 100 # fail below 100 percent on the global number
 checks/coverage.py --lane M           # admit one lane on the rows M declares, or refuse it
+checks/admit_variants.sh control      # admit the harness's control variant on its own manifest
 checks/check_vendor_rc_exists.py      # one check, on its own
 checks/fixtures/proof.sh              # make the gate fail on purpose, ten times
 checks/fixtures/proof_lane_bar.sh     # make the lane bar refuse, six ways, then admit a lane
+checks/fixtures/proof_harness_admission.sh  # refuse each variant class, then admit one, no boot after a refusal
 ```
 
 Every check exits 0 when its rule holds, non-zero with named `FAIL`/`FATAL` lines otherwise, and

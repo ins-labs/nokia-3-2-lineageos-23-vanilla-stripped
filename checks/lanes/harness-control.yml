@@ -1,0 +1,70 @@
+# checks/lanes/harness-control.yml - what the harness's control variant relies on.
+#
+# The variant this admits is matrix.variant "control" in `.github/workflows/harness.yml`: boot the
+# published GSI untouched (pins.env GSI_ASSET_URL, checked against its two sha256s) under QEMU TCG
+# and run the full pass, `./scripts/run-pass.sh control <base.img> full`. The workflow's admission
+# job runs `checks/coverage.py --lane` against this file once per variant, before the boot job
+# exists, and the variant does not start unless every row below is enforced.
+#
+# Derived from this variant's own steps in harness.yml, one comment per row naming the step and
+# what that step would lose if the row were violated. Not copied from another lane's manifest: a
+# lane that inherits its rows from a neighbour inherits the neighbour's blind spots.
+#
+# The manifest covers every stage the variant can be dispatched with. stage=probe is the subset of
+# these steps that still runs without a flash; a row only a full pass relies on is listed once,
+# because the manifest belongs to the variant, not to one stage of it.
+#
+# Not here, and why:
+#   A10  g05-present is a pre-dispatch check: it decides whether a lane may be dispatched, not
+#        whether this variant's steps produced a result.
+#   A13  "invalid index never run" is a rule about how a dispatch is constructed (export ro.*,
+#        -enable-kvm, SMP3, noramfb); the variant's steps do not choose those, the dispatch does.
+#   A15  input-to-pixel is a progress claim, and these steps do not make one.
+lane: harness-control
+
+rows:
+  # "Run the pass": the dispatch's inputs are the lane's config. If two of them moved at once the
+  # result would not be attributable to either, so the pass relies on one named variable per lane
+  # and on a clone config being rejected mechanically.
+  - A7
+  # "Run the pass": the control boot is comparable to the recorded control boot only if it is
+  # pinned the same way. Today harness.yml passes qemu_mem from an input (empty = derived from the
+  # host: 12288 on a 16 GiB runner, 6144 on 8 GiB, 4096 below) rather than the row's 8192, and
+  # qemu_cpu/qemu_machine are free-form inputs, so the row is the pin this step needs, not the pin
+  # it currently applies.
+  - A8
+  # "Run the pass" (ceiling 4200 s, image_boot_seconds default 1800): the pass has a boot phase, a
+  # settle phase and a ceiling, and this row is what fixes those three numbers. A pass that ended
+  # inside a different envelope would not be the pass the plan describes.
+  - A9
+  # "Materialize the image under test": the control image comes from pins.env and the step checks
+  # only that the download matches pins.env. That the pin is the recorded baseline, and that a pin
+  # bump is its own variable rather than bundled with a dispatch fix, is this row; firmware_pin and
+  # runs_on are free-form dispatch inputs, so a bundled bump is possible today.
+  - A11
+  # "Install QEMU, adb, fastboot" and "Run the pass": runs_on defaults to ubuntu-24.04-arm but is a
+  # free-form input, and nothing in the job refuses an x86 runner, a non-arm64 guest or KVM. This
+  # row is what makes the measured boot a TCG arm64 boot.
+  - A12
+  # "Summarize flashed-image stability" and "Digest stability incidents": both read the pass's pid,
+  # focus, pixel and ANR evidence, which is this row.
+  - A14
+  # "Run the pass": the eight log sources live line by line for the whole attempt (B1), exactly
+  # eight with a missing file a FAIL (B2), per-line seq/offset/host-mono (B3), heartbeat and both
+  # ages (B4), the countdown's last five lines (B5), byte-for-byte within the offset prefix (B6),
+  # and a per-source nonce canary (B7). The pass's evidence is unreadable without them.
+  - B1
+  - B2
+  - B3
+  - B4
+  - B5
+  - B6
+  - B7
+  # "Run the pass": every operator command runs through the wrapper, and the per-cycle bypass scan
+  # is what turns an unannounced process into a FAIL instead of an invisible one.
+  - C8
+
+gaps:
+  # A step whose reliance the plan does not name is written down here rather than guessed into
+  # `rows:`. One line per step: the step, what it claims, and what is missing.
+  - "step 'Finish pass and report verdict': the job's verdict is run-pass.sh's exit code, and no plan row says what that code means for a harness pass (A18 covers the suite's exit, B13 the log agent's verdict.json); missing: a row that binds run-pass.sh's exit to a verdict"
