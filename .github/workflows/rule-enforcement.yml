@@ -252,6 +252,13 @@ jobs:
       - name: PROOF-PASS-OUTCOME
         run: bash checks/fixtures/proof_pass_outcome.sh
 
+      # #69: the plan evidence checklist. The proof builds its own trees and proves every failure
+      # path of the gate plus the accounted tree that must pass. The gate itself over
+      # checks/plan_evidence.tsv is a lane-gate step: it runs where a lane runs, against the real
+      # mapping, and it fails by row id on anything unaccounted.
+      - name: PROOF-PLAN-EVIDENCE
+        run: bash checks/fixtures/proof_plan_evidence.sh
+
       - name: PROOF-TESTS-RUNNER
         if: always()
         run: bash checks/fixtures/proof_tests_runner.sh
