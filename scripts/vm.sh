@@ -107,6 +107,10 @@ aavmf_code() {
 qemu_start() { # outdir
   local out=$1 code
   code=$(aavmf_code)
+  # §15.1 source 5: QEMU's own -D trace.  It is QEMU's file, not the forwarder's: the
+  # forwarder tails it into logs/<run>/qemu.log and is the only writer of that path
+  # (Moos, 2026-12-22).  The log agent's forwarder tails exactly this path.
+  mkdir -p "$out/captures"
   rm -f "$out/monitor.sock" "$out/qemu.pid" "$out/serial.log" "$out/hvc1.sock" \
         "$out/hvc-console.log" "$out/console-in.fifo" "$out/console-tap.state" "$out/console-tap.log"
   local machine="${QEMU_MACHINE:-virt}"
@@ -191,6 +195,7 @@ qemu_start() { # outdir
   # so a run can be reproduced from its own files.
   local qemu=(qemu-system-aarch64
     -machine "$machine" -cpu "$cpu" -accel tcg,tb-size=1024,thread=multi \
+    -D "$out/captures/qemu.raw.log" -d guest_errors,cpu_reset \
     -m "$mem" -smp "$smp" \
     "${bootargs[@]}" \
     -device virtio-blk-pci,drive=vda,bootindex=0,romfile= \

@@ -23,6 +23,8 @@ ap = argparse.ArgumentParser()
 ap.add_argument("--captures", required=True)
 ap.add_argument("--pgid-file", required=True)
 ap.add_argument("--no-guest", action="store_true", help="write no guest console lines at all")
+ap.add_argument("--no-qemu-raw", action="store_true",
+                help="do not write QEMU's raw trace: a QEMU-shaped stub owns that file")
 ap.add_argument("--tick", type=float, default=1.0)
 a = ap.parse_args()
 
@@ -54,7 +56,8 @@ while not STOP:
         console.write(f"I/ActivityManager: Start proc {1200 + i}:com.android.settings/u0a87\n")
         if i % 7 == 0:
             console.write("watcher: /data/anr unchanged\n")
-    qemu.write(f"qemu: vcpu 0 tick={i} qmp query-status running\n")
+    if not a.no_qemu_raw:
+        qemu.write(f"qemu: vcpu 0 tick={i} qmp query-status running\n")
     actions.write(f"ACTION id=A-{i:04d} step=STEP-06\n")
     heartbeat.write(f"LANE phase=boot tick={i}\n")
     loki.write(f"loki: push ok run tick={i}\n")
