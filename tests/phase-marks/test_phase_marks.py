@@ -69,7 +69,8 @@ die() { DIE_REASON="$*"; log "FAIL: $*"; exit 1; }
 """
 
 FUNCS = "\n".join(extract_function(n) for n in ("record_clock_source", "guest_clock_source",
-                                                 "guest_uptime_now", "phase_mark", "settle_phase"))
+                                                 "guest_uptime_now", "guest_epoch_now", "phase_mark",
+                                                 "settle_phase"))
 
 
 def driver(tmp, body, sleep_stub="", date_stub="", settle_s=1800, guard_s=600):
@@ -184,8 +185,34 @@ date() { if [ "$1" = "+%s" ]; then n=$(cat "$OUT/fake-now"); printf '%s\\n' "$n"
 """
         res = run(driver(tmp, "settle_phase\n", sleep_stub=frozen, date_stub=fake_date), out)
         check(res.returncode == 1, "a frozen guest fails the pass instead of hanging it")
-        check("is not advancing" in res.stderr, "and says the guest is not advancing")
+        # The wording changed on purpose. A frozen clock is not proof the guest stopped: on run
+        # 51007305295 the uptime clock froze while the guest's logcat stream kept delivering, so the
+        # failure now says both instruments were unreadable instead of blaming the guest.
+        check("logcat clock is not readable either" in res.stderr,
+              "and says the fallback instrument was unreadable too, instead of blaming the guest")
         check("settle-failed" in (out / "milestones.txt").read_text(), "and records the failure")
+
+    # 6b. The instrument fails and the guest does not: three identical uptime samples switch the
+    #     settle onto the guest's logcat clock and it completes there.
+    with tempfile.TemporaryDirectory() as tmp:
+        out = lane(tmp, BASE + IMAGE, len(BASE.encode()))
+        (out / "epoch").write_text("1000.000\n")
+        # adb itself is never reached: guest_uptime_now and guest_epoch_now both run it through
+        # `timeout`, so the stub has to be the thing timeout invokes. The uptime answer is the frozen
+        # one; the logcat answer advances, which is the situation run 51007305295 was in.
+        stuck = '''adb() { case "$*" in *shell*) echo "1803.501305" ;; *logcat*) cat "$OUT/epoch" ;; esac; }
+timeout() { shift; "$@"; }
+sleep() { n=$(cat "$OUT/epoch"); awk -v n="$n" 'BEGIN{printf "%.3f\\n", n + 100}' > "$OUT/epoch"; }
+'''
+        res = run(driver(tmp, "ADB_SERIAL=test\nsettle_phase\n", sleep_stub=stuck), out)
+        marks = (out / "milestones.txt").read_text()
+        check(res.returncode == 0, f"the settle completes on the logcat clock: {res.stderr.strip().splitlines()[-1] if res.stderr else ''}")
+        check("settle-clock-switched" in marks, "and the switch is a milestone, not a silent change of instrument")
+        check("settle-ended" in marks, "and the settle ends there")
+        sources = (out / "clock-sources.txt").read_text() if (out / "clock-sources.txt").exists() else ""
+        check("logcat-epoch" in sources,
+              "and the provenance file names the instrument the number came from")
+        check("on the epoch instrument" in marks, "and the settle says which instrument it ended on")
 
     # 7. No guest clock at all when the settle would start: refused before waiting.
     with tempfile.TemporaryDirectory() as tmp:

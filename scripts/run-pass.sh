@@ -118,7 +118,10 @@ guest_uptime_now() { # -> guest uptime in seconds on stdout, or nothing
   # end while the guest was still running. Moos ruled on 2026-12-22: adb primary, serial fallback,
   # source recorded.
   if [ -n "${ADB_SERIAL:-}" ]; then
-    up=$(timeout 10 adb -s "$ADB_SERIAL" shell cat /proc/uptime 2>/dev/null | tr -d '\r' | awk 'NR==1{print $1}' || true)
+    # 10 s was too tight on a TCG guest: a shell spawn under load can take longer than that, and a
+    # timeout looks exactly like a dead instrument. Run 51007305295 lost this clock that way while
+    # the logcat stream on the same adb connection kept delivering.
+    up=$(timeout "${GUEST_CLOCK_TIMEOUT:-30}" adb -s "$ADB_SERIAL" shell cat /proc/uptime 2>/dev/null | tr -d '\r' | awk 'NR==1{print $1}' || true)
     case "${up:-}" in
       ''|*[!0-9.]*) : ;;
       *) record_clock_source "$out" adb; printf '%s' "$up"; return 0 ;;
@@ -137,6 +140,21 @@ guest_uptime_now() { # -> guest uptime in seconds on stdout, or nothing
   fi
   record_clock_source "$out" "${GUEST_CLOCK_SOURCE:-none}"
   printf '%s' "${guest:-}"
+}
+
+guest_epoch_now() { # -> the guest's own wall clock in seconds, from the logcat stream, or nothing
+  local out=${OUT:-} last
+  [ -n "${ADB_SERIAL:-}" ] || return 0
+  # The third clock, and the only one that survived run 51007305295: adb's logcat stream kept
+  # delivering guest-stamped lines for the whole freeze while `adb shell cat /proc/uptime` answered
+  # nothing, and the serial prefix had stopped moving because the kernel had stopped printing. The
+  # timestamps are the guest's own clock, they arrive over a connection that is demonstrably alive,
+  # and -d -t 1 reads one line rather than the buffer.
+  last=$(timeout "${GUEST_CLOCK_TIMEOUT:-30}" adb -s "$ADB_SERIAL" logcat -d -v epoch -t 1 2>/dev/null \
+    | tail -1 | awk 'NR==1{print $1}' || true)
+  case "${last:-}" in ''|*[!0-9.]*) return 0 ;; esac
+  record_clock_source "$out" logcat-epoch
+  printf '%s' "$last"
 }
 
 # Append one A9 boundary, on that clock. A boundary whose guest clock cannot be read is left out
@@ -166,7 +184,7 @@ settle_phase() {
   # The factor's default is set here as well as at the top of the script, so this function is
   # self-sufficient: tests/phase-marks extracts settle_phase() on its own and runs it under
   # set -u, where a top-level default would not exist.
-  local start end now host_start host_now next_progress
+  local start end now host_start host_now next_progress prev="" stall=0 mode=uptime epoch_start="" epoch_end="" remaining
   # Self-sufficient on purpose: tests/phase-marks extracts this function and runs it alone
   # under set -u, so every input needs a default in here and not only at the top of the file.
   SETTLE_HOST_FACTOR="${SETTLE_HOST_FACTOR:-4}"
@@ -174,42 +192,84 @@ settle_phase() {
   SETTLE_TIER="${SETTLE_TIER:-}"
   start=$(guest_uptime_now)
   if [ -z "${start:-}" ]; then
-    milestone "$OUT" settle-failed "the guest clock could not be read at boot_completed"
-    die "settle: the guest clock could not be read at boot_completed, so A9's ${SETTLE_S}s settle cannot be measured"
+    # The uptime clock was not readable at boot_completed. The logcat stream may still be, and a
+    # settle measured from its first sample is worth more than no settle at all.
+    epoch_start=$(guest_epoch_now)
+    if [ -n "${epoch_start:-}" ]; then
+      mode=epoch
+      epoch_end=$(awk -v a="$epoch_start" -v b="$SETTLE_S" 'BEGIN{printf "%.3f", a + b}')
+      end=$epoch_end
+      milestone "$OUT" settle-clock-switched "the uptime clock was not readable at boot_completed; settling on the guest's logcat clock from ${epoch_start} to ${epoch_end}"
+    else
+      milestone "$OUT" settle-failed "the guest clock could not be read at boot_completed"
+      die "settle: the guest clock could not be read at boot_completed, so A9's ${SETTLE_S}s settle cannot be measured"
+    fi
+  else
+    end=$(awk -v a="$start" -v b="$SETTLE_S" 'BEGIN{printf "%.3f", a + b}')
   fi
-  end=$(awk -v a="$start" -v b="$SETTLE_S" 'BEGIN{printf "%.3f", a + b}')
   host_start=$(date +%s)
   next_progress=$((host_start + 300))
   SETTLE_HOST_CAP_S=$(( SETTLE_S * SETTLE_HOST_FACTOR + SETTLE_GUARD_S ))
   milestone "$OUT" settle-clock "settling ${SETTLE_S} of A9's ${SETTLE_OF_S} guest seconds (tier ${SETTLE_TIER:-none}), host cap ${SETTLE_HOST_CAP_S}s at ${SETTLE_HOST_FACTOR}x, clock $(guest_clock_source)"
-  milestone "$OUT" settle-started "budget ${SETTLE_S}s on the guest clock, from uptime ${start}s to ${end}s; host cap ${SETTLE_HOST_CAP_S}s"
-  log "settle: waiting on the guest clock to reach ${end}s (A9's +${SETTLE_S}s after boot_completed at ${start}s)"
+  if [ "$mode" = epoch ]; then
+    milestone "$OUT" settle-started "budget ${SETTLE_S}s on the guest's logcat clock, from ${epoch_start}s to ${epoch_end}s; host cap ${SETTLE_HOST_CAP_S}s"
+    log "settle: waiting on the guest logcat clock to reach ${epoch_end}s (A9's +${SETTLE_S}s from ${epoch_start}s)"
+  else
+    milestone "$OUT" settle-started "budget ${SETTLE_S}s on the guest clock, from uptime ${start}s to ${end}s; host cap ${SETTLE_HOST_CAP_S}s"
+    log "settle: waiting on the guest clock to reach ${end}s (A9's +${SETTLE_S}s after boot_completed at ${start}s)"
+  fi
   while :; do
-    now=$(guest_uptime_now)
-    if [ -z "${now:-}" ]; then
-      milestone "$OUT" settle-failed "the guest clock stopped being readable after $(( $(date +%s) - host_start ))s of the wait"
-      die "settle: the guest clock stopped being readable while settling (boot_completed ${start}s, target ${end}s)"
-    fi
-    if awk -v n="$now" -v s="$start" 'BEGIN{exit !(n + 0 < s + 0)}'; then
-      milestone "$OUT" settle-failed "guest clock went backwards, ${start}s -> ${now}s, which is a reboot"
-      die "settle: the guest clock went backwards from ${start}s to ${now}s during the settle, so the guest rebooted and A9's ${SETTLE_S}s settle was not completed"
-    fi
-    if awk -v n="$now" -v e="$end" 'BEGIN{exit !(n + 0 >= e + 0)}'; then
-      break
+    if [ "$mode" = epoch ]; then
+      now=$(guest_epoch_now)
+      if [ -n "${now:-}" ] && awk -v n="$now" -v e="$epoch_end" 'BEGIN{exit !(n + 0 >= e + 0)}'; then
+        break
+      fi
+    else
+      now=$(guest_uptime_now)
+      # A clock that stops moving while the guest is alive is a broken instrument, not a stopped
+      # guest: three identical samples 45 s apart switch the settle onto the logcat clock with the
+      # part of the budget already measured carried over, and say so.
+      if [ -n "${now:-}" ] && [ "${now}" = "${prev:-}" ]; then
+        stall=$((stall + 1))
+      else
+        stall=0
+      fi
+      if [ -z "${now:-}" ] || [ "$stall" -ge 3 ]; then
+        epoch_start=$(guest_epoch_now)
+        if [ -n "${epoch_start:-}" ]; then
+          remaining=$(awk -v b="$SETTLE_S" -v d="${now:-$prev}" -v s="$start" 'BEGIN{r=b-(d-s); if(r<0)r=0; printf "%.3f", r}')
+          epoch_end=$(awk -v a="$epoch_start" -v r="$remaining" 'BEGIN{printf "%.3f", a + r}')
+          milestone "$OUT" settle-clock-switched "the uptime clock stopped at ${now:-nothing} after ${stall} identical samples; switching to the guest's logcat clock, ${remaining}s of budget left, from ${epoch_start}s to ${epoch_end}s"
+          mode=epoch
+          prev=""
+          stall=0
+          continue
+        fi
+        milestone "$OUT" settle-failed "the guest clock stopped being readable after $(( $(date +%s) - host_start ))s of the wait, and the logcat clock is not readable either"
+        die "settle: the guest clock stopped being readable while settling (boot_completed ${start}s, target ${end}s), and the guest's logcat clock is not readable either, so the settle cannot be measured"
+      fi
+      prev=$now
+      if awk -v n="$now" -v s="$start" 'BEGIN{exit !(n + 0 < s + 0)}'; then
+        milestone "$OUT" settle-failed "guest clock went backwards, ${start}s -> ${now}s, which is a reboot"
+        die "settle: the guest clock went backwards from ${start}s to ${now}s during the settle, so the guest rebooted and A9's ${SETTLE_S}s settle was not completed"
+      fi
+      if awk -v n="$now" -v e="$end" 'BEGIN{exit !(n + 0 >= e + 0)}'; then
+        break
+      fi
     fi
     host_now=$(date +%s)
     if [ $((host_now - host_start)) -ge "$SETTLE_HOST_CAP_S" ]; then
-      milestone "$OUT" settle-failed "guest clock reached ${now}s of ${end}s in $((host_now - host_start))s of host time, host cap ${SETTLE_HOST_CAP_S}s"
-      die "settle: the guest clock ($(guest_clock_source)) reached ${now}s of ${end}s after $((host_now - host_start))s of host time, at the host cap of ${SETTLE_HOST_CAP_S}s (${SETTLE_S}s of guest budget x ${SETTLE_HOST_FACTOR} + ${SETTLE_GUARD_S}s guard); the guest is not advancing and this is not a settle"
+      milestone "$OUT" settle-failed "guest clock reached ${now:-nothing}s of ${end}s in $((host_now - host_start))s of host time, host cap ${SETTLE_HOST_CAP_S}s"
+      die "settle: the guest clock ($(guest_clock_source)) reached ${now:-nothing}s of ${end}s after $((host_now - host_start))s of host time, at the host cap of ${SETTLE_HOST_CAP_S}s (${SETTLE_S}s of guest budget x ${SETTLE_HOST_FACTOR} + ${SETTLE_GUARD_S}s guard); the guest is not advancing and this is not a settle"
     fi
     if [ "$host_now" -ge "$next_progress" ]; then
-      milestone "$OUT" settle-progress "guest uptime ${now}s of ${end}s, $((host_now - host_start))s of host wait, clock $(guest_clock_source)"
+      milestone "$OUT" settle-progress "guest clock ${now:-unreadable}s of ${end}s on the ${mode} instrument, $((host_now - host_start))s of host wait, clock $(guest_clock_source)"
       next_progress=$((host_now + 300))
     fi
     sleep 15
   done
   phase_mark settle-end
-  milestone "$OUT" settle-ended "guest uptime ${now}s, ${SETTLE_S}s after boot_completed at ${start}s, $(( $(date +%s) - host_start ))s of host wait"
+  milestone "$OUT" settle-ended "guest clock ${now}s, ${SETTLE_S}s of budget reached on the ${mode} instrument, $(( $(date +%s) - host_start ))s of host wait"
 }
 
 write_exit_code() { # rc
