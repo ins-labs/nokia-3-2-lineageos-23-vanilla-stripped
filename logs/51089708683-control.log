@@ -850,3 +850,150 @@ EFI stub: Exiting boot services...
 [   12.389100][    T1] init: ... started service 'lmkd' has pid 234
 [   12.400283][    T1] init: Command 'start lmkd' action=init (/system/etc/init/hw/init.rc:500) took 92ms and succeeded
 [   12.415359][    T1] init: starting service 'servicemanager'...
+[   12.478565][    T1] init: ... started service 'servicemanager' has pid 235
+[   12.500075][    T1] init: Command 'start servicemanager' action=init (/system/etc/init/hw/init.rc:503) took 86ms and succeeded
+[   12.518755][    T1] init: Command 'start hwservicemanager' action=init (/system/etc/init/hw/init.rc:504) took 0ms and failed: service hwservicemanager not found
+[   12.551008][    T1] init: Command 'start vndservicemanager' action=init (/system/etc/init/hw/init.rc:505) took 0ms and failed: service vndservicemanager not found
+[   12.584115][    T1] init: processing action (ro.debuggable=1 && init) from (/system/etc/init/hw/init.rc:1367)
+[   12.605121][    T1] init: starting service 'console'...
+[   12.668780][  T233] logd: libprocessgroup: A JoinCgroup action in the SystemMemoryProcess profile is used for controller memory in the cgroup v2 hierarchy and will be ignored
+[   12.711699][    T1] init: ... started service 'console' has pid 236
+[   12.722585][    T1] init: Command 'start console' action=ro.debuggable=1 && init (/system/etc/init/hw/init.rc:1368) took 122ms and succeeded
+[   12.735157][    T1] init: processing action (init) from (/system/etc/init/hw/init.usb.rc:28)
+[   12.748924][    T1] init: processing action (ro.vendor.graphics.gpu=virtio_gpu && init) from (/vendor/etc/init/hw/init.virtio.rc:44)
+[   12.768853][    T1] init: processing action (ro.product.cpu.abilist64=* && init) from (/system/etc/init/hw/init.boringssl.zygote64.rc:1)
+[   12.781342][    T1] init: starting service 'boringssl_self_test64'...
+[   12.816391][  T233] logd.auditd: start
+[   12.831290][  T235] servicemanager: Starting sm instance on /dev/binder
+[   12.867782][    T1] init: ... started service 'boringssl_self_test64' has pid 245
+[   12.880026][    T1] init: SVC_EXEC service 'boringssl_self_test64' pid 245 (uid 9999 gid 0+0 context default) started; waiting...
+[   12.884465][  T235] SELinux: Multiple same specifications for mapper/minigbm.
+[   12.884615][  T233] logd: Loaded bug_map file: /system_ext/etc/selinux/bug_map
+[   12.885476][  T233] logd: Loaded bug_map file: /vendor/etc/selinux/selinux_denial_metadata
+[   12.891082][    T1] init: Command 'exec_start boringssl_self_test64' action=ro.product.cpu.abilist64=* && init (/system/etc/init/hw/init.boringssl.zygote64.rc:2) took 111ms and succeeded
+[   12.901540][  T233] logd: Loaded bug_map file: /system/etc/selinux/bug_map
+[   12.921411][  T235] SELinux: SELinux: Loaded service context from:
+[   12.957815][  T235] SELinux: 		/system/etc/selinux/plat_service_contexts
+[   12.968147][  T235] SELinux: 		/system_ext/etc/selinux/system_ext_service_contexts
+[   12.977587][  T235] SELinux: 		/product/etc/selinux/product_service_contexts
+[   12.988823][  T235] SELinux: 		/vendor/etc/selinux/vendor_service_contexts
+[   12.999289][  T235] SELinux: 		/odm/etc/selinux/odm_service_contexts
+console:/ $ [   13.091930][    T1] init: Service 'boringssl_self_test64' (pid 245) exited with status 0 waiting took 0.283000 seconds
+[   13.100720][    T1] init: Sending SIGKILL to service 'boringssl_self_test64' (pid 245) process group...
+[   13.111694][    T1] libprocessgroup: Removed cgroup /sys/fs/cgroup/system/uid_9999/pid_245
+[   13.125481][    T1] init: processing action (init) from (/system/etc/init/audioserver.rc:66)
+[   13.137361][    T1] init: processing action (init) from (/system/etc/init/perfetto.rc:163)
+[   13.169025][    T1] init: processing action (init) from (/system_ext/etc/init/init.lineage-system_ext.rc:2)
+[   13.183707][    T1] init: processing action (init) from (/vendor/etc/init/dlkm_loader_mainline.rc:13)
+[   13.200293][  T246] type=1400 audit(13.108:8): avc:  denied  { write } for  comm="init" name="force_sysfs_fallback" dev="proc" ino=383 scontext=u:r:vendor_init:s0 tcontext=u:object_r:proc:s0 tclass=file permissive=1
+[   13.212825][    T1] init: starting service 'vendor.dlkm_loader_mainline'...
+[   13.303324][    T1] init: ... started service 'vendor.dlkm_loader_mainline' has pid 247
+[   13.312199][    T1] init: Command 'start vendor.dlkm_loader_mainline' action=init (/vendor/etc/init/dlkm_loader_mainline.rc:17) took 110ms and succeeded
+[   13.322932][    T1] init: processing action (init) from (/vendor/etc/init/zram.rc:10)
+[   13.335850][  T246] type=1400 audit(13.244:9): avc:  denied  { add_name } for  comm="init" name="comp_algorithm" scontext=u:r:vendor_init:s0 tcontext=u:object_r:sysfs_zram:s0 tclass=dir permissive=1
+[   13.336716][    T1] init: processing action (CopyRollbackLogs) from (<Builtin Action>:0)
+[   13.367977][  T246] type=1400 audit(13.244:10): avc:  denied  { create } for  comm="init" name="comp_algorithm" scontext=u:r:vendor_init:s0 tcontext=u:object_r:sysfs_zram:s0 tclass=file permissive=1
+[   13.380072][    T1] init: processing action (late-init) from (/system/etc/init/hw/init.rc:557)
+[   13.408757][    T1] init: processing action (late-init) from (/system/etc/init/atrace.rc:3)
+[   13.517264][  T247] dlkm_loader_mainline: dlkm loader successfully initialized
+[   13.567922][    T1] init: Command 'copy /system/etc/ftrace_synthetic_events.conf /sys/kernel/debug/tracing/synthetic_events' action=late-init (/system/etc/init/atrace.rc:293) took 1ms and failed: Could not write to output file '/sys/kernel/debug/tracing/synthetic_events': open() failed: No such file or directory
+[   13.588313][  T247] dlkm_loader_mainline: Loading module /vendor_dlkm/lib/modules/rfkill.ko with args ''
+[   13.590847][    T1] init: processing action (ro.boot.fastboot.boottrace= && late-init) from (/system/etc/init/atrace.rc:311)
+[   13.617641][    T1] init: processing action (ro.boot.hypervisor.vm.supported=1 && late-init) from (/system/etc/init/atrace.rc:318)
+[   13.620962][  T247] dlkm_loader_mainline: Loaded kernel module /vendor_dlkm/lib/modules/rfkill.ko
+[   13.640025][  T247] dlkm_loader_mainline: Loading module /vendor_dlkm/lib/modules/bluetooth.ko with args ''
+[   13.684207][    T1] init: processing action (queue_property_triggers) from (<Builtin Action>:0)
+[   13.700288][    T1] init: processing action (early-fs) from (/system/etc/init/hw/init.rc:591)
+[   13.713657][  T247] Bluetooth: Core ver 2.22
+[   13.719074][    T1] init: starting service 'vold'...
+[   13.733969][  T247] NET: Registered PF_BLUETOOTH protocol family
+[   13.754689][  T247] Bluetooth: HCI device and connection manager initialized
+[   13.766956][  T247] Bluetooth: HCI socket layer initialized
+[   13.775236][  T247] Bluetooth: L2CAP socket layer initialized
+[   13.784203][  T247] Bluetooth: SCO socket layer initialized
+[   13.794713][    T1] init: ... started service 'vold' has pid 249
+[   13.807237][    T1] init: Command 'start vold' action=early-fs (/system/etc/init/hw/init.rc:593) took 91ms and succeeded
+[   13.816516][  T247] dlkm_loader_mainline: Loaded kernel module /vendor_dlkm/lib/modules/bluetooth.ko
+[   13.821719][    T1] init: processing action (early-fs) from (/vendor/etc/init/hw/init.virtio.rc:3)
+[   13.834629][  T247] dlkm_loader_mainline: Loading module /vendor_dlkm/lib/modules/btintel.ko with args ''
+[   13.852455][    T1] init: Command 'symlink /dev/block/vda1 /dev/block/by-name/EFI' action=early-fs (/vendor/etc/init/hw/init.virtio.rc:4) took 12ms and failed: symlink() failed: File exists
+[   13.871447][    T1] init: Command 'symlink /dev/block/vda3 /dev/block/by-name/misc' action=early-fs (/vendor/etc/init/hw/init.virtio.rc:5) took 3ms and failed: symlink() failed: File exists
+[   13.889299][    T1] init: processing action (ro.build.ab_update=false && early-fs) from (/vendor/etc/init/hw/init.virtio.rc:7)
+[   13.902940][  T247] dlkm_loader_mainline: Loaded kernel module /vendor_dlkm/lib/modules/btintel.ko
+[   13.904701][    T1] init: Command 'symlink /dev/block/vda4 /dev/block/by-name/metadata' action=ro.build.ab_update=false && early-fs (/vendor/etc/init/hw/init.virtio.rc:8) took 6ms and failed: symlink() failed: File exists
+[   13.913295][  T247] dlkm_loader_mainline: Loading module /vendor_dlkm/lib/modules/btbcm.ko with args ''
+[   13.930381][    T1] init: Command 'symlink /dev/block/vda5 /dev/block/by-name/cache' action=ro.build.ab_update=false && early-fs (/vendor/etc/init/hw/init.virtio.rc:9) took 3ms and failed: symlink() failed: File exists
+[   13.955252][  T247] dlkm_loader_mainline: Loaded kernel module /vendor_dlkm/lib/modules/btbcm.ko
+[   13.956816][    T1] init: Command 'symlink /dev/block/vda6 /dev/block/by-name/boot' action=ro.build.ab_update=false && early-fs (/vendor/etc/init/hw/init.virtio.rc:10) took 4ms and failed: symlink() failed: File exists
+[   13.967246][  T247] dlkm_loader_mainline: Loading module /vendor_dlkm/lib/modules/btrtl.ko with args ''
+[   13.985044][    T1] init: Command 'symlink /dev/block/vda7 /dev/block/by-name/recovery' action=ro.build.ab_update=false && early-fs (/vendor/etc/init/hw/init.virtio.rc:11) took 3ms and failed: symlink() failed: File exists
+[   14.013452][    T1] init: Command 'symlink /dev/block/vda8 /dev/block/by-name/firmware' action=ro.build.ab_update=false && early-fs (/vendor/etc/init/hw/init.virtio.rc:12) took 3ms and failed: symlink() failed: File exists
+[   14.015428][  T247] dlkm_loader_mainline: Loaded kernel module /vendor_dlkm/lib/modules/btrtl.ko
+[   14.044985][    T1] init: Command 'symlink /dev/block/vda9 /dev/block/by-name/persist' action=ro.build.ab_update=false && early-fs (/vendor/etc/init/hw/init.virtio.rc:13) took 8ms and failed: symlink() failed: File exists
+[   14.046706][  T247] dlkm_loader_mainline: Loading module /vendor_dlkm/lib/modules/btusb.ko with args ''
+[   14.064166][    T1] init: processing action (early-fs) from (/vendor/etc/init/hw/init.virt.rc:5)
+[   14.086445][  T247] usbcore: registered new interface driver btusb
+[   14.097570][  T247] dlkm_loader_mainline: Loaded kernel module /vendor_dlkm/lib/modules/btusb.ko
+[   14.099455][    T1] init: processing action (fs) from (/vendor/etc/init/hw/init.virtio.rc:24)
+[   14.108500][  T247] dlkm_loader_mainline: Loading module /vendor_dlkm/lib/modules/cfg80211.ko with args ''
+[   14.172655][    T1] init: [libfs_mgr] __mount(source=/dev/block/by-name/EFI,target=/mnt/vendor/EFI,type=vfat)=0: Success
+[   14.229839][    T1] init: [libfs_mgr] Invalid ext4 superblock on '/dev/block/by-name/metadata'
+[   14.243933][    T1] init: [libfs_mgr] mount_with_alternatives(): skipping mount due to invalid magic, mountpoint=/metadata blk_dev=/dev/block/vda4 rec[2].fs_type=ext4
+[   14.264447][  T247] cfg80211: Loading compiled-in X.509 certificates for regulatory database
+[   14.267918][    T1] init: [libfs_mgr] fs_mgr_mount_all(): /dev/block/vda4 is wiped and /metadata ext4 is formattable. Format it.
+[   14.277135][  T247] Loaded X.509 cert 'sforshee: 00b28ddf47aef9cea7'
+[   14.283104][    T1] init: [libfs_mgr] fs_mgr_do_format: Format /dev/block/by-name/metadata as 'ext4'
+[   14.301851][  T247] Loaded X.509 cert 'wens: 61c038651aabdcf94bd0ac7ff06c7248db18c600'
+[   14.322604][   T11] platform regulatory.0: Direct firmware load for regulatory.db failed with error -2
+[   14.347399][  T247] dlkm_loader_mainline: Loaded kernel module /vendor_dlkm/lib/modules/cfg80211.ko
+[   14.354788][   T11] platform regulatory.0: Falling back to sysfs fallback for: regulatory.db
+[   14.362904][  T247] dlkm_loader_mainline: Loading module /vendor_dlkm/lib/modules/virt_wifi.ko with args ''
+[   14.401017][  T254] ueventd: firmware: loading 'regulatory.db' for '/devices/platform/regulatory.0/firmware/regulatory.db'
+[   14.428540][  T254] ueventd: found /vendor/firmware/regulatory.db for /devices/platform/regulatory.0/firmware/regulatory.db
+[   14.429585][  T247] dlkm_loader_mainline: Loaded kernel module /vendor_dlkm/lib/modules/virt_wifi.ko
+[   14.450594][  T254] ueventd: loading /devices/platform/regulatory.0/firmware/regulatory.db took 51ms
+[   14.453995][  T247] dlkm_loader_mainline: Loading module /system_dlkm/lib/modules/zsmalloc.ko with args ''
+[   14.463622][   T11] platform regulatory.0: Direct firmware load for regulatory.db.p7s failed with error -2
+[   14.463686][   T11] platform regulatory.0: Falling back to sysfs fallback for: regulatory.db.p7s
+[   14.514828][  T247] dlkm_loader_mainline: Loading module /system_dlkm/lib/modules/zram.ko with args ''
+[   14.515282][  T255] ueventd: firmware: loading 'regulatory.db.p7s' for '/devices/platform/regulatory.0/firmware/regulatory.db.p7s'
+[   14.521204][  T247] dlkm_loader_mainline: module load count is 8
+[   14.528978][  T255] ueventd: found /vendor/firmware/regulatory.db.p7s for /devices/platform/regulatory.0/firmware/regulatory.db.p7s
+[   14.557582][  T255] ueventd: loading /devices/platform/regulatory.0/firmware/regulatory.db.p7s took 48ms
+[   14.601254][  T249] hw-ProcessState: HwBinder is not supported on this device but this process is calling setThreadPoolConfiguration
+[   14.649673][  T249] libbinder.BackendUnifiedServiceManager: Thread Pool max thread count is 0. Cannot cache binder as linkToDeath cannot be implemented. serviceName: vold
+[   14.675353][    T1] mke2fs: mke2fs 1.47.2 (1-Jan-2025)
+[   14.683347][  T235] servicemanager: getDeviceHalManifest: Reading VINTF information.
+[   14.711146][    T1] mke2fs: Discarding device blocks:    0/8192         done                            
+[   14.721271][  T235] servicemanager: Loaded APEX Infos from /bootstrap-apex/apex-info-list.xml
+[   14.721955][    T1] mke2fs: Creating filesystem with 8192 4k blocks and 8192 inodes
+[   14.739155][    T1] mke2fs: 
+[   14.748205][    T1] mke2fs: Allocating group tables: 0/1   done                            
+[   14.757414][    T1] mke2fs: Writing inode tables: 0/1   done                            
+[   14.767607][    T1] mke2fs: Creating journal (1024 blocks): done
+[   14.776340][    T1] mke2fs: Writing superblocks and filesystem accounting information: 0/1   done
+[   14.786050][    T1] mke2fs: 
+[   14.799759][  T235] servicemanager: Loaded APEX Infos from /bootstrap-apex/apex-info-list.xml
+[   14.809358][  T235] servicemanager: getDeviceHalManifest: Successfully processed VINTF information
+[   14.819793][  T235] servicemanager: getFrameworkHalManifest: Reading VINTF information.
+[   14.871949][  T235] servicemanager: Loaded APEX Infos from /bootstrap-apex/apex-info-list.xml
+[   14.887581][  T235] servicemanager: getFrameworkHalManifest: Successfully processed VINTF information
+[   14.899696][  T235] servicemanager: Caller(pid=249,uid=0,sid=u:r:vold:s0) Found android.system.vold.IVold/default in framework VINTF manifest.
+[   14.919014][  T235] servicemanager: Caller(pid=249,uid=0,sid=u:r:vold:s0) Found android.system.vold.IVold/default in framework VINTF manifest.
+[   15.072947][    T1] e2fsdroid: Created filesystem with 11/8192 inodes and 2057/8192 blocks
+[   15.107307][    T1] init: [libfs_mgr] superblock s_max_mnt_count:65535,/dev/block/by-name/metadata
+[   15.152457][  T246] type=1400 audit(15.064:11): avc:  denied  { write } for  comm="binder:249_2" name="uevent" dev="sysfs" ino=12564 scontext=u:r:vold:s0 tcontext=u:object_r:sysfs_gpu:s0 tclass=file permissive=1
+[   15.170794][    T1] EXT4-fs (vda4): mounted filesystem 7bf2d447-73f4-4daf-b48f-28d0ff40646a r/w with ordered data mode. Quota mode: none.
+[   15.189458][    T1] init: [libfs_mgr] check_fs(): mount(/dev/block/by-name/metadata,/metadata,ext4)=0: Success
+[   15.227727][    T1] EXT4-fs (vda4): unmounting filesystem 7bf2d447-73f4-4daf-b48f-28d0ff40646a.
+[   15.251378][    T1] init: [libfs_mgr] umount_retry(): unmount(/metadata) succeeded
+[   15.261253][    T1] init: [libfs_mgr] Running /system/bin/e2fsck on /dev/block/vda4
+[   15.685115][    T1] e2fsck: /dev/block/by-name/metadata: clean, 11/8192 files, 2057/8192 blocks
+[   15.711485][    T1] init: [libfs_mgr] fsck on /metadata took 593ms
+[   15.721891][    T1] init: [libfs_mgr] superblock s_max_mnt_count:65535,/dev/block/by-name/metadata
+[   15.732879][    T1] init: [libfs_mgr] Enabling ext4 verity on /dev/block/by-name/metadata
+[   15.950732][    T1] tune2fs: tune2fs 1.47.2 (1-Jan-2025)
+[   15.982898][    T1] EXT4-fs: Warning: mounting with data=journal disables delayed allocation, dioread_nolock, O_DIRECT and fast_commit support!
+[   16.000243][    T1] EXT4-fs (vda4): mounted filesystem 7bf2d447-73f4-4daf-b48f-28d0ff40646a r/w with journalled data mode. Quota mode: none.
+[   16.009395][    T1] init: [libfs_mgr] __mount(source=/dev/block/by-name/metadata,target=/metadata,type=ext4)=0: Success
+[   16.035029][    T1] init: [libfs_mgr] __mount(source=/dev/block/by-name/persist,target=/mnt/vendor/persist,type=vfat)=0: Success
