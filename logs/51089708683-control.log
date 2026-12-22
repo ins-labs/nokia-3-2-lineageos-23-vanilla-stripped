@@ -22327,3 +22327,50 @@ HARNESS-WIN-WINDOWS-COUNT attempt=12 settings=source-failed uptime=1256 via=unav
 [ 1266.744847][    T1] init: Control message: Could not find 'aidl/activity' for ctl.interface_start from pid: 267 (/system/bin/servicemanager)
 [ 1266.801008][ T9727] servicemanager: Caller(pid=8829,uid=1041,sid=u:r:audioserver:s0) Tried to start aidl service activity as a lazy service, but was unable to. Usually this happens when a service is not installed, but if the service is intended to be used as a lazy service, then it may be configured incorrectly.
 [ 1266.880624][ T9724] HARNESS-GUEST-SRC dmesg DMESG [   18.633245] init: processing action (early-init) from (/vendor/etc/init/hw/init.virt.rc:26)
+[ 1267.475500][ T9728] HARNESS-GUEST-SRC dmesg DMESG [   18.643849] SELinux: security_context_str_to_sid (u:object_r:firmware_file:s0) failed with errno=-22
+[ 1267.644520][  T279] type=1400 audit(1797953930.418:11817): avc:  denied  { call } for  comm="cmd" scontext=u:r:init:s0 tcontext=u:r:servicemanager:s0 tclass=binder permissive=1
+[ 1267.755537][  T267] servicemanager: Caller(pid=8829,uid=1041,sid=u:r:audioserver:s0) Since 'activity' could not be found trying to start it as a lazy AIDL service. (if it's not configured to be a lazy service, it may be stuck starting or still starting).
+[ 1267.863224][    T1] init: Control message: Could not find 'aidl/activity' for ctl.interface_start from pid: 267 (/system/bin/servicemanager)
+[ 1267.904288][ T9736] servicemanager: Caller(pid=8829,uid=1041,sid=u:r:audioserver:s0) Tried to start aidl service activity as a lazy service, but was unable to. Usually this happens when a service is not installed, but if the service is intended to be used as a lazy service, then it may be configured incorrectly.
+[ 1268.210846][ T9732] HARNESS-GUEST-SRC dmesg DMESG [   18.650781] init: Command 'mount vfat /dev/block/by-name/firmware /vendor/firmware_mnt rw shortname=lower,uid=0,gid=1000,dmask=007,fmask=117,context=u:object_r:firmware_file:s0' action=early-init (/vendor/etc/init/hw/init.virt.rc:27) took 10ms and failed: mount() failed: Invalid argument
+[ 1268.652488][ T9738] HARNESS-GUEST-SRC dmesg DMESG [   18.697486] init: processing action (early-init) from (/system/etc/init/00-fix-metadata.rc:1)
+[ 1268.875999][  T267] servicemanager: Caller(pid=8829,uid=1041,sid=u:r:audioserver:s0) Since 'activity' could not be found trying to start it as a lazy AIDL service. (if it's not configured to be a lazy service, it may be stuck starting or still starting).
+[ 1268.993632][    T1] init: Control message: Could not find 'aidl/activity' for ctl.interface_start from pid: 267 (/system/bin/servicemanager)
+[ 1269.016322][ T9743] servicemanager: Caller(pid=8829,uid=1041,sid=u:r:audioserver:s0) Tried to start aidl service activity as a lazy service, but was unable to. Usually this happens when a service is not installed, but if the service is intended to be used as a lazy service, then it may be configured incorrectly.
+[ 1269.409040][ T9741] HARNESS-GUEST-SRC dmesg DMESG [   18.706241] init: starting service 'exec 1 (/system/bin/sh /system/etc/00-fix-metadata.sh)'...
+[ 1269.627506][  T267] libbinder.BpBinder: onLastStrongRef automatically unlinking death recipients for descriptor: '(not cached)'
+[ 1270.263333][ T9750] HARNESS-GUEST-SRC dmesg DMESG [   18.744712] init: ... started service 'exec 1 (/system/bin/sh /system/etc/00-fix-metadata.sh)' has pid 253
+[ 1270.699859][  T267] servicemanager: Caller(pid=8829,uid=1041,sid=u:r:audioserver:s0) Since 'sensor_privacy' could not be found trying to start it as a lazy AIDL service. (if it's not configured to be a lazy service, it may be stuck starting or still starting).
+[ 1270.761725][    T1] init: Control message: Could not find 'aidl/sensor_privacy' for ctl.interface_start from pid: 267 (/system/bin/servicemanager)
+[ 1270.802127][ T9758] servicemanager: Caller(pid=8829,uid=1041,sid=u:r:audioserver:s0) Tried to start aidl service sensor_privacy as a lazy service, but was unable to. Usually this happens when a service is not installed, but if the service is intended to be used as a lazy service, then it may be configured incorrectly.
+[ 1270.938844][ T9757] HARNESS-GUEST-SRC dmesg DMESG [   18.752247] init: SVC_EXEC service 'exec 1 (/system/bin/sh /system/etc/00-fix-metadata.sh)' pid 253 (uid 0 gid 0+0 context u:r:phhsu_daemon:s0) started; waiting...
+HARNESS-WIN-SHADE focus= uptime=1270
+[ 1271.576046][    T1] init: starting service 'idmap2d'...
+[ 1271.694379][  T279] type=1400 audit(1797953934.494:11818): avc:  denied  { write } for  comm="sh" name="harness-winerr.txt" dev="vdb" ino=16393 scontext=u:r:init:s0 tcontext=u:object_r:shell_data_file:s0 tclass=file permissive=1 bug=b/77873135
+[ 1271.731657][  T279] type=1400 audit(1797953934.494:11819): avc:  denied  { open } for  comm="sh" path="/data/local/tmp/harness-winerr.txt" dev="vdb" ino=16393 scontext=u:r:init:s0 tcontext=u:object_r:shell_data_file:s0 tclass=file permissive=1 bug=b/77873135
+[ 1271.755449][ T9761] HARNESS-GUEST-SRC dmesg DMESG [   18.764062] init: Command 'exec u:r:phhsu_daemon:s0 root -- /system/bin/sh /system/etc/00-fix-metadata.sh' action=early-init (/system/etc/init/00-fix-metadata.rc:2) took 59ms and succeeded
+[ 1271.770646][  T279] logd: HexToBytes: Invalid characters: ", /
+[ 1271.794768][    T1] init: ... started service 'idmap2d' has pid 9764
+[ 1271.799191][  T267] servicemanager: Caller(pid=8829,uid=1041,sid=u:r:audioserver:s0) Since 'sensor_privacy' could not be found trying to start it as a lazy AIDL service. (if it's not configured to be a lazy service, it may be stuck starting or still starting).
+[ 1271.811386][  T279] type=1400 audit(1797953934.526:11820): avc:  denied  { execute_no_trans } for  comm="sh" path="/system/bin/dumpsys" dev="dm-2" ino=331 scontext=u:r:init:s0 tcontext=u:object_r:system_file:s0 tclass=file permissive=1
+[ 1271.819019][    T1] init: Control message: Processed ctl.start for 'idmap2d' from pid: 9209 (system_server)
+[ 1271.862573][    T1] init: Control message: Could not find 'aidl/sensor_privacy' for ctl.interface_start from pid: 267 (/system/bin/servicemanager)
+[ 1271.891930][ T9767] servicemanager: Caller(pid=8829,uid=1041,sid=u:r:audioserver:s0) Tried to start aidl service sensor_privacy as a lazy service, but was unable to. Usually this happens when a service is not installed, but if the service is intended to be used as a lazy service, then it may be configured incorrectly.
+[ 1271.929062][  T279] logd: HexToBytes: Invalid size: 21
+[ 1272.789291][ T9768] HARNESS-GUEST-SRC dmesg DMESG [   19.288296] init: Service 'exec 1 (/system/bin/sh /system/etc/00-fix-metadata.sh)' (pid 253) exited with status 0 waiting took 0.565000 seconds
+[ 1272.871175][  T267] servicemanager: Caller(pid=8829,uid=1041,sid=u:r:audioserver:s0) Since 'sensor_privacy' could not be found trying to start it as a lazy AIDL service. (if it's not configured to be a lazy service, it may be stuck starting or still starting).
+[ 1272.969074][    T1] init: Control message: Could not find 'aidl/sensor_privacy' for ctl.interface_start from pid: 267 (/system/bin/servicemanager)
+[ 1273.020242][ T9777] servicemanager: Caller(pid=8829,uid=1041,sid=u:r:audioserver:s0) Tried to start aidl service sensor_privacy as a lazy service, but was unable to. Usually this happens when a service is not installed, but if the service is intended to be used as a lazy service, then it may be configured incorrectly.
+[ 1273.267884][  T279] type=1400 audit(1797953936.062:11821): avc:  denied  { read } for  comm="pidof" scontext=u:r:toolbox:s0 tcontext=u:r:kernel:s0 tclass=file permissive=1
+[ 1273.323214][  T279] type=1400 audit(1797953936.102:11822): avc:  denied  { read } for  comm="pidof" scontext=u:r:toolbox:s0 tcontext=u:r:vendor_init:s0 tclass=file permissive=1
+[ 1273.335628][ T9771] audit: audit_lost=11376 audit_rate_limit=5 audit_backlog_limit=64
+[ 1273.354082][ T9771] audit: rate limit exceeded
+[ 1273.376302][  T279] type=1400 audit(1797953936.106:11823): avc:  denied  { search } for  comm="pidof" name="2" dev="proc" ino=776 scontext=u:r:toolbox:s0 tcontext=u:r:kernel:s0 tclass=dir permissive=1
+[ 1273.431295][  T279] type=1400 audit(1797953936.106:11824): avc:  denied  { open } for  comm="pidof" path="/proc/2/cmdline" dev="proc" ino=867 scontext=u:r:toolbox:s0 tcontext=u:r:kernel:s0 tclass=file permissive=1
+[ 1273.494675][  T279] logd: HexToBytes: Invalid size: 17
+[ 1273.505385][  T279] type=1400 audit(1797953936.130:11825): avc:  denied  { open } for  comm="pidof" path="/proc/105/cmdline" dev="proc" ino=3775 scontext=u:r:toolbox:s0 tcontext=u:r:vendor_init:s0 tclass=file permissive=1
+[ 1273.562790][  T279] logd: HexToBytes: Invalid size: 19
+[ 1273.579839][  T279] type=1400 audit(1797953936.138:11826): avc:  denied  { read } for  comm="pidof" scontext=u:r:toolbox:s0 tcontext=u:r:prng_seeder:s0 tclass=file permissive=1
+[ 1273.808937][ T9773] HARNESS-GUEST-SRC dmesg DMESG [   19.295684] init: Sending SIGKILL to service 'exec 1 (/system/bin/sh /system/etc/00-fix-metadata.sh)' (pid 253) process group...
+[ 1273.962963][  T267] servicemanager: Caller(pid=8829,uid=1041,sid=u:r:audioserver:s0) Since 'sensor_privacy' could not be found trying to start it as a lazy AIDL service. (if it's not configured to be a lazy service, it may be stuck starting or still starting).
+[ 1274.035572][    T1] init: Control message: Could not find 'aidl/sensor_privacy' for ctl.interface_start from pid: 267 (/system/bin/servicemanager)
