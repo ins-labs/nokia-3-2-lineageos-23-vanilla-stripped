@@ -51,6 +51,10 @@ run_case "$cases/boot-over"           1 PHASE-BOOT-OVER
 run_case "$cases/settle-short"        1 PHASE-SETTLE-SHORT
 run_case "$cases/settle-end-unknown"  1 PHASE-END-UNKNOWN
 run_case "$cases/cap-over"            1 PHASE-CAP-OVER
+# Moos's ruling, as a case: the cap is the boot+settle envelope, so a lane that settles inside
+# 2700 s and then runs a 2600 s test stage is inside the rule. Counting pass-end here would fail
+# every lane that settles and then tests, which is every lane.
+run_case "$cases/cap-envelope"        0 -
 run_case "$cases/order"               1 PHASE-ORDER
 run_case "$cases/clock-reset"         1 PHASE-CLOCK-RESET
 run_case "$cases/missing-file"        1 PHASE-EVIDENCE-MISSING

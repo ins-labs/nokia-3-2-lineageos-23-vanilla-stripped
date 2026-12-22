@@ -207,12 +207,22 @@ def check_settle(marks, budget, findings, out):
 
 
 def check_cap(marks, cap, boot_span, settle_span, findings, out):
-    span = marks["pass-end"] - marks["vm-start"]
-    out.append(f"cap:    vm-start {marks['vm-start']:.1f} -> pass-end {marks['pass-end']:.1f} = "
-               f"{span:.1f}s, cap {cap:g}s")
+    """A9's cap is the boot+settle envelope, not the whole pass.
+
+    Moos ruled on 2026-12-22 (Slack 1797921198.172369): "A9 cap is boot+settle envelope, test
+    stage outside." So the cap is measured from vm-start to settle-end. pass-end is still
+    recorded and still checked for order, but a test stage that runs after the settle is outside
+    the envelope by the plan's own reading, and counting it here would fail every lane that
+    settles and then tests.
+    """
+    end = marks["settle-end"]
+    span = end - marks["vm-start"]
+    out.append(f"cap:    vm-start {marks['vm-start']:.1f} -> settle-end {end:.1f} = "
+               f"{span:.1f}s, cap {cap:g}s (boot+settle envelope; pass-end "
+               f"{marks['pass-end']:.1f} is outside it)")
     if span < 0:
         findings.add("PHASE-ORDER",
-                     f"pass-end at uptime {marks['pass-end']:.1f} s precedes vm-start at "
+                     f"settle-end at uptime {end:.1f} s precedes vm-start at "
                      f"{marks['vm-start']:.1f} s")
     elif span > cap:
         over = span - cap
@@ -221,8 +231,8 @@ def check_cap(marks, cap, boot_span, settle_span, findings, out):
             cause = (f"; the boot alone was {boot_span - BOOT_S:.1f}s over its own budget, and "
                      f"with settle fixed at {SETTLE_S:g}s that overrun lands on the cap")
         findings.add("PHASE-CAP-OVER",
-                     f"the pass ran {span:.1f}s of guest uptime from vm-start to pass-end, "
-                     f"{over:.1f}s over A9's {cap:g}s cap{cause}")
+                     f"boot+settle ran {span:.1f}s of guest uptime from vm-start to settle-end, "
+                     f"{over:.1f}s over A9's {cap:g}s envelope{cause}")
     return span
 
 
