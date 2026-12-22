@@ -9,6 +9,17 @@ announce) and rule 6 (bypass scan).
 Local only. `preflight.py` creates a bare repo that stands in for the attempt's
 origin; nothing here reaches the network, a credential or a real QEMU.
 
+## Install on a host
+
+```
+./install.sh --repo <url> --party <name> --work <dir> [--run <run-id>] [--origin <url>]
+./install.sh --check --work <dir>
+```
+
+Needs python3 >= 3.8 and git >= 2.20, nothing else: no root, no docker, no pip,
+no network beyond the repo. `--check` prints one line per item and names the
+missing thing.
+
 ## Run the proof
 
 ```
@@ -24,9 +35,11 @@ re-runs one stage against an existing work dir.
 
 | ref | files | sole writer |
 |---|---|---|
-| `logs/<run>/<source>` (8) | `<source>.log` | that source's producer |
-| `announce/<run>` | `announce.jsonl`, `ack.jsonl` | owner wrapper / log agent |
-| `verdict/<run>` | `alerts.jsonl`, `verdict.json` | log agent |
+| `logs/<run>/<source>` (8) | `<source>.log` | the attempt owner |
+| `<owner>/announce/<run>` | `announce.jsonl` | the attempt owner's wrapper |
+| `<log-agent>/ack/<run>` | `ack.jsonl` | the log agent |
+| `<log-agent>/verdict/<run>` | `alerts.jsonl`, `verdict.json` | the log agent |
+| `<owner>/halt/<run>` | `halt.jsonl` | the attempt owner's harness |
 
 `bin/hooks/pre-receive` is the protection: fast-forward only on every managed
 ref, the exact file set per branch, the declared writer per file, and
