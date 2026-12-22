@@ -1,8 +1,8 @@
 # Rules with no mechanical check
 
-coverage: 9/79 rows of the plan are enforced by a check that exists in this repository and that a workflow runs.
+coverage: 11/79 rows of the plan are enforced by a check that exists in this repository and that a workflow runs.
 
-62 rows are unenforced: 19 the plan declares UNENFORCED, 2 name a check the plan marks as not landed, 41 name a check that does not exist here.
+60 rows are unenforced: 19 the plan declares UNENFORCED, 2 name a check the plan marks as not landed, 39 name a check that does not exist here.
 10 more rows name a field, function or symbol instead of a check.
 
 ## Unenforced
@@ -30,12 +30,10 @@ coverage: 9/79 rows of the plan are enforced by a check that exists in this repo
 - `A7` One named variable per lane; clone configs rejected mechanically: the plan marks the check as not landed
 - `A10` G-05 winning config present in every non-ablation lane (statsd-only LD_LIBRARY_PATH + `ro.vndk.version=34`): the named check is not landed in this repository: g05-present
 - `A11` Harness pin = recorded baseline; pin bump is its own variable, never bundled with dispatch fix: the named check is not landed in this repository: harness-pin
-- `A12` x86 forbidden, arm64 only, TCG no KVM: the named check is not landed in this repository: runner-label
 - `A15` Realtime = post-boot-chosen input → pixel change; scripted taps/root shell insufficient: the named check is not landed in this repository: input-pixel
 - `A2` STEP-00 suite fix + gate before anything downstream: the named check is not landed in this repository: fixtures-4of4, suite-frame-dialog
 - `A3` STEP-01 baseline = post-rebase commit, never `0259ddea`: the named check is not landed in this repository: baseline-pin
 - `A4` STEP-02 remove 30,000-byte floor; frame PASS = `frame_code in (0,1)`, never 500-edge rule: the named check is not landed in this repository: fixtures-4of4
-- `A9` Phase doom: boot 900 s, settle +1800 s, cap 2700 s: the named check is not landed in this repository: phase-doom
 - `B10` Verifier crash = FAIL; watchdog `verifier.alive` age >20 s or PID dead = FAIL/kill: the named check is not landed in this repository: verifier-watchdog
 - `B11` STALLED_PIPE byte-counter watchdog every 5 s; heartbeat-only advancement = FAIL: the named check is not landed in this repository: stalled-pipe
 - `B12` Log agent read-only on logs/, writable replies/ only; cross-write probe must fail pre-lane: the named check is not landed in this repository: acl-probe

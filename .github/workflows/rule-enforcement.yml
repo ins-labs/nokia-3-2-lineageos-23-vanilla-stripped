@@ -91,6 +91,14 @@ jobs:
           python3 checks/fixtures/stability-gate/make_lane.py "$RUNNER_TEMP/lane-pass" pass
           checks/check_stability_gate.py "$RUNNER_TEMP/lane-pass"
 
+      - name: CHK-PHASE-DOOM
+        if: always()
+        run: checks/check_phase_doom.py checks/fixtures/phase-doom/pass-control
+
+      - name: CHK-RUNNER-LABEL
+        if: always()
+        run: checks/check_runner_label.py checks/fixtures/runner-label/pass-control
+
       - name: Unenforced rules
         if: always()
         run: |
