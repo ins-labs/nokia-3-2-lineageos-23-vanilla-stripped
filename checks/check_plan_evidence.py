@@ -77,7 +77,9 @@ def main(argv=None):
     ap.add_argument("--rules-file", default=None)
     ap.add_argument("--issues-file", default=None)
     ap.add_argument("--evidence", action="append", default=[])
-    ap.add_argument("--lane-workflow", default=".github/workflows/lane-boot-control.yml")
+    ap.add_argument("--lane-workflow", action="append", default=None,
+                    help="a workflow that must invoke an implemented row's proof; repeatable "
+                         "(default: the lane workflow and the CI gate)")
     a = ap.parse_args(argv)
 
     root = Path(a.root).resolve() if a.root else HERE.parent
@@ -99,8 +101,16 @@ def main(argv=None):
               f"{' '.join(COLUMNS)}: {lines[0][:120]!r}")
         return 2
 
-    workflow = root / a.lane_workflow
-    wf_text = workflow.read_text() if workflow.is_file() else ""
+    # "The gate must invoke it" means a workflow that actually runs on this tree: the lane, which
+    # judges a real run, and the CI gate, which runs the check suite. Either is invocation; a proof
+    # no workflow runs is the fixture-of-itself problem this check exists to catch.
+    workflows = a.lane_workflow or [".github/workflows/lane-boot-control.yml",
+                                    ".github/workflows/rule-enforcement.yml"]
+    wf_text = ""
+    for wf in workflows:
+        path = root / wf if not Path(wf).is_absolute() else Path(wf)
+        if path.is_file():
+            wf_text += path.read_text() + "\n"
     evidence_text = ""
     for p in a.evidence:
         path = Path(p) if Path(p).is_absolute() else root / p
@@ -161,8 +171,8 @@ def main(argv=None):
                             f"does not exist")
             continue
         if wf_text and proof_file not in wf_text and proof_path.name not in wf_text:
-            failures.append(f"FAIL {ID} PROOF-NOT-INVOKED row {rid} names {proof_file}, which "
-                            f"{a.lane_workflow} does not invoke")
+            failures.append(f"FAIL {ID} PROOF-NOT-INVOKED row {rid} names {proof_file}, which no "
+                            f"workflow invokes ({', '.join(workflows)})")
             continue
         if evidence_text and evidence_line not in evidence_text:
             failures.append(f"FAIL {ID} EVIDENCE-ABSENT row {rid} evidence line is in none of the "
