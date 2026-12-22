@@ -859,10 +859,17 @@ redact() { # stdin -> stdout
 LIVE_SOURCE_FILES="serial-hvc1=serial.log logcat=guest-logcat.txt dmesg=dmesg.feed tombstone-anr=tombstone.feed qemu=qemu.raw.log actions=actions.feed heartbeat=heartbeat.feed loki=loki.feed"
 
 live_source_counts() { # outdir -> sources=<src>:<bytes>,...
-  local out=$1 pair src rel n="" sz
+  local out=$1 pair src rel n="" sz path
   for pair in $LIVE_SOURCE_FILES; do
     src=${pair%%=*}; rel=${pair#*=}
-    sz=$(stat -c %s "$out/captures/$rel" 2>/dev/null || echo 0)
+    # #48 moved the forwarders for these two to the run root, where the pass writes them; the
+    # counter has to make the same join or it counts a file nobody writes and reads 0 for a
+    # source that is being captured. The other six are the log agent's own, in the captures dir.
+    case "$src" in
+      serial-hvc1|logcat) path="$out/$rel" ;;
+      *) path="$out/captures/$rel" ;;
+    esac
+    sz=$(stat -c %s "$path" 2>/dev/null || echo 0)
     n="${n:+$n,}$src:$sz"
   done
   printf 'sources=%s' "$n"
