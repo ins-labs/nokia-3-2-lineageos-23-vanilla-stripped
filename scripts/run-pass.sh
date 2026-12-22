@@ -34,6 +34,16 @@ esac
 OUT="$WORK/out-$VARIANT"
 rm -rf "$OUT"; mkdir -p "$OUT"
 printf 'host_utc\tmilestone\tphase\tguest_uptime_s\n' > "$OUT/phase-clocks.tsv"
+# A9's phase record: `<guest uptime in seconds> <phase>` per line, appended as each boundary is
+# crossed and never rewritten, read by checks/check_phase_doom.py. A9 names four boundaries and
+# this pass can observe three of them: vm-start (guest uptime is zero by definition at kernel
+# start), boot-completed (when the guest says it fired) and pass-end (from the single exit path
+# below). The fourth, settle-end, has no writer because this pass runs no settle phase: writing it
+# after a host-clock sleep would be a number nobody measured, so it is left out and the check
+# refuses the record with PHASE-END-UNKNOWN until the pass grows a settle phase or A9's settle
+# number is re-read. Firmware time before the kernel is not in the guest clock and is not added
+# from the host clock; the check prints that exclusion on every run.
+printf '# A9 phase boundaries: <guest uptime in seconds> <phase>, appended as each is crossed\n' > "$OUT/phases.txt"
 # The pass has to say why it stopped, not only that it did: a reader who sees rc=1 should not
 # have to reconstruct the reason from the tail of a log. And the artifact owes two files on every
 # exit, not on one path through the script: exit-code.txt was written by a trap that
@@ -42,6 +52,31 @@ printf 'host_utc\tmilestone\tphase\tguest_uptime_s\n' > "$OUT/phase-clocks.tsv"
 # neither, and harness.yml:516 lists win-evidence.txt in the artifact, so a missing file read as
 # "never created". Both are written from the one exit path below, whatever the reason.
 DIE_REASON=""
+
+# Append one A9 boundary. The clock is the guest's own: the console's [seconds] prefix, scoped to
+# the image stage by image-serial-offset.txt, which is the same source milestone() already records
+# beside the host clock. A boundary whose guest clock cannot be read is left out and said so, never
+# filled in from the host clock: the check then reports that phase's end as unknown, which is true,
+# instead of reading a number nobody measured.
+phase_mark() { # phase
+  local out=${OUT:-} phase=$1 start=0 total partial guest=""
+  [ -n "$out" ] || return 0
+  if [ -s "$out/image-serial-offset.txt" ]; then
+    start=$(cat "$out/image-serial-offset.txt" 2>/dev/null || echo 0)
+  fi
+  total=$(stat -c %s "$out/serial.log" 2>/dev/null || echo 0)
+  if [ "${total:-0}" -gt "${start:-0}" ]; then
+    partial=$((total - start))
+    [ "$partial" -le 65536 ] || partial=65536
+    guest=$(tail -c "$partial" "$out/serial.log" 2>/dev/null | grep -aEo '^\[[[:space:]]*[0-9]+\.[0-9]+\]' | tail -1 | tr -d '[] ' || true)
+  fi
+  if [ -z "${guest:-}" ]; then
+    log "phase $phase: no guest clock readable in the image stage, so no boundary is written"
+    return 0
+  fi
+  printf '%s\t%s\n' "$guest" "$phase" >> "$out/phases.txt"
+  log "phase $phase at guest uptime ${guest}s"
+}
 
 write_exit_code() { # rc
   { echo "rc=$1"; echo "reason=${DIE_REASON:-completed without die}"; echo "at=$(date -u +%Y-%m-%dT%H:%M:%SZ)"; } > "$OUT/exit-code.txt" 2>/dev/null || true
@@ -104,6 +139,7 @@ on_exit() {
   local rc=$?
   set +e
   write_exit_code "$rc"
+  [ -n "${OUT:-}" ] && phase_mark pass-end
   [ -n "${OUT:-}" ] && win_evidence "$OUT"
   [ -n "${LOGCAT_PID:-}" ] && kill "$LOGCAT_PID" 2>/dev/null
   if declare -F cleanup >/dev/null 2>&1; then cleanup; fi
@@ -660,6 +696,11 @@ milestone "$OUT" misc-cleared
 stat -c %s "$OUT/serial.log" > "$OUT/image-serial-offset.txt"
 fb reboot || die "fastboot reboot failed"
 milestone "$OUT" rebooted-into-image
+# A9's boot phase starts here. The guest's own uptime is zero by definition at kernel start and the
+# reboot into the image is the last moment before it, so this is written directly rather than read:
+# there is no guest clock to read yet, and the firmware's seconds are not in the guest's clock.
+printf '0.0\tvm-start\n' >> "$OUT/phases.txt"
+log "phase vm-start: guest uptime 0.0 by definition at kernel start (firmware time is not in the guest clock)"
 
 # HARD GATE, guest side: the image is up and its own vendor is running our writer, so the guest
 # stream must exist now. If it does not, nothing is captured and no test runs.
@@ -713,6 +754,7 @@ if ! wait_for_boot "$OUT" "$STAGE_IMAGE_BOOT" image; then
   classify_image_boot "$OUT"
   die "the image under test did not reach boot_completed within ${STAGE_IMAGE_BOOT}s: $(cat "$OUT/image-boot-verdict.txt") (serial.log, serial-evidence.txt, logcat-image.txt, hvc-console.log and screens/ are uploaded)"
 fi
+phase_mark boot-completed
 [ -z "$LOGCAT_IMAGE_PID" ] || kill "$LOGCAT_IMAGE_PID" 2>/dev/null || true
 
 # live_publish runs inside the boot wait, so the feed stopped the moment boot_completed fired and
