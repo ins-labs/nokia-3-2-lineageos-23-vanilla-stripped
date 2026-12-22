@@ -694,6 +694,7 @@ jobs:
             /mnt/romtest/out-control/device-props.txt
             /mnt/romtest/out-control/logcat-image.txt
             /mnt/romtest/out-control/host-env.txt
+            /mnt/romtest/logagent-lane.out
           if-no-files-found: ignore
           retention-days: 14
 
@@ -703,6 +704,7 @@ jobs:
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           OUT: /mnt/romtest/out-control
+          HARNESS_LOGAGENT: ${{ vars.HARNESS_LOGAGENT }}
         run: |
           set -uo pipefail
           branch="evidence/lane-${GITHUB_RUN_ID}"
@@ -715,6 +717,23 @@ jobs:
           cp "$OUT/milestones.txt" "$OUT/exit-code.txt" "$OUT/win-evidence.txt" "$dst/" 2>/dev/null || true
           cp "$OUT/hostshare/guest-settings.png" "$dst/" 2>/dev/null || true
           tail -400 "$PASS_LOG" > "$dst/pass-control-tail.log" 2>/dev/null || true
+          # The log agent's own record, when the lane ran with the switch on. Without it a lane
+          # that stops before it pushes anything leaves its LANE-STOP reason in a step log that
+          # is 403 to anonymous reads, so the stop exists in no artifact. This copy must never
+          # fail the step: an evidence step that dies because there was nothing to copy hides
+          # the very run it is recording.
+          la="$ROM_WORK/logagent-lane.out"
+          if [ -f "$la" ]; then
+            if cp "$la" "$dst/logagent-lane.out" 2>/dev/null; then
+              echo "log agent record: $dst/logagent-lane.out ($(wc -c < "$dst/logagent-lane.out" 2>/dev/null || echo '?') bytes)"
+            else
+              echo "log agent record: $la exists but could not be copied; the evidence carries no log agent output"
+            fi
+          elif [ "${HARNESS_LOGAGENT:-}" = "on" ]; then
+            echo "log agent record: absent, looked for $la" | tee "$dst/logagent-lane.absent.txt"
+          else
+            echo "log agent record: the switch is off, no record expected at $la"
+          fi
           cd "$work"
           git config user.name "ins-lane-bot"
           git config user.email "ins-lane-bot@users.noreply.github.com"

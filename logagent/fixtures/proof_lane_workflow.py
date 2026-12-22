@@ -95,6 +95,16 @@ def part_a():
     # exception is a property, not a waiver.
     PUBLISHER = "Start the live log publisher"
     PASS_STEP = "Boot pass - untouched GSI as system (harness run-pass.sh, control)"
+    # The evidence change: the publish step carries the log agent's own record into the branch,
+    # and the artifact list gains that file. Both are asserted as properties - nothing removed
+    # from the original text, and the added lines present - not waved through.
+    EVIDENCE = "Publish the evidence to a branch (API-readable, no token needed to read)"
+    UPLOAD = "Upload evidence"
+    LA_MARKERS = ["# The log agent's own record",
+                  'la="$ROM_WORK/logagent-lane.out"',
+                  'cp "$la" "$dst/logagent-lane.out"',
+                  'elif [ "${HARNESS_LOGAGENT:-}" = "on" ]; then',
+                  'tee "$dst/logagent-lane.absent.txt"']
     # yaml strips the block indentation, so the line appears at column 0 in the parsed run text
     C19_KILL = "pkill -9 -f 'live-publish-loop.sh' 2>/dev/null || true\n"
 
@@ -109,10 +119,28 @@ def part_a():
             continue
         q = p[pi]
         for key in ("if", "run", "with", "continue-on-error", "id", "uses"):
-            if name in (PUBLISHER, PASS_STEP) and key == "run":
+            if name in (PUBLISHER, PASS_STEP, EVIDENCE) and key == "run":
+                continue
+            if name == UPLOAD and key == "with":
                 continue
             if st.get(key) != q.get(key):
                 bad(f"{name}: {key} changed")
+        if name == EVIDENCE:
+            o_run = (st.get("run") or "").splitlines()
+            p_run = (q.get("run") or "").splitlines()
+            it = iter(p_run)
+            if not all(any(line == x for x in it) for line in o_run):
+                bad(f"{name}: the ported run dropped or reordered a line of the original")
+            for marker in LA_MARKERS:
+                if not any(marker in line for line in p_run):
+                    bad(f"{name}: the ported run has no {marker!r}")
+            if q.get("continue-on-error") is not True:
+                bad(f"{name}: the copy must not be able to fail the step")
+        if name == UPLOAD:
+            o_path = (st["with"]["path"]).splitlines()
+            p_path = (q["with"]["path"]).splitlines()
+            if p_path != o_path + ["/mnt/romtest/logagent-lane.out"]:
+                bad(f"{name}: the artifact list is not the original plus the log agent record")
         if name == PUBLISHER:
             run = q.get("run") or ""
             for must in ("live-publish-loop.sh", "live-log.sh"):
@@ -128,9 +156,9 @@ def part_a():
             bad(f"{name}: env keys lost: {sorted(lost)}")
         if changed:
             bad(f"{name}: env changed: {sorted(changed)}")
-        if extra and not name.startswith("Boot pass"):
+        if extra and not name.startswith("Boot pass") and not (name == EVIDENCE and extra == {"HARNESS_LOGAGENT"}):
             bad(f"{name}: unexpected env keys {sorted(extra)}")
-        if extra:
+        if "LOGAGENT_CAPTURES" in extra:
             got = expand(ep["LOGAGENT_CAPTURES"], {}, {"run_id": "1"})
             if got != "":
                 bad(f"pass step: LOGAGENT_CAPTURES is {got!r} with the switch off, expected ''")
