@@ -27,9 +27,16 @@ if [ -z "${new:-}" ]; then
     "$branch" "$recorded"
   exit 0
 fi
-ancestor=no
-if git -C "$repo" merge-base --is-ancestor "$recorded" "$new" 2>/dev/null; then
-  ancestor=yes
+# A recorded tip the repository does not hold is not evidence of a rewrite: it is a question this
+# checkout cannot answer. A shallow clone fetches the pushed tip only, so `github.event.before` is
+# absent by construction, and asking merge-base about an object that is not there answers "no" -
+# which reads exactly like a force-push. Run 51050605678 refused our own fast-forward that way.
+ancestor=absent
+if [ -n "${recorded:-}" ] && git -C "$repo" cat-file -e "${recorded}^{commit}" 2>/dev/null; then
+  ancestor=no
+  if git -C "$repo" merge-base --is-ancestor "$recorded" "$new" 2>/dev/null; then
+    ancestor=yes
+  fi
 fi
 printf '# non-ff capture: branch=%s recorded_tip=%s new_tip=%s ancestor=%s\n' \
   "$branch" "$recorded" "$new" "$ancestor"

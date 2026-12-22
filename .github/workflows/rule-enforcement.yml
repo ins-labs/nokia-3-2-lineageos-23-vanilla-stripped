@@ -78,6 +78,11 @@ jobs:
         if: always() && github.event_name == 'push' && github.event.before != '0000000000000000000000000000000000000000'
         run: |
           set -uo pipefail
+          # The tip before the push is not in a shallow checkout by construction, so fetch it rather
+          # than asking the graph about an object that is not there. The fetch is best-effort: when
+          # the object cannot be had (a force-push after a prune), the capture says "absent" and the
+          # check exits 2, which is the honest answer.
+          git fetch --no-tags --quiet origin "${{ github.event.before }}" || true
           bash checks/capture_ff_chain.sh . "${{ github.event.before }}" HEAD > "$RUNNER_TEMP/non-ff.txt"
           cat "$RUNNER_TEMP/non-ff.txt"
           python3 checks/check_non_ff.py "$RUNNER_TEMP/non-ff.txt"

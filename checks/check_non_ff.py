@@ -103,6 +103,12 @@ def main(argv):
     if header is None:
         return out(2, [f"FAIL {ID} NON-FF-CAPTURE the capture has no header line: without the "
                        f"recorded tip there is nothing to decide"], "no header")
+    if header["anc"] == "absent":
+        return out(2, [f"FAIL {ID} NON-FF-UNKNOWN recorded tip {header['rec'][:12]} is not in this "
+                       f"checkout, so ancestry cannot be decided: a shallow clone fetches the "
+                       f"pushed tip only and the tip before the push is absent by construction. "
+                       f"This is not a fast-forward that passed and it is not a rewrite - fetch the "
+                       f"object, or judge it where it exists"], "the recorded tip is absent")
     if header["new"] == "missing" or header["anc"] == "unknown":
         return out(2, [f"FAIL {ID} NON-FF-UNKNOWN branch {header['branch']} could not be resolved "
                        f"against recorded tip {header['rec'][:12]}: the branch is gone or "

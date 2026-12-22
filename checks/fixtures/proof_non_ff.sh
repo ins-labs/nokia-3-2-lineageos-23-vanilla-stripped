@@ -62,6 +62,15 @@ python3 "$check" "$work/missing.txt" > "$work/missing.out" 2>&1; rc=$?
 sed 's/^/    /' "$work/missing.out"; report missing-branch 2 "$rc"
 echo
 
+echo "== a recorded tip the checkout does not hold: cannot decide, not a refusal"
+# The shape run 51050605678 hit: a shallow clone has the pushed tip and not the tip before it, and
+# asking merge-base about a missing object answers "no", which reads exactly like a rewrite.
+"$capture" "$work/repo" 1111111111111111111111111111111111111111 HEAD > "$work/absent.txt"
+python3 "$check" "$work/absent.txt" > "$work/absent.out" 2>&1; rc=$?
+sed 's/^/    /' "$work/absent.out"; report absent-recorded-tip 2 "$rc"
+named "$work/absent.out" 'NON-FF-UNKNOWN' "the finding says it cannot decide"
+echo
+
 echo "== a capture with no header: nothing to decide"
 printf 'deadbeef 0000000 1 something\n' > "$work/noheader.txt"
 python3 "$check" "$work/noheader.txt" > "$work/noheader.out" 2>&1; rc=$?
