@@ -1,0 +1,125 @@
+# checks/fragments/logtest.yml - the registry fragment for CHK-LOGTEST, MERGED.
+#
+# MERGED: the entry below is now in checks/registry.yml, the five token names in checks/tokens.yml
+# point at CHK-LOGTEST, and .github/workflows/rule-enforcement.yml runs it. Do not merge it a
+# second time. This file is kept as the record of what was merged, which rule ids it claims and
+# which ones it deliberately does not, and what the check cannot decide from artefacts.
+#
+# ---------------------------------------------------------------------------------------------
+# What it serves
+# ---------------------------------------------------------------------------------------------
+# Rule ids, from the plan's RULES.md at 45a62d464ee4741724d57874a2125150432bf85d:
+#
+#   B1  no attempt starts or continues unless all eight log sources are live line by line;
+#       enforcement named as `logtest.py` cycle verdict. PRIMARY.
+#   B2  exactly eight sources; a missing file is a FAIL, never a quiet source. Token: log_liveness
+#   B3  per-line seq+offset+host-mono prefix; seq gap = FAIL. Token: seq-gap
+#   B4  heartbeat every 10 s per source, age > 15 s = FAIL. Token on the row: alive()
+#   B5  countdown: first cycle 1 s, later random 60-600 s. Token: logtest.py
+#   B6  last-5 byte-for-byte within the reported offset; mismatch = FAIL. Token: prefix-compare
+#   B7  random nonce canary per source per cycle; missing = FAIL. Token: canary
+#
+# It serves those seven and claims nothing else. It does not serve B8 (latency tiers), B11
+# (STALLED_PIPE), B10 (verifier watchdog) or C17 (verdict staleness): see "What it cannot decide"
+# below, and do not move those tokens on the strength of this check.
+#
+# tokens.yml, when the owner merges: these four move from not-landed to runnable, naming CHK-LOGTEST.
+#
+#   - token: log_liveness        kind: runnable   check: CHK-LOGTEST
+#   - token: seq-gap             kind: runnable   check: CHK-LOGTEST
+#   - token: prefix-compare      kind: runnable   check: CHK-LOGTEST
+#   - token: canary              kind: runnable   check: CHK-LOGTEST
+#   - token: logtest.py          kind: runnable   check: CHK-LOGTEST
+#
+# B4's row carries only `alive()`, which tokens.yml classifies as not-a-check ("a function inside
+# the log agent, not an executable file"). That classification is still true of the function, so
+# B4 stays symbol-only unless the owner decides the row's token should name a check instead. The
+# check does decide B4's predicate from the artefacts; the row's bucket is the owner's call, not
+# something to slip in by reclassifying a function.
+#
+# ---------------------------------------------------------------------------------------------
+# The workflow step this entry claims
+# ---------------------------------------------------------------------------------------------
+# Add to .github/workflows/rule-enforcement.yml, beside the other check steps. The workflow runs
+# on every push with no inputs, so the step that always runs is the self-proof: it builds one lane
+# per planted violation and requires each named FATAL, then a clean lane that exits 0. A check that
+# can only pass is not coverage, and this step is what keeps that from being assumed.
+#
+#       - name: CHK-LOGTEST
+#         if: always()
+#         run: checks/check_logtest.py --selftest
+#
+# Against a real lane, by hand or from a lane workflow that has just uploaded its artefacts:
+#
+#       checks/check_logtest.py --run-dir logs/<run-id>
+#       checks/check_logtest.py --run-dir <dir with logs/ and replies/> --reply-dir replies/<run-id>
+#
+# After merging this fragment, the tokens edit and the workflow step: `checks/coverage.py
+# --update-lock`, because the lock pins every check's hash and a new check is DRIFT (exit 13)
+# until it is re-agreed.
+#
+# ---------------------------------------------------------------------------------------------
+# What it cannot decide from the artefacts, stated rather than assumed
+# ---------------------------------------------------------------------------------------------
+# 1. Canary-to-report latency, the p95 tiers (B8) and the 60 s no-reply timeout are measured by
+#    the verifier against its own host-monotonic clock while the lane runs. The reply file carries
+#    no trusted send time (section 15.3 says a self-reported one is ignored), so an archived lane
+#    cannot be re-scored on latency. This check decides presence, sequence, prefix, canary and
+#    advancement; it does not decide how fast.
+# 2. STALLED_PIPE (B11) is payload-versus-heartbeat inside one source. The check sees the seq
+#    advance, which a heartbeat alone provides, so a source that heartbeats but whose payload is
+#    frozen reads as alive here. That is B11's check, not this one's.
+# 3. The verifier watchdog (B10) and "verifier crash = FAIL" are runtime facts: a lane whose
+#    verifier died mid-attempt looks exactly like a lane whose verifier was never asked again.
+#    The check can only say the cycles that exist hold.
+# 4. B2's "exactly eight" is decided as "all eight exist". Extra files are not counted: section
+#    15.1 has the lane writing `actions-step.log` beside them, and source 5's raw QEMU log is
+#    itself named `qemu.log`, which is also the forwarded name. See the note in the report.
+# 5. Whether the log agent was a separate party from the lane owner (C11, C12) is not in these
+#    files.
+#
+# Exit codes: 0 pass; 1 one `FATAL CHK-LOGTEST <CODE> src=<source> <evidence>` per violation;
+# 2 the check cannot decide (no such directory, no log for any of the eight, bad arguments).
+
+version: 2
+
+checks:
+  - id: CHK-LOGTEST
+    command: checks/check_logtest.py
+    what: all eight log sources were live line by line for the whole attempt, and every countdown cycle left a verdict that holds
+    serves: plan
+    invoked_by:
+      - kind: workflow
+        name: rule-enforcement
+        file: .github/workflows/rule-enforcement.yml
+        marker: checks/check_logtest.py
+
+# ---------------------------------------------------------------------------------------------
+# 2026-12-22: B4's cycle-entry gate, and what enforcing it does and does not buy
+# ---------------------------------------------------------------------------------------------
+# B4's row reads "Heartbeat every 10 s/source; age >15 s = FAIL; cycle-start age >60 s = FAIL
+# before challenge". The check already decided the in-cycle bound (HEARTBEAT-GAP between
+# consecutive lines, HEARTBEAT-STALE against the attempt's end). The third clause is the
+# cycle-entry gate of section 15.3.1: at the start of every cycle, before the challenge is
+# issued, every source's heartbeat age (host mono= prefix) must be <=60 s, and a source past
+# that halts the attempt with no challenge issued.
+#
+# The challenge record carries `zero_mono`, so the age the gate would have measured is decidable
+# from the artefacts: the source's last line at or before that instant. A challenge that exists
+# while a source was already past 60 s is the finding (CYCLE-START-AGE), naming the source, the
+# cycle and the age.
+#
+# What this does not buy, stated because a proof that overstates itself is worse than no proof:
+# on these artefacts the 60 s gate can never fire without the 15 s bound also firing, since a
+# source 61 s dead at a cycle start is also more than 15 s stale against the attempt's end (or
+# has a gap longer than 15 s). The plan says the same thing - "This 60 s gate is the cycle-entry
+# bound only; the stricter in-cycle bound remains heartbeat age >15 s". So CYCLE-START-AGE makes
+# the rule's third clause decided and named; it does not detect anything the 15 s bound misses.
+# `check_logtest.py --selftest` proves it on a planted lane anyway: scenario `cyclestale`, where
+# loki is silent from t=20 and resumes at t=130, and the second cycle starts at t=124.
+#
+# The forwarder's own 10 s cadence is a runtime property; no artefact records the emitted
+# cadence, so what is enforced is its consequence, the 15 s bound.
+#
+# The owner's edit that moves B4's token from symbol to check is in
+# checks/fragments/a8-b4-owner-edits.md.

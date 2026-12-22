@@ -1,0 +1,255 @@
+# checks/tokens.yml - every token the plan names in its Enforcement column, and what it is.
+#
+# The plan says `check: <name>` for 60 of its 79 rows, but not every name is a check. Some are
+# fields or functions from the design; some are checks that live in the plan's own code and are
+# not here yet. The gate refuses a token it has not been told about, because a silent fourth
+# bucket is how a coverage number starts lying.
+#
+# kind:
+#   runnable     resolves to a check in checks/registry.yml that this repository runs and that
+#                something invokes. Only these count as coverage.
+#   not-a-check  a field, function or code symbol. The row is reported, never counted.
+#   not-landed   the name of a check that is not in this repository yet. The row is UNENFORCED
+#                until it lands.
+#
+# Moving a token from not-landed to runnable is the only way coverage goes up. That edit, the
+# check landing, and --update-lock are the whole act.
+
+tokens:
+  - token: ack_latency_s
+    kind: not-a-check
+    why: a field in the verdict record (the measured ack latency), not an executable
+
+  - token: acl-probe
+    kind: not-landed
+    why: no executable named acl-probe in this repository
+
+  - token: alert-latency
+    kind: not-landed
+    why: no executable named alert-latency in this repository
+
+  - token: alive()
+    kind: runnable
+    check: CHK-LOGTEST
+    why: the design's function, decided from the lane's artefacts by CHK-LOGTEST (age >15 s in cycle, >60 s at a cycle start)
+
+  - token: announce-before-exec
+    kind: not-landed
+    why: no executable named announce-before-exec in this repository
+
+  - token: assignment-record
+    kind: not-landed
+    why: no executable named assignment-record in this repository
+
+  - token: baseline-pin
+    kind: not-landed
+    why: no executable named baseline-pin in this repository
+
+  - token: bypass_scan
+    kind: runnable
+    check: CHK-BYPASS-SCAN
+
+  - token: canary
+    kind: runnable
+    check: CHK-LOGTEST
+
+  - token: check_announce
+    kind: not-landed
+    why: no executable named check_announce in this repository
+
+  - token: check_canary
+    kind: not-landed
+    why: no executable named check_canary in this repository
+
+  - token: check_corrects
+    kind: not-landed
+    why: no executable named check_corrects in this repository
+
+  - token: clock-domain
+    kind: not-landed
+    why: no executable named clock-domain in this repository
+
+  - token: clock_offset_ms
+    kind: not-a-check
+    why: a field in the preflight record (the measured clock offset), not an executable
+
+  - token: config_sha
+    kind: runnable
+    check: CHK-LEDGER-ADMIT
+    why: not an executable itself, but DEF-3 defines the hash it holds and CHK-LEDGER-ADMIT recomputes it from the config map
+
+  - token: contradictions()
+    kind: not-a-check
+    why: a function inside the context verifier, not an executable file
+
+  - token: ctxverify main()
+    kind: not-a-check
+    why: the verifier entry point plus its argument gate, not an executable file
+
+  - token: ctxverify.py --submissions
+    kind: not-landed
+    why: no executable named ctxverify.py --submissions in this repository
+
+  - token: deployment-preflight
+    kind: not-landed
+    why: no executable named deployment-preflight in this repository
+
+  - token: dispute-gate
+    kind: not-landed
+    why: no executable named dispute-gate in this repository
+
+  - token: evidence-validate
+    kind: not-landed
+    why: no executable named evidence-validate in this repository
+
+  - token: experiment-ledger
+    kind: not-landed
+    why: no executable named experiment-ledger in this repository
+
+  - token: fixtures-4of4
+    kind: not-landed
+    why: no executable named fixtures-4of4 in this repository
+
+  - token: g05-present
+    kind: not-landed
+    why: no executable named g05-present in this repository
+
+  - token: halt_latency_s
+    kind: not-a-check
+    why: a field in the verdict record (the measured halt latency), not an executable
+
+  - token: harness-pin
+    kind: not-landed
+    why: no executable named harness-pin in this repository
+
+  - token: input-pixel
+    kind: not-landed
+    why: no executable named input-pixel in this repository
+
+  - token: latency-tier
+    kind: not-landed
+    why: no executable named latency-tier in this repository
+
+  - token: ledger-admit
+    kind: runnable
+    check: CHK-LEDGER-ADMIT
+
+  - token: load_entries()
+    kind: not-a-check
+    why: a function inside the context verifier, not an executable file
+
+  - token: log_branches
+    kind: not-a-check
+    why: a count of per-source log branches in the ledger, not an executable
+
+  - token: log_liveness
+    kind: runnable
+    check: CHK-LOGTEST
+
+  - token: logtest.py
+    kind: runnable
+    check: CHK-LOGTEST
+
+  - token: loki-push
+    kind: not-landed
+    why: no executable named loki-push in this repository
+
+  - token: merge-timestamp
+    kind: not-landed
+    why: no executable named merge-timestamp in this repository
+
+  - token: no-log-gate
+    kind: not-landed
+    why: no executable named no-log-gate in this repository
+
+  - token: non-ff-deny
+    kind: not-landed
+    why: no executable named non-ff-deny in this repository
+
+  - token: phase-doom
+    kind: runnable
+    check: CHK-PHASE-DOOM
+
+  - token: pinned_prefix
+    kind: not-landed
+    why: no executable named pinned_prefix in this repository
+
+  - token: prefix-compare
+    kind: runnable
+    check: CHK-LOGTEST
+
+  - token: probe-record
+    kind: not-landed
+    why: no executable named probe-record in this repository
+
+  - token: protection-record
+    kind: not-landed
+    why: no executable named protection-record in this repository
+
+  - token: push-miss-count
+    kind: not-landed
+    why: no executable named push-miss-count in this repository
+
+  - token: ref-count
+    kind: not-landed
+    why: no executable named ref-count in this repository
+
+  - token: render-byte-compare
+    kind: not-landed
+    why: no executable named render-byte-compare in this repository
+
+  - token: root-only
+    kind: not-landed
+    why: no executable named root-only in this repository
+
+  - token: runner-label
+    kind: runnable
+    check: CHK-RUNNER-LABEL
+
+  - token: section-cap
+    kind: not-landed
+    why: no executable named section-cap in this repository
+
+  - token: seq-gap
+    kind: runnable
+    check: CHK-LOGTEST
+
+  - token: stability-gate
+    kind: runnable
+    check: CHK-STABILITY-GATE
+
+  - token: stalled-pipe
+    kind: not-landed
+    why: no executable named stalled-pipe in this repository
+
+  - token: suite-frame-dialog
+    kind: not-landed
+    why: no executable named suite-frame-dialog in this repository
+
+  - token: taint-out
+    kind: not-landed
+    why: no executable named taint-out in this repository
+
+  - token: tip-advance
+    kind: not-landed
+    why: no executable named tip-advance in this repository
+
+  - token: verdict-schema
+    kind: not-landed
+    why: no executable named verdict-schema in this repository
+
+  - token: verdict-stale
+    kind: not-landed
+    why: no executable named verdict-stale in this repository
+
+  - token: verdict-writer
+    kind: not-landed
+    why: no executable named verdict-writer in this repository
+
+  - token: verifier-watchdog
+    kind: not-landed
+    why: no executable named verifier-watchdog in this repository
+
+  - token: verifier_party
+    kind: not-a-check
+    why: an identity field written into the verdict, not an executable

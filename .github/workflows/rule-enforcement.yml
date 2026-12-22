@@ -1,0 +1,115 @@
+name: rule-enforcement
+
+# The gate that keeps "we have a rule for that" from being a memory. checks/coverage.py reads
+# the plan's RULES.md at the commit pinned in checks/rules.lock and the mapping in
+# checks/registry.yml, and fails when a rule has no check, a check serves no rule, a check is
+# invoked by nothing, or a rule and its checks have moved apart since the lock.
+#
+# The checks themselves run above the gate, one step each, because the registry claims a
+# workflow invokes every check and the gate verifies that claim by finding the check's own
+# path in this file. A check added to the registry without a step here is a gate failure, not
+# a silent gap.
+#
+# Free runners only, no secrets, contents: read.
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  rules:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: "Gate: rules, checks and the mapping"
+        run: |
+          python3 checks/coverage.py
+          # The gate rewrites UNENFORCED.md. If that changes the committed file, the artifact
+          # in the tree is stale and someone has to commit the new one, or the record of what
+          # is unenforced stops matching the gate that wrote it.
+          if ! git diff --quiet -- UNENFORCED.md; then
+            echo "STALE UNENFORCED.md: the gate's output differs from the committed file"
+            git diff -- UNENFORCED.md
+            exit 1
+          fi
+
+      - name: CHK-SHELL-SYNTAX
+        if: always()
+        run: checks/check_shell_syntax.py
+
+      - name: CHK-PY-SYNTAX
+        if: always()
+        run: checks/check_py_syntax.py
+
+      - name: CHK-SHEBANG
+        if: always()
+        run: checks/check_shebang.py
+
+      - name: CHK-CHECKS-EXECUTABLE
+        if: always()
+        run: checks/check_checks_executable.py
+
+      - name: CHK-VENDOR-RC-EXISTS
+        if: always()
+        run: checks/check_vendor_rc_exists.py
+
+      - name: CHK-NO-SECRETS
+        if: always()
+        run: checks/check_no_secrets.py
+
+      - name: CHK-PINS-SHA
+        if: always()
+        run: checks/check_pins_sha.py
+
+      - name: CHK-CONTEXT-EPOCH
+        if: always()
+        run: checks/check_context_epoch.py
+
+      - name: CHK-LOGTEST
+        if: always()
+        run: checks/check_logtest.py --selftest
+
+      - name: CHK-BYPASS-SCAN
+        if: always()
+        run: |
+          checks/check_bypass_scan.py --announce checks/fixtures/bypass/announce.jsonl \
+            --snapshot checks/fixtures/bypass/clean.json
+
+      - name: CHK-LEDGER-ADMIT
+        if: always()
+        run: checks/check_ledger_admit.py checks/fixtures/ledger-admit/pass-control
+
+      - name: CHK-STABILITY-GATE
+        if: always()
+        run: |
+          set -e
+          python3 checks/fixtures/stability-gate/make_lane.py "$RUNNER_TEMP/lane-pass" pass
+          checks/check_stability_gate.py "$RUNNER_TEMP/lane-pass"
+
+      - name: CHK-PHASE-DOOM
+        if: always()
+        run: checks/check_phase_doom.py checks/fixtures/phase-doom/pass-control
+
+      - name: CHK-RUNNER-LABEL
+        if: always()
+        run: checks/check_runner_label.py checks/fixtures/runner-label/pass-control
+
+      - name: Unenforced rules
+        if: always()
+        run: |
+          echo "## Rules with no mechanical check" >> "$GITHUB_STEP_SUMMARY"
+          cat UNENFORCED.md >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Upload UNENFORCED.md
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: unenforced-rules
+          path: UNENFORCED.md
+          if-no-files-found: error
+          retention-days: 30
