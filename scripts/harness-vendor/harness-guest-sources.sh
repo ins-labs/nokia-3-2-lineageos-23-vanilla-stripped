@@ -32,7 +32,14 @@ SWITCH=${HARNESS_GUEST_SOURCES_SWITCH:-/vendor/etc/harness-guest-sources.on}
 if [ ! -e "$SWITCH" ]; then
   exit 0
 fi
-CONSOLE=${HARNESS_CONSOLE:-/dev/hvc1}
+# The target, and why it is /dev/kmsg: every other harness script reaches the lane's console
+# through init's stdio_to_kmsg, and the lane's serial-hvc1 source tails serial.log. This script
+# used to open /dev/hvc1 directly, which is a different virtconsole - run 51073649246 showed the
+# service parsed, started and emitted for 25 minutes into a stream nothing read, while the lane's
+# console carried zero HARNESS-GUEST-SRC lines. /dev/kmsg is the same path the other scripts use.
+# HARNESS_CONSOLE overrides it for a host proof; every line names the target it used, so a missing
+# source can be told apart from a wrong one.
+CONSOLE=${HARNESS_CONSOLE:-/dev/kmsg}
 LOGCAT=${HARNESS_LOGCAT:-/system/bin/logcat}
 DMESG=${HARNESS_DMESG:-/system/bin/dmesg}
 GETPROP=${HARNESS_BOOTPROP:-/system/bin/getprop}
@@ -40,7 +47,7 @@ TOMB_DIRS=${HARNESS_TOMBSTONE_DIRS:-/data/tombstones,/data/anr}
 POLL=${HARNESS_POLL_S:-5}
 BOOT_MARKER=${HARNESS_BOOT_MARKER:-sys.boot_completed}
 
-say() { printf 'HARNESS-GUEST-SRC %s\n' "$*" >> "$CONSOLE"; }
+say() { printf 'HARNESS-GUEST-SRC %s console=%s\n' "$*" "$CONSOLE" >> "$CONSOLE"; }
 stamp() { date -u '+%Y-%m-%dT%H:%M:%SZ'; }
 
 # --- logcat: the existing loop is the emitter; this records that it is up ---

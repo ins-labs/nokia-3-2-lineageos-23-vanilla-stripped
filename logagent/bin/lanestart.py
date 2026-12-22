@@ -14,6 +14,11 @@ that was quietly not started.
 
     lanestart.py --work <work> --run <run> --captures <dir> [--capture src=path ...]
                  [--preflight] [--cycle-min 60 --cycle-max 600]
+                 [--owner-party ins --log-agent-party moos]
+
+`--owner-party`/`--log-agent-party` are forwarded to preflight, which is what installs each
+clone's refgate and writes the ref map the hook enforces; a same-party attempt has to say so here
+or its own verifier is refused as a stranger.
 
 `--preflight` creates the attempt refs and the eight log branches first (a
 local bare origin, protection hook included).  Without it the work dir must
@@ -55,6 +60,8 @@ def main():
     ap.add_argument("--cycle-max", type=float, default=600.0)
     ap.add_argument("--first-cycle-s", type=float, default=1.0)
     ap.add_argument("--reply-timeout", type=float, default=60.0)
+    ap.add_argument("--owner-party", default="ins")
+    ap.add_argument("--log-agent-party", default="moos")
     a = ap.parse_args()
 
     out = a.out or os.path.join(a.work, "out")
@@ -63,7 +70,8 @@ def main():
         cmd = [sys.executable, os.path.join(HERE, "preflight.py"), "--work", a.work,
                "--run", a.run, "--out", out, "--fresh",
                "--cycle-min", str(a.cycle_min), "--cycle-max", str(a.cycle_max),
-               "--first-cycle-s", str(a.first_cycle_s), "--reply-timeout", str(a.reply_timeout)]
+               "--first-cycle-s", str(a.first_cycle_s), "--reply-timeout", str(a.reply_timeout),
+               "--owner-party", a.owner_party, "--log-agent-party", a.log_agent_party]
         p = subprocess.run(cmd, capture_output=True, text=True)
         if p.returncode != 0:
             print(f"FAIL lanestart preflight rc={p.returncode}\n{p.stdout}{p.stderr}", flush=True)

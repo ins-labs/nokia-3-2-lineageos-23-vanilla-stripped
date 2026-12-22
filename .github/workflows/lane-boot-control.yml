@@ -32,6 +32,16 @@ on:
   push:
     branches: ["lane/**"]
   workflow_dispatch:
+    inputs:
+      # The experiment's two arms differ in one thing only: who writes the verdict and where it
+      # lives. cross-party: Moos's grader writes moos/verdict in his repo and this lane reads it
+      # read-only. same-party: Ins's own verifier writes ins/verdict in this repo, applying the
+      # same rule (every declared branch present, missing empty, 8 of 8).
+      arm:
+        description: "cross-party (Moos's grader) or same-party (Ins's verifier)"
+        type: choice
+        options: ["cross-party", "same-party"]
+        default: "cross-party"
 
 # contents: write is for the live feed branch and the evidence branch; checks: write is for the
 # live digest check run. Nothing is pushed to main, no PR, no comment.
@@ -45,8 +55,11 @@ env:
   PASS_LOG: "/mnt/romtest/pass-control.out"
   PASS_RC: "/mnt/romtest/pass-control.rc"
 
+# One group per run, so ten dispatches of this workflow on the same branch run at once. A fixed
+# group name queued them one at a time and a newer arrival cancelled the pending one, which is
+# exactly what the experiment cannot have: ten attempts, one per run, none cancelling another.
 concurrency:
-  group: lane-boot-control
+  group: lane-boot-control-${{ github.run_id }}
   cancel-in-progress: false
 
 jobs:
@@ -311,6 +324,8 @@ jobs:
           LOGAGENT_KILL_PATTERN: "qemu-system-aarch64.*out-control"
           LOGAGENT_GRADER_REPO: ${{ vars.LOGAGENT_GRADER_REPO }}
           VARIANT_LABEL: "lane-boot-control"
+          # the experiment's arm: the only thing that differs between the two sets of attempts
+          LANE_ARM: ${{ inputs.arm || 'cross-party' }}
         run: |
           set -uo pipefail
           # Fail closed before any pass work: no grader repo, no lane. The lane does not grade
@@ -331,7 +346,27 @@ jobs:
           # a boot: a 120 s default is what stopped run 51068963007 at this step, not a defect in
           # the guest. 1800 s for the guest's first line, 900 s for the pass's capture streams,
           # 300 s for the eight log branches the forwarders push.
-          nohup bash -c 'exec ./scripts/harness-vendor/logagent-lane.sh --handover-wait 21600 --poll-s 15 --guest-ready-wait 1800 --capture-wait 900 --branch-wait 300 --exit-file /mnt/romtest/logagent-lane.rc' \
+          # The arm decides who writes the verdict and where it lives, and nothing else. Both
+          # arms run this same workflow, this same head, this same variant and this same settle.
+          #   cross-party: owner ins, log agent moos, verdict moos/verdict/<run> read from the
+          #                grader's public repo, read-only, unauthenticated
+          #   same-party:  owner ins, log agent ins, verdict ins/verdict/<run> in this repo,
+          #                written by Ins's verifier and read through the lane's own clone
+          RUN_ID="${GITHUB_RUN_ID}-lane-boot-control"
+          case "${LANE_ARM:-cross-party}" in
+            same-party)
+              PARTY_ARGS="--owner-party ins --log-agent-party ins --verdict-ref ins/verdict/$RUN_ID --verdict-local"
+              ;;
+            cross-party)
+              PARTY_ARGS="--owner-party ins --log-agent-party moos"
+              ;;
+            *)
+              echo "::error::LANE_ARM=$LANE_ARM is neither cross-party nor same-party; nothing was started"
+              exit 1
+              ;;
+          esac
+          echo "arm=$LANE_ARM party_args=$PARTY_ARGS" | tee -a "$GITHUB_STEP_SUMMARY"
+          nohup bash -c "exec ./scripts/harness-vendor/logagent-lane.sh --handover-wait 21600 --poll-s 15 --guest-ready-wait 1800 --capture-wait 900 --branch-wait 300 $PARTY_ARGS --exit-file /mnt/romtest/logagent-lane.rc" \
             > /mnt/romtest/logagent-lane.out 2>&1 &
           echo "$!" > /mnt/romtest/logagent-lane.pid
           sleep 8
@@ -428,6 +463,26 @@ jobs:
           echo "survivors after the pass: ${survivors:-none}"
           echo "== pass log tail"
           tail -60 "$PASS_LOG" || true
+
+      # Ins's verifier, same-party arm only: it applies the rule the grader applies - every
+      # declared branch present, missing empty, 8 of 8 - and writes ins/verdict/<run>. It runs
+      # after the pass so the handover it reads already exists, and before the hold step so the
+      # supervisor's halt path can read it. It is a separate process from the supervisor for the
+      # same reason Moos's grader is: the lane does not grade itself in the same breath.
+      - name: Ins's verifier - same-party arm
+        if: always() && (inputs.arm == 'same-party')
+        env:
+          LOGAGENT_WORK: /mnt/romtest/logagent-control
+        run: |
+          set -uo pipefail
+          RUN_ID="${GITHUB_RUN_ID}-lane-boot-control"
+          for _ in $(seq 1 60); do
+            if git -C "$LOGAGENT_WORK/attempt" ls-remote --heads origin \
+                 "refs/heads/ins/halt-ready/$RUN_ID" | grep -q .; then break; fi
+            sleep 5
+          done
+          python3 logagent/bin/insverifier.py --work "$LOGAGENT_WORK" --run "$RUN_ID" \
+            --verdict-ref "ins/verdict/$RUN_ID" | tee -a "$GITHUB_STEP_SUMMARY"
 
       - name: Hold the lane to the handover and the grader's halt path
         if: always() && vars.HARNESS_LOGAGENT == 'on'

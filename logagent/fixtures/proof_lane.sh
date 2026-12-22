@@ -9,6 +9,8 @@
 #                                            # real shape) -> the loop waits, the lane proceeds
 #   sh fixtures/proof_lane.sh guest-partial  # dmesg never becomes ready (no boot_completed) -> the
 #                                            # lane runs on, the missing source is named in the handover
+#   sh fixtures/proof_lane.sh same-party    # owner ins, log agent ins, verdict ins/verdict/<run> in this
+#                                            # repo, written by Ins's verifier and read locally
 #   sh fixtures/proof_lane.sh guest-never    # no guest line for the whole wait -> GUEST-FEED-ABSENT/FAIL, lane stops
 #   sh fixtures/proof_lane.sh pending        # handover recorded, no verdict yet -> HANDOVER-PENDING
 #   sh fixtures/proof_lane.sh fail           # the grader's verdict says FAIL -> ALERT printed, then the kill
@@ -46,6 +48,7 @@ case "$CASE" in
   handover-failed) LANE_ARGS=""; SUP_ARGS="--fail-handover" ;;
   capture-absent) LANE_ARGS="--no-ready loki"; SUP_ARGS="--capture-wait 5" ;;
   guest-late)   LANE_ARGS="--console-delay 15"; SUP_ARGS="--guest-ready-wait 40 --capture-wait 10 --handover-wait 8 --poll-s 2" ;;
+  same-party)   LANE_ARGS=""; SUP_ARGS="--owner-party ins --log-agent-party ins --verdict-ref ins/verdict/lane-same-party --verdict-local --handover-wait 30 --poll-s 2" ;;
   guest-partial) LANE_ARGS="--no-dmesg-ready"; SUP_ARGS="--guest-ready-wait 5 --capture-wait 10 --handover-wait 6 --poll-s 2" ;;
   guest-never)  LANE_ARGS="--console-delay 600"; SUP_ARGS="--guest-ready-wait 4" ;;
   fail)         LANE_ARGS=""; SUP_ARGS="--handover-wait 40 --poll-s 2" ;;
@@ -61,7 +64,8 @@ if [ "$CASE" = unconfigured ]; then
   exit 0
 fi
 
-python3 "$HERE/fixtures/fake_lane.py" --captures "$CAP" --pgid-file "$PGID" $LANE_ARGS \
+python3 "$HERE/fixtures/fake_lane.py" --captures "$CAP" --pgid-file "$PGID" \
+    --qemu-raw-in "$LOGAGENT_WORK/in/qemu.raw.log" $LANE_ARGS \
     > "$W/fake-lane.out" 2>&1 &
 LANE=$!
 for _ in $(seq 1 50); do [ -f "$PGID" ] && break; sleep 0.1; done
@@ -89,6 +93,20 @@ case "$CASE" in
     start_grader "$CASE"
     ;;
 esac
+case "$CASE" in
+  same-party)
+    # In a real lane the verifier is a later step and the supervisor a background process. Here it
+    # runs beside the supervisor, once the handover exists, so the halt path has a verdict to read
+    # while it is still holding - which is the order that matters.
+    (
+      for _ in $(seq 1 120); do
+        grep -q "^HANDOVER " "$W/supervisor.out" 2>/dev/null && break; sleep 0.5
+      done
+      python3 "$HERE/bin/insverifier.py" --work "$LOGAGENT_WORK" --run "$RUN" \
+        --verdict-ref "ins/verdict/$RUN" > "$W/insverifier.out" 2>&1
+    ) &
+    ;;
+esac
 wait "$SUP"; RC=$?
 cat "$W/supervisor.out"
 echo "--- supervisor exit=$RC"
@@ -97,7 +115,24 @@ case "$CASE" in
   handover-failed)
     grep -n "LANE-STOP\|HANDOVER " "$W/supervisor.out" || true
     ;;
-  clean|pending)
+  pending)
+    git --git-dir="$W/agent/origin.git" show "ins/halt-ready/$RUN:halt-ready.json" \
+        > "$W/halt-ready.json" 2>/dev/null
+    python3 - "$W/halt-ready.json" > "$W/decl2.out" 2>&1 <<'DECL2'
+import json, sys
+doc = json.load(open(sys.argv[1]))
+print("branches:", len(doc.get("branches", [])), "missing:", doc.get("missing"))
+sys.exit(0 if len(doc.get("branches", [])) == 10 and doc.get("missing") == [] else 1)
+DECL2
+    cat "$W/decl2.out" | sed 's/^/    /'
+    if grep -q 'missing: \[\]' "$W/decl2.out"; then
+      echo "CASE OK: an all-ready handover declares every branch and an empty missing"
+    else
+      echo "CASE FAIL: an all-ready handover did not declare all eight with missing empty"
+      exit 1
+    fi
+    ;;
+  clean)
     echo "--- the lane's own half of the check (the countdown verdict is the grader's)"
     if [ -n "$CHK" ] && [ -f "$CHK" ]; then
       python3 "$CHK" --run-dir "$LOGAGENT_WORK/logs/$RUN" --logs-only 2>&1 | tail -10
@@ -150,15 +185,59 @@ PY
       exit 1
     fi
     ;;
+  same-party)
+    grep -n "^ASSIGNMENT \|^HANDOVER \|^VERDICT \|^LANE-END \|LANE-STOP" "$W/supervisor.out" | cut -c1-170 || true
+    sed 's/^/    /' "$W/insverifier.out" 2>/dev/null || echo "    the verifier wrote nothing"
+    echo "--- after the verifier ran:"
+    grep -n "^VERDICT \|^LANE-END " "$W/supervisor.out" | cut -c1-170 || true
+    asg=$(python3 -c "import json,sys;d=json.load(open(sys.argv[1]));print(d['arm'],d['owner_party'],d['log_agent_party'],d['verdict_ref'],d['verdict_mode'],d['same_party_by_design'])" "$LOGAGENT_WORK/out/assignment.json" 2>&1)
+    echo "    assignment: $asg"
+    ok=1
+    grep -q '^ASSIGNMENT .*arm=same-party same_party_by_design=true' "$W/supervisor.out" || ok=0
+    grep -q '^VERDICT PASS' "$W/supervisor.out" || ok=0
+    grep -q 'LANE-END .*verdicts=1 last=PASS' "$W/supervisor.out" || ok=0
+    printf '%s' "$asg" | grep -q "ins ins ins/verdict/$RUN owner-local True" || ok=0
+    [ "$RC" -eq 0 ] || ok=0
+    if [ "$ok" -eq 1 ]; then
+      echo "CASE OK: same-party arm assigns one party, the verifier writes ins/verdict, and the lane reads it locally"
+    else
+      echo "CASE FAIL: assignment/verdict/read did not line up (exit=$RC)"
+      exit 1
+    fi
+    ;;
   guest-partial)
     grep -n "GUEST-FEED-PARTIAL\|GUEST-FEED-STATE\|^HANDOVER \|LANE-STOP" "$W/supervisor.out" | cut -c1-160 || true
     stop=$(grep -c "^LANE-STOP" "$W/supervisor.out" 2>/dev/null); [ -n "$stop" ] || stop=0
+    git --git-dir="$W/agent/origin.git" show "ins/halt-ready/$RUN:halt-ready.json" \
+        > "$W/halt-ready.json" 2>/dev/null
+    python3 - "$W/halt-ready.json" "$RUN" > "$W/decl.out" 2>&1 <<'DECL'
+import json, sys
+doc = json.load(open(sys.argv[1]))
+run = sys.argv[2]
+branches = doc.get("branches", [])
+missing = doc.get("missing", [])
+problems = []
+if f"logs/{run}/dmesg" in branches:
+    problems.append("dmesg is declared as a branch although it never became ready")
+if [m["source"] for m in missing] != ["dmesg"]:
+    problems.append("missing is %r, wanted exactly [dmesg]" % ([m.get("source") for m in missing],))
+elif "never read 1" not in missing[0].get("reason", ""):
+    problems.append("the reason is not the guest's own words: %r" % (missing[0].get("reason"),))
+if doc.get("log_count") != len(branches) - 2:
+    problems.append("log_count %r does not match the %d declared log branches"
+                    % (doc.get("log_count"), len(branches) - 2))
+if not doc.get("guest_captures"):
+    problems.append("guest_captures is empty")
+print("branches:", len(branches), "missing:", [m["source"] for m in missing])
+print("PROBLEMS:", problems or "none")
+sys.exit(1 if problems else 0)
+DECL
+    cat "$W/decl.out" | sed 's/^/    /'
     if [ "$stop" -eq 0 ] && [ "$RC" -eq 0 ] && grep -q 'GUEST-FEED-PARTIAL' "$W/supervisor.out" \
-       && git --git-dir="$W/agent/origin.git" show "ins/halt-ready/$RUN:halt-ready.json" 2>/dev/null \
-          | grep -q '"guest_feed": "GUEST-FEED-PARTIAL'; then
-      echo "CASE OK: a partial guest feed runs the lane on, and the handover names the missing source"
+       && grep -q '^PROBLEMS: none' "$W/decl.out"; then
+      echo "CASE OK: partial handover declares only the branches that carry a source, names dmesg in missing with the guest's own reason, and does not stop the lane"
     else
-      echo "CASE FAIL: stops=$stop exit=$RC partial=$(grep -c GUEST-FEED-PARTIAL "$W/supervisor.out")"
+      echo "CASE FAIL: stops=$stop exit=$RC"
       exit 1
     fi
     ;;

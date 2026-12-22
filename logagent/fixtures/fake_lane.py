@@ -25,6 +25,10 @@ ap.add_argument("--pgid-file", required=True)
 ap.add_argument("--no-guest", action="store_true", help="write no guest console lines at all")
 ap.add_argument("--no-ready", action="append", default=[],
                 help="do not write this source's capture-readiness record")
+ap.add_argument("--qemu-raw-in", default="",
+                help="where QEMU's own -D trace goes (the file the qemu forwarder tails); the "
+                     "real pass writes it, this stand-in writes one line so the handover can tell "
+                     "a captured QEMU trace from a branch that only carries the preflight heartbeat")
 ap.add_argument("--no-dmesg-ready", action="store_true",
                 help="do not claim dmesg readiness: the shape of a guest that never reaches "
                      "sys.boot_completed, which is every failing lane")
@@ -52,6 +56,20 @@ for _src in ("actions", "heartbeat", "loki"):
 if a.console_delay:
     time.sleep(a.console_delay)
 
+def qemu_raw(line):
+    """QEMU's own trace, where the forwarder tails it. Written every tick, because the preflight
+    recreates the in/ directory after the lane starts and a single line would be lost with it."""
+    if not a.qemu_raw_in:
+        return
+    try:
+        os.makedirs(os.path.dirname(a.qemu_raw_in), exist_ok=True)
+        with open(a.qemu_raw_in, "a") as f:
+            f.write(line + "\n")
+    except OSError:
+        pass
+
+qemu_raw("qemu: vcpu 0 tick=0 qmp query-status running")
+
 console = open(os.path.join(a.captures, "serial.log"), "a", buffering=1)
 qemu = open(os.path.join(a.captures, "qemu.raw.log"), "a", buffering=1)
 actions = open(os.path.join(a.captures, "actions.feed"), "a", buffering=1)
@@ -75,7 +93,12 @@ while not STOP:
                     ("dmesg", "after_boot=yes boot_marker=sys.boot_completed"),
                     ("tombstone-anr", "after_boot=yes looked_at=/data/tombstones,/data/anr found=0")]
         if a.no_dmesg_ready:
+            # the shape the real guest script writes when sys.boot_completed never reads 1: the
+            # source says so itself, with the bound it waited
             _sources = [x for x in _sources if x[0] != "dmesg"]
+            console.write("HARNESS-GUEST-SRC dmesg GUEST-NOT-READY src=dmesg transport=console "
+                          "reason=\"sys.boot_completed never read 1 in 720s; a pre-boot kernel "
+                          "line is not readiness\" waited_s=720\n")
         for _src, _extra in _sources:
             console.write(f"HARNESS-GUEST-SRC {_src} GUEST-READY src={_src} "
                           f"transport=console {_extra}\n")
@@ -86,6 +109,7 @@ while not STOP:
             console.write("watcher: /data/anr unchanged\n")
     if not a.no_qemu_raw:
         qemu.write(f"qemu: vcpu 0 tick={i} qmp query-status running\n")
+        qemu_raw(f"qemu: vcpu 0 tick={i} qmp query-status running")
     actions.write(f"ACTION id=A-{i:04d} step=STEP-06\n")
     heartbeat.write(f"LANE phase=boot tick={i}\n")
     loki.write(f"loki: push ok run tick={i}\n")

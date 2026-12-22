@@ -71,7 +71,7 @@ a = types.SimpleNamespace(work="/nonexistent", run=run, captures="/nonexistent",
                           kill_pattern="", cycle_min=1, cycle_max=1, reply_timeout=1,
                           capture=[], guest_ready_wait=1, variant="", owner_repo="",
                           owner_party="ins", log_agent_party="moos", exit_file="",
-                          fail_handover=False)
+                          fail_handover=False, verdict_ref="", verdict_local=False)
 s = L.Supervisor(a)
 s.cfg = {"run": run, "owner_party": "ins", "log_agent_party": "moos"}
 killed = []

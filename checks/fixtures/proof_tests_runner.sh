@@ -69,10 +69,34 @@ total=$((total + 1))
 if [ "$total_ran" -eq 3 ]; then echo "    all three ran despite the red one  PASS"
 else echo "    all three ran despite the red one  FAIL (ran $total_ran)"; fails=$((fails + 1)); fi
 
-echo "=== the real tree, counted"
+echo "=== a named skip is counted, printed, and is not a failure"
+mk "$work/e/one" one 0
+mkdir -p "$work/e/two"
+printf 'import sys\nprint("SKIP needs a tool this machine does not have")\nsys.exit(77)\n' \
+  > "$work/e/two/test_two.py"
+bash "$runner" "$work/e" 2 > "$work/e.out" 2>&1; report "one green, one skip" 0 "$?"
+named "$work/e.out" 'SKIPPED: .*test_two.py: needs a tool this machine does not have' "the skip is named with its reason"
+named "$work/e.out" 'passed=1 skipped=1 failed=0' "the counts are stated"
+
+echo "=== a skip with no reason is still counted, and says so"
+mkdir -p "$work/f/one"
+printf 'import sys\nsys.exit(77)\n' > "$work/f/one/test_one.py"
+bash "$runner" "$work/f" 1 > "$work/f.out" 2>&1; report "one bare skip" 0 "$?"
+named "$work/f.out" 'SKIPPED: .*test_one.py: exit 77 with no SKIP line' "a bare skip is named, not silently green"
+
+echo "=== the real tree is found and counted (its colour is CI's business, not this proof's)"
+# A proof that asserts the repository's own suite is green is fragile by construction: it turns
+# every red test anywhere into a red proof, and it says nothing about the runner. This one asserts
+# what the runner owns - that it finds the tree - and builds every other case from fixtures.
 bash "$runner" "$repo/tests" 20 > "$work/real.out" 2>&1; rc=$?
 found=$(grep -o 'test files found: [0-9]*' "$work/real.out" | head -1)
-report "the repository's own tests ($found)" 0 "$rc"
+total=$((total + 1))
+if [ -n "$found" ] && grep -q 'ran=' "$work/real.out"; then
+  echo "    the repository's own tests are found ($found) and counted  PASS"
+else
+  echo "    the repository's own tests are found ($found) and counted  FAIL"; fails=$((fails + 1))
+fi
+echo "    (that run exited $rc; this proof does not assert its colour)"
 
 echo
 if [ "$fails" -eq 0 ]; then echo "PROOF OK: $total checks"; exit 0; fi

@@ -83,7 +83,13 @@ class Supervisor:
     # ---------- 1 and 2: the owner side ----------
     def start_owner_side(self):
         os.makedirs(self.work, exist_ok=True)
+        # the parties go through to preflight: it is preflight that installs each clone's
+        # refgate and writes the ref map the hook enforces, so a supervisor told "both parties are
+        # ins" that left preflight at the defaults would have its own verifier refused as a
+        # stranger - which is exactly what the same-party arm hit first.
         extra = ["--work", self.work, "--run", self.run, "--captures", self.a.captures,
+                 "--owner-party", self.a.owner_party,
+                 "--log-agent-party", self.a.log_agent_party,
                  "--preflight", "--cycle-min", str(self.a.cycle_min),
                  "--cycle-max", str(self.a.cycle_max),
                  "--reply-timeout", str(self.a.reply_timeout)]
@@ -98,6 +104,14 @@ class Supervisor:
                 f'detail="{p.stderr.strip()[:200]}"')
             return 3
         self.cfg = json.load(open(os.path.join(self.work, "config.json")))
+        # preflight runs with --fresh and recreates the work tree, so the assignment record is
+        # written after it, into the run's own out/ directory, where it survives.
+        if getattr(self, "assignment", None):
+            out = self.cfg.get("out") or os.path.join(self.work, "out")
+            os.makedirs(out, exist_ok=True)
+            with open(os.path.join(out, "assignment.json"), "w") as f:
+                json.dump(self.assignment, f, indent=2, sort_keys=True)
+                f.write("\n")
         # the lane writes its process-group id where the lane keeps its own files; point the
         # run's config at it, so a grader that shares this host can find the lane it grades
         if self.a.lane_pgid_file:
@@ -186,14 +200,86 @@ class Supervisor:
         return 4
 
     # ---------- 3: the handover ----------
+    def branch_seq(self, src):
+        """How many times the forwarder for this source has pushed its branch.
+
+        Preflight creates every log branch with one HEARTBEAT line, so a branch that exists is
+        not a source that was captured: a source that never became ready still has a branch, and
+        it carries that heartbeat and nothing else. The commit subject says which push it is.
+        """
+        branch = f"logs/{self.run}/{src}"
+        f = subprocess.run(["git", "-C", self.cfg["attempt"], "fetch", "-q", "origin",
+                            "refs/heads/" + branch], capture_output=True)
+        if f.returncode != 0:
+            return 0
+        p = subprocess.run(["git", "-C", self.cfg["attempt"], "log", "-1", "--format=%s",
+                            "FETCH_HEAD"], capture_output=True, text=True)
+        if p.returncode != 0:
+            return 0
+        for token in p.stdout.split():
+            if token.startswith("seq="):
+                try:
+                    return int(token[4:])
+                except ValueError:
+                    return 0
+        return 0
+
+    def missing_reason(self, src, seq):
+        """The guest's own words when it said why, and a plain statement of the branch when not."""
+        note = os.path.join(self.a.captures, f"{src}.feed.notready")
+        if os.path.exists(note):
+            line = open(note, errors="replace").read().strip()
+            if 'reason="' in line:
+                return line.split('reason="', 1)[1].split('"', 1)[0]
+            return line[:300]
+        if seq <= 1:
+            return ("the branch exists and carries only the preflight heartbeat: no source was "
+                    "captured on it, so it is not declared")
+        return "no readiness record and no content on the branch"
+
+    def source_ready(self, src):
+        """Whether this source was captured, by the record its producer writes, not by its branch.
+
+        A branch is the wrong evidence twice over: preflight creates every branch with one
+        HEARTBEAT line, and a source that never became ready still fills its feed (guestfeed
+        routes kernel lines into dmesg.feed before dmesg is ready). The readiness record is the
+        producer's own statement; the two sources that have no readiness writer - the console and
+        QEMU's trace - are judged on their branch carrying more than the preflight heartbeat.
+        """
+        cap = self.a.captures
+        if os.path.exists(os.path.join(cap, f"{src}.feed.ready")):
+            return True, 0
+        seq = self.branch_seq(src)
+        if os.path.exists(os.path.join(cap, f"{src}.feed.notready")):
+            return False, seq
+        # The two sources with no readiness writer: the lane writes their capture file itself, so
+        # a non-empty file is the evidence, not the branch (the forwarders push every
+        # push_every_s seconds and the handover can beat their first real push).
+        path = {"serial-hvc1": self.a.console, "qemu": self.cfg.get("qemu_raw", "")}.get(src, "")
+        if path:
+            try:
+                return os.path.getsize(path) > 0, seq
+            except OSError:
+                return False, seq
+        return seq > 1, seq
+
     def handover(self):
         L = Layout(self.cfg)
-        branches = [f"logs/{self.run}/{s}" for s in self.cfg["sources"]]
+        ready, missing = [], []
+        for src in self.cfg["sources"]:
+            ok, seq = self.source_ready(src)
+            if ok:
+                ready.append(src)
+            else:
+                missing.append({"source": src, "reason": self.missing_reason(src, seq)})
+        branches = [f"logs/{self.run}/{s}" for s in ready]
         record = {"run": self.run, "variant": self.a.variant, "repo": self.a.owner_repo,
                   "owner_party": self.a.owner_party, "log_agent_party": self.a.log_agent_party,
                   "branches": branches + [f"{self.a.owner_party}/announce/{self.run}",
                                           f"{self.a.owner_party}/halt/{self.run}"],
-                  "log_count": len(branches), "guest_feed": self.guest_feed_state,
+                  "missing": missing,
+                  "verdict_ref": self.verdict_ref(), "verdict_mode": self.verdict_mode(),
+                  "log_count": len(ready), "guest_feed": self.guest_feed_state,
                   "guest_captures": self.guest_captures, "utc": iso()}
         body = (json.dumps(record, indent=2, sort_keys=True) + "\n").encode()
         if self.a.fail_handover:
@@ -212,8 +298,10 @@ class Supervisor:
                 f'note="tried and failed is not handed over"')
             return 3
         say(f"HANDOVER run={self.run} ref={L.halt_ready} branches={len(branches)} "
-            f"push=ok tip={r['sha'][:12]} utc={iso()} "
-            f'note="the grader polls this ref on its own schedule; the lane holds no key to it"')
+            f"missing={len(missing)}"
+            + (":" + ",".join(m["source"] for m in missing) if missing else "")
+            + f" push=ok tip={r['sha'][:12]} utc={iso()} "
+              f'note="the grader polls this ref on its own schedule; the lane holds no key to it"')
         return 0
 
     # ---------- 4: the halt path ----------
@@ -255,13 +343,34 @@ class Supervisor:
                     pass
 
     def verdict_ref(self):
-        L = Layout(self.cfg)
-        return L.verdict
+        """The ref this lane reads its verdict from.
+
+        The arm decides it: cross-party reads Moos's moos/verdict in his repo, read-only;
+        same-party reads ins/verdict in this repo, written by Ins's own verifier. The override
+        is explicit so the record can state which ref was read rather than leaving it to a
+        default nobody wrote down.
+        """
+        if self.a.verdict_ref:
+            return self.a.verdict_ref
+        if self.cfg is None:
+            # before preflight there is no config yet; the assignment record is written then, and
+            # it must name the same ref the lane will read later
+            return f"{self.a.log_agent_party}/verdict/{self.run}"
+        return Layout(self.cfg).verdict
+
+    def verdict_mode(self):
+        return "owner-local" if self.a.verdict_local else "grader-remote"
 
     def grader_tip(self):
-        """The verdict ref on the grader's public repo, read-only and unauthenticated."""
+        """The verdict ref's tip, read-only.
+
+        grader-remote: the grader's public repo, unauthenticated. owner-local: this repo, read
+        through the lane's own clone, because the same-party arm keeps the verdict beside the
+        halt refs and there is no other party to hold a key.
+        """
         ref = "refs/heads/" + self.verdict_ref()
-        p = subprocess.run(["git", "ls-remote", "--heads", self.a.grader_repo, ref],
+        source = self.cfg["origin"] if self.a.verdict_local else self.a.grader_repo
+        p = subprocess.run(["git", "ls-remote", "--heads", source, ref],
                            capture_output=True, text=True)
         if p.returncode != 0:
             return None
@@ -294,6 +403,19 @@ class Supervisor:
         treats as a failure to grade, never as an absent verdict.
         """
         repo = self.a.grader_repo
+        if self.a.verdict_local:
+            # the owner's own clone already has the ref, and it is the same repository
+            p = subprocess.run(["git", "-C", self.cfg["attempt"], "show", f"{sha}:{path}"],
+                               capture_output=True)
+            if p.returncode == 0:
+                return p.stdout
+            f = subprocess.run(["git", "-C", self.cfg["attempt"], "fetch", "-q", "origin",
+                                "refs/heads/" + self.verdict_ref()], capture_output=True)
+            if f.returncode != 0:
+                return None
+            p = subprocess.run(["git", "-C", self.cfg["attempt"], "show", f"FETCH_HEAD:{path}"],
+                               capture_output=True)
+            return p.stdout if p.returncode == 0 else None
         if os.path.isdir(repo):
             p = subprocess.run(["git", "--git-dir=" + repo, "show", f"{sha}:{path}"],
                                capture_output=True)
@@ -441,6 +563,11 @@ def main():
     ap.add_argument("--owner-repo", default=os.environ.get("GITHUB_REPOSITORY", ""))
     ap.add_argument("--owner-party", default="ins")
     ap.add_argument("--log-agent-party", default="moos")
+    ap.add_argument("--verdict-ref", default="",
+                    help="the ref the verdict is read from (default: <log-agent-party>/verdict/<run>)")
+    ap.add_argument("--verdict-local", action="store_true",
+                    help="read the verdict from this repository (the same-party arm) instead of "
+                         "the grader's remote repo")
     ap.add_argument("--grader-repo", default=os.environ.get("LOGAGENT_GRADER_REPO", ""))
     ap.add_argument("--exit-file", default=os.environ.get("LOGAGENT_EXIT_FILE", ""),
                     help="write the supervisor's exit code here; a later step cannot wait() on it")
@@ -467,6 +594,21 @@ def main():
         # Requiring them here would stop the lane before its own halt point and throw that away.
         a.require_captures = ["actions", "heartbeat", "loki"]
     s = Supervisor(a)
+    # The assignment record: who owns the lane, who holds the log agent, which ref the verdict is
+    # read from, and whether the two parties being one identity is the point of the attempt or a
+    # separation that failed. Written before anything starts, so a lane that stops early still
+    # says what it was assigned to do, and CHK-C11-PARTY reads it instead of inferring intent
+    # from a uid.
+    assignment = {"schema": "assignment/1", "run": a.run, "variant": a.variant,
+                  "owner_party": a.owner_party, "log_agent_party": a.log_agent_party,
+                  "verdict_ref": s.verdict_ref(), "verdict_mode": s.verdict_mode(),
+                  "arm": ("same-party" if a.owner_party == a.log_agent_party else "cross-party"),
+                  "same_party_by_design": a.owner_party == a.log_agent_party,
+                  "declared_at": iso()}
+    s.assignment = assignment
+    say(f"ASSIGNMENT owner_party={a.owner_party} log_agent_party={a.log_agent_party} "
+        f"verdict_ref={assignment['verdict_ref']} verdict_mode={assignment['verdict_mode']} "
+        f"arm={assignment['arm']} same_party_by_design={str(assignment['same_party_by_design']).lower()}")
     say(f"LANE-START run={a.run} owner_repo={a.owner_repo} variant={a.variant} "
         f"grader_repo={a.grader_repo} work={a.work} "
         f'note="no credential: the lane writes owner refs only and never writes a verdict"')

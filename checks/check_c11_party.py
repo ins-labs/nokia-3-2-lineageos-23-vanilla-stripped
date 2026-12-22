@@ -29,7 +29,16 @@ What is decided, and from what:
   PARTY-NOT-RECORDED       no party-probe.txt (exit 2)
   PARTY-USER-NOT-CREATED   the record says the dedicated user could not be created
   PARTY-ROOT-PROBE         the probe ran as uid 0: root ignores the modes, so nothing was proven
-  PARTY-SAME-UID           the uid the write was refused for is the lane owner's own uid
+  PARTY-SAME-UID           the uid the write was refused for is the lane owner's own uid, and no
+                           assignment record declares that same party is the point of the attempt
+  PARTY-SAME-BY-DESIGN     the uids are the same AND the assignment record says so, with
+                           same_party_by_design true and owner_party equal to log_agent_party. The
+                           attempt is then not a separation proof and does not pretend to be one:
+                           the rest of the record is still decided, the separation checks that
+                           need two parties are reported as not attempted, and the result is a
+                           pass with the limit stated - five recorded experiment attempts are
+                           what plan row C11 allows, and a check that cannot tell design from
+                           failure would turn all five into the same FATAL.
   PARTY-IDENTITY-UNBOUND   the agent's own line is missing, or the uid it reports is not the uid
                            the probe ran as: the two halves do not name one party
   PARTY-MODE-WRONG         logs/ or its files were left writable, so the attempts below prove nothing
@@ -37,9 +46,11 @@ What is decided, and from what:
   PARTY-REPLY-WRITE-DENIED  the agent could not write its own replies
   PARTY-NOT-IN-LANE-LOG    a record line is missing from milestones.txt
 
-usage: check_c11_party.py <lane-dir>
-exit 0 when the separation is proven, 1 when it is not, 2 when there is nothing to decide.
+usage: check_c11_party.py <lane-dir> [--assignment <assignment.json>]
+exit 0 when the separation is proven (or same-party is declared by design, with the limit
+stated), 1 when it is not, 2 when there is nothing to decide.
 """
+import json
 import re
 import sys
 from pathlib import Path
@@ -63,9 +74,33 @@ def writable(mode):
     return bool(mode) and mode[-3] in "2367"
 
 
+def load_assignment(argv):
+    """The assignment record, when the caller supplies one, and the argv with it removed.
+
+    It is the only thing that can tell "same party on purpose" from "the separation failed", and
+    it is data the lane wrote before it started, not a claim made afterwards.
+    """
+    argv = list(argv)
+    if "--assignment" not in argv:
+        return None, None, argv
+    i = argv.index("--assignment")
+    argv.pop(i)
+    if i >= len(argv):
+        return None, "--assignment needs a path", argv
+    path = Path(argv.pop(i))
+    if not path.exists():
+        return None, f"{path} does not exist", argv
+    try:
+        return json.loads(path.read_text()), None, argv
+    except ValueError as exc:
+        return None, f"{path} does not parse: {exc}", argv
+
+
 def main(argv):
+    assignment, assignment_error, argv = load_assignment(argv)
     if not argv:
-        print("usage: check_c11_party.py <lane-dir>", file=sys.stderr)
+        print("usage: check_c11_party.py <lane-dir> [--assignment <assignment.json>]",
+              file=sys.stderr)
         return 2
     lane = Path(argv[0])
     record = lane / "party-probe.txt"
@@ -93,10 +128,33 @@ def main(argv):
         lane_uid = field(r"party-probe lane_uid=(\d+)", text)
         if lane_uid is None:
             raise Refusal("PARTY-NOT-RECORDED", "the record carries no lane_uid line", rc=2)
-        if agent_uid == int(lane_uid):
-            raise Refusal("PARTY-SAME-UID",
-                          f"the uid the write was refused for is {agent_uid}, the lane owner's own: "
-                          "the log agent is the same party as the lane")
+        same_uid = agent_uid == int(lane_uid)
+        if same_uid:
+            # One uid is one party. That is either the failure this check exists to catch, or the
+            # arrangement the attempt was assigned - and only the assignment record can tell them
+            # apart. Without it, nothing changes: same uid is a FATAL.
+            declared = (assignment or {})
+            by_design = (declared.get("same_party_by_design") is True
+                         and declared.get("owner_party") == declared.get("log_agent_party")
+                         and declared.get("owner_party") is not None)
+            if not by_design:
+                raise Refusal(
+                    "PARTY-SAME-UID",
+                    f"the uid the write was refused for is {agent_uid}, the lane owner's own: "
+                    "the log agent is the same party as the lane"
+                    + (f" (assignment: {assignment_error})" if assignment_error else
+                       " (no assignment record declares same_party_by_design)"))
+            print(f"NOTE CHK-C11-PARTY PARTY-SAME-BY-DESIGN: uid {agent_uid} is both parties, and "
+                  f"the assignment record says so (arm={declared.get('arm')}, "
+                  f"owner_party={declared.get('owner_party')}, "
+                  f"log_agent_party={declared.get('log_agent_party')}, "
+                  f"verdict_ref={declared.get('verdict_ref')}). This attempt does NOT prove "
+                  "separation and the separation checks below are not attempted; what it does "
+                  "prove is that the lane and the agent ran as one identity, as assigned.")
+        if same_uid:
+            print("PASS CHK-C11-PARTY same-party by design, declared in the assignment; the "
+                  "separation checks are not attempted and nothing here claims they were")
+            return 0
         modes = dict(re.findall(r"\b(logs|files|replies)=(\d+)", text))
         owners = dict(re.findall(r"\b(logs_owner|replies_owner)=(\d+)", text))
         if writable(modes.get("logs", "")) or writable(modes.get("files", "")):

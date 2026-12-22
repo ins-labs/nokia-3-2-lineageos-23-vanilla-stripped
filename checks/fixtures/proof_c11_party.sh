@@ -38,10 +38,36 @@ run_case() { # dir want_rc want_code
   echo "    PROOF OK: exit $rc ${want_code}"
 }
 
+run_case_a() { # dir want_rc want_code assignment want_note
+  local dir=$1 want_rc=$2 want_code=$3 asg=$4 want_note=$5 out rc
+  total=$((total + 1))
+  echo "--- $(basename "$dir") (with $(basename "$asg"))"
+  out=$(python3 "$check" "$dir" --assignment "$asg" 2>&1)
+  rc=$?
+  printf '%s\n' "$out" | sed 's/^/    /'
+  if [ "$rc" != "$want_rc" ]; then
+    echo "    PROOF FAIL: exit $rc, wanted $want_rc"; fails=$((fails + 1)); return
+  fi
+  if [ -n "$want_code" ] && ! grep -q "CHK-C11-PARTY $want_code" <<<"$out"; then
+    echo "    PROOF FAIL: no CHK-C11-PARTY $want_code in the output"; fails=$((fails + 1)); return
+  fi
+  if [ -n "$want_note" ] && ! grep -q "$want_note" <<<"$out"; then
+    echo "    PROOF FAIL: the output does not say \"$want_note\""; fails=$((fails + 1)); return
+  fi
+  echo "    PROOF OK: exit $rc ${want_code}${want_note:+ / $want_note}"
+}
+
 run_case "$cases/ok"             0 -
 run_case "$cases/missing"        2 PARTY-NOT-RECORDED
 run_case "$cases/not-created"    1 PARTY-USER-NOT-CREATED
 run_case "$cases/same-uid"       1 PARTY-SAME-UID
+# One uid is one party. The experiment's same-party arm runs exactly that condition, so the check
+# has to tell "declared by design" from "the separation failed", and only the assignment record
+# can. Without one, nothing changes: same uid is a FATAL.
+run_case_a "$cases/same-uid-by-design" 0 PARTY-SAME-BY-DESIGN \
+    "$cases/same-uid-by-design/assignment.json" "does NOT prove separation"
+run_case_a "$cases/same-uid-undeclared" 1 PARTY-SAME-UID \
+    "$cases/same-uid-undeclared/assignment.json" "no assignment record declares same_party_by_design"
 run_case "$cases/root-probe"     1 PARTY-ROOT-PROBE
 run_case "$cases/unbound"        1 PARTY-IDENTITY-UNBOUND
 run_case "$cases/no-agent-line"  1 PARTY-IDENTITY-UNBOUND
