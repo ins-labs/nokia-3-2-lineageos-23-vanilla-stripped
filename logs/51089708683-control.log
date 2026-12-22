@@ -30127,3 +30127,72 @@ HARNESS-ADB phase=monitor uptime=1981 system_server=15962 adb_enabled=unknown pe
 [ 2200.177060][T18591] HARNESS-GUEST-SRC dmesg DMESG [  118.402644] init: Command 'restart apexd' action=post-fs-data (/system/etc/init/hw/init.rc:795) took 91ms and succeeded
 [ 2200.552062][T18593] HARNESS-GUEST-SRC dmesg DMESG [  118.426015] init: Command 'copy /data/misc/recovery/ro.build.fingerprint /data/misc/recovery/ro.build.fingerprint.1' action=post-fs-data (/system/etc/init/hw/init.rc:799) took 0ms and failed: Could not read input file '/data/misc/recovery/ro.build.fingerprint': open() failed: No such file or directory
 [ 2200.854783][T18595] HARNESS-GUEST-SRC dmesg DMESG [  118.459945] init: Command 'copy /data/misc/recovery/proc/version /data/misc/recovery/proc/version.1' action=post-fs-data (/system/etc/init/hw/init.rc:806) took 0ms and failed: Could not read input file '/data/misc/recovery/proc/version': open() failed: No such file or directory
+[ 2201.345446][T18597] HARNESS-GUEST-SRC dmesg DMESG [  118.493633] logd: logd reinit
+[ 2201.551996][  T279] type=1400 audit(1797954864.342:20662): avc:  denied  { write } for  comm="logcat" path="pipe:[70426]" dev="pipefs" ino=70426 scontext=u:r:logpersist:s0 tcontext=u:r:init:s0 tclass=fifo_file permissive=1
+[ 2201.602710][  T279] logd: HexToBytes: Invalid characters: ", p
+[ 2201.824968][T18599] HARNESS-GUEST-SRC dmesg DMESG [  118.512299] logd: FrameworkListener: read() failed (Connection reset by peer)
+[ 2201.927076][  T279] type=1400 audit(1797954864.726:20663): avc:  denied  { write } for  comm="printf" path="pipe:[217916]" dev="pipefs" ino=217916 scontext=u:r:toolbox:s0 tcontext=u:r:init:s0 tclass=fifo_file permissive=1
+[ 2201.948672][    T1] init: Untracked process (pid: 18476 name: (crash_dump64) ppid: 1 pgrp: 18460 state: Z) exited with status 0
+[ 2201.959870][    T1] init: Untracked process (pid: 18476 name: (crash_dump64) ppid: 1 pgrp: 18460 state: Z) did not have an associated service entry and will not be reaped
+[ 2201.988243][  T279] logd: HexToBytes: Invalid size: 15
+[ 2202.398780][T18601] HARNESS-GUEST-SRC dmesg DMESG [  118.523812] init: Service 'logd-reinit' (pid 1043) exited with status 0 oneshot service took 0.348000 seconds in background
+[ 2202.407001][  T279] type=1400 audit(1797954865.202:20664): avc:  denied  { getattr } for  comm="tr" path="pipe:[217915]" dev="pipefs" ino=217915 scontext=u:r:toolbox:s0 tcontext=u:r:init:s0 tclass=fifo_file permissive=1
+[ 2202.439234][  T279] logd: HexToBytes: Invalid size: 15
+[ 2203.042325][T18605] HARNESS-GUEST-SRC dmesg DMESG [  118.532756] init: Sending SIGKILL to service 'logd-reinit' (pid 1043) process group...
+[ 2203.068294][    T1] init: Untracked process (pid: 18520 name: (system_server) ppid: 1 pgrp: 18520 state: Z) exited with status 0
+[ 2203.094458][    T1] init: Untracked process (pid: 18520 name: (system_server) ppid: 1 pgrp: 18520 state: Z) did not have an associated service entry and will not be reaped
+[ 2203.253112][  T279] type=1400 audit(1797954866.054:20665): avc:  denied  { ioctl } for  comm="ls" path="pipe:[217919]" dev="pipefs" ino=217919 ioctlcmd=0x5401 scontext=u:r:toolbox:s0 tcontext=u:r:init:s0 tclass=fifo_file permissive=1
+[ 2203.291813][  T279] logd: HexToBytes: Invalid size: 15
+[ 2203.306697][  T279] type=1400 audit(1797954866.054:20666): avc:  denied  { getattr } for  comm="ls" path="/data/tombstones" dev="vdb" ino=212993 scontext=u:r:toolbox:s0 tcontext=u:object_r:tombstone_data_file:s0 tclass=dir permissive=1
+[ 2203.337198][  T279] logd: HexToBytes: Invalid characters: ", /
+[ 2203.354138][  T279] type=1400 audit(1797954866.058:20667): avc:  denied  { read } for  comm="ls" name="tombstones" dev="vdb" ino=212993 scontext=u:r:toolbox:s0 tcontext=u:object_r:tombstone_data_file:s0 tclass=dir permissive=1
+[ 2203.374482][  T279] type=1400 audit(1797954866.058:20668): avc:  denied  { open } for  comm="ls" path="/data/tombstones" dev="vdb" ino=212993 scontext=u:r:toolbox:s0 tcontext=u:object_r:tombstone_data_file:s0 tclass=dir permissive=1
+[ 2203.391088][T17879] binder_alloc_new_buf: 2 callbacks suppressed
+[ 2203.391201][T17879] binder_alloc: 15962: binder_alloc_buf, no vma
+[ 2203.397605][  T279] logd: HexToBytes: Invalid characters: ", /
+[ 2203.416873][T17879] binder: cannot allocate buffer: vma cleared, target dead or dying
+[ 2203.425653][  T279] type=1400 audit(1797954866.058:20669): avc:  denied  { search } for  comm="ls" name="tombstones" dev="vdb" ino=212993 scontext=u:r:toolbox:s0 tcontext=u:object_r:tombstone_data_file:s0 tclass=dir permissive=1
+[ 2203.485057][T17879] binder: 17879:17879 transaction async to 15962:0 failed 260300/29189/-3, code 3 size 84-0 line 3612
+[ 2203.500927][T18611] HARNESS-GUEST-SRC dmesg DMESG [  118.546331] libprocessgroup: Removed cgroup /sys/fs/cgroup/system/uid_1036/pid_1043
+[ 2203.508134][T17879] binder_alloc: 15962: binder_alloc_buf, no vma
+[ 2203.833252][T17879] binder: cannot allocate buffer: vma cleared, target dead or dying
+[ 2203.833875][T17879] binder: 17879:17879 transaction async to 15962:0 failed 260305/29189/-3, code 265 size 92-0 line 3612
+[ 2203.956965][T18617] HARNESS-GUEST-SRC dmesg DMESG [  118.659608] init: Encryption policy of /data/local set to 5c11d2153b0eb380d3b2fa68d2ba1697 v2 modes 1/4 flags 0x2
+[ 2204.099554][  T279] type=1400 audit(1797954866.898:20670): avc:  denied  { getattr } for  comm="ls" path="/data/anr" dev="vdb" ino=196609 scontext=u:r:toolbox:s0 tcontext=u:object_r:anr_data_file:s0 tclass=dir permissive=1
+[ 2204.100276][T18614] audit: audit_lost=18535 audit_rate_limit=5 audit_backlog_limit=64
+[ 2204.101234][  T279] logd: HexToBytes: Invalid size: 11
+[ 2204.123651][T18614] audit: rate limit exceeded
+[ 2204.307554][    T1] init: Untracked process (pid: 18532 name: (crash_dump64) ppid: 1 pgrp: 18528 state: Z) exited with status 0
+[ 2204.339611][    T1] init: Untracked process (pid: 18532 name: (crash_dump64) ppid: 1 pgrp: 18528 state: Z) did not have an associated service entry and will not be reaped
+[ 2204.401075][T18618] HARNESS-GUEST-SRC dmesg DMESG [  118.674984] type=1400 audit(118.600:719): avc:  denied  { read } for  comm="grep" path="pipe:[4423]" dev="pipefs" ino=4423 scontext=u:r:toolbox:s0 tcontext=u:r:init:s0 tclass=fifo_file permissive=1
+[ 2204.616897][    T1] init: Untracked process (pid: 18570 name: (Signal Catcher) ppid: 1 pgrp: 18570 state: Z) exited with status 0
+[ 2204.629528][    T1] init: Untracked process (pid: 18570 name: (Signal Catcher) ppid: 1 pgrp: 18570 state: Z) did not have an associated service entry and will not be reaped
+[ 2204.775177][T18622] HARNESS-GUEST-SRC dmesg DMESG [  118.692847] logd: HexToBytes: Invalid size: 13
+[ 2205.031554][T18623] HARNESS-GUEST-SRC tombstone-anr TOMBSTONE-LOOK looked_at=/data/tombstones,/data/anr found=41 utc=2026-12-22T15:54:27Z console=/dev/kmsg
+[ 2205.167422][T18625] HARNESS-GUEST-SRC dmesg DMESG [  118.720091] apexd: Started. subcommand = (null)
+[ 2205.494140][T18628] HARNESS-GUEST-SRC dmesg DMESG [  118.749511] libbinder.BackendUnifiedServiceManager: Thread Pool max thread count is 0. Cannot cache binder as linkToDeath cannot be implemented. serviceName: vold
+[ 2205.897219][T18630] HARNESS-GUEST-SRC dmesg DMESG [  118.770193] init: starting service 'exec 12 (/bin/rm -rf /data/misc/virtualizationservice)'...
+[ 2206.260970][T18632] HARNESS-GUEST-SRC dmesg DMESG [  118.772267] apexd: Scanning /system/apex for pre-installed ApexFiles
+[ 2206.479312][    T1] init: Untracked process (pid: 18542 name: (crash_dump64) ppid: 1 pgrp: 18534 state: Z) exited with status 0
+[ 2206.491707][    T1] init: Untracked process (pid: 18542 name: (crash_dump64) ppid: 1 pgrp: 18534 state: Z) did not have an associated service entry and will not be reaped
+[ 2206.570367][T18634] HARNESS-GUEST-SRC dmesg DMESG [  118.796632] apexd: Found pre-installed APEX /system/apex/com.android.cellbroadcast.capex
+[ 2206.603753][    T1] init: Untracked process (pid: 18579 name: (ndroid.systemui) ppid: 1 pgrp: 18579 state: Z) exited with status 0
+[ 2206.616446][    T1] init: Untracked process (pid: 18579 name: (ndroid.systemui) ppid: 1 pgrp: 18579 state: Z) did not have an associated service entry and will not be reaped
+[ 2206.707127][T17293] binder: send failed reply for transaction 260028 to 18338:18588
+[ 2206.729114][T17293] binder: release 15962:17078 transaction 258290 in, still active
+[ 2206.745101][T17293] binder: send failed reply for transaction 258290 to 17919:17919
+[ 2206.774756][T17293] binder: release 15962:17081 transaction 259953 in, still active
+[ 2206.791999][T17293] binder: send failed reply for transaction 259953 to 18318:18318
+[ 2206.811638][T17293] binder: release 15962:18031 transaction 258318 in, still active
+[ 2206.998992][T18636] HARNESS-GUEST-SRC dmesg DMESG [  118.806289] apexd: Found pre-installed APEX /system/apex/com.android.os.statsd.apex
+[ 2207.120914][    T1] init: starting service 'bootanim'...
+[ 2207.223828][  T267] servicemanager: Caller(pid=15659,uid=1047,sid=u:r:cameraserver:s0) Since 'activity' could not be found trying to start it as a lazy AIDL service. (if it's not configured to be a lazy service, it may be stuck starting or still starting).
+[ 2207.354350][    T1] init: ... started service 'bootanim' has pid 18661
+[ 2207.400486][    T1] init: Control message: Processed ctl.start for 'bootanim' from pid: 1592 (/system/bin/surfaceflinger)
+[ 2207.430255][    T1] init: Control message: Could not find 'aidl/activity' for ctl.interface_start from pid: 267 (/system/bin/servicemanager)
+[ 2207.454447][T18662] servicemanager: Caller(pid=15659,uid=1047,sid=u:r:cameraserver:s0) Tried to start aidl service activity as a lazy service, but was unable to. Usually this happens when a service is not installed, but if the service is intended to be used as a lazy service, then it may be configured incorrectly.
+[ 2207.457428][    T1] init: Service 'zygote' (pid 15654) received SIGKILL
+[ 2207.488309][    T1] init: Sending SIGKILL to service 'zygote' (pid 15654) process group...
+[ 2207.530530][    T1] libprocessgroup: Removed cgroup /sys/fs/cgroup/system/uid_0/pid_15654
+[ 2207.603126][T18660] HARNESS-GUEST-SRC dmesg DMESG [  118.815395] apexd: Found pre-installed APEX /system/apex/com.android.wifi.capex
+[ 2207.668332][    T1] init: starting service 'exec 50 (/system/bin/vdc volume abort_fuse)'...
