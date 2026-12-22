@@ -102,7 +102,7 @@ checks:
   # so it is never counted as coverage of a plan rule.
   - id: CHK-CONTEXT-EPOCH
     command: checks/check_context_epoch.py
-    what: every claim cites the lock's epoch and answers a probe issued after the previous claim
+    what: every claim cites the lock's epoch and answers a probe with the current rule hash and check id
     serves: gate
     invoked_by:
       - kind: workflow
@@ -120,3 +120,14 @@ checks:
         name: rule-enforcement
         file: .github/workflows/rule-enforcement.yml
         marker: checks/check_logtest.py
+
+  # merged from checks/fragments/bypass_scan.yml
+  - id: CHK-BYPASS-SCAN
+    command: checks/check_bypass_scan.py
+    what: every non-exempt operator process in a lane's process group carries an announced action id
+    serves: plan
+    invoked_by:
+      - kind: workflow
+        name: rule-enforcement
+        file: .github/workflows/rule-enforcement.yml
+        marker: checks/check_bypass_scan.py

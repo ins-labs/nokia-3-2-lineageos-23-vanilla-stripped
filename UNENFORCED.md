@@ -1,8 +1,8 @@
 # Rules with no mechanical check
 
-coverage: 6/79 rows of the plan are enforced by a check that exists in this repository and that a workflow runs.
+coverage: 7/79 rows of the plan are enforced by a check that exists in this repository and that a workflow runs.
 
-63 rows are unenforced: 19 the plan declares UNENFORCED, 2 name a check the plan marks as not landed, 42 name a check that does not exist here.
+62 rows are unenforced: 19 the plan declares UNENFORCED, 2 name a check the plan marks as not landed, 41 name a check that does not exist here.
 10 more rows name a field, function or symbol instead of a check.
 
 ## Unenforced
@@ -56,7 +56,6 @@ coverage: 6/79 rows of the plan are enforced by a check that exists in this repo
 - `C5` Branch protection state recorded pre-lane; creation/deletion ledger-recorded; retention PASS 14 d / FAIL 90 d: the named check is not landed in this repository: protection-record
 - `C6` Every action announced before execution, second-precision UTC+mono, exact command, expected effect: the named check is not landed in this repository: announce-before-exec
 - `C7` NO_LOG gate: any source heartbeat >15 s/missing → wrapper refuses, command not executed: the named check is not landed in this repository: no-log-gate
-- `C8` Wrapper-only execution; bypass scan per cycle, unreadable = UNANNOUNCED-CANNOT-PROVE = FAIL: the named check is not landed in this repository: bypass_scan
 - `D1` context.jsonl append-only, single writer log agent; submissions handshake, unmatched = FAIL: the named check is not landed in this repository: ctxverify.py --submissions
 - `D10` Withdraw own entry only, pre-gate, corrects cited actions: the named check is not landed in this repository: check_corrects
 - `D11` Taint: correcting entry cites action_ids; tainted results never count: the named check is not landed in this repository: taint-out

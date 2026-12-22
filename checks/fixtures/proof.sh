@@ -54,6 +54,10 @@ pathlib.Path('checks/tokens.yml').write_text("""tokens:
 
 reg = pathlib.Path('checks/registry.yml')
 lines = reg.read_text().split('\n')
+# The scratch plan is two rows, so every check the real plan names would be orphaned here.
+# Demote all of them to machinery first, then promote only the one this plan names. Without
+# this, adding a plan-facing check to the real registry breaks this proof for no reason.
+lines = ['    serves: gate' if l.strip() == 'serves: plan' else l for l in lines]
 for i, line in enumerate(lines):
     if line.strip() == '- id: CHK-SHELL-SYNTAX':
         for j in range(i, min(i + 12, len(lines))):
@@ -128,6 +132,25 @@ scenario() {
 }
 
 m_none() { :; }
+
+# 19: a row enforced by a check id that the registry does not define
+m_check_unregistered() {
+  python3 - <<'PYX'
+import pathlib
+p = pathlib.Path('checks/tokens.yml'); t = p.read_text()
+t = t.replace('    check: CHK-SHELL-SYNTAX', '    check: CHK-GHOST-DOES-NOT-EXIST')
+p.write_text(t)
+r = pathlib.Path('checks/registry.yml'); lines = r.read_text().split('\n')
+for i, line in enumerate(lines):
+    if line.strip() == '- id: CHK-SHELL-SYNTAX':
+        for j in range(i, min(i + 12, len(lines))):
+            if lines[j].strip() == 'serves: plan':
+                lines[j] = lines[j].replace('serves: plan', 'serves: repo')
+                break
+        break
+r.write_text('\n'.join(lines))
+PYX
+}
 
 # 10: a row that names no check and is not declared UNENFORCED
 m_rule_without_check() {
@@ -230,6 +253,7 @@ prepare_world
 scenario green                    0  m_none
 scenario rule-without-check      10 m_rule_without_check
 scenario check-orphaned          11 m_check_orphaned
+scenario check-unregistered      19 m_check_unregistered
 scenario check-not-invoked       12 m_check_not_invoked
 scenario drift                   13 m_drift
 scenario token-unclassified      17 m_token_unclassified

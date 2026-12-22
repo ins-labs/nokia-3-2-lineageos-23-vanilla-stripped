@@ -135,6 +135,9 @@ pathlib.Path('checks/tokens.yml').write_text("""tokens:
 
 reg = pathlib.Path('checks/registry.yml')
 lines = reg.read_text().split('\n')
+# The scratch plan is two rows; demote every check the real plan names so none is orphaned
+# here, then promote only the one this plan names.
+lines = ['    serves: gate' if l.strip() == 'serves: plan' else l for l in lines]
 for i, line in enumerate(lines):
     if line.strip() == '- id: CHK-SHELL-SYNTAX':
         for j in range(i, min(i + 12, len(lines))):

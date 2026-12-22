@@ -74,6 +74,12 @@ jobs:
         if: always()
         run: checks/check_logtest.py --selftest
 
+      - name: CHK-BYPASS-SCAN
+        if: always()
+        run: |
+          checks/check_bypass_scan.py --announce checks/fixtures/bypass/announce.jsonl \
+            --snapshot checks/fixtures/bypass/clean.json
+
       - name: Unenforced rules
         if: always()
         run: |

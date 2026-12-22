@@ -20,6 +20,7 @@ What it fails on, each with its own exit code:
   16  an answer does not match the challenge it claims to answer   (PROBE_STALE)
   17  a token in the plan's Enforcement column is not classified   (TOKEN_UNCLASSIFIED)
   18  an answer is consistent with a superseded revision            (PROBE_SUPERSEDED)
+  19  a row is enforced by a check id that is not in the registry    (CHECK-UNREGISTERED)
   20  the gate could not read its inputs                           (CONFIG)
 
 20 is not a coverage condition: it means the gate is broken or its inputs are missing, so a
@@ -70,6 +71,7 @@ EXIT_PROBE_UNANSWERED = 15
 EXIT_PROBE_STALE = 16
 EXIT_PROBE_SUPERSEDED = 18
 EXIT_TOKEN_UNCLASSIFIED = 17
+EXIT_CHECK_UNREGISTERED = 19
 EXIT_CONFIG = 20
 
 LOCK = "checks/rules.lock"
@@ -311,7 +313,8 @@ class Findings:
         codes = self.codes()
         # TOKEN_UNCLASSIFIED first among the semantic codes: an unclassified name is why the
         # conditions downstream of it fire, so the exit code names the cause, not the symptom.
-        for code in (EXIT_TOKEN_UNCLASSIFIED, EXIT_RULE_WITHOUT_CHECK, EXIT_CHECK_ORPHANED,
+        for code in (EXIT_TOKEN_UNCLASSIFIED, EXIT_RULE_WITHOUT_CHECK, EXIT_CHECK_UNREGISTERED,
+                     EXIT_CHECK_ORPHANED,
                      EXIT_CHECK_NOT_INVOKED, EXIT_DRIFT, EXIT_RULES_STALE,
                      EXIT_PROBE_UNANSWERED, EXIT_PROBE_SUPERSEDED, EXIT_PROBE_STALE):
             if code in codes:
@@ -329,6 +332,7 @@ TITLES = {
     EXIT_PROBE_STALE: "PROBE_STALE",
     EXIT_PROBE_SUPERSEDED: "PROBE_SUPERSEDED",
     EXIT_TOKEN_UNCLASSIFIED: "TOKEN_UNCLASSIFIED",
+    EXIT_CHECK_UNREGISTERED: "CHECK-UNREGISTERED",
     EXIT_CONFIG: "CONFIG",
 }
 
@@ -401,6 +405,20 @@ def gate(rows, registry, tokens_doc, root, lock, findings, rules_sha):
 
     classify(rows, tokens_doc, findings)
 
+    # 19: a row whose token resolves to a check id that is not in the registry. tokens.yml
+    # alone does not make a row enforced: without this, one line in tokens.yml naming a check
+    # that was never written would count as coverage, which is the failure mode this gate
+    # exists to prevent.
+    for rid, row in sorted(rows.items()):
+        unknown = [c for c in row["checks"] if c not in reg_checks]
+        if unknown:
+            row["checks"] = [c for c in row["checks"] if c in reg_checks]
+            row["unregistered"] = unknown
+            findings.add(EXIT_CHECK_UNREGISTERED,
+                         f"row {rid} (line {row['line']}) is enforced by "
+                         f"{', '.join(unknown)}, which {REGISTRY} does not define: a tokens.yml "
+                         f"line alone does not make a row enforced")
+
     served = set()
     buckets = {"runnable": 0, "unenforced": 0, "symbol-only": 0}
     for rid, row in sorted(rows.items()):
@@ -409,7 +427,7 @@ def gate(rows, registry, tokens_doc, root, lock, findings, rules_sha):
         buckets[bucket] += 1
         served.update(row["checks"])
         if (bucket == "unenforced" and not row["declared_unenforced"] and not row["unlanded"]
-                and not row["unresolved"]):
+                and not row["unresolved"] and not row.get("unregistered")):
             # A row whose tokens are unclassified is not "without a check": the gate cannot
             # tell yet. TOKEN_UNCLASSIFIED is the finding that belongs to it.
             # a `check:` row with no tokens at all: nothing to run, nothing declared
