@@ -44,16 +44,23 @@ does prove is that a stale copy of the plan cannot produce a valid answer, becau
 depends on content that changed. Treat a passing claim as "this party was not working from a
 stale plan", not as "this party complied".
 
-## There are no claims yet, and that is the honest state
+## Claims are possible now, and the first one is waiting on a probe
 
-The plan has 79 rows and, at the epoch this lock pins, **none of them is enforced by a check that
-exists in this repository**. The probe asks for the id of the check that enforces a row, so no
-row can be answered for yet, so no claim can be made. `checks/coverage.py` prints
-`NOTE no claim records under checks/claims; nothing to answer for` and carries on.
+At the epoch this lock pins, 20 of the plan's 79 rows are enforced by a check that exists in this
+repository (`checks/coverage.py`, `UNENFORCED.md`). The probe asks for the id of the check that
+enforces a row, so those 20 rows can be answered for, and the first claim is under way:
 
-The moment the first check lands for the first row, that row can be probed and claimed. Until
-then a claim record in this tree would be a record of something that could not have happened,
-which is worse than an empty directory.
+```
+checks/claims/lane-51008077763/01.announce.yml   published 2026-12-22T08:49:55Z
+```
+
+The announce is the party's half. The probe has to come from the verifier - a rule id and a nonce
+chosen after the announce - and until it arrives there is nothing to answer. A unit that announces
+and is not probed within the window is a failure by design (PROBE_UNANSWERED, exit 15): an
+announcement nobody checked is not evidence, and the gate says so instead of quietly passing it.
+
+While no claim record exists, `checks/coverage.py` prints
+`NOTE no claim records under checks/claims; nothing to answer for` and carries on, as before.
 
 `checks/fixtures/proof.sh` builds a claim record in a scratch copy of the repository, against a
 plan it controls, and breaks it five ways to show each failure. That is where the record format
