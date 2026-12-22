@@ -22474,3 +22474,45 @@ HARNESS-WIN-WINDOW-TRY attempt=13 via=unavailable ss=9209 winerr=Can't find serv
 HARNESS-WIN-WINDOWS-COUNT attempt=13 settings=source-failed uptime=1288 via=unavailable
 [ 1288.224948][ T9902] HARNESS-GUEST-SRC dmesg DMESG [   20.419118] init: Sending SIGKILL to service 'boringssl_self_test64_vendor' (pid 257) process group...
 [ 1288.762615][ T9905] HARNESS-GUEST-SRC dmesg DMESG [   20.430120] libprocessgroup: Removed cgroup /sys/fs/cgroup/system/uid_0/pid_257
+[ 1289.121268][ T9909] HARNESS-GUEST-SRC dmesg DMESG [   20.444659] init: processing action (ro.boot.seriallogging=* && early-init) from (/vendor/etc/init/init.logcat-to-serial.rc:9)
+[ 1289.466356][ T9911] HARNESS-GUEST-SRC dmesg DMESG [   20.459678] init: processing action (early-init) from (/vendor/etc/init/zram.rc:7)
+[ 1290.025514][ T9913] HARNESS-GUEST-SRC dmesg DMESG [   20.472362] init: starting service 'exec 2 (/system/bin/modprobe -d /system/lib/modules zram.ko)'...
+[ 1290.086692][  T267] servicemanager: Caller(pid=9209,uid=1000,sid=u:r:system_server:s0) Found android.frameworks.sensorservice.ISensorManager/default in framework VINTF manifest.
+[ 1290.258345][  T279] type=1400 audit(1797953953.058:12049): avc:  denied  { read } for  comm="InputReader" name="country" dev="sysfs" ino=27301 scontext=u:r:system_server:s0 tcontext=u:object_r:sysfs:s0 tclass=file permissive=1
+[ 1290.303499][  T279] type=1400 audit(1797953953.058:12050): avc:  denied  { open } for  comm="InputReader" path="/sys/devices/pci0000:00/0000:00:05.0/usb1/1-2/1-2:1.0/0003:0627:0001.0002/country" dev="sysfs" ino=27301 scontext=u:r:system_server:s0 tcontext=u:object_r:sysfs:s0 tclass=file permissive=1
+[ 1290.354964][  T279] logd: HexToBytes: Invalid size: 83
+[ 1290.366196][  T279] type=1400 audit(1797953953.058:12051): avc:  denied  { getattr } for  comm="InputReader" path="/sys/devices/pci0000:00/0000:00:05.0/usb1/1-2/1-2:1.0/0003:0627:0001.0002/country" dev="sysfs" ino=27301 scontext=u:r:system_server:s0 tcontext=u:object_r:sysfs:s0 tclass=file permissive=1
+[ 1290.435564][  T279] logd: HexToBytes: Invalid size: 83
+[ 1290.617214][ T9917] HARNESS-GUEST-SRC dmesg DMESG [   20.516491] init: ... started service 'exec 2 (/system/bin/modprobe -d /system/lib/modules zram.ko)' has pid 258
+[ 1291.132496][ T9921] HARNESS-GUEST-SRC dmesg DMESG [   20.526900] init: SVC_EXEC service 'exec 2 (/system/bin/modprobe -d /system/lib/modules zram.ko)' pid 258 (uid 0 gid 0+0 context u:r:modprobe:s0) started; waiting...
+[ 1291.410443][ T9925] HARNESS-GUEST-SRC dmesg DMESG [   20.544466] init: Command 'exec u:r:modprobe:s0 -- /system/bin/modprobe -d /system/lib/modules zram.ko' action=early-init (/vendor/etc/init/zram.rc:8) took 75ms and succeeded
+[ 1291.741175][ T9930] HARNESS-GUEST-SRC dmesg DMESG [   20.794266] zram: Added device: zram0
+[ 1291.915264][    T1] init: processing action (sys.sysctl.extra_free_kbytes=*) from (/system/etc/init/hw/init.rc:1307)
+[ 1291.949253][    T1] init: starting service 'exec 37 (/system/bin/extra_free_kbytes.sh 12000)'...
+[ 1292.182925][    T1] init: ... started service 'exec 37 (/system/bin/extra_free_kbytes.sh 12000)' has pid 9937
+[ 1292.200978][    T1] init: Command 'exec_background -- /system/bin/extra_free_kbytes.sh ${sys.sysctl.extra_free_kbytes}' action=sys.sysctl.extra_free_kbytes=* (/system/etc/init/hw/init.rc:1308) took 265ms and succeeded
+[ 1292.514192][    T1] init: processing action (persist.sys.theme=*) from (/vendor/etc/init/hw/init.virt.rc:18)
+[ 1292.550695][ T9934] HARNESS-GUEST-SRC dmesg DMESG [   20.814981] init: Service 'exec 2 (/system/bin/modprobe -d /system/lib/modules zram.ko)' (pid 258) exited with status 0 waiting took 0.321000 seconds
+[ 1292.586815][    T1] init: starting service 'vendor.grub-editenv-set-android_theme'...
+[ 1292.649407][  T278] logd: Skipping entries from slow reader, pid 6013, fd 14, from LogBuffer::Prune()
+[ 1292.773315][    T1] init: ... started service 'vendor.grub-editenv-set-android_theme' has pid 9944
+[ 1292.812019][    T1] init: Command 'start vendor.grub-editenv-set-android_theme' action=persist.sys.theme=* (/vendor/etc/init/hw/init.virt.rc:19) took 269ms and succeeded
+[ 1293.296446][ T9945] HARNESS-GUEST-SRC dmesg DMESG [   20.824793] init: Sending SIGKILL to service 'exec 2 (/system/bin/modprobe -d /system/lib/modules zram.ko)' (pid 258) process group...
+[ 1293.474795][  T267] servicemanager: Caller(pid=9209,uid=1000,sid=u:r:system_server:s0) Could not find android.hardware.oemlock.IOemLock/default in the VINTF manifest. No alternative instances declared in VINTF.
+[ 1293.747915][    T1] init: Service 'vendor.grub-editenv-set-android_theme' (pid 9944) exited with status 0 oneshot service took 1.100000 seconds in background
+[ 1293.790669][    T1] init: Sending SIGKILL to service 'vendor.grub-editenv-set-android_theme' (pid 9944) process group...
+[ 1293.828883][    T1] libprocessgroup: Removed cgroup /sys/fs/cgroup/system/uid_1000/pid_9944
+[ 1294.012088][ T9952] HARNESS-GUEST-SRC dmesg DMESG [   20.837052] libprocessgroup: Removed cgroup /sys/fs/cgroup/system/uid_0/pid_258
+[ 1294.790565][  T279] type=1400 audit(1797953957.586:12052): avc:  denied  { read } for  comm="pidof" scontext=u:r:toolbox:s0 tcontext=u:r:vendor_init:s0 tclass=file permissive=1
+[ 1294.836335][ T9955] audit: audit_lost=11570 audit_rate_limit=5 audit_backlog_limit=64
+[ 1294.846729][ T9955] audit: rate limit exceeded
+[ 1294.868502][  T279] type=1400 audit(1797953957.598:12053): avc:  denied  { search } for  comm="pidof" name="2" dev="proc" ino=776 scontext=u:r:toolbox:s0 tcontext=u:r:kernel:s0 tclass=dir permissive=1
+[ 1294.911041][  T279] type=1400 audit(1797953957.626:12054): avc:  denied  { open } for  comm="pidof" path="/proc/105/cmdline" dev="proc" ino=3775 scontext=u:r:toolbox:s0 tcontext=u:r:vendor_init:s0 tclass=file permissive=1
+[ 1294.970136][  T279] logd: HexToBytes: Invalid size: 19
+[ 1294.990939][  T279] type=1400 audit(1797953957.638:12055): avc:  denied  { read } for  comm="pidof" scontext=u:r:toolbox:s0 tcontext=u:r:prng_seeder:s0 tclass=file permissive=1
+[ 1295.023165][ T9961] HARNESS-GUEST-SRC dmesg DMESG [   20.847675] init: processing action (early-init) from (/vendor/etc/init/zz-harness-serial.rc:49)
+[ 1295.056349][  T279] type=1400 audit(1797953957.638:12056): avc:  denied  { read } for  comm="pidof" scontext=u:r:toolbox:s0 tcontext=u:r:logd:s0 tclass=file permissive=1
+[ 1295.104846][  T279] type=1400 audit(1797953957.638:12057): avc:  denied  { read } for  comm="pidof" scontext=u:r:toolbox:s0 tcontext=u:r:system_suspend:s0 tclass=file permissive=1
+[ 1295.170661][  T279] type=1400 audit(1797953957.638:12058): avc:  denied  { read } for  comm="pidof" scontext=u:r:toolbox:s0 tcontext=u:r:keystore:s0 tclass=file permissive=1
+[ 1295.211233][  T279] type=1400 audit(1797953957.638:12059): avc:  denied  { read } for  comm="pidof" scontext=u:r:toolbox:s0 tcontext=u:r:hal_keymint_default:s0 tclass=file permissive=1
+[ 1295.248691][  T279] type=1400 audit(1797953957.638:12060): avc:  denied  { read } for  comm="pidof" scontext=u:r:toolbox:s0 tcontext=u:r:suspend_blocker:s0 tclass=file permissive=1
