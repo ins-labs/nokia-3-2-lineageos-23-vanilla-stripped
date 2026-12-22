@@ -1054,3 +1054,235 @@ console:/ $ [   12.244773][    T1] init: Service 'boringssl_self_test64' (pid 24
 [   16.833202][    T1] init: starting service 'vendor.boot-default'...
 [   16.906147][  T234] servicemanager: Caller(pid=272,uid=1000,sid=u:r:system_suspend:s0) Found android.system.suspend.ISystemSuspend/default in framework VINTF manifest.
 [   16.928342][    T1] init: ... started service 'vendor.boot-default' has pid 278
+[   16.957475][    T1] init: starting service 'vendor.gatekeeper_nonsecure'...
+[   17.019069][    T1] init: ... started service 'vendor.gatekeeper_nonsecure' has pid 279
+[   17.028250][    T1] init: Command 'class_start early_hal' action=late-fs (/system/etc/init/hw/init.rc:682) took 481ms and succeeded
+[   17.037500][    T1] init: processing action (late-fs) from (/system/etc/init/hw/init.rc:693)
+[   17.049694][    T1] init: processing action (late-fs) from (/vendor/etc/init/hw/init.virtio.rc:32)
+[   17.071972][    T1] init: Calling: /system/bin/vdc checkpoint restoreCheckpoint /dev/block/vdb
+[   17.385775][  T280] libbinder.BackendUnifiedServiceManager: Thread Pool max thread count is 0. Cannot cache binder as linkToDeath cannot be implemented. serviceName: vold
+[   17.399970][  T234] servicemanager: Caller(pid=275,uid=0,sid=u:r:suspend_blocker:s0) Found android.system.suspend.ISystemSuspend/default in framework VINTF manifest.
+[   17.406254][  T280] vdc: Waited 0ms for vold
+[   17.441152][  T234] servicemanager: Caller(pid=278,uid=1000,sid=u:r:hal_bootctl_default:s0) Found android.hardware.boot.IBootControl/default in device VINTF manifest.
+[   17.472674][  T247] Checkpoint: No magic
+[   17.493879][  T280] vdc: Command: checkpoint restoreCheckpoint /dev/block/vdb Failed: Status(-8, EX_SERVICE_SPECIFIC): '22: No magic'
+[   17.519887][    T1] vdc: vdc terminated by exit(25)
+[   17.534913][    T1] vdc: 
+[   17.548036][    T1] init: vdc call failed with error code: 25
+[   17.565420][    T1] init: Calling: /system/bin/vdc checkpoint needsCheckpoint
+[   17.589053][  T234] servicemanager: Caller(pid=274,uid=9999,sid=u:r:hal_keymint_default:s0) Found android.hardware.security.keymint.IKeyMintDevice/default in device VINTF manifest.
+[   17.623859][  T234] servicemanager: Caller(pid=274,uid=9999,sid=u:r:hal_keymint_default:s0) Found android.hardware.security.secureclock.ISecureClock/default in device VINTF manifest.
+[   17.649267][  T234] servicemanager: Caller(pid=274,uid=9999,sid=u:r:hal_keymint_default:s0) Found android.hardware.security.sharedsecret.ISharedSecret/default in device VINTF manifest.
+[   17.676223][  T234] servicemanager: Caller(pid=274,uid=9999,sid=u:r:hal_keymint_default:s0) Found android.hardware.security.keymint.IRemotelyProvisionedComponent/default in device VINTF manifest.
+[   17.804011][  T234] servicemanager: Caller(pid=279,uid=1000,sid=u:r:hal_gatekeeper_default:s0) Found android.hardware.security.sharedsecret.ISharedSecret/gatekeeper in device VINTF manifest.
+[   17.829954][  T234] servicemanager: Caller(pid=279,uid=1000,sid=u:r:hal_gatekeeper_default:s0) Found android.hardware.gatekeeper.IGatekeeper/default in device VINTF manifest.
+[   17.862164][  T234] servicemanager: Caller(pid=273,uid=1017,sid=u:r:keystore:s0) Found android.system.keystore2.IKeystoreService/default in framework VINTF manifest.
+[   17.864666][  T281] libbinder.BackendUnifiedServiceManager: Thread Pool max thread count is 0. Cannot cache binder as linkToDeath cannot be implemented. serviceName: vold
+[   17.896492][  T281] vdc: Waited 0ms for vold
+[   17.910052][  T234] servicemanager: Caller(pid=247,uid=0,sid=u:r:vold:s0) Found android.hardware.boot.IBootControl/default in device VINTF manifest.
+[   17.947276][    T1] vdc: vdc terminated by exit(1)
+[   17.955717][    T1] vdc: 
+[   17.965943][    T1] init: /dev/block/vdb is not dm device: No such file or directory
+[   17.992185][    T1] init: [libfs_mgr] Failed to open '/dev/block/dm-56': No such file or directory
+[   18.001179][    T1] init: Mount point /dev/block/dm-56 @ /data uses metadata encryption, which means we need to unmount it later and call encryptFstab/encrypt_inplace. To avoid file operations before encryption, we will mount it as read-only first
+[   18.019418][    T1] EXT4-fs (dm-56): VFS: Can't find ext4 filesystem
+[   18.031236][    T1] init: [libfs_mgr] __mount(source=/dev/block/dm-56,target=/data,type=ext4)=-1: Invalid argument
+[   18.040710][    T1] init: [libfs_mgr] Running /system/bin/e2fsck on /dev/block/dm-56
+[   18.229524][    T1] e2fsck: e2fsck 1.47.2 (1-Jan-2025)
+[   18.240022][    T1] e2fsck: ext2fs_open2: Bad magic number in super-block
+[   18.249602][    T1] e2fsck: /system/bin/e2fsck: Superblock invalid, trying backup blocks...
+[   18.315163][    T1] e2fsck: /system/bin/e2fsck: Bad magic number in super-block while trying to open /dev/block/dm-56
+[   18.325622][    T1] e2fsck: 
+[   18.335437][    T1] e2fsck: The superblock could not be read or does not describe a valid ext2/ext3/ext4
+[   18.351623][    T1] e2fsck: filesystem.  If the device is valid and it really contains an ext2/ext3/ext4
+[   18.360932][    T1] e2fsck: filesystem (and not swap or ufs or something else), then the superblock
+[   18.369801][    T1] e2fsck: is corrupt, and you might try running e2fsck with an alternate superblock:
+[   18.379164][    T1] e2fsck:     e2fsck -b 8193 <device>
+[   18.387395][    T1] e2fsck:  or
+[   18.396342][    T1] e2fsck:     e2fsck -b 32768 <device>
+[   18.404519][    T1] e2fsck: 
+[   18.412915][    T1] e2fsck: e2fsck terminated by exit(8)
+[   18.412915][    T1] 
+[   18.428362][    T1] init: [libfs_mgr] e2fsck returned status 0x800
+[   18.441143][    T1] init: [libfs_mgr] fsck on /data took 401ms
+[   18.452723][    T1] EXT4-fs (dm-56): VFS: Can't find ext4 filesystem
+[   18.461935][    T1] init: [libfs_mgr] __mount(source=/dev/block/dm-56,target=/data,type=ext4)=-1: Invalid argument
+[   18.472303][    T1] init: [libfs_mgr] Invalid f2fs superblock on '/dev/block/vdb'
+[   18.481238][    T1] init: [libfs_mgr] mount_with_alternatives(): skipping mount due to invalid magic, mountpoint=/data blk_dev=/dev/block/vdb rec[8].fs_type=f2fs
+[   18.497190][    T1] init: [libfs_mgr] fs_mgr_mount_all(): /dev/block/dm-56 is wiped and /data ext4 is formattable. Format it.
+[   18.541554][    T1] device-mapper: table: 253:56: dm_table_destroy: dm_put_device call missing for 254:16
+[   18.565131][    T1] init: Calling: /system/bin/vdc cryptfs encryptFstab /dev/block/vdb /data true ext4 false 0  
+[   18.777661][  T292] libbinder.BackendUnifiedServiceManager: Thread Pool max thread count is 0. Cannot cache binder as linkToDeath cannot be implemented. serviceName: vold
+[   18.793474][  T292] vdc: Waited 0ms for vold
+[   18.900968][  T247] vold: keystore2 Keystore generateKey returned service specific error: -67
+[   18.909533][  T247] vold: Failed to generate rollback-resistant key.  This is expected if keystore doesn't support rollback resistance.  Falling back to non-rollback-resistant key.
+[   20.168284][  T247] EXT4-fs (dm-55): Using encoding defined by superblock: utf8-12.1.0 with flags 0x0
+[   20.191207][  T247] EXT4-fs (dm-55): mounted filesystem b679f737-f425-4457-814e-2003bf4e9339 r/w with ordered data mode. Quota mode: journalled.
+[   20.204963][  T247] EXT4-fs (dm-55): unmounting filesystem b679f737-f425-4457-814e-2003bf4e9339.
+[   20.421167][  T247] e2fsck: /dev/block/mapper/userdata: clean, 12/524288 files, 82077/2097152 blocks
+[   20.437074][  T102] init: Unable to set property 'ro.boottime.init.fsck.data' from uid:0 gid:0 pid:247: Read-only property was already set
+[   20.631817][  T247] tune2fs: tune2fs 1.47.2 (1-Jan-2025)
+[   20.669104][  T247] EXT4-fs (dm-55): Using encoding defined by superblock: utf8-12.1.0 with flags 0x0
+[   20.690711][  T247] EXT4-fs (dm-55): mounted filesystem b679f737-f425-4457-814e-2003bf4e9339 r/w with ordered data mode. Quota mode: journalled.
+[   20.709398][  T247] libbinder.Binder: Binder transaction to android.os.IVold code 40 took 1902ms. Data bytes: 144 Reply bytes: 4 Flags: 48
+[   20.739976][  T102] init: Unable to set property 'ro.crypto.type' from uid:0 gid:0 pid:1: Read-only property was already set
+[   20.752571][    T1] init: Keyring created with id 273841542 in process 1
+[   20.763609][    T1] init: Command 'mount_all --late' action=late-fs (/vendor/etc/init/hw/init.virtio.rc:34) took 3705ms and succeeded
+[   20.793764][    T1] init: processing action (post-fs-data) from (/system/etc/init/hw/init.rc:707)
+[   20.803734][    T1] init: starting service 'exec 3 (/system/bin/vdc checkpoint prepareCheckpoint)'...
+[   20.840725][    T1] init: ... started service 'exec 3 (/system/bin/vdc checkpoint prepareCheckpoint)' has pid 305
+[   20.849348][    T1] init: SVC_EXEC service 'exec 3 (/system/bin/vdc checkpoint prepareCheckpoint)' pid 305 (uid 1000 gid 1000+0 context default) started; waiting...
+[   20.865294][    T1] init: Command 'exec - system system -- /system/bin/vdc checkpoint prepareCheckpoint' action=post-fs-data (/system/etc/init/hw/init.rc:710) took 63ms and succeeded
+[   21.131351][  T247] vold: /dev/block/dm-55 is not dm device: No such file or directory
+[   21.145142][  T306] vold: /dev/block/dm-55 is not dm device: No such file or directory
+[   21.151657][    T1] init: Service 'exec 3 (/system/bin/vdc checkpoint prepareCheckpoint)' (pid 305) exited with status 0 waiting took 0.331000 seconds
+[   21.167355][    T1] init: Sending SIGKILL to service 'exec 3 (/system/bin/vdc checkpoint prepareCheckpoint)' (pid 305) process group...
+[   21.168753][  T234] servicemanager: Caller(pid=247,uid=0,sid=u:r:vold:s0) Found android.hardware.boot.IBootControl/default in device VINTF manifest.
+[   21.178357][    T1] libprocessgroup: Removed cgroup /sys/fs/cgroup/system/uid_1000/pid_305
+[   21.216541][    T1] init: starting service 'exec 4 (/system/bin/vdc --wait cryptfs enablefilecrypto)'...
+[   21.255483][    T1] init: ... started service 'exec 4 (/system/bin/vdc --wait cryptfs enablefilecrypto)' has pid 308
+[   21.264966][    T1] init: SVC_EXEC service 'exec 4 (/system/bin/vdc --wait cryptfs enablefilecrypto)' pid 308 (uid 0 gid 0+0 context default) started; waiting...
+[   21.283512][    T1] init: Command 'installkey /data' action=post-fs-data (/system/etc/init/hw/init.rc:719) took 72ms and succeeded
+[   21.458146][  T308] libbinder.BackendUnifiedServiceManager: Thread Pool max thread count is 0. Cannot cache binder as linkToDeath cannot be implemented. serviceName: vold
+[   21.476454][  T308] vdc: Waited 0ms for vold
+[   21.523424][  T247] vold: keystore2 Keystore generateKey returned service specific error: -67
+[   21.532697][  T247] vold: Failed to generate rollback-resistant key.  This is expected if keystore doesn't support rollback resistance.  Falling back to non-rollback-resistant key.
+[   21.636468][    T1] init: Service 'exec 4 (/system/bin/vdc --wait cryptfs enablefilecrypto)' (pid 308) exited with status 0 waiting took 0.401000 seconds
+[   21.646056][    T1] init: Sending SIGKILL to service 'exec 4 (/system/bin/vdc --wait cryptfs enablefilecrypto)' (pid 308) process group...
+[   21.658187][    T1] libprocessgroup: Removed cgroup /sys/fs/cgroup/system/uid_0/pid_308
+[   21.681323][    T1] init: Encryption policy of /data/bootchart set to 56908b7f102c5044a7021d8752f3f753 v2 modes 1/4 flags 0x2
+[   21.692865][    T1] fscrypt: AES-256-CBC-CTS using implementation "cts-cbc-aes-ce"
+[   21.704701][    T1] init: Command 'copy /data/system/entropy.dat /dev/urandom' action=post-fs-data (/system/etc/init/hw/init.rc:727) took 0ms and failed: Could not read input file '/data/system/entropy.dat': open() failed: No such file or directory
+[   21.725641][    T1] init: Encryption policy of /data/vendor set to 56908b7f102c5044a7021d8752f3f753 v2 modes 1/4 flags 0x2
+[   21.746265][    T1] init: Encryption policy of /data/anr set to 56908b7f102c5044a7021d8752f3f753 v2 modes 1/4 flags 0x2
+[   21.760882][    T1] init: Encryption policy of /data/tombstones set to 56908b7f102c5044a7021d8752f3f753 v2 modes 1/4 flags 0x2
+[   21.778937][    T1] init: starting service 'tombstoned'...
+[   21.791137][    T1] init: Created socket '/dev/socket/tombstoned_crash', mode 666, user 1000, group 1000
+[   21.802014][    T1] init: Created socket '/dev/socket/tombstoned_intercept', mode 666, user 1000, group 1000
+[   21.814013][    T1] init: Created socket '/dev/socket/tombstoned_java_trace', mode 666, user 1000, group 1000
+[   21.881513][    T1] init: ... started service 'tombstoned' has pid 310
+[   21.891868][    T1] init: Command 'start tombstoned' action=post-fs-data (/system/etc/init/hw/init.rc:737) took 114ms and succeeded
+[   21.904080][    T1] init: Switched to default mount namespace
+[   21.920516][    T1] init: Encryption policy of /data/misc set to 56908b7f102c5044a7021d8752f3f753 v2 modes 1/4 flags 0x2
+[   21.944125][    T1] init: starting service 'exec 5 (/system/bin/vdc keymaster earlyBootEnded)'...
+[   21.994509][    T1] init: ... started service 'exec 5 (/system/bin/vdc keymaster earlyBootEnded)' has pid 311
+[   22.005929][    T1] init: SVC_EXEC service 'exec 5 (/system/bin/vdc keymaster earlyBootEnded)' pid 311 (uid 1000 gid 1000+0 context default) started; waiting...
+[   22.027234][    T1] init: Command 'exec - system system -- /system/bin/vdc keymaster earlyBootEnded' action=post-fs-data (/system/etc/init/hw/init.rc:759) took 84ms and succeeded
+[   22.261806][  T273] fscrypt: AES-256-XTS using implementation "xts-aes-ce"
+[   22.461958][    T1] init: Service 'exec 5 (/system/bin/vdc keymaster earlyBootEnded)' (pid 311) exited with status 0 waiting took 0.500000 seconds
+[   22.471725][    T1] init: Sending SIGKILL to service 'exec 5 (/system/bin/vdc keymaster earlyBootEnded)' (pid 311) process group...
+[   22.483548][    T1] libprocessgroup: Removed cgroup /sys/fs/cgroup/system/uid_1000/pid_311
+[   22.498194][    T1] init: Encryption policy of /data/property set to 56908b7f102c5044a7021d8752f3f753 v2 modes 1/4 flags 0x2
+[   22.511195][  T101] init: Could not load single persistent property file, trying legacy directory: Unable to read persistent property file: open() failed: No such file or directory
+[   22.542251][  T101] init: Wait for property 'ro.persistent_properties.ready=true' took 33ms
+[   22.554157][    T1] init: starting service 'logd-reinit'...
+[   22.611115][    T1] init: ... started service 'logd-reinit' has pid 314
+[   22.620894][    T1] init: Command 'start logd-reinit' action=post-fs-data (/system/etc/init/hw/init.rc:768) took 67ms and succeeded
+[   22.632144][    T1] init: Not setting encryption policy on: /data/apex
+[   22.654891][    T1] init: Encryption policy of /data/apex/decompressed set to 56908b7f102c5044a7021d8752f3f753 v2 modes 1/4 flags 0x2
+[   22.671504][    T1] init: Encryption policy of /data/app-staging set to 56908b7f102c5044a7021d8752f3f753 v2 modes 1/4 flags 0x2
+[   22.684997][    T1] init: Encryption policy of /data/apex/ota_reserved set to 56908b7f102c5044a7021d8752f3f753 v2 modes 1/4 flags 0x2
+[   22.701843][    T1] init: starting service 'apexd'...
+[   22.765479][    T1] init: ... started service 'apexd' has pid 315
+[   22.782050][    T1] init: Command 'restart apexd' action=post-fs-data (/system/etc/init/hw/init.rc:795) took 80ms and succeeded
+[   22.803551][    T1] init: Command 'copy /data/misc/recovery/ro.build.fingerprint /data/misc/recovery/ro.build.fingerprint.1' action=post-fs-data (/system/etc/init/hw/init.rc:799) took 0ms and failed: Could not read input file '/data/misc/recovery/ro.build.fingerprint': open() failed: No such file or directory
+[   22.831914][    T1] init: Command 'copy /data/misc/recovery/proc/version /data/misc/recovery/proc/version.1' action=post-fs-data (/system/etc/init/hw/init.rc:806) took 0ms and failed: Could not read input file '/data/misc/recovery/proc/version': open() failed: No such file or directory
+[   22.840403][  T244] logd: logd reinit
+[   22.860535][  T244] logd: Cannot read /data/misc/logd/event-log-tags
+[   22.877562][  T244] logd: FrameworkListener: read() failed (Connection reset by peer)
+[   22.880931][    T1] init: Service 'logd-reinit' (pid 314) exited with status 0 oneshot service took 0.308000 seconds in background
+[   22.894839][    T1] init: Sending SIGKILL to service 'logd-reinit' (pid 314) process group...
+[   22.907443][    T1] libprocessgroup: Removed cgroup /sys/fs/cgroup/system/uid_1036/pid_314
+[   22.997235][    T1] init: Encryption policy of /data/local set to 56908b7f102c5044a7021d8752f3f753 v2 modes 1/4 flags 0x2
+[   23.051114][  T315] apexd: Started. subcommand = (null)
+[   23.080098][  T315] libbinder.BackendUnifiedServiceManager: Thread Pool max thread count is 0. Cannot cache binder as linkToDeath cannot be implemented. serviceName: vold
+[   23.089948][    T1] init: starting service 'exec 6 (/bin/rm -rf /data/misc/virtualizationservice)'...
+[   23.100425][  T315] apexd: Scanning /system/apex for pre-installed ApexFiles
+[   23.118131][  T315] apexd: Found pre-installed APEX /system/apex/com.android.scheduling.capex
+[   23.127565][  T315] apexd: Found pre-installed APEX /system/apex/com.android.devicelock.apex
+[   23.136045][  T315] apexd: Found pre-installed APEX /system/apex/com.android.mediaprovider.capex
+[   23.144461][  T315] apexd: Found pre-installed APEX /system/apex/com.android.uprobestats.capex
+[   23.152828][  T315] apexd: Found pre-installed APEX /system/apex/com.android.media.capex
+[   23.161373][  T315] apexd: Found pre-installed APEX /system/apex/com.android.telephonycore.capex
+[   23.169640][  T315] apexd: Found pre-installed APEX /system/apex/com.android.tzdata.apex
+[   23.173349][    T1] init: ... started service 'exec 6 (/bin/rm -rf /data/misc/virtualizationservice)' has pid 316
+[   23.178479][  T315] apexd: Found pre-installed APEX /system/apex/com.android.runtime.apex
+[   23.188186][    T1] init: SVC_EXEC service 'exec 6 (/bin/rm -rf /data/misc/virtualizationservice)' pid 316 (uid 1081 gid 1000+0 context default) started; waiting...
+[   23.202117][  T315] apexd: Found pre-installed APEX /system/apex/com.android.i18n.apex
+[   23.220023][    T1] init: Command 'exec - virtualizationservice system -- /bin/rm -rf /data/misc/virtualizationservice' action=post-fs-data (/system/etc/init/hw/init.rc:888) took 131ms and succeeded
+[   23.227712][  T315] apexd: Found pre-installed APEX /system/apex/com.android.crashrecovery.capex
+[   23.250353][  T315] apexd: Found pre-installed APEX /system/apex/com.android.adbd.capex
+[   23.258830][  T315] apexd: Found pre-installed APEX /system/apex/com.android.ipsec.capex
+[   23.266468][  T315] apexd: Found pre-installed APEX /system/apex/com.android.nfcservices.capex
+[   23.274293][  T315] apexd: Found pre-installed APEX /system/apex/com.android.apex.cts.shim.apex
+[   23.282158][  T315] apexd: Found pre-installed APEX /system/apex/com.android.healthfitness.apex
+[   23.289944][  T315] apexd: Found pre-installed APEX /system/apex/com.android.ondevicepersonalization.capex
+[   23.297920][  T315] apexd: Found pre-installed APEX /system/apex/com.android.resolv.capex
+[   23.306774][  T315] apexd: Found pre-installed APEX /system/apex/com.android.os.statsd.apex
+[   23.314794][  T315] apexd: Found pre-installed APEX /system/apex/com.android.neuralnetworks.capex
+[   23.321611][  T315] apexd: Found pre-installed APEX /system/apex/com.android.wifi.capex
+[   23.328651][  T315] apexd: Found pre-installed APEX /system/apex/com.android.virt.apex
+[   23.336418][  T315] apexd: Found pre-installed APEX /system/apex/com.android.adservices.capex
+[   23.344082][  T315] apexd: Found pre-installed APEX /system/apex/com.android.uwb.capex
+[   23.351254][  T315] apexd: Found pre-installed APEX /system/apex/com.android.permission.capex
+[   23.357933][  T315] apexd: Found pre-installed APEX /system/apex/com.android.media.swcodec.capex
+[   23.364635][  T315] apexd: Found pre-installed APEX /system/apex/com.android.configinfrastructure.capex
+[   23.371646][  T315] apexd: Found pre-installed APEX /system/apex/com.android.extservices.capex
+[   23.377208][    T1] init: Service 'exec 6 (/bin/rm -rf /data/misc/virtualizationservice)' (pid 316) exited with status 0 waiting took 0.260000 seconds
+[   23.379585][  T315] apexd: Found pre-installed APEX /system/apex/com.android.rkpd.apex
+[   23.390972][    T1] init: Sending SIGKILL to service 'exec 6 (/bin/rm -rf /data/misc/virtualizationservice)' (pid 316) process group...
+[   23.393267][  T315] apexd: Found pre-installed APEX /system/apex/com.android.art.capex
+[   23.400283][    T1] libprocessgroup: Removed cgroup /sys/fs/cgroup/system/uid_1081/pid_316
+[   23.401511][  T315] apexd: Found pre-installed APEX /system/apex/com.android.tethering.capex
+[   23.410192][    T1] init: Not setting encryption policy on: /data/preloads
+[   23.415175][  T315] apexd: Found pre-installed APEX /system/apex/com.android.sdkext.apex
+[   23.435349][  T315] apexd: Found pre-installed APEX /system/apex/com.android.appsearch.capex
+[   23.442692][  T315] apexd: Found pre-installed APEX /system/apex/com.android.bt.capex
+[   23.449151][    T1] init: Encryption policy of /data/app-private set to 56908b7f102c5044a7021d8752f3f753 v2 modes 1/4 flags 0x2
+[   23.449293][  T315] apexd: Found pre-installed APEX /system/apex/com.android.conscrypt.capex
+[   23.453816][    T1] init: Encryption policy of /data/app-ephemeral set to 56908b7f102c5044a7021d8752f3f753 v2 modes 1/4 flags 0x2
+[   23.455834][  T315] apexd: Found pre-installed APEX /system/apex/com.android.profiling.capex
+[   23.456002][  T315] apexd: Scanning /system_ext/apex for pre-installed ApexFiles
+[   23.465312][    T1] init: Encryption policy of /data/app-asec set to 56908b7f102c5044a7021d8752f3f753 v2 modes 1/4 flags 0x2
+[   23.472075][  T315] apexd: Found pre-installed APEX /system_ext/apex/com.android.compos.apex
+[   23.479856][    T1] init: Encryption policy of /data/app-lib set to 56908b7f102c5044a7021d8752f3f753 v2 modes 1/4 flags 0x2
+[   23.482186][  T315] apexd: Scanning /product/apex for pre-installed ApexFiles
+[   23.494182][    T1] init: Encryption policy of /data/app set to 56908b7f102c5044a7021d8752f3f753 v2 modes 1/4 flags 0x2
+[   23.497092][  T315] apexd: /product/apex does not exist. Skipping
+[   23.507771][    T1] init: Encryption policy of /data/app-metadata set to 56908b7f102c5044a7021d8752f3f753 v2 modes 1/4 flags 0x2
+[   23.510196][  T315] apexd: Scanning /vendor/apex for pre-installed ApexFiles
+[   23.519986][    T1] init: Encryption policy of /data/fonts set to 56908b7f102c5044a7021d8752f3f753 v2 modes 1/4 flags 0x2
+[   23.524627][  T315] apexd: Found pre-installed APEX /vendor/apex/com.android.hardware.gatekeeper.nonsecure.apex
+[   23.546377][  T315] apexd: Found pre-installed APEX /vendor/apex/com.android.hardware.power.apex
+[   23.553464][    T1] init: Encryption policy of /data/dalvik-cache set to 56908b7f102c5044a7021d8752f3f753 v2 modes 1/4 flags 0x2
+[   23.553636][  T315] apexd: Found pre-installed APEX /vendor/apex/com.android.hardware.graphics.composer.drm_hwcomposer_upstream.apex
+[   23.557047][    T1] init: Encryption policy of /data/ota set to 56908b7f102c5044a7021d8752f3f753 v2 modes 1/4 flags 0x2
+[   23.560908][  T315] apexd: Found pre-installed APEX /vendor/apex/com.android.hardware.boot.grub.apex
+[   23.577075][    T1] init: Encryption policy of /data/ota_package set to 56908b7f102c5044a7021d8752f3f753 v2 modes 1/4 flags 0x2
+[   23.578954][  T315] apexd: Found pre-installed APEX /vendor/apex/com.google.cf.health.apex
+[   23.588603][    T1] init: Encryption policy of /data/resource-cache set to 56908b7f102c5044a7021d8752f3f753 v2 modes 1/4 flags 0x2
+[   23.599680][  T315] apexd: Found pre-installed APEX /vendor/apex/com.android.hardware.drm.clearkey.apex
+[   23.602262][    T1] init: Not setting encryption policy on: /data/lost+found
+[   23.607868][  T315] apexd: Found pre-installed APEX /vendor/apex/com.android.hardware.sensors.apex
+[   23.618370][    T1] init: Encryption policy of /data/drm set to 56908b7f102c5044a7021d8752f3f753 v2 modes 1/4 flags 0x2
+[   23.619783][  T315] apexd: Found pre-installed APEX /vendor/apex/org.lineageos.device.gralloc.minigbm_upstream.apex
+[   23.632225][    T1] init: Encryption policy of /data/mediadrm set to 56908b7f102c5044a7021d8752f3f753 v2 modes 1/4 flags 0x2
+[   23.636366][  T315] apexd: Found pre-installed APEX /vendor/apex/com.android.hardware.wpa_supplicant.mainline_common.apex
+[   23.649689][    T1] init: Encryption policy of /data/nfc set to 56908b7f102c5044a7021d8752f3f753 v2 modes 1/4 flags 0x2
+[   23.654439][  T315] apexd: Found pre-installed APEX /vendor/apex/com.android.hardware.memtrack.apex
+[   23.669394][    T1] init: Encryption policy of /data/backup set to 56908b7f102c5044a7021d8752f3f753 v2 modes 1/4 flags 0x2
+[   23.672044][  T315] apexd: Found pre-installed APEX /vendor/apex/com.android.hardware.audio.apex
+[   23.682152][    T1] init: Encryption policy of /data/ss set to 56908b7f102c5044a7021d8752f3f753 v2 modes 1/4 flags 0x2
+[   23.686893][  T315] apexd: Found pre-installed APEX /vendor/apex/com.android.hardware.cas.apex
+[   23.700770][    T1] init: Encryption policy of /data/system set to 56908b7f102c5044a7021d8752f3f753 v2 modes 1/4 flags 0x2
+[   23.705515][  T315] apexd: Scanning /odm/apex for pre-installed ApexFiles
+[   23.721155][  T315] apexd: /odm/apex does not exist. Skipping
+[   23.735215][    T1] init: Not setting encryption policy on: /data/media
+[   23.747648][    T1] init: Not setting encryption policy on: /data/misc_ce
+[   23.762747][    T1] init: Not setting encryption policy on: /data/misc_de
+[   23.781954][    T1] init: Not setting encryption policy on: /data/system_ce
+[   23.806425][    T1] init: Not setting encryption policy on: /data/system_de
+[   23.820645][    T1] init: Not setting encryption policy on: /data/user
+[   23.833591][    T1] init: Not setting encryption policy on: /data/user_de
+[   23.845415][    T1] init: Not setting encryption policy on: /data/vendor_ce
+[   23.856721][    T1] init: Not setting encryption policy on: /data/vendor_de
