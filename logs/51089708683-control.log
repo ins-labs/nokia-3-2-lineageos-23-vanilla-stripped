@@ -29403,3 +29403,59 @@ HARNESS-ADB phase=monitor uptime=1981 system_server=15962 adb_enabled=unknown pe
 [ 2107.098656][    T1] init: SVC_EXEC service 'exec 48 (/system/bin/phh-ota delete-other-slot)' pid 17803 (uid 0 gid 0+0 context u:r:phhsu_daemon:s0) started; waiting...
 [ 2107.149314][    T1] init: Command 'exec u:r:phhsu_daemon:s0 root -- /system/bin/phh-ota delete-other-slot' action=sys.boot_completed=1 (/system/etc/init/phh-ota.rc:12) took 153ms and succeeded
 [ 2107.555874][T17806] HARNESS-GUEST-SRC dmesg DMESG [  112.782979] logd: HexToBytes: Invalid size: 47
+[ 2107.853472][    T1] init: Service 'exec 48 (/system/bin/phh-ota delete-other-slot)' (pid 17803) exited with status 0 waiting took 0.827000 seconds
+[ 2107.882242][    T1] init: Sending SIGKILL to service 'exec 48 (/system/bin/phh-ota delete-other-slot)' (pid 17803) process group...
+[ 2107.900387][    T1] libprocessgroup: Removed cgroup /sys/fs/cgroup/system/uid_0/pid_17803
+[ 2107.917430][    T1] init: processing action (sys.boot_completed=1) from (/system/etc/init/profcollectd.rc:28)
+[ 2107.936606][    T1] init: starting service 'profcollectctl_set_property'...
+[ 2108.067627][    T1] init: ... started service 'profcollectctl_set_property' has pid 17811
+[ 2108.094945][    T1] init: Command 'start profcollectctl_set_property' action=sys.boot_completed=1 (/system/etc/init/profcollectd.rc:29) took 160ms and succeeded
+[ 2108.126292][    T1] init: processing action (sys.boot_completed=1) from (/system/etc/init/slsi-booted.rc:1)
+[ 2108.144234][    T1] init: starting service 'exec 49 (/system/bin/slsi-booted)'...
+[ 2108.162228][T17808] HARNESS-GUEST-SRC dmesg DMESG [  112.806245] mke2fs: Superblock backups stored on blocks: 
+[ 2108.229092][    T1] init: ... started service 'exec 49 (/system/bin/slsi-booted)' has pid 17812
+[ 2108.258670][    T1] init: SVC_EXEC service 'exec 49 (/system/bin/slsi-booted)' pid 17812 (uid 0 gid 0+0 context u:r:phhsu_daemon:s0) started; waiting...
+[ 2108.282691][    T1] init: Command 'exec u:r:phhsu_daemon:s0 root -- /system/bin/slsi-booted' action=sys.boot_completed=1 (/system/etc/init/slsi-booted.rc:2) took 142ms and succeeded
+[ 2108.564064][  T279] type=1400 audit(1797954771.362:20438): avc:  denied  { getattr } for  comm="printf" path="/dev/hvc1" dev="tmpfs" ino=1086 scontext=u:r:toolbox:s0 tcontext=u:object_r:console_device:s0 tclass=chr_file permissive=1
+[ 2108.598948][  T279] logd: HexToBytes: Invalid size: 11
+[ 2108.615992][  T279] type=1400 audit(1797954771.362:20439): avc:  denied  { write } for  comm="printf" path="/dev/hvc1" dev="tmpfs" ino=1086 scontext=u:r:toolbox:s0 tcontext=u:object_r:console_device:s0 tclass=chr_file permissive=1
+[ 2108.670668][  T279] logd: HexToBytes: Invalid size: 11
+[ 2108.801069][    T1] init: Service 'exec 49 (/system/bin/slsi-booted)' (pid 17812) exited with status 0 waiting took 0.623000 seconds
+[ 2108.826645][    T1] init: Sending SIGKILL to service 'exec 49 (/system/bin/slsi-booted)' (pid 17812) process group...
+[ 2108.855615][    T1] libprocessgroup: Removed cgroup /sys/fs/cgroup/system/uid_0/pid_17812
+[ 2108.880058][    T1] init: processing action (sys.boot_completed=1) from (/system/etc/init/vndk.rc:23)
+[ 2108.908026][    T1] init: Command 'start phh_on_boot' action=sys.boot_completed=1 (/system/etc/init/vndk.rc:24) took 0ms and failed: service phh_on_boot not found
+[ 2108.934618][T17814] HARNESS-GUEST-SRC dmesg DMESG [  112.815983] type=1400 audit(99.772:687): avc:  denied  { open } for  comm="getprop" path="/dev/__properties__/u:object_r:future_pm_prop:s0" dev="tmpfs" ino=204 scontext=u:r:toolbox:s0 tcontext=u:object_r:future_pm_prop:s0 tclass=file permissive=1
+[ 2108.949308][    T1] init: Command 'start power_mode_monitor' action=sys.boot_completed=1 (/system/etc/init/vndk.rc:25) took 0ms and failed: service power_mode_monitor not found
+[ 2109.020042][    T1] init: processing action (sys.boot_completed=1) from (/vendor/etc/init/zz-harness-serial.rc:81)
+[ 2109.054883][  T279] type=1400 audit(1797954771.854:20440): avc:  denied  { append } for  comm="sh" name="kmsg" dev="tmpfs" ino=5 scontext=u:r:init:s0 tcontext=u:object_r:kmsg_device:s0 tclass=chr_file permissive=1
+[ 2109.077046][    T1] init: File /system/bin/sh (labeled "u:object_r:shell_exec:s0") has incorrect label or no domain transition from u:r:init:s0 to another SELinux domain defined. Have you configured your service correctly? https://source.android.com/security/selinux/device-policy#label_new_services_and_address_denials
+[ 2109.146606][    T1] init: starting service 'harness-input-observe'...
+[ 2109.261788][  T279] type=1400 audit(1797954772.062:20441): avc:  denied  { execute_no_trans } for  comm="init" path="/system/bin/sh" dev="dm-2" ino=604 scontext=u:r:init:s0 tcontext=u:object_r:shell_exec:s0 tclass=file permissive=1
+[ 2109.267241][    T1] init: ... started service 'harness-input-observe' has pid 17819
+[ 2109.322152][  T279] logd: HexToBytes: Invalid characters: ", /
+[ 2109.366748][    T1] init: Command 'start harness-input-observe' action=sys.boot_completed=1 (/vendor/etc/init/zz-harness-serial.rc:82) took 317ms and succeeded
+[ 2109.412696][    T1] init: processing action (bootreceiver.enable=1 && dmesgd.start=1 && ro.product.cpu.abilist64=*) from (/system/etc/init/dmesgd.rc:12)
+[ 2109.455668][    T1] init: starting service 'dmesgd'...
+[ 2109.664772][  T279] type=1400 audit(1797954772.466:20442): avc:  denied  { getattr } for  comm="printf" path="/dev/kmsg" dev="tmpfs" ino=5 scontext=u:r:toolbox:s0 tcontext=u:object_r:kmsg_device:s0 tclass=chr_file permissive=1
+[ 2109.697979][T17817] HARNESS-GUEST-SRC dmesg DMESG [  112.827797] mke2fs: 	32768, 98304, 163840, 229376, 294912, 819200, 884736, 1605632
+[ 2109.710483][  T279] logd: HexToBytes: Invalid size: 11
+[ 2109.723089][    T1] init: ... started service 'dmesgd' has pid 17821
+[ 2109.730763][  T279] type=1400 audit(1797954772.498:20443): avc:  denied  { append } for  comm="printf" path="/dev/kmsg" dev="tmpfs" ino=5 scontext=u:r:toolbox:s0 tcontext=u:object_r:kmsg_device:s0 tclass=chr_file permissive=1
+[ 2109.770428][  T279] logd: HexToBytes: Invalid size: 11
+[ 2109.774933][    T1] init: Command 'start dmesgd' action=bootreceiver.enable=1 && dmesgd.start=1 && ro.product.cpu.abilist64=* (/system/etc/init/dmesgd.rc:13) took 330ms and succeeded
+[ 2109.790815][  T279] type=1400 audit(1797954772.586:20444): avc:  denied  { read } for  comm="printf" path="pipe:[62267]" dev="pipefs" ino=62267 scontext=u:r:toolbox:s0 tcontext=u:r:init:s0 tclass=fifo_file permissive=1
+[ 2109.830586][  T279] logd: HexToBytes: Invalid characters: ", p
+[ 2109.843449][    T1] init: Service 'profcollectctl_set_property' (pid 17811) exited with status 0 oneshot service took 1.846000 seconds in background
+[ 2109.870980][    T1] init: Sending SIGKILL to service 'profcollectctl_set_property' (pid 17811) process group...
+[ 2109.917464][    T1] libprocessgroup: Removed cgroup /sys/fs/cgroup/system/uid_0/pid_17811
+[ 2109.992762][    T1] init: processing action (sys.user.0.ce_available=true) from (/system/etc/init/wifi.rc:21)
+[ 2110.028839][    T1] selinux: SELinux: Skipping restorecon on directory(/data/misc_ce/0/apexdata/com.android.wifi)
+[ 2110.079418][T17706] apexd: destroyCeSnapshotsNotSpecified() received by ApexService user_id : 0 retain_rollback_ids : []
+[ 2110.144804][    T1] init: Service 'harness-input-observe' (pid 17819) exited with status 0 oneshot service took 0.943000 seconds in background
+[ 2110.170359][    T1] init: Sending SIGKILL to service 'harness-input-observe' (pid 17819) process group...
+[ 2110.196870][    T1] libprocessgroup: Removed cgroup /sys/fs/cgroup/system/uid_0/pid_17819
+[ 2110.419283][T17822] HARNESS-GUEST-SRC dmesg DMESG [  112.827958] mke2fs: 
+[ 2111.210625][T17828] HARNESS-GUEST-SRC dmesg DMESG [  112.840480] logd: HexToBytes: Invalid characters: ", /
+[ 2111.291319][  T279] type=1400 audit(1797954774.090:20445): avc:  denied  { write } for  comm="printf" path="pipe:[208667]" dev="pipefs" ino=208667 scontext=u:r:toolbox:s0 tcontext=u:r:init:s0 tclass=fifo_file permissive=1
+[ 2111.350547][  T279] logd: HexToBytes: Invalid size: 15
