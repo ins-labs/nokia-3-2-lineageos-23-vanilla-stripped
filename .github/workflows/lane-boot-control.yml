@@ -115,13 +115,33 @@ jobs:
             echo "TREE-MISMATCH: checked out $head, this run is for ${GITHUB_SHA}"
             exit 1
           fi
-          grep -q 'phase_mark()' scripts/run-pass.sh || { echo "TREE-MISSING: scripts/run-pass.sh has no A9 phase writer"; exit 1; }
-          grep -q 'HARNESS-VNDK' scripts/run-pass.sh || { echo "TREE-MISSING: scripts/run-pass.sh has no VNDK gate"; exit 1; }
-          grep -q 'vendor-vndk.state' scripts/lib.sh || { echo "TREE-MISSING: scripts/lib.sh has no VNDK pin state"; exit 1; }
+          #
+          # Every name below is something this tree has at the commit the lane runs. Run 51007082110
+          # died in 8 s right here, on two strings (HARNESS-VNDK, vendor-vndk.state) that existed
+          # only on the old lane branch and are not in this tree at all: a tree check that greps for
+          # a marker nobody wrote is a lane that never starts. Each line prints as it is checked, so
+          # the log says which names the tree answered to.
+          tree_has() { # file, literal, what it proves
+            grep -q -- "$2" "$1" || { echo "TREE-MISSING: $1 has no $3"; exit 1; }
+            echo "tree-ok: $3 ($1)"
+          }
+          tree_has scripts/run-pass.sh 'phase_mark()'   'A9 phase writer'
+          tree_has scripts/run-pass.sh 'settle_phase()' 'A9 settle on the guest clock'
+          tree_has scripts/run-pass.sh 'VNDK_VERSION'   'VNDK gate'
+          tree_has scripts/lib.sh 'pin_vendor_vndk()'   'VNDK pin state'
+          tree_has scripts/lib.sh 'live_publish'        'live feed publisher'
+          tree_has scripts/lib.sh 'HOST_BUDGET_FACTOR'  'host budget factor'
+          tree_has scripts/lib.sh 'win_producer_die()'  'a dead capture producer fails the wait at once'
+          if [ ! -f scripts/harness-vendor/harness-image-props.sh ]; then
+            echo "TREE-MISSING: scripts/harness-vendor/harness-image-props.sh, the identity producer that does not depend on the capture"
+            exit 1
+          fi
+          echo "tree-ok: identity producer independent of the capture (scripts/harness-vendor/harness-image-props.sh)"
           if [ ! -f checks/coverage.py ] || [ ! -f checks/lanes/gsi-boot-test-control.yml ]; then
             echo "TREE-MISSING: the lane bar is not in this tree"
             exit 1
           fi
+          echo "tree-ok: the lane bar (checks/coverage.py, checks/lanes/gsi-boot-test-control.yml)"
           echo "== host"
           uname -a
           echo "arch=$(uname -m) nproc=$(nproc)"
@@ -439,7 +459,14 @@ jobs:
               "phases_txt": read(out / "phases.txt").strip().splitlines(),
           }
           text = json.dumps(evidence, indent=2)
-          pathlib.Path("/mnt/romtest/lane-evidence.json").write_text(text + "\n")
+          # A lane that dies before the pass has no work volume, so the evidence block still has to
+          # be written from nothing: run 51007082110 failed its tree check and this step then failed
+          # on a missing directory instead of publishing the reason.
+          try:
+              pathlib.Path("/mnt/romtest").mkdir(parents=True, exist_ok=True)
+              pathlib.Path("/mnt/romtest/lane-evidence.json").write_text(text + "\n")
+          except Exception as exc:
+              print("EVIDENCE-WRITE-FAILED: %s" % exc)
           print("-----LANE-EVIDENCE-BEGIN-----")
           print(text)
           print("-----LANE-EVIDENCE-END-----")
