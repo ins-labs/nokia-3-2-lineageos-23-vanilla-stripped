@@ -641,6 +641,21 @@ win_frame_gate() { # png bytes resumed_settings(yes|no)
   [ "$rc" -eq 0 ]
 }
 
+# A dead producer is a fact in the record, not a reason to wait. Run 50992072790 started
+# harness-win at late-init (uptime 13.169) and init itself recorded the death at uptime 14.775:
+# "Service 'harness-win' (pid 276) exited with status 1 oneshot service took 1.595000 seconds".
+# The pass then waited the full 900 s for HARNESS-WIN-PNG, whose only writer had been dead for 42
+# minutes, and went on to fail the identity check with an empty device string. The wait loop knew
+# how to notice HARNESS-WIN-FAIL and HARNESS-WIN-END from the guest, but not the guest's own init
+# saying the script is gone.
+win_producer_die() { # outdir ; dies when init recorded a non-zero exit for the capture service
+  local dead
+  dead=$(grep -aE "Service 'harness-win' \(pid [0-9]+\) exited with status [1-9]" "$1/serial.log" 2>/dev/null | tail -1 || true)
+  [ -n "$dead" ] || return 0
+  milestone "$1" win-producer-dead "$(printf '%s' "$dead" | cut -c1-200)"
+  die "the guest capture service exited non-zero before printing HARNESS-WIN-PNG ($(printf '%s' "$dead" | sed 's/.*init: //')): the PNG could never arrive, and the identity marker that script carries was never printed either"
+}
+
 verify_win_capture() { # outdir
   local out=$1 line bytes w h hash host hosthash hw hh pixels prc waited=0
   host="$out/hostshare/guest-settings.png"
@@ -650,10 +665,12 @@ verify_win_capture() { # outdir
   # instead of calling it missing: the console tap is still running, so the line will arrive.
   if [ -z "$line" ]; then
     milestone "$out" win-png-wait "no HARNESS-WIN-PNG yet at boot_completed; waiting up to ${WIN_PNG_WAIT:-900}s"
+    win_producer_die "$out"
     while [ "$waited" -lt "${WIN_PNG_WAIT:-900}" ]; do
       if grep -aq '^HARNESS-WIN-FAIL ' "$out/serial.log"; then
         die "the guest could not capture a resumed Settings device-info activity"
       fi
+      win_producer_die "$out"
       sleep 10; waited=$((waited + 10))
       line=$(grep -a 'HARNESS-WIN-PNG ' "$out/serial.log" 2>/dev/null | tail -1 || true)
       [ -n "$line" ] && break

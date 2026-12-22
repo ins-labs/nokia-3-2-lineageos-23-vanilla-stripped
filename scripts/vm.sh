@@ -20,21 +20,37 @@ adb_pick_serial() {
 }
 # Read only after a fresh post-flash guest sample reports its ADB service and USB ready.
 # Both local aliases may enumerate while only one can run a shell, so test both each round.
+#
+# The guest sample is a preference with a grace period, not a precondition. Run 50992072790 read
+# nothing over adb and died on identity with an empty device string, and the reason was not a dead
+# transport: the only writer of "HARNESS-ADB phase=monitor" is harness-win.sh's adb_diag, and init
+# had reaped that script at uptime 14.775. This function then spent its whole 120 s deadline
+# waiting for a sample that could not exist, and never ran `adb devices` or `adb shell getprop` at
+# all - so the artifact said "no complete getprop snapshot" about a transport nobody had asked.
+# After ADB_PROPS_GRACE seconds without a sample, try adb anyway and say in the log that the
+# sample was absent. What counts as a complete snapshot is unchanged: getprop must carry both
+# ro.system.build.fingerprint and ro.build.version.release, or the read is refused.
 read_image_adb_props() { # outdir
-  local out=$1 devices serial state rc guest offset deadline started winner
+  local out=$1 devices serial state rc guest offset deadline started winner started_at sample_seen=no
   local diag="$out/adb-image-transport.log" props="$out/device-props.txt"
   : > "$diag"
   : > "$props"
   offset=$(stat -c %s "$out/serial.log" 2>/dev/null || echo 0)
-  deadline=$((SECONDS + 120))
+  started_at=$SECONDS
+  deadline=$((SECONDS + ${ADB_PROPS_DEADLINE:-120}))
   while [ "$SECONDS" -lt "$deadline" ]; do
     guest=$(tail -c +$((offset + 1)) "$out/serial.log" 2>/dev/null | tr -d '\r' | grep -a '^HARNESS-ADB phase=monitor ' | tail -1 || true)
     case "$guest" in
-      *' adb_enabled=1 '*' usb_state=adb adbd=running '*) ;;
-      *) printf '%s waiting for guest ADB readiness: %s\n' "$(date -u +%FT%TZ)" "${guest:-no fresh guest sample}" >> "$diag"
-         sleep 4; continue ;;
+      *' adb_enabled=1 '*' usb_state=adb adbd=running '*) sample_seen=yes ;;
+      *)
+         if [ "$sample_seen" = no ] && [ $((SECONDS - started_at)) -lt "${ADB_PROPS_GRACE:-20}" ]; then
+           printf '%s waiting for guest ADB readiness: %s\n' "$(date -u +%FT%TZ)" "${guest:-no fresh guest sample}" >> "$diag"
+           sleep 4; continue
+         fi
+         printf '%s no fresh guest ADB readiness sample (%s); trying adb anyway\n' "$(date -u +%FT%TZ)" "${guest:-none}" >> "$diag"
+         ;;
     esac
-    printf '%s guest ready: %s\n' "$(date -u +%FT%TZ)" "$guest" >> "$diag"
+    printf '%s guest ready: %s\n' "$(date -u +%FT%TZ)" "${guest:-no sample}" >> "$diag"
     devices=$(timeout 5 adb devices -l 2>> "$diag") || devices=
     printf '%s\n' "$devices" >> "$diag"
     winner=

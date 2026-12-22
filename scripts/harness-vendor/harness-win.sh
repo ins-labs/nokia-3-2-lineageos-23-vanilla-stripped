@@ -4,10 +4,23 @@
 # framebuffer. Carry it out over the console as base64 with explicit markers: toybox here has
 # no fold applet, so base64 wraps itself with -w 76.
 OUT=/dev/ttyAMA0
+# Everything this script fails at has to be in the record. init's stdio_to_kmsg is not an
+# artifact: run 50992072790's service exited 1 after 1.595 s and neither serial.log nor logcat
+# held a word from it, so the reason had to be inferred from what was missing. stderr goes to the
+# console, where the pass already reads this script's stdout.
+exec 2>"$OUT"
 . "$(dirname "$0")/evidence-lines.sh" 2>/dev/null || true
 LOGDIR=/data/local/tmp/harness-logs
-mkdir -p "$LOGDIR" 2>/dev/null
 say() { echo "$*" > $OUT; }
+# First line, before the gate and before any /data work: the host can then tell "the service never
+# ran" from "the service ran and died here" without inferring it from a later line's absence.
+say "HARNESS-WIN-ENTER uptime=$(cut -d. -f1 /proc/uptime) flag=$([ -f /vendor/etc/harness-win.on ] && echo yes || echo no)"
+[ -f /vendor/etc/harness-win.on ] || { say "HARNESS-WIN-OFF"; exit 0; }
+mkdir -p "$LOGDIR" 2>/dev/null || say "HARNESS-WIN-DATA mkdir $LOGDIR failed: the logcat side of this script is off, the capture is not"
+# The write is in a subshell on purpose: a redirection error on a special builtin is fatal to the
+# shell in this image's sh, and that is the one step between this script's first line and its
+# first marker that can end it silently.
+[ -s "$LOGDIR/.started" ] || { logcat_start "$LOGDIR" "boot" >/dev/null 2>&1 || true; ( : > "$LOGDIR/.started" ) 2>/dev/null || say "HARNESS-WIN-DATA cannot write $LOGDIR/.started: logcat_start is not the capture"; }
 # One dumpsys entry point, so a test can point it at canned output instead of a device, and one
 # reader for the focused window. The focus fact used to exist only inside the two rejected
 # attempts' lines, which printed an empty [] when dumpsys answered nothing: a reader could not
@@ -17,14 +30,11 @@ focus_raw() { # the focused window, raw, or none
   f=$(timeout 6 "$DUMPSYS_BIN" window 2>/dev/null | grep -aE 'mCurrentFocus|mFocusedApp' | tr -d '\r' | tr '\n' '|' | cut -c1-300)
   printf '%s' "${f:-none}"
 }
-[ -s "$LOGDIR/.started" ] || { logcat_start "$LOGDIR" "boot" >/dev/null 2>&1; : > "$LOGDIR/.started"; }
 # What the bootloader control block holds now: if it still says boot-fastboot the guest will
 # come back to fastbootd instead of the system, and this line is the proof either way.
 MISC=/dev/block/by-name/misc
 say "HARNESS-MISC cmd=[$(dd if=$MISC bs=1 count=13 2>/dev/null | tr -c '[:print:]' '.')]"
 say "HARNESS-SCRIPT name=harness-win pid=$$ uid=$(id -u) uptime=$(cut -d. -f1 /proc/uptime)"
-say "HARNESS-WIN-ENTER uptime=$(cut -d. -f1 /proc/uptime) flag=$([ -f /vendor/etc/harness-win.on ] && echo yes || echo no)"
-[ -f /vendor/etc/harness-win.on ] || { say "HARNESS-WIN-OFF"; exit 0; }
 
 # Read-only samples spanning the flashed boot; only emit when the observed PID changes.
 observe_stability() {
