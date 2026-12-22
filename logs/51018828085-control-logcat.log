@@ -2300,3 +2300,49 @@
 01-01 00:00:19.722     1     1 I init    : ... started service 'boringssl_self_test64_vendor' has pid 251
 01-01 00:00:19.733     1     1 I init    : SVC_EXEC service 'boringssl_self_test64_vendor' pid 251 (uid 0 gid 0+0 context default) started; waiting...
 01-01 00:00:19.743     1     1 I init    : Command 'exec_start boringssl_self_test64_vendor' action=ro.product.cpu.abilist64=* && early-init (/vendor/etc/boringssl_self_test.zygote64.rc:2) took 84ms and succeeded
+01-01 00:00:19.997     1     1 I init    : Service 'boringssl_self_test64_vendor' (pid 251) exited with status 0 waiting took 0.309000 seconds
+01-01 00:00:20.006     1     1 I init    : Sending SIGKILL to service 'boringssl_self_test64_vendor' (pid 251) process group...
+01-01 00:00:20.017     1     1 I libprocessgroup: Removed cgroup /sys/fs/cgroup/system/uid_0/pid_251
+01-01 00:00:20.031     1     1 I init    : processing action (ro.boot.seriallogging=* && early-init) from (/vendor/etc/init/init.logcat-to-serial.rc:9)
+01-01 00:00:20.047     1     1 I init    : processing action (early-init) from (/vendor/etc/init/zram.rc:7)
+01-01 00:00:20.059     1     1 I init    : starting service 'exec 2 (/system/bin/modprobe -d /system/lib/modules zram.ko)'...
+01-01 00:00:20.113     1     1 I init    : ... started service 'exec 2 (/system/bin/modprobe -d /system/lib/modules zram.ko)' has pid 252
+01-01 00:00:20.123     1     1 I init    : SVC_EXEC service 'exec 2 (/system/bin/modprobe -d /system/lib/modules zram.ko)' pid 252 (uid 0 gid 0+0 context u:r:modprobe:s0) started; waiting...
+01-01 00:00:20.141     1     1 I init    : Command 'exec u:r:modprobe:s0 -- /system/bin/modprobe -d /system/lib/modules zram.ko' action=early-init (/vendor/etc/init/zram.rc:8) took 84ms and succeeded
+01-01 00:00:20.392   252   252 I zram    : Added device: zram0
+01-01 00:00:20.412     1     1 I init    : Service 'exec 2 (/system/bin/modprobe -d /system/lib/modules zram.ko)' (pid 252) exited with status 0 waiting took 0.332000 seconds
+01-01 00:00:20.422     1     1 I init    : Sending SIGKILL to service 'exec 2 (/system/bin/modprobe -d /system/lib/modules zram.ko)' (pid 252) process group...
+01-01 00:00:20.433     1     1 I libprocessgroup: Removed cgroup /sys/fs/cgroup/system/uid_0/pid_252
+01-01 00:00:20.445     1     1 I init    : processing action (early-init) from (/vendor/etc/init/zz-harness-serial.rc:49)
+01-01 00:00:20.458     1     1 E init    : File /system/bin/sh (labeled "u:object_r:shell_exec:s0") has incorrect label or no domain transition from u:r:init:s0 to another SELinux domain defined. Have you configured your service correctly? https://source.android.com/security/selinux/device-policy#label_new_services_and_address_denials
+01-01 00:00:20.482     1     1 I init    : starting service 'harness-ident'...
+01-01 00:00:20.534     1     1 I init    : ... started service 'harness-ident' has pid 254
+01-01 00:00:20.563     1     1 I init    : Command 'start harness-ident' action=early-init (/vendor/etc/init/zz-harness-serial.rc:50) took 108ms and succeeded
+01-01 00:00:20.574     1     1 I init    : processing action (ConnectEarlyStageSnapuserd) from (<Builtin Action>:0)
+01-01 00:00:20.585     1     1 I init    : processing action (wait_for_coldboot_done) from (<Builtin Action>:0)
+01-01 00:00:20.595     1     1 I init    : start_waiting_for_property("ro.cold_boot_done", "true"): already set
+01-01 00:00:20.605     1     1 I init    : processing action (CheckTradeInModeStatus) from (<Builtin Action>:0)
+01-01 00:00:20.621     1     1 I init    : processing action (SetMmapRndBits) from (<Builtin Action>:0)
+01-01 00:00:20.641     1     1 I init    : processing action (KeychordInit) from (<Builtin Action>:0)
+01-01 00:00:20.657     1     1 W init    : EVIOCSMASK not supported: Invalid argument
+01-01 00:00:20.731     1     1 I init    : Command 'KeychordInit' action=KeychordInit (<Builtin Action>:0) took 79ms and succeeded
+01-01 00:00:20.743     1     1 I init    : processing action (init) from (/system/etc/init/hw/init.rc:106)
+01-01 00:00:20.880     1     1 I init    : Command 'write /dev/blkio/blkio.weight 1000' action=init (/system/etc/init/hw/init.rc:257) took 1ms and failed: Unable to write to file '/dev/blkio/blkio.weight': open() failed: Permission denied
+01-01 00:00:20.900     1     1 I init    : Command 'write /dev/blkio/background/blkio.weight 200' action=init (/system/etc/init/hw/init.rc:258) took 2ms and failed: Unable to write to file '/dev/blkio/background/blkio.weight': open() failed: Permission denied
+01-01 00:00:20.924     1     1 I init    : Command 'write /dev/blkio/blkio.group_idle 0' action=init (/system/etc/init/hw/init.rc:260) took 1ms and failed: Unable to write to file '/dev/blkio/blkio.group_idle': open() failed: Permission denied
+01-01 00:00:20.945     1     1 I init    : Command 'write /dev/blkio/background/blkio.group_idle 0' action=init (/system/etc/init/hw/init.rc:261) took 3ms and failed: Unable to write to file '/dev/blkio/background/blkio.group_idle': open() failed: Permission denied
+01-01 00:00:21.012     1     1 W binder  : Using C Binder even though binder.impl=rust is set.
+01-01 00:00:21.240     1     1 I init    : Command 'write /dev/cpu_variant:${ro.bionic.2nd_arch} ${ro.bionic.2nd_cpu_variant}' action=init (/system/etc/init/hw/init.rc:479) took 0ms and failed: property 'ro.bionic.2nd_arch' doesn't exist while expanding '/dev/cpu_variant:${ro.bionic.2nd_arch}'
+01-01 00:00:21.255     1     1 I init    : Command 'chmod 0444 /dev/cpu_variant:${ro.bionic.2nd_arch}' action=init (/system/etc/init/hw/init.rc:480) took 0ms and failed: property 'ro.bionic.2nd_arch' doesn't exist while expanding '/dev/cpu_variant:${ro.bionic.2nd_arch}'
+01-01 00:00:21.313     1     1 I init    : starting service 'logd'...
+01-01 00:00:21.328     1     1 I init    : Created socket '/dev/socket/logd', mode 666, user 1036, group 1036
+01-01 00:00:21.341     1     1 I init    : Created socket '/dev/socket/logdr', mode 666, user 1036, group 1036
+01-01 00:00:21.356     1     1 I init    : Created socket '/dev/socket/logdw', mode 222, user 1036, group 1036
+01-01 00:00:21.437     1     1 I init    : ... started service 'logd' has pid 258
+01-01 00:00:21.449     1     1 I init    : Command 'start logd' action=init (/system/etc/init/hw/init.rc:493) took 137ms and succeeded
+01-01 00:00:21.466     1     1 I init    : starting service 'lmkd'...
+01-01 00:00:21.482     1     1 I init    : Created socket '/dev/socket/lmkd', mode 660, user 1000, group 1000
+01-01 00:00:21.605     1     1 I init    : ... started service 'lmkd' has pid 260
+01-01 00:00:21.617     1     1 I init    : Command 'start lmkd' action=init (/system/etc/init/hw/init.rc:500) took 152ms and succeeded
+01-01 00:00:21.633     1     1 I init    : starting service 'servicemanager'...
+01-01 00:00:21.722     1     1 I init    : ... started service 'servicemanager' has pid 261
