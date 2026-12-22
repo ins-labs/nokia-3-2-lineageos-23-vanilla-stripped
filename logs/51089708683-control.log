@@ -29749,3 +29749,41 @@ HARNESS-ADB phase=monitor uptime=1981 system_server=15962 adb_enabled=unknown pe
 [ 2159.095345][  T279] type=1400 audit(1797954821.898:20574): avc:  denied  { getattr } for  comm="tr" path="pipe:[212881]" dev="pipefs" ino=212881 scontext=u:r:toolbox:s0 tcontext=u:r:init:s0 tclass=fifo_file permissive=1
 [ 2159.131957][  T279] logd: HexToBytes: Invalid size: 15
 [ 2159.386937][T18259] HARNESS-GUEST-SRC dmesg DMESG [  114.837105] e2fsck: e2fsck 1.47.2 (1-Jan-2025)
+[ 2159.711238][  T279] type=1400 audit(1797954822.510:20575): avc:  denied  { ioctl } for  comm="ls" path="pipe:[215287]" dev="pipefs" ino=215287 ioctlcmd=0x5401 scontext=u:r:toolbox:s0 tcontext=u:r:init:s0 tclass=fifo_file permissive=1
+[ 2159.771711][  T279] logd: HexToBytes: Invalid size: 15
+[ 2159.784362][  T279] type=1400 audit(1797954822.510:20576): avc:  denied  { getattr } for  comm="ls" path="/data/tombstones" dev="vdb" ino=212993 scontext=u:r:toolbox:s0 tcontext=u:object_r:tombstone_data_file:s0 tclass=dir permissive=1
+[ 2159.819014][  T279] logd: HexToBytes: Invalid characters: ", /
+[ 2159.835238][  T279] type=1400 audit(1797954822.510:20577): avc:  denied  { read } for  comm="ls" name="tombstones" dev="vdb" ino=212993 scontext=u:r:toolbox:s0 tcontext=u:object_r:tombstone_data_file:s0 tclass=dir permissive=1
+[ 2159.871637][  T279] type=1400 audit(1797954822.510:20578): avc:  denied  { open } for  comm="ls" path="/data/tombstones" dev="vdb" ino=212993 scontext=u:r:toolbox:s0 tcontext=u:object_r:tombstone_data_file:s0 tclass=dir permissive=1
+[ 2159.911184][  T279] logd: HexToBytes: Invalid characters: ", /
+[ 2159.935592][  T279] type=1400 audit(1797954822.514:20579): avc:  denied  { search } for  comm="ls" name="tombstones" dev="vdb" ino=212993 scontext=u:r:toolbox:s0 tcontext=u:object_r:tombstone_data_file:s0 tclass=dir permissive=1
+[ 2160.111368][T18273] HARNESS-GUEST-SRC dmesg DMESG [  114.894860] e2fsck: Pass 1: Checking inodes, blocks, and sizes
+[ 2160.404359][  T279] type=1400 audit(1797954823.202:20580): avc:  denied  { getattr } for  comm="ls" path="/data/anr" dev="vdb" ino=196609 scontext=u:r:toolbox:s0 tcontext=u:object_r:anr_data_file:s0 tclass=dir permissive=1
+[ 2160.434436][T18275] audit: audit_lost=18517 audit_rate_limit=5 audit_backlog_limit=64
+[ 2160.454122][T18275] audit: rate limit exceeded
+[ 2160.466533][  T279] logd: HexToBytes: Invalid size: 11
+[ 2160.498754][  T279] type=1400 audit(1797954823.202:20581): avc:  denied  { read } for  comm="ls" name="anr" dev="vdb" ino=196609 scontext=u:r:toolbox:s0 tcontext=u:object_r:anr_data_file:s0 tclass=dir permissive=1
+[ 2160.544385][  T279] type=1400 audit(1797954823.202:20582): avc:  denied  { open } for  comm="ls" path="/data/anr" dev="vdb" ino=196609 scontext=u:r:toolbox:s0 tcontext=u:object_r:anr_data_file:s0 tclass=dir permissive=1
+[ 2160.610892][  T279] logd: HexToBytes: Invalid size: 11
+[ 2160.848979][T18279] HARNESS-GUEST-SRC dmesg DMESG [  114.967114] e2fsck: Pass 2: Checking directory structure
+[ 2161.369021][T18285] HARNESS-GUEST-SRC dmesg DMESG [  114.976443] e2fsck: Pass 3: Checking directory connectivity
+[ 2161.425946][  T279] type=1400 audit(1797954824.222:20585): avc:  denied  { append } for  comm="sh" name="kmsg" dev="tmpfs" ino=5 scontext=u:r:init:s0 tcontext=u:object_r:kmsg_device:s0 tclass=chr_file permissive=1
+[ 2161.814851][  T279] type=1400 audit(1797954824.618:20586): avc:  denied  { write } for  comm="logcat" path="pipe:[70426]" dev="pipefs" ino=70426 scontext=u:r:logpersist:s0 tcontext=u:r:init:s0 tclass=fifo_file permissive=1
+[ 2161.875021][  T279] logd: HexToBytes: Invalid characters: ", p
+[ 2161.928808][T18288] HARNESS-GUEST-SRC dmesg DMESG [  114.986090] e2fsck: Pass 4: Checking reference counts
+[ 2162.099109][T18287] HARNESS-GUEST-SRC tombstone-anr TOMBSTONE-LOOK looked_at=/data/tombstones,/data/anr found=38 utc=2026-12-22T15:53:44Z console=/dev/kmsg
+[ 2162.327156][  T279] type=1400 audit(1797954825.126:20587): avc:  denied  { getattr } for  comm="printf" path="/dev/kmsg" dev="tmpfs" ino=5 scontext=u:r:toolbox:s0 tcontext=u:object_r:kmsg_device:s0 tclass=chr_file permissive=1
+[ 2162.332808][T18293] HARNESS-GUEST-SRC dmesg DMESG [  115.091451] e2fsck: Pass 5: Checking group summary information
+[ 2162.386640][  T279] logd: HexToBytes: Invalid size: 11
+[ 2162.440151][  T279] type=1400 audit(1797954825.130:20588): avc:  denied  { append } for  comm="printf" path="/dev/kmsg" dev="tmpfs" ino=5 scontext=u:r:toolbox:s0 tcontext=u:object_r:kmsg_device:s0 tclass=chr_file permissive=1
+[ 2162.495101][  T279] logd: HexToBytes: Invalid size: 11
+[ 2162.519174][  T279] type=1400 audit(1797954825.194:20589): avc:  denied  { read } for  comm="printf" path="pipe:[70426]" dev="pipefs" ino=70426 scontext=u:r:toolbox:s0 tcontext=u:r:init:s0 tclass=fifo_file permissive=1
+[ 2162.558459][  T279] logd: HexToBytes: Invalid characters: ", p
+[ 2162.943607][T18296] HARNESS-GUEST-SRC dmesg DMESG [  115.132839] e2fsck: /dev/block/vdb: 12/524288 files (0.0% non-contiguous), 82077/2097152 blocks
+[ 2163.385381][T18298] HARNESS-GUEST-SRC dmesg DMESG [  115.157513] init: [libfs_mgr] fsck on /data took 635ms
+[ 2163.893398][T18300] HARNESS-GUEST-SRC dmesg DMESG [  115.168365] init: [libfs_mgr] superblock s_max_mnt_count:65535,/dev/block/vdb
+[ 2164.293369][T18302] HARNESS-GUEST-SRC dmesg DMESG [  115.178563] init: [libfs_mgr] Enabling ext4 flags encrypt on /dev/block/vdb
+[ 2164.860631][T18305] HARNESS-GUEST-SRC dmesg DMESG [  115.363267] tune2fs: tune2fs 1.47.2 (1-Jan-2025)
+[ 2165.170979][T18311] HARNESS-GUEST-SRC dmesg DMESG [  115.396848] init: [libfs_mgr] Enabling ext4 verity on /dev/block/vdb
+[ 2165.545148][T18313] HARNESS-GUEST-SRC dmesg DMESG [  115.583647] tune2fs: tune2fs 1.47.2 (1-Jan-2025)
+[ 2166.057842][T18317] HARNESS-GUEST-SRC dmesg DMESG [  115.616157] init: [libfs_mgr] Enabling ext4 casefold on /dev/block/vdb
