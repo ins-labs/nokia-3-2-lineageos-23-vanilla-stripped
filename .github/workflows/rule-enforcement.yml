@@ -80,6 +80,17 @@ jobs:
           checks/check_bypass_scan.py --announce checks/fixtures/bypass/announce.jsonl \
             --snapshot checks/fixtures/bypass/clean.json
 
+      - name: CHK-LEDGER-ADMIT
+        if: always()
+        run: checks/check_ledger_admit.py checks/fixtures/ledger-admit/pass-control
+
+      - name: CHK-STABILITY-GATE
+        if: always()
+        run: |
+          set -e
+          python3 checks/fixtures/stability-gate/make_lane.py "$RUNNER_TEMP/lane-pass" pass
+          checks/check_stability_gate.py "$RUNNER_TEMP/lane-pass"
+
       - name: Unenforced rules
         if: always()
         run: |

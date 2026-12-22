@@ -1,6 +1,6 @@
 # Rules with no mechanical check
 
-coverage: 7/79 rows of the plan are enforced by a check that exists in this repository and that a workflow runs.
+coverage: 9/79 rows of the plan are enforced by a check that exists in this repository and that a workflow runs.
 
 62 rows are unenforced: 19 the plan declares UNENFORCED, 2 name a check the plan marks as not landed, 41 name a check that does not exist here.
 10 more rows name a field, function or symbol instead of a check.

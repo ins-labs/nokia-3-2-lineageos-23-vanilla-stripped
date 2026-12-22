@@ -131,3 +131,25 @@ checks:
         name: rule-enforcement
         file: .github/workflows/rule-enforcement.yml
         marker: checks/check_bypass_scan.py
+
+  # merged from checks/fragments/ledger-admit.yml
+  - id: CHK-LEDGER-ADMIT
+    command: checks/check_ledger_admit.py
+    what: a proposed ledger entry differs from its parent in exactly its named variable and its config_sha is not already in the ledger
+    serves: plan
+    invoked_by:
+      - kind: workflow
+        name: rule-enforcement
+        file: .github/workflows/rule-enforcement.yml
+        marker: checks/check_ledger_admit.py
+
+  # merged from checks/fragments/stability-gate.yml
+  - id: CHK-STABILITY-GATE
+    command: checks/check_stability_gate.py
+    what: one lane's artefacts show a steady framework pid, a held Settings focus, a drawn page and no ANR frame across the plan's window
+    serves: plan
+    invoked_by:
+      - kind: workflow
+        name: rule-enforcement
+        file: .github/workflows/rule-enforcement.yml
+        marker: checks/check_stability_gate.py
