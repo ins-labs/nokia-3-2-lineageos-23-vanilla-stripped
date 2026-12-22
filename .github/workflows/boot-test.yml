@@ -221,6 +221,15 @@ on:
         description: "Issue number for interactive live-control bridge"
         type: string
         default: ""
+      allow_pre_rules:
+        description: "on = take this lane even though the plan rows its steps rely on are not all enforced. The run prints PRE-RULES and every row it went past. Needs a reason."
+        type: choice
+        default: "off"
+        options: ["off", "on"]
+      allow_pre_rules_reason:
+        description: "Why this run goes past the lane bar. Required when allow_pre_rules=on, and printed with the rows into the log and the step summary."
+        type: string
+        default: ""
   push:
     branches: [main]
     paths:
@@ -240,7 +249,36 @@ env:
   HARNESS_REPO: "https://github.com/ins-labs/nokia-3-2-lineageos-23-vanilla-stripped.git"
 
 jobs:
+  # The lane bar, first. The plan's rule is that a lane starts only when the rules its own steps
+  # rely on are enforced; 79/79 is not the bar. checks/lanes/gsi-boot-test-control.yml is the list
+  # of rows this lane's boot pass depends on. checks/coverage.py --lane admits the lane only when
+  # every one of them is enforced by a landed, invoked check, and otherwise names each row that is
+  # not enforced, with its rule text and why, and refuses.
+  #
+  # allow_pre_rules=on takes the lane anyway, but only with a reason: the run then prints
+  # PRE-RULES and the exact rows it went past, into the log and the step summary. It cannot waive
+  # a malformed manifest, a row that is not in the plan, or a gate that is itself failing.
+  admission:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: "Lane admission: every row this lane relies on is enforced"
+        env:
+          ALLOW_PRE_RULES: ${{ inputs.allow_pre_rules }}
+          ALLOW_PRE_RULES_REASON: ${{ inputs.allow_pre_rules_reason }}
+        run: |
+          set -euo pipefail
+          args=(--lane checks/lanes/gsi-boot-test-control.yml)
+          if [ "${ALLOW_PRE_RULES:-off}" = "on" ]; then
+            args+=(--allow-pre-rules)
+            args+=(--allow-pre-rules-reason "${ALLOW_PRE_RULES_REASON:?allow_pre_rules=on needs a reason}")
+          fi
+          python3 checks/coverage.py "${args[@]}"
+
   boot:
+    needs: admission
     runs-on: ubuntu-24.04
     timeout-minutes: 180
     steps:

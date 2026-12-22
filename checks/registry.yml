@@ -153,3 +153,17 @@ checks:
         name: rule-enforcement
         file: .github/workflows/rule-enforcement.yml
         marker: checks/check_stability_gate.py
+
+  # The lane bar. Not one of the plan's 79 rules: it is the condition a lane has to meet before it
+  # may start, which is this machinery's own contract. Hence serves: gate, so it never counts as
+  # coverage. The gate verifies the marker below, so a lane workflow that stops running the bar
+  # fails the build instead of quietly booting.
+  - id: CHK-LANE-BAR
+    command: checks/coverage.py
+    what: a named lane is admitted only when every plan row its manifest declares is enforced by a landed, invoked check
+    serves: gate
+    invoked_by:
+      - kind: workflow
+        name: gsi-boot-test
+        file: .github/workflows/boot-test.yml
+        marker: checks/coverage.py --lane

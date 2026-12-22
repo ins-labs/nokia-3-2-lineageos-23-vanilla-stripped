@@ -18,9 +18,11 @@ to let slide while producing it.
 | `rules.lock` | the plan's `RULES.md` pinned by commit SHA, plus the hash of every row and every check as of the last agreement |
 | `tokens.yml` | what each of the plan's 59 enforcement names actually is: a runnable check, a symbol, or a check that is not landed here |
 | `registry.yml` | the checks this repository has: command, what it decides, who runs it |
+| `lanes/` | one manifest per lane: the plan rows that lane's own steps rely on, which is what the lane bar admits it on |
 | `check_*.py` | one executable per check, each runnable on its own |
 | `claims/` | the epoch and probe record: what a party believed, what it was asked, what it answered |
 | `fixtures/proof.sh` | makes the gate fail on purpose, ten times, and shows it passing |
+| `fixtures/proof_lane_bar.sh` | makes the lane bar refuse, one way at a time, and shows a lane admitted |
 
 ## The three buckets
 
@@ -64,9 +66,66 @@ have no check, and failing the build for the state the plan describes on purpose
 build red for as long as the work takes, which is how a gate stops being read. The number is
 printed on every run and written to `UNENFORCED.md`.
 
-Where the plan's own rule applies ("UNENFORCED count must reach zero before any lane starts"),
-use `--min-coverage N`: the gate then exits 1 below N percent. That is the lane-start gate, and
-it belongs to whoever starts the lane, not to every push.
+`--min-coverage N` exits 1 below N percent. It is the global number as a threshold and nothing
+more; it is not a lane's admission.
+
+## The lane bar: a lane is admitted on its own rows
+
+The ruling is "lane allowed when its step rows are enforced, not 79/79". The global number says
+how much of the plan is enforced; it does not say whether one lane may start. So each lane
+declares the rows its own steps rely on, and the bar judges that claim:
+
+```yaml
+# checks/lanes/<lane>.yml
+lane: gsi-boot-test-control
+rows:
+  - A7
+  - A8
+  - A9
+```
+
+The shape is exactly two keys: `lane`, the lane's name, and `rows`, one flat list of plan row ids.
+No inheritance, no groups, no wildcards, and no other key: a key nothing reads cannot be part of a
+claim. `#` comments are stripped, so each row can carry its rule text beside it.
+
+```
+checks/coverage.py --lane checks/lanes/<lane>.yml
+```
+
+Exit 0 means every declared row is in the runnable bucket: a landed check, registered, and invoked
+by something. Anything else is refused, and every unenforced row is printed with its rule text and
+the reason it is not enforced:
+
+| Exit | Name | When |
+| --- | --- | --- |
+| 30 | LANE-MANIFEST-EMPTY | the manifest declares no rows: an empty file, or `rows: []` |
+| 31 | LANE-MANIFEST-MALFORMED | not `lane:` plus one `rows:` list, a key nothing reads, or an item that is not a row id |
+| 32 | LANE-ROW-UNKNOWN | a declared row is not in the plan |
+| 33 | LANE-ROW-DUPLICATE | a row is declared twice |
+| 34 | LANE-ROW-UNENFORCED | a declared row has no landed, invoked check: the plan declares it UNENFORCED, its check is not landed, or its enforcement cell names a symbol |
+| 35 | LANE-MANIFEST-MISSING | there is no manifest at that path |
+| 36 | LANE-GATE-UNSOUND | the gate itself has findings, so there is no number to admit a lane on |
+| 37 | LANE-OVERRIDE-UNATTRIBUTED | `--allow-pre-rules` was set with no reason |
+
+A lane is refused on the lowest of those numbers, so one number names the first thing to fix.
+These codes are above 30 on purpose: a lane refusal is never one of the gate's conditions.
+
+### The override
+
+```
+checks/coverage.py --lane checks/lanes/<lane>.yml \
+  --allow-pre-rules --allow-pre-rules-reason "why this lane goes first"
+```
+
+It waives `LANE-ROW-UNENFORCED` only, and only with a reason. The run prints `PRE-RULES` with the
+actor, the run id, the reason and every row it went past, and writes the same list into the job's
+step summary. It cannot waive a missing or malformed manifest, a row that is not in the plan, or a
+gate that is failing: those are refusals to fix, not rows to go past. A bare switch that admits a
+lane without saying what it skipped is the thing this bar replaces.
+
+The lane workflow's admission job runs the bar before any lane step. In
+`.github/workflows/boot-test.yml` that is the `admission` job, and `boot` needs it, so the lane
+cannot start without it.
 
 ## Run it
 
@@ -74,9 +133,11 @@ it belongs to whoever starts the lane, not to every push.
 checks/coverage.py                    # the gate, against the real plan
 checks/coverage.py --update-lock      # re-agree: rewrite rules.lock from the current tree
 checks/coverage.py --rules-file P     # read the plan from P instead of the lock's source
-checks/coverage.py --min-coverage 100 # fail below 100 percent, for a lane start
+checks/coverage.py --min-coverage 100 # fail below 100 percent on the global number
+checks/coverage.py --lane M           # admit one lane on the rows M declares, or refuse it
 checks/check_vendor_rc_exists.py      # one check, on its own
 checks/fixtures/proof.sh              # make the gate fail on purpose, ten times
+checks/fixtures/proof_lane_bar.sh     # make the lane bar refuse, six ways, then admit a lane
 ```
 
 Every check exits 0 when its rule holds, non-zero with named `FAIL`/`FATAL` lines otherwise, and

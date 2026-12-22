@@ -1,0 +1,41 @@
+# checks/lanes/gsi-boot-test-control.yml - what the control lane's steps rely on.
+#
+# The lane this admits is the boot pass in `.github/workflows/boot-test.yml`: boot the jqssun
+# LineageOS 23.2 arm64 VM under QEMU TCG, flash the untouched GSI as system, wait for
+# sys.boot_completed=1 over adb (step "Boot pass - untouched GSI as system (harness run-pass.sh,
+# control)"). The workflow's admission job runs `checks/coverage.py --lane` against this file
+# before that step exists, and the lane does not start unless every row below is enforced.
+#
+# These are the rows that step relies on: the ones whose violation makes its result meaningless
+# or its evidence unusable. Not every rule in RULES.md applies to a control boot pass, and a
+# manifest that listed all 79 would admit nothing and say nothing. One row per line, comments
+# allowed, nothing else. The shape is in checks/README.md.
+lane: gsi-boot-test-control
+
+rows:
+  # A7  one named variable per lane; clone configs rejected mechanically
+  - A7
+  # A8  control lane pinned: arm64, 4 cores, -m 8192, ramfb 1280x800
+  - A8
+  # A9  phase doom: boot 900 s, settle +1800 s, cap 2700 s
+  - A9
+  # A12 x86 forbidden, arm64 only, TCG no KVM
+  - A12
+  # A14 stability: no pid churn 15 min + Settings focused 60 s + pixels + no ANR frame
+  - A14
+  # B1  no attempt starts or continues unless all 8 log sources are live line by line
+  - B1
+  # B2  exactly 8 sources; a missing file is FAIL, never a quiet source
+  - B2
+  # B3  per-line seq+offset+host-mono prefix; a seq gap is FAIL
+  - B3
+  # B4  heartbeat every 10 s per source; age >15 s is FAIL
+  - B4
+  # B5  countdown, then the last 5 lines of every log at zero
+  - B5
+  # B6  last-5 byte-for-byte within the reported offset prefix
+  - B6
+  # B7  random nonce canary per source per cycle
+  - B7
+  # C8  wrapper-only execution; bypass scan per cycle
+  - C8

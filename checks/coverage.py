@@ -29,8 +29,28 @@ broken gate is never mistaken for a passing one.
 Coverage itself is reported, not gated. The plan already says which rules have no check
 (UNENFORCED) and which name a check that is not landed; failing the build for those would make
 the build red for the state the plan describes on purpose, and a build nobody can merge is a
-build nobody reads. Use `--min-coverage N` where the plan's own rule applies ("UNENFORCED
-count must reach zero before any lane starts").
+build nobody reads. `--min-coverage N` is that number used as a threshold and nothing more: it
+does not decide whether a lane may start.
+
+The lane bar is a different question from that number. The ruling is: a lane is allowed when the
+rows its own steps rely on are enforced, not when the plan is 79/79. A lane declares those rows
+in `checks/lanes/<lane>.yml` (a `lane:` name and one `rows:` list of plan row ids) and
+`--lane <manifest>` admits it only when every declared row is runnable. Its refusals have their
+own codes, above 30, so a lane refusal is never read as a gate failure:
+
+  30  LANE-MANIFEST-EMPTY         the manifest declares no rows
+  31  LANE-MANIFEST-MALFORMED     not `lane:` plus one `rows:` list, or an item that is not a row id
+  32  LANE-ROW-UNKNOWN            a declared row is not in the plan
+  33  LANE-ROW-DUPLICATE          a row is declared twice
+  34  LANE-ROW-UNENFORCED         a declared row has no landed, invoked check
+  35  LANE-MANIFEST-MISSING       there is no manifest at that path
+  36  LANE-GATE-UNSOUND           the gate itself has findings, so no lane is admitted on its numbers
+  37  LANE-OVERRIDE-UNATTRIBUTED  `--allow-pre-rules` was set with no reason
+
+`--allow-pre-rules` waives 34 only, and only with a reason: it prints PRE-RULES and the exact
+rows it went past, into the log and into the step summary. It never waives a missing or
+malformed manifest, an unknown row, or an unsound gate, because a bare override that admits a
+lane without saying what it skipped is the switch this bar exists to replace.
 
 The three enforcement buckets, because not every token in the plan is a check:
 
@@ -49,11 +69,15 @@ Usage:
   checks/coverage.py --update-lock     rewrite checks/rules.lock from the current tree
   checks/coverage.py --rules-file P    read the plan from P instead of the lock's source
   checks/coverage.py --min-coverage N  exit 1 when coverage is below N percent
+  checks/coverage.py --lane M          admit one lane on the rows M declares, or refuse it
+  checks/coverage.py --lane M --allow-pre-rules --allow-pre-rules-reason TEXT
+                                       admit a lane anyway, stamped PRE-RULES with the rows past
   checks/coverage.py --now T           treat T as now when judging a pending claim
   checks/coverage.py --help            this text
 """
 import argparse
 import hashlib
+import os
 import re
 import subprocess
 import sys
@@ -73,6 +97,19 @@ EXIT_PROBE_SUPERSEDED = 18
 EXIT_TOKEN_UNCLASSIFIED = 17
 EXIT_CHECK_UNREGISTERED = 19
 EXIT_CONFIG = 20
+
+# The lane bar's own codes. Above 30 so that a lane refusal can never be mistaken for one of the
+# gate's conditions: the gate says whether the plan is consistently mapped, the lane bar says
+# whether one named lane may start.
+EXIT_LANE_MANIFEST_EMPTY = 30
+EXIT_LANE_MANIFEST_MALFORMED = 31
+EXIT_LANE_ROW_UNKNOWN = 32
+EXIT_LANE_ROW_DUPLICATE = 33
+EXIT_LANE_ROW_UNENFORCED = 34
+EXIT_LANE_MANIFEST_MISSING = 35
+EXIT_LANE_GATE_UNSOUND = 36
+EXIT_LANE_OVERRIDE_UNATTRIBUTED = 37
+LANE_KEYS = ("lane", "rows")
 
 LOCK = "checks/rules.lock"
 REGISTRY = "checks/registry.yml"
@@ -321,6 +358,27 @@ class Findings:
                 return code
         return EXIT_OK
 
+
+LANE_TITLES = {
+    EXIT_LANE_MANIFEST_EMPTY: "LANE-MANIFEST-EMPTY",
+    EXIT_LANE_MANIFEST_MALFORMED: "LANE-MANIFEST-MALFORMED",
+    EXIT_LANE_ROW_UNKNOWN: "LANE-ROW-UNKNOWN",
+    EXIT_LANE_ROW_DUPLICATE: "LANE-ROW-DUPLICATE",
+    EXIT_LANE_ROW_UNENFORCED: "LANE-ROW-UNENFORCED",
+    EXIT_LANE_MANIFEST_MISSING: "LANE-MANIFEST-MISSING",
+    EXIT_LANE_GATE_UNSOUND: "LANE-GATE-UNSOUND",
+    EXIT_LANE_OVERRIDE_UNATTRIBUTED: "LANE-OVERRIDE-UNATTRIBUTED",
+}
+
+# Which refusal a lane reports when it has more than one: the same convention as the gate, one
+# number names the first thing to fix. A manifest that is not there, or not a manifest, is fixed
+# before any row in it is worth arguing about; a gate that is itself failing is fixed before any
+# row is judged, because a lane admitted on numbers the gate could not produce is admitted on
+# nothing.
+LANE_ORDER = (EXIT_LANE_MANIFEST_MISSING, EXIT_LANE_MANIFEST_MALFORMED,
+              EXIT_LANE_MANIFEST_EMPTY, EXIT_LANE_ROW_DUPLICATE, EXIT_LANE_GATE_UNSOUND,
+              EXIT_LANE_ROW_UNKNOWN, EXIT_LANE_ROW_UNENFORCED,
+              EXIT_LANE_OVERRIDE_UNATTRIBUTED)
 
 TITLES = {
     EXIT_RULE_WITHOUT_CHECK: "RULE-WITHOUT-CHECK",
@@ -646,6 +704,219 @@ def write_lock(root, rows, reg_checks, lock, rules_sha):
     (root / LOCK).write_text("\n".join(out), encoding="utf-8")
 
 
+# --------------------------------------------------------------------------------------
+# the lane bar
+# --------------------------------------------------------------------------------------
+def load_lane_manifest(path):
+    """A lane manifest: a `lane:` name and one `rows:` list of plan row ids. Nothing else.
+
+    Strict on purpose. An unknown key, an item that is not a row id, or a second list would all
+    be read as a claim by whoever wrote them and by nobody else, so each is a named refusal with
+    the file's own name in it. Returns (manifest, problems); manifest is None when there is no
+    file to judge.
+    """
+    if not path.is_file():
+        return None, [(EXIT_LANE_MANIFEST_MISSING,
+                       f"{path} does not exist: a lane that declares no rows makes no claim about "
+                       f"what it relies on, so there is nothing to admit it on")]
+    try:
+        doc = parse_yaml(path.read_text(encoding="utf-8", errors="replace"), str(path))
+    except YamlError as exc:
+        return None, [(EXIT_LANE_MANIFEST_MALFORMED, str(exc))]
+    if not isinstance(doc, dict) or not doc:
+        return None, [(EXIT_LANE_MANIFEST_EMPTY,
+                       f"{path} declares nothing: a manifest is `lane:` and a non-empty `rows:` "
+                       f"list")]
+
+    problems = []
+    unknown = sorted(k for k in doc if k not in LANE_KEYS)
+    if unknown:
+        problems.append((EXIT_LANE_MANIFEST_MALFORMED,
+                         f"{path} has key(s) {', '.join(unknown)}; a manifest is exactly `lane:` "
+                         f"and `rows:` and nothing else, so a key nothing reads cannot look like "
+                         f"part of the claim"))
+
+    lane = doc.get("lane")
+    if not isinstance(lane, str) or not lane.strip():
+        problems.append((EXIT_LANE_MANIFEST_MALFORMED,
+                         f"{path} names no lane: a manifest that does not say which lane it "
+                         f"admits cannot be attributed to one"))
+        lane = ""
+
+    declared = doc.get("rows")
+    if declared is None:
+        problems.append((EXIT_LANE_MANIFEST_MALFORMED,
+                         f"{path} has no `rows:` list; a manifest with no rows is not a claim"))
+        return {"lane": lane.strip(), "rows": [], "path": path}, problems
+    if isinstance(declared, str):
+        declared = [] if not declared.strip() else [declared]
+    if not isinstance(declared, list):
+        problems.append((EXIT_LANE_MANIFEST_MALFORMED, f"{path} `rows:` is not a list"))
+        return {"lane": lane.strip(), "rows": [], "path": path}, problems
+
+    out = []
+    for item in declared:
+        if not isinstance(item, str) or not item.strip():
+            problems.append((EXIT_LANE_MANIFEST_MALFORMED,
+                             f"{path} `rows:` has an item that is not a row id: {item!r}"))
+            continue
+        rid = item.strip()
+        if not ROW_ID.match(rid):
+            problems.append((EXIT_LANE_MANIFEST_MALFORMED,
+                             f"{path} `rows:` item {rid!r} is not a row id (want something like "
+                             f"A1)"))
+            continue
+        out.append(rid)
+    if not out and not problems:
+        problems.append((EXIT_LANE_MANIFEST_EMPTY,
+                         f"{path} declares an empty `rows:` list; an empty manifest would admit a "
+                         f"lane on no claim at all"))
+    return {"lane": lane.strip(), "rows": out, "path": path}, problems
+
+
+def lane_reason(row):
+    """Why a row is not in the runnable bucket, in the plan's own terms."""
+    if row["declared_unenforced"]:
+        return "the plan declares it UNENFORCED"
+    if row["not_landed"]:
+        return "the plan marks the check it names as not landed"
+    if row["unlanded"]:
+        return ("the check it names is not landed in this repository: "
+                + ", ".join(row["unlanded"]))
+    if row["unresolved"]:
+        return (f"the name in its Enforcement cell is not classified in {TOKENS}: "
+                + ", ".join(row["unresolved"]))
+    if row.get("unregistered"):
+        return (f"it names {', '.join(row['unregistered'])}, which {REGISTRY} does not define")
+    if row["symbols"]:
+        return ("it names " + ", ".join(f"`{s}`" for s in row["symbols"])
+                + ", a field, function or symbol rather than a check")
+    return "no landed, invoked check enforces it"
+
+
+def append_step_summary(lines):
+    """Put the lane verdict where the run's reader looks, when there is a run."""
+    path = os.environ.get("GITHUB_STEP_SUMMARY")
+    if not path:
+        return
+    try:
+        with open(path, "a", encoding="utf-8") as fh:
+            fh.write("\n".join(lines) + "\n")
+    except OSError as exc:
+        print(f"NOTE COVERAGE-LANE could not write the step summary {path}: {exc}")
+
+
+def lane_bar(root, args, rows, findings):
+    """Admit one lane on the rows it declares, or refuse it with the rows named."""
+    sys.stdout.flush()  # the gate's numbers are already on stdout; keep the verdict after them
+    raw_path = Path(args.lane)
+    path = raw_path if raw_path.is_absolute() else (root / raw_path)
+    manifest, problems = load_lane_manifest(path)
+    summary = []
+
+    # The gate's own findings come before any lane judgement: a lane admitted on a number the
+    # gate could not produce is admitted on nothing. This is not waivable.
+    if findings.items:
+        for code, reason, raw_line in findings.items:
+            problems.append((EXIT_LANE_GATE_UNSOUND,
+                             f"the gate reports {TITLES[code]}: {raw_line or reason}"))
+        problems.append((EXIT_LANE_GATE_UNSOUND,
+                         f"the gate has {len(findings.items)} finding(s), so no lane is admitted "
+                         f"on its numbers; fix the gate first"))
+
+    unenforced_ids = []
+    if manifest is not None:
+        declared = manifest["rows"]
+        seen, dups = set(), []
+        for rid in declared:
+            if rid in seen and rid not in dups:
+                dups.append(rid)
+            seen.add(rid)
+        for rid in dups:
+            problems.append((EXIT_LANE_ROW_DUPLICATE,
+                             f"row {rid} is declared more than once; a duplicate is a count "
+                             f"dressed up as a claim"))
+        for rid in dict.fromkeys(declared):
+            if rid not in rows:
+                problems.append((EXIT_LANE_ROW_UNKNOWN,
+                                 f"row {rid} is not in the plan, so nothing can enforce it"))
+                continue
+            row = rows[rid]
+            if row["bucket"] != "runnable":
+                unenforced_ids.append(rid)
+                problems.append((EXIT_LANE_ROW_UNENFORCED,
+                                 f"row {rid} is not enforced: {lane_reason(row)}. Its rule: "
+                                 f"{row['text']}"))
+
+    waived = [msg for code, msg in problems if code == EXIT_LANE_ROW_UNENFORCED]
+    blocking = [(code, msg) for code, msg in problems if code != EXIT_LANE_ROW_UNENFORCED]
+
+    if not problems:
+        print(f"lane:     {manifest['lane']} ({args.lane})")
+        print(f"rows:     {len(manifest['rows'])} declared, all enforced by a landed, invoked check")
+        print(f"PASS COVERAGE-LANE lane={manifest['lane']} admitted: every row it declares is "
+              f"enforced")
+        summary = [f"## Lane admission: {manifest['lane']}", "",
+                   f"ADMITTED. {len(manifest['rows'])} declared rows, all enforced by a landed, "
+                   f"invoked check: " + ", ".join(manifest["rows"])]
+        append_step_summary(summary)
+        return EXIT_OK
+
+    if blocking:
+        for code, msg in problems:
+            print(f"FATAL COVERAGE-LANE {LANE_TITLES[code]} {msg}", file=sys.stderr)
+        if waived:
+            print(f"NOTE COVERAGE-LANE --allow-pre-rules waives LANE-ROW-UNENFORCED only; "
+                  f"{len(blocking)} other refusal(s) stand and the override cannot admit this lane",
+                  file=sys.stderr)
+        code = next(c for c in LANE_ORDER if c in {c for c, _ in problems})
+        summary = [f"## Lane admission: {manifest['lane'] if manifest else args.lane}", "",
+                   f"REFUSED ({LANE_TITLES[code]})."] + [f"- {m}" for _, m in problems]
+        append_step_summary(summary)
+        print(f"FAIL COVERAGE-LANE lane={manifest['lane'] if manifest else args.lane} refused "
+              f"({LANE_TITLES[code]})", file=sys.stderr)
+        return code
+
+    # Only unenforced rows stand. That is the one condition the override exists for, and it is
+    # admitted only when the run can say who set it and why.
+    reason = (args.allow_pre_rules_reason or "").strip()
+    if not args.allow_pre_rules:
+        for code, msg in problems:
+            print(f"FATAL COVERAGE-LANE {LANE_TITLES[code]} {msg}", file=sys.stderr)
+        print(f"FAIL COVERAGE-LANE lane={manifest['lane']} refused (LANE-ROW-UNENFORCED)",
+              file=sys.stderr)
+        append_step_summary([f"## Lane admission: {manifest['lane']}", "",
+                             "REFUSED (LANE-ROW-UNENFORCED)."]
+                            + [f"- {m}" for m in waived])
+        return EXIT_LANE_ROW_UNENFORCED
+    if not reason:
+        print(f"FATAL COVERAGE-LANE {LANE_TITLES[EXIT_LANE_OVERRIDE_UNATTRIBUTED]} "
+              f"--allow-pre-rules was set with no reason; an override nobody signed is the switch "
+              f"this bar replaces. Pass --allow-pre-rules-reason with who is taking the lane past "
+              f"its rows and why", file=sys.stderr)
+        print(f"FAIL COVERAGE-LANE lane={manifest['lane']} refused "
+              f"(LANE-OVERRIDE-UNATTRIBUTED)", file=sys.stderr)
+        append_step_summary([f"## Lane admission: {manifest['lane']}", "",
+                             "REFUSED (LANE-OVERRIDE-UNATTRIBUTED): the override had no reason."])
+        return EXIT_LANE_OVERRIDE_UNATTRIBUTED
+
+    actor = os.environ.get("GITHUB_ACTOR") or "unknown"
+    run = os.environ.get("GITHUB_RUN_ID") or "unknown"
+    attempt = os.environ.get("GITHUB_RUN_ATTEMPT") or "unknown"
+    stamp = (f"PRE-RULES lane={manifest['lane']} actor={actor} run={run} attempt={attempt} "
+             f"reason={reason!r} rows_past={len(waived)}")
+    print(stamp)
+    for msg in waived:
+        print(f"PRE-RULES {msg}")
+    print(f"WARN COVERAGE-LANE lane={manifest['lane']} admitted PRE-RULES past "
+          f"{len(unenforced_ids)} unenforced row(s): " + ", ".join(unenforced_ids))
+    append_step_summary([f"## Lane admission: {manifest['lane']}", "",
+                         f"**PRE-RULES.** This run went past {len(waived)} unenforced row(s) "
+                         f"with an override by {actor} (run {run}, attempt {attempt}): "
+                         f"{reason}", ""] + [f"- {m}" for m in waived])
+    return EXIT_OK
+
+
 def main(argv):
     ap = argparse.ArgumentParser(add_help=False)
     ap.add_argument("--root", default=None)
@@ -653,6 +924,9 @@ def main(argv):
     ap.add_argument("--update-lock", action="store_true")
     ap.add_argument("--quiet", action="store_true")
     ap.add_argument("--min-coverage", type=float, default=None)
+    ap.add_argument("--lane", default=None)
+    ap.add_argument("--allow-pre-rules", action="store_true")
+    ap.add_argument("--allow-pre-rules-reason", default=None)
     ap.add_argument("--now", default=None)
     ap.add_argument("--probe-window-minutes", type=int, default=60)
     ap.add_argument("-h", "--help", action="store_true")
@@ -663,6 +937,20 @@ def main(argv):
     if unknown:
         print(f"FATAL COVERAGE-ARGS unknown argument(s): {' '.join(unknown)}", file=sys.stderr)
         return EXIT_CONFIG
+
+    if args.allow_pre_rules and args.lane is None:
+        print("FATAL COVERAGE-LANE --allow-pre-rules means nothing without --lane",
+              file=sys.stderr)
+        return EXIT_CONFIG
+
+    if args.lane is not None:
+        # Two different bars, kept apart on purpose: the global percentage is not a lane's
+        # admission, and a lane manifest is not a way to raise the number.
+        if args.update_lock or args.min_coverage is not None:
+            print("FATAL COVERAGE-LANE --lane cannot be combined with --update-lock or "
+                  "--min-coverage: the lane bar judges one manifest against the runnable rows, "
+                  "and the global number is not that judgement", file=sys.stderr)
+            return EXIT_CONFIG
 
     root = Path(args.root).resolve() if args.root else Path(__file__).resolve().parent.parent
     if not (root / "checks").is_dir():
@@ -751,6 +1039,11 @@ def main(argv):
               f"symbol instead of a check")
     for line in findings.notes:
         print(line)
+
+    if args.lane is not None:
+        # After the gate's own numbers, so the lane verdict is read next to the coverage it was
+        # judged against rather than on its own.
+        return lane_bar(root, args, rows, findings)
 
     if not findings.items:
         if not args.quiet:
