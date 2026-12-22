@@ -1,0 +1,29 @@
+# checks/fragments/ledger-admit.yml - registry entry for CHK-LEDGER-ADMIT, to be merged.
+#
+# One entry in the shape of checks/registry.yml, for the check that enforces plan row A7
+# ("One named variable per lane; clone configs rejected mechanically"). It is a fragment because
+# registry.yml is merged centrally: two agents landing checks at once would collide in one file.
+#
+# Merging this is three edits, and coverage only moves on the third:
+#   1. append the `checks:` entry below to checks/registry.yml
+#   2. add a step to .github/workflows/rule-enforcement.yml that runs the command (the marker
+#      below is the check's own path, which that step contains because it runs it)
+#   3. in checks/tokens.yml, change the token `ledger-admit` from `not-landed` to
+#      `kind: runnable` with `check: CHK-LEDGER-ADMIT`, then run
+#      `checks/coverage.py --update-lock` and commit the lock with them
+#
+# Until step 2 lands, coverage.py reports CHECK-NOT-INVOKED (12) for this check, which is the
+# gate doing its job: a check nothing runs is not coverage.
+
+version: 2
+
+checks:
+  - id: CHK-LEDGER-ADMIT
+    command: checks/check_ledger_admit.py
+    what: a proposed ledger entry differs from its parent in exactly its named variable and its config_sha is not already in the ledger
+    serves: plan
+    invoked_by:
+      - kind: workflow
+        name: rule-enforcement
+        file: .github/workflows/rule-enforcement.yml
+        marker: checks/check_ledger_admit.py
