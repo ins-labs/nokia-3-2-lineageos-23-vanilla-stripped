@@ -54,13 +54,16 @@ esac
 # What A9 asks for, so the record can state the fraction this lane is taking.
 SETTLE_OF_S="${SETTLE_OF_S:-1800}"
 SETTLE_GUARD_S="${SETTLE_GUARD_S:-600}"  # how long past the budget to wait for a guest that is not moving
-# The budget above is guest seconds; the wait below is bounded in host seconds, and on a TCG guest
-# the two clocks are far apart. Run 50992072790 measured the guest sustaining about 1 guest second
-# per 25 host seconds (~0.04x) once system_server was initialising, so the settle's host cap uses
-# SETTLE_HOST_FACTOR, which is 25 by default because that is the measured ratio, and is separate
-# from HOST_BUDGET_FACTOR because the other stage budgets are ceilings on host operations that
-# already finish in a fraction of their budget, while this one waits on sustained guest throughput.
-SETTLE_HOST_FACTOR="${SETTLE_HOST_FACTOR:-25}"
+# The budget above is guest seconds; the wait below is bounded in host seconds. Run 50992072790
+# measured the settle completing in 1990.909 host seconds for its 1800 guest seconds, about 1.11
+# host seconds per guest second, with the guest advancing the whole way. The ~0.04x ratio this
+# comment used to cite came from a logcat stream that lagged the console and then froze; it was not
+# a property of the guest and nothing uses it.
+# The cap takes the same factor as every other host budget (HOST_BUDGET_FACTOR, 4 by default) on
+# Moos's ruling of 2026-12-22: scale all host budgets by the same factor, keep guest-second
+# semantics. A lane may state its own value in its workflow; the cap, the factor and the guest
+# clock source are printed at settle-started and again in the host-budgets milestone either way.
+SETTLE_HOST_FACTOR="${SETTLE_HOST_FACTOR:-4}"
 printf '# A9 phase boundaries: <guest uptime in seconds> <phase>, appended as each is crossed\n' > "$OUT/phases.txt"
 # The tier the lane is taking, in the run's own artifact: checks/check_phase_doom.py reads this
 # file and holds a lane that declares nothing to the plan's 1800 s. The fraction is stated, not
@@ -150,7 +153,7 @@ settle_phase() {
   local start end now host_start host_now next_progress
   # Self-sufficient on purpose: tests/phase-marks extracts this function and runs it alone
   # under set -u, so every input needs a default in here and not only at the top of the file.
-  SETTLE_HOST_FACTOR="${SETTLE_HOST_FACTOR:-25}"
+  SETTLE_HOST_FACTOR="${SETTLE_HOST_FACTOR:-4}"
   SETTLE_OF_S="${SETTLE_OF_S:-1800}"
   SETTLE_TIER="${SETTLE_TIER:-}"
   start=$(guest_uptime_now)
