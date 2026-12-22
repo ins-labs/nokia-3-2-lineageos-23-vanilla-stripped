@@ -20506,3 +20506,69 @@ HARNESS-WIN-WIZARD before setup_complete=0 provisioned=0 top=Application Not Res
 [ 1061.636074][    C2]  unix_dgram_recvmsg+0x50/0x60
 [ 1061.636094][    C2]  ____sys_recvmsg+0xe8/0x5d4
 [ 1061.636116][    C2]  __sys_recvmsg+0x104/0x16c
+[ 1061.636094][    C2]  ____sys_recvmsg+0xe8/0x5d4
+[ 1061.636116][    C2]  __sys_recvmsg+0x104/0x16c
+[ 1061.638144][    C2]  __arm64_sys_recvmsg+0x24/0x34
+[ 1061.638176][    C2]  invoke_syscall+0x58/0x10c
+[ 1061.638195][    C2]  el0_svc_common+0xa8/0xdc
+[ 1061.638211][    C2]  do_el0_svc+0x1c/0x28
+[ 1061.638228][    C2]  el0_svc+0x4c/0xd8
+[ 1061.638245][    C2]  el0t_64_sync_handler+0x70/0xbc
+[ 1061.638261][    C2]  el0t_64_sync+0x1bc/0x1c0
+[ 1061.639195][    C0] NMI backtrace for cpu 0
+[ 1061.639255][    C0] CPU: 0 UID: 0 PID: 6098 Comm: printf Not tainted 6.12.81-4k-g4f6bf47200d9 #1 c9bff6041b8c2a922d146f7758c7fccdd82d104c
+[ 1061.639293][    C0] Hardware name: QEMU QEMU Virtual Machine, BIOS 2024.02-2ubuntu0.10 09/23/2026
+[ 1061.639310][    C0] pstate: 00001000 (nzcv daif -PAN -UAO -TCO -DIT +SSBS BTYPE=--)
+[ 1061.639336][    C0] pc : 0000007e678a4e3c
+[ 1061.639345][    C0] lr : 0000007e678a4e3c
+[ 1061.639355][    C0] sp : 0000007fed675810
+[ 1061.639362][    C0] x29: 0000007fed676a80 x28: 0000000000000454 x27: 0000000000000051
+[ 1061.639405][    C0] x26: 0000007e67803728 x25: 0000000000000000 x24: 0000007fed676988
+[ 1061.639438][    C0] x23: 0000000000000018 x22: 0000007e6667d010 x21: 0000007e6667d458
+[ 1061.639468][    C0] x20: 000000000000000c x19: 0000007e67803700 x18: 0000007e66b9c000
+[ 1061.639499][    C0] x17: 0000007e678fce00 x16: 0000007e679d0038 x15: 3b296bf60316cc2b
+[ 1061.639531][    C0] x14: b20b6267e8605161 x13: b35acc54413c26d4 x12: 3b156e254dfdbe3b
+[ 1061.639562][    C0] x11: 000000000000000c x10: 0000006f01414d4c x9 : 0000007fed6769a1
+[ 1061.639592][    C0] x8 : 0000000000000000 x7 : 0000007e67804168 x6 : 73687461702e6465
+[ 1061.639622][    C0] x5 : 0000000000000000 x4 : 0000007e67823de8 x3 : 0000007e6667d464
+[ 1061.639650][    C0] x2 : 0000000000000000 x1 : 0000007fed6769ad x0 : 0000007e6667d458
+[ 1062.027892][ T6096] HARNESS-GUEST-SRC dmesg DMESG [    0.518306] thermal_sys: Registered thermal governor 'step_wise'
+[ 1062.226880][  T275] type=1400 audit(1797955097.569:8361): avc:  denied  { read } for  comm="pidof" scontext=u:r:toolbox:s0 tcontext=u:r:init:s0 tclass=file permissive=1
+[ 1062.258916][  T275] type=1400 audit(1797955097.577:8362): avc:  denied  { read } for  comm="pidof" scontext=u:r:toolbox:s0 tcontext=u:r:kernel:s0 tclass=file permissive=1
+[ 1062.266758][ T6099] audit: audit_lost=7391 audit_rate_limit=5 audit_backlog_limit=64
+[ 1062.278200][  T275] type=1400 audit(1797955097.581:8363): avc:  denied  { read } for  comm="pidof" scontext=u:r:toolbox:s0 tcontext=u:r:vendor_init:s0 tclass=file permissive=1
+[ 1062.305287][ T6099] audit: rate limit exceeded
+[ 1062.325387][  T275] type=1400 audit(1797955097.589:8364): avc:  denied  { sys_ptrace } for  comm="pidof" capability=19  scontext=u:r:toolbox:s0 tcontext=u:r:toolbox:s0 tclass=capability permissive=1
+[ 1062.369970][  T275] type=1400 audit(1797955097.597:8365): avc:  denied  { open } for  comm="pidof" path="/proc/1/cmdline" dev="proc" ino=2845 scontext=u:r:toolbox:s0 tcontext=u:r:init:s0 tclass=file permissive=1
+[ 1062.428332][  T275] logd: HexToBytes: Invalid size: 17
+[ 1062.462242][  T275] type=1400 audit(1797955097.609:8366): avc:  denied  { search } for  comm="pidof" name="2" dev="proc" ino=5748 scontext=u:r:toolbox:s0 tcontext=u:r:kernel:s0 tclass=dir permissive=1
+[ 1062.769174][ T6102] HARNESS-GUEST-SRC dmesg DMESG [    0.518408] thermal_sys: Registered thermal governor 'user_space'
+[ 1063.710294][ T6107] HARNESS-GUEST-SRC dmesg DMESG [    0.518459] thermal_sys: Registered thermal governor 'power_allocator'
+[ 1064.029232][  T275] type=1400 audit(1797955099.381:8531): avc:  denied  { ioctl } for  comm="ls" path="pipe:[71563]" dev="pipefs" ino=71563 ioctlcmd=0x5401 scontext=u:r:toolbox:s0 tcontext=u:r:init:s0 tclass=fifo_file permissive=1
+[ 1064.072959][  T275] logd: HexToBytes: Invalid characters: ", p
+[ 1064.087357][  T275] type=1400 audit(1797955099.401:8532): avc:  denied  { getattr } for  comm="ls" path="/data/tombstones" dev="vdb" ino=49153 scontext=u:r:toolbox:s0 tcontext=u:object_r:tombstone_data_file:s0 tclass=dir permissive=1
+[ 1064.126344][  T275] logd: HexToBytes: Invalid characters: ", /
+[ 1064.145636][  T275] type=1400 audit(1797955099.401:8533): avc:  denied  { read } for  comm="ls" name="tombstones" dev="vdb" ino=49153 scontext=u:r:toolbox:s0 tcontext=u:object_r:tombstone_data_file:s0 tclass=dir permissive=1
+[ 1064.203755][    T1] init: Untracked process (pid: 6085 name: (crash_dump64) ppid: 1 pgrp: 6011 state: Z) exited with status 0
+[ 1064.207925][  T275] type=1400 audit(1797955099.401:8534): avc:  denied  { open } for  comm="ls" path="/data/tombstones" dev="vdb" ino=49153 scontext=u:r:toolbox:s0 tcontext=u:object_r:tombstone_data_file:s0 tclass=dir permissive=1
+[ 1064.238935][  T275] logd: HexToBytes: Invalid characters: ", /
+[ 1064.251547][  T275] type=1400 audit(1797955099.401:8535): avc:  denied  { search } for  comm="ls" name="tombstones" dev="vdb" ino=49153 scontext=u:r:toolbox:s0 tcontext=u:object_r:tombstone_data_file:s0 tclass=dir permissive=1
+[ 1064.265501][    T1] init: Untracked process (pid: 6085 name: (crash_dump64) ppid: 1 pgrp: 6011 state: Z) did not have an associated service entry and will not be reaped
+[ 1064.406881][    T1] init: Untracked process (pid: 6093 name: (android.hardwar) ppid: 1 pgrp: 6093 state: Z) exited with status 0
+[ 1064.428367][    T1] init: Untracked process (pid: 6093 name: (android.hardwar) ppid: 1 pgrp: 6093 state: Z) did not have an associated service entry and will not be reaped
+[ 1064.679421][ T6113] HARNESS-GUEST-SRC dmesg DMESG [    0.519040] cpuidle: using governor menu
+[ 1065.136775][  T275] type=1400 audit(1797955100.481:8536): avc:  denied  { getattr } for  comm="ls" path="/data/anr" dev="vdb" ino=114689 scontext=u:r:toolbox:s0 tcontext=u:object_r:anr_data_file:s0 tclass=dir permissive=1
+[ 1065.178271][  T275] logd: HexToBytes: Invalid size: 11
+[ 1065.201180][  T275] type=1400 audit(1797955100.481:8537): avc:  denied  { read } for  comm="ls" name="anr" dev="vdb" ino=114689 scontext=u:r:toolbox:s0 tcontext=u:object_r:anr_data_file:s0 tclass=dir permissive=1
+[ 1065.240940][  T275] type=1400 audit(1797955100.481:8538): avc:  denied  { open } for  comm="ls" path="/data/anr" dev="vdb" ino=114689 scontext=u:r:toolbox:s0 tcontext=u:object_r:anr_data_file:s0 tclass=dir permissive=1
+[ 1065.264435][  T275] logd: HexToBytes: Invalid size: 11
+[ 1065.313725][  T275] type=1400 audit(1797955100.489:8539): avc:  denied  { search } for  comm="ls" name="anr" dev="vdb" ino=114689 scontext=u:r:toolbox:s0 tcontext=u:object_r:anr_data_file:s0 tclass=dir permissive=1
+[ 1065.338274][  T275] type=1400 audit(1797955100.489:8540): avc:  denied  { getattr } for  comm="ls" path="/data/anr/temp_anr_5763557928713050189.txt" dev="vdb" ino=114693 scontext=u:r:toolbox:s0 tcontext=u:object_r:anr_data_file:s0 tclass=file permissive=1
+[ 1065.349662][ T6118] HARNESS-GUEST-SRC dmesg DMESG [    0.522901] hw-breakpoint: found 6 breakpoint and 4 watchpoint registers.
+[ 1065.376055][  T275] logd: HexToBytes: Invalid characters: ", /
+[ 1065.914393][ T6122] HARNESS-GUEST-SRC dmesg DMESG [    0.525583] ASID allocator initialised with 65536 entries
+[ 1066.566510][ T6124] HARNESS-GUEST-SRC dmesg DMESG [    0.528098] Serial: AMBA PL011 UART driver
+[ 1066.690936][ T6125] HARNESS-GUEST-SRC tombstone-anr TOMBSTONE-LOOK looked_at=/data/tombstones,/data/anr found=7 utc=2026-12-22T15:58:21Z console=/dev/kmsg
+[ 1067.206802][ T6127] HARNESS-GUEST-SRC dmesg DMESG [    0.554786] ACPI: Added _OSI(Module Device)
+[ 1067.731020][ T6131] HARNESS-GUEST-SRC dmesg DMESG [    0.554927] ACPI: Added _OSI(Processor Device)
+[ 1068.303705][ T6134] HARNESS-GUEST-SRC dmesg DMESG [    0.554978] ACPI: Added _OSI(Processor Aggregator Device)
