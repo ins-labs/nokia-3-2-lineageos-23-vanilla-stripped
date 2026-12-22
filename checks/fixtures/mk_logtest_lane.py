@@ -54,6 +54,7 @@ SCENARIOS = {
     "noreply":   (3, [1.0, 62.0, 124.0]),
     "nocycle":   (0, []),
     "slow":      (3, [1.0, 30.0, 124.0]),
+    "cyclestale": (2, [1.0, 124.0]),
 }
 
 
@@ -99,6 +100,8 @@ def build(out, scenario):
         recs["qemu"] = [r for r in recs["qemu"] if r[0] <= 70.0]
     if scenario == "stalled":                   # dmesg freezes from t=60 until the last line
         recs["dmesg"] = [r for r in recs["dmesg"] if r[0] <= 60.0 or r[0] >= SPAN]
+    if scenario == "cyclestale":                # loki silent 20 -> 130; cycle 2 starts at 124
+        recs["loki"] = [r for r in recs["loki"] if r[0] <= 20.0 or r[0] >= SPAN]
 
     # --- canaries: in-band for host sources, sidecar for the two guest sources ---------
     canaries = {}

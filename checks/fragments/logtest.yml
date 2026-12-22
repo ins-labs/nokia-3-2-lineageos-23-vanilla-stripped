@@ -93,3 +93,33 @@ checks:
         name: rule-enforcement
         file: .github/workflows/rule-enforcement.yml
         marker: checks/check_logtest.py
+
+# ---------------------------------------------------------------------------------------------
+# 2026-12-22: B4's cycle-entry gate, and what enforcing it does and does not buy
+# ---------------------------------------------------------------------------------------------
+# B4's row reads "Heartbeat every 10 s/source; age >15 s = FAIL; cycle-start age >60 s = FAIL
+# before challenge". The check already decided the in-cycle bound (HEARTBEAT-GAP between
+# consecutive lines, HEARTBEAT-STALE against the attempt's end). The third clause is the
+# cycle-entry gate of section 15.3.1: at the start of every cycle, before the challenge is
+# issued, every source's heartbeat age (host mono= prefix) must be <=60 s, and a source past
+# that halts the attempt with no challenge issued.
+#
+# The challenge record carries `zero_mono`, so the age the gate would have measured is decidable
+# from the artefacts: the source's last line at or before that instant. A challenge that exists
+# while a source was already past 60 s is the finding (CYCLE-START-AGE), naming the source, the
+# cycle and the age.
+#
+# What this does not buy, stated because a proof that overstates itself is worse than no proof:
+# on these artefacts the 60 s gate can never fire without the 15 s bound also firing, since a
+# source 61 s dead at a cycle start is also more than 15 s stale against the attempt's end (or
+# has a gap longer than 15 s). The plan says the same thing - "This 60 s gate is the cycle-entry
+# bound only; the stricter in-cycle bound remains heartbeat age >15 s". So CYCLE-START-AGE makes
+# the rule's third clause decided and named; it does not detect anything the 15 s bound misses.
+# `check_logtest.py --selftest` proves it on a planted lane anyway: scenario `cyclestale`, where
+# loki is silent from t=20 and resumes at t=130, and the second cycle starts at t=124.
+#
+# The forwarder's own 10 s cadence is a runtime property; no artefact records the emitted
+# cadence, so what is enforced is its consequence, the 15 s bound.
+#
+# The owner's edit that moves B4's token from symbol to check is in
+# checks/fragments/a8-b4-owner-edits.md.

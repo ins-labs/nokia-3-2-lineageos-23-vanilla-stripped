@@ -56,6 +56,16 @@ run_case "$cases/bad-artifact-hash" 1 LEDGER-SCHEMA
 run_case "$cases/config-conflict"   1 LEDGER-CONFIG-CONFLICT
 run_case "$cases/no-config"         1 LEDGER-NO-CONFIG
 
+# DEF-3's clauses, one planted fault each. The config map is now the thing the recorded hash
+# commits to, so each way of making the map not the map DEF-3 describes is its own case.
+run_case "$cases/config-sha-wrong"      1 LEDGER-CONFIG-SHA
+run_case "$cases/parent-sha-wrong"      1 LEDGER-PARENT-SHA
+run_case "$cases/config-excluded-key"   1 LEDGER-CONFIG-EXCLUDED-KEY
+run_case "$cases/config-run-identity"   1 LEDGER-CONFIG-RUN-IDENTITY
+run_case "$cases/config-float"          1 LEDGER-CONFIG-TYPE
+run_case "$cases/keyset-variant"        1 LEDGER-KEYSET
+run_case "$cases/empty-config"          1 LEDGER-NO-CONFIG
+
 # The check itself, when its input is not there at all: exit 2, never a silent pass.
 empty=$(mktemp -d)
 run_case "$empty" 2 LEDGER-MISSING

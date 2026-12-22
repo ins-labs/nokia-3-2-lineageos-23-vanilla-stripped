@@ -17,7 +17,7 @@ differ from parent in exactly one key, named `variable`". The row's fields are s
 `ts, lane, run_id, config_sha, variable, parent_sha, commit_sha, artifact_sha256[], verdict,
 owner`, in an append-only JSONL ledger.
 
-So this check decides three things about one proposed entry, from the entry plus the config
+So this check decides five things about one proposed entry, from the entry plus the config
 artefacts the lane records:
 
   1. every field the plan names is present and of the right shape        LEDGER-SCHEMA
@@ -29,6 +29,13 @@ artefacts the lane records:
                                                                          LEDGER-DIFF-OTHER,
                                                                          LEDGER-VARIABLE-UNKNOWN,
                                                                          LEDGER-PARENT-UNKNOWN
+  5. the config map is the map DEF-3 describes and the recorded hashes
+     are the hashes of the maps they name                                LEDGER-CONFIG-SHA,
+                                                                         LEDGER-PARENT-SHA,
+                                                                         LEDGER-CONFIG-EXCLUDED-KEY,
+                                                                         LEDGER-CONFIG-RUN-IDENTITY,
+                                                                         LEDGER-CONFIG-TYPE,
+                                                                         LEDGER-KEYSET
 
 Usage:
   checks/check_ledger_admit.py <lane-dir> [--ledger PATH] [--entry PATH] [--json]
@@ -44,19 +51,39 @@ Exit 0 admit, 1 refuse with one `FATAL CHK-LEDGER-ADMIT <CODE> ...` line per vio
 
 What the plan does not say, and this check therefore does not decide:
 
-  - How `config_sha` is derived. The plan makes it the duplicate key and never defines the
-    hash, so this check compares the strings and cannot tie a row's `config_sha` to the config
-    map it diffs. A lane that miscomputes or varies `config_sha` defeats duplicate detection,
-    and no check can close that until the plan defines the derivation. Printed as a NOTE.
+  - How `config_sha` is derived, past DEF-3. RULES.md's "Definitions the checks read" section
+    (DEF-3) defines it: sha256 over the config map in canonical JSON, sorted keys, separators
+    (",", ":"), UTF-8, no trailing newline, types as part of the value, effective value not
+    default. This check recomputes that hash from the map the row is admitted on and refuses a
+    row whose recorded string is not that hash (LEDGER-CONFIG-SHA); binds a resolved parent's
+    map to `parent_sha` the same way (LEDGER-PARENT-SHA); refuses a map carrying one of DEF-3's
+    excluded names (LEDGER-CONFIG-EXCLUDED-KEY) or reproducing the row's own run identity under
+    another key (LEDGER-CONFIG-RUN-IDENTITY), because either makes the hash a function of the
+    run and the duplicate rule dead; refuses a float in the map (LEDGER-CONFIG-TYPE); and
+    refuses a variant whose key set is not its parent's (LEDGER-KEYSET).
+    What it still does not decide, and does not pretend to:
+      * whether the map holds the effective value rather than a default - that needs the
+        dispatch record, and these artefacts do not carry one, so a map that recorded a default
+        hashes correctly and is admitted;
+      * DEF-3's included side as a closed vocabulary. The definition lists what is included
+        semantically (image digest, harness commit and stage, QEMU machine/cpu/smp/mem/accel/
+        devices/hostfwd/VNC, guest rc lines and props, packages disabled, `settings put` keys,
+        capture size, doom timings, the variable's value) and gives no literal key names, so a
+        key that is neither excluded nor an identity value is admitted and printed in the NOTE
+        with its name. Closing that needs the dispatch contract's own key names, not a guess.
+      * whether the map is the config the lane actually dispatched, for the same reason: row
+        A8's "vs dispatched inputs" has no input to compare against in these artefacts.
   - Which `verdict` values are terminal. The plan names PASS, FAIL, INFRA_FAIL, STALLED_PIPE
     and LOG_BRANCH_STALLED in its prose and never gives the closed set. This check treats
     those five as recorded and anything else as still in flight, which refuses more rather
     than less, and prints a NOTE naming the unrecognised value.
   - Whether a `variable: control` row may differ from its parent. The plan's own code exempts
     control from the diff rule (section 9.1), so this check admits it and prints the diff as a
-    NOTE. Pinning the control config is row A8's job, not this check's.
+    NOTE. Row A8's pin (arm64, 4 cores, `-m 8192`, ramfb 1280x800) is not decided here either:
+    this check binds the hash to the map, it does not assert what the map must contain.
 """
 import argparse
+import hashlib
 import json
 import re
 import sys
@@ -69,6 +96,12 @@ ROOT = Path(__file__).resolve().parent.parent
 # `artifact_sha256` may be empty before there are artifacts, so neither is required non-empty.
 FIELDS = ("ts", "lane", "run_id", "config_sha", "variable", "parent_sha", "commit_sha",
           "artifact_sha256", "verdict", "owner")
+# DEF-3's exclusion list, by name: the ledger's own columns and anything about the run rather
+# than about the dispatch. A config map carrying one of these hashes per run.
+DEF3_EXCLUDED = ("ts", "lane", "run_id", "owner", "variable", "parent_sha",
+                 "artifact_sha256", "verdict", "commit_sha")
+# The run identity a map value may not reproduce, whatever key it hides under.
+DEF3_IDENTITY = ("run_id", "lane", "ts", "owner", "commit_sha")
 SHA256 = re.compile(r"^[0-9a-f]{64}$")
 # Named in the plan's prose; see the docstring. Everything else counts as in flight.
 TERMINAL = ("PASS", "FAIL", "INFRA_FAIL", "STALLED_PIPE", "LOG_BRANCH_STALLED")
@@ -138,6 +171,118 @@ def find_ledger(lane_dir, explicit):
 def config_of(row):
     cfg = row.get("config")
     return cfg if isinstance(cfg, dict) else None
+
+
+def canonical_config(config):
+    """DEF-3's canonical form: sorted keys, separators (",", ":"), UTF-8, no trailing newline.
+
+    Types are part of the value, because JSON keeps them: `8192` and `"8192"` are different maps
+    and hash differently, which is the point of hashing the map rather than a rendering of it.
+    """
+    return json.dumps(config, sort_keys=True, separators=(",", ":"),
+                      ensure_ascii=False).encode("utf-8")
+
+
+def config_sha_of(config):
+    """The hash DEF-3 says `config_sha` is."""
+    return hashlib.sha256(canonical_config(config)).hexdigest()
+
+
+def floats_in(config, path=""):
+    """Every float in the map, by dotted path. DEF-3: integers, booleans, no floats."""
+    out = []
+    if isinstance(config, dict):
+        for k, v in config.items():
+            out.extend(floats_in(v, f"{path}.{k}" if path else str(k)))
+    elif isinstance(config, list):
+        for i, v in enumerate(config):
+            out.extend(floats_in(v, f"{path}[{i}]"))
+    elif isinstance(config, float):
+        out.append(path)
+    return out
+
+
+def config_definition(entry, child, parent, parent_sha, findings):
+    """DEF-3, decided from the artefacts: what the map may hold, and that its hash is the one
+    recorded.
+
+    Without the binding the ledger's duplicate rule is a string comparison a lane defeats by
+    varying the string: two identical configs recorded under two hashes are two rows and a
+    clone lane is admitted. Recomputing the hash makes the recorded string a commitment to the
+    map instead of a label for it. The key rules exist for the same reason: a map carrying
+    `run_id` hashes uniquely per run, which kills duplicate detection as surely as a wrong hash
+    does.
+    """
+    recorded = (entry.get("config_sha") or "").strip()
+    if child is not None:
+        if not child:
+            findings.add("LEDGER-NO-CONFIG",
+                         "the config map is empty; DEF-3 hashes what the dispatch fixes, and an "
+                         "empty map commits to nothing while still producing a hash")
+            return
+        excluded = sorted(k for k in child if k in DEF3_EXCLUDED)
+        if excluded:
+            findings.add("LEDGER-CONFIG-EXCLUDED-KEY",
+                         f"the config map carries {', '.join(excluded)}, which DEF-3 excludes: "
+                         f"the map holds what the dispatch fixes, never a ledger column or "
+                         f"anything about the run. A hash over run identity makes every run "
+                         f"unique and the duplicate rule dead")
+        identity = []
+        for field in DEF3_IDENTITY:
+            value = entry.get(field)
+            if not isinstance(value, str) or not value.strip():
+                continue
+            for k, v in sorted(child.items()):
+                if k in DEF3_EXCLUDED:
+                    continue
+                if isinstance(v, str) and v.strip() == value.strip():
+                    identity.append(f"{k}={value.strip()}")
+        if identity:
+            findings.add("LEDGER-CONFIG-RUN-IDENTITY",
+                         f"the config map reproduces this row's own run identity in "
+                         f"{', '.join(identity)}; DEF-3 excludes run identity under any key "
+                         f"name, because a map that differs per run cannot be a duplicate key")
+        floats = floats_in(child)
+        if floats:
+            findings.add("LEDGER-CONFIG-TYPE",
+                         f"{', '.join(floats)} is a float; DEF-3 says integers are JSON integers, "
+                         f"booleans are true/false and no value is a float, so two lanes "
+                         f"cannot disagree on the same config's hash")
+        want = config_sha_of(child)
+        if recorded != want:
+            shape = ("" if SHA256.match(recorded) else
+                     " The recorded value is not a full lowercase sha256 at all.")
+            findings.add("LEDGER-CONFIG-SHA",
+                         f"config_sha {recorded or '(empty)'} is not the hash of the config map "
+                         f"this row is admitted on. DEF-3: sha256 over canonical JSON (sorted "
+                         f"keys, separators ',' and ':', UTF-8, no trailing newline) of the "
+                         f"{len(canonical_config(child))}-byte map with keys "
+                         f"{', '.join(sorted(child))} is {want}.{shape}")
+        else:
+            findings.note(f"NOTE {ID} config_sha {want[:12]}... is the hash of the "
+                          f"{len(canonical_config(child))}-byte map with "
+                          f"{len(child)} key(s): {', '.join(sorted(child))}")
+    variable = (entry.get("variable") or "").strip()
+    if child and parent is not None and variable != CONTROL:
+        only_child = sorted(set(child) - set(parent))
+        only_parent = sorted(set(parent) - set(child))
+        if only_child or only_parent:
+            findings.add("LEDGER-KEYSET",
+                         f"the variant's config map and its parent {parent_sha} do not carry the "
+                         f"same keys; only in the variant: {', '.join(only_child) or 'none'}; "
+                         f"only in the parent: {', '.join(only_parent) or 'none'}. DEF-3: a "
+                         f"variant carries the same key set as its parent, so the one variable "
+                         f"is a change of value and not of shape")
+    if parent is not None and parent_sha:
+        want = config_sha_of(parent)
+        if parent_sha != want:
+            shape = ("" if SHA256.match(parent_sha) else
+                     " The recorded parent_sha is not a full lowercase sha256 at all.")
+            findings.add("LEDGER-PARENT-SHA",
+                         f"parent_sha {parent_sha} is not the hash of the parent config map it "
+                         f"resolves to: DEF-3's hash of that {len(canonical_config(parent))}-byte "
+                         f"map is {want}. The diff is then computed against a map the entry "
+                         f"does not name.{shape}")
 
 
 def schema(entry, findings):
@@ -318,6 +463,7 @@ def main(argv):
     schema(entry, findings)
     duplicates(entry, ledger, findings)
     child, parent, parent_sha = resolve_configs(entry, lane_dir, ledger, findings)
+    config_definition(entry, child, parent, parent_sha, findings)
     one_variable(entry, child, parent, parent_sha, findings)
 
     if not args.json:
@@ -333,10 +479,15 @@ def main(argv):
     if args.json:
         print(json.dumps({"id": ID, "admitted": True, "lane": lane, "run_id": run,
                           "variable": variable, "config_sha": entry.get("config_sha"),
+                          "config_sha_recomputed": (config_sha_of(child)
+                                                    if child is not None else None),
+                          "config_keys": (sorted(child) if child is not None else None),
                           "ledger_rows": len(ledger), "notes": findings.notes}, indent=2))
         return 0
+    bound = (f" (= sha256 of the {len(canonical_config(child))}-byte map with "
+             f"{len(child)} key(s))" if child is not None else "")
     print(f"PASS {ID} admit {lane}/{run} variable={variable} "
-          f"config_sha={entry.get('config_sha', '?')} against {len(ledger)} ledger row(s)")
+          f"config_sha={entry.get('config_sha', '?')}{bound} against {len(ledger)} ledger row(s)")
     return 0
 
 

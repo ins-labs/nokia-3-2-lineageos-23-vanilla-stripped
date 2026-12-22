@@ -24,7 +24,17 @@ What "live line by line" means here, and where each part comes from:
       is the byte offset of that record in the file; `src` is the file's own source.
   B4  the forwarder writes a HEARTBEAT line at least every 10 s (section 15.2), so two consecutive
       lines of one source may not be more than 15 s apart, and no source's last line may be more
-      than 15 s before the attempt's last line.
+      than 15 s before the attempt's last line. That is B4's in-cycle bound, `alive()`.
+      B4's third clause is the cycle-entry gate (section 15.3.1): at the start of every cycle,
+      before the challenge is issued, every source's heartbeat age must be <=60 s. A source
+      already past 60 s at a cycle's `zero_mono` is a FAIL naming that source and the age
+      (CYCLE-START-AGE). The plan states that this gate is the cycle-entry bound only and that
+      the stricter 15 s bound stands; on these artefacts the 60 s gate therefore cannot fire
+      without the 15 s bound also firing, because a source 61 s dead at a cycle start is also
+      more than 15 s stale against the attempt's end. It is enforced because B4 names it, and it
+      is not claimed to detect anything the 15 s bound misses.
+      The forwarder's own 10 s cadence is a runtime property of the forwarder; what is decidable
+      here is its consequence, the 15 s bound. No artefact records the emitted cadence.
   B5  every countdown cycle left a `challenge-<n>.json`, and every cycle after the first starts at
       least 60 s after the previous one (section 15.3: first cycle 1 s, later 60-600 s).
   B6  the reply for a cycle is the log's last five lines inside the offset the reply reports, byte
@@ -57,7 +67,8 @@ SOURCES = ("serial-hvc1", "logcat", "dmesg", "tombstone-anr",
 # section 15.3: guest sources take the canary as a sidecar, host sources in-band.
 GUEST = ("logcat", "dmesg")
 
-HEARTBEAT_MAX_S = 15.0      # B4
+HEARTBEAT_MAX_S = 15.0      # B4, the in-cycle bound (`alive()`)
+CYCLE_START_MAX_S = 60.0    # B4, the cycle-entry gate (section 15.3.1), checked at zero_mono
 CYCLE_MIN_S = 60.0          # B5, every cycle after the first
 REPLY_LINES = 5             # section 15.3, "last 5 lines of EVERY log"
 MAX_PER_CODE_SOURCE = 2     # keep a broken log from flooding the report
@@ -215,6 +226,45 @@ def bounded_prefix(data, off, want_seq):
     return prefix, lines
 
 
+def cycle_entry_gate(zero, per_source, cycle, findings):
+    """B4's third clause: every source's heartbeat age at the cycle start must be <=60 s.
+
+    Section 15.3.1: "at the start of every cycle, before the canary challenge is issued, the
+    verifier checks every source's heartbeat age (host mono= prefix) - age >60 s = FAIL, attempt
+    halted, no challenge issued". The challenge record carries `zero_mono`, the instant the cycle
+    started, so the age the gate would have measured is decidable: the source's last line at or
+    before that instant.
+
+    A challenge that exists with a source already past 60 s is the finding: the gate that should
+    have refused it did not run, or ran against a different clock. This is the entry bound only;
+    the stricter in-cycle bound is HEARTBEAT-GAP and HEARTBEAT-STALE.
+    """
+    if zero is None:
+        return
+    for src in SOURCES:
+        rec = per_source.get(src)
+        if rec is None:
+            continue                      # missing or unparseable: already a named FAIL above
+        last = None
+        for r in rec["recs"]:
+            if r["mono"] > zero:
+                break
+            last = r
+        if last is None:
+            findings.add("CYCLE-START-AGE", src,
+                         f"cycle {cycle} starts at mono={zero:.3f} and {src} has no line at or "
+                         f"before it; B4's cycle-entry gate allows 60 s and refuses the "
+                         f"challenge before it is issued")
+            continue
+        age = zero - last["mono"]
+        if age > CYCLE_START_MAX_S:
+            findings.add("CYCLE-START-AGE", src,
+                         f"cycle {cycle} starts at mono={zero:.3f} with {src}'s heartbeat "
+                         f"{age:.1f}s old (last line seq={last['seq']} at "
+                         f"mono={last['mono']:.3f}); B4's cycle-entry gate allows 60 s before "
+                         f"the challenge and the challenge was issued anyway")
+
+
 def check_cycles(logs_dir, reply_dir, per_source, findings, logs_only):
     """Every countdown cycle: a challenge, a reply, and a reply that matches the log."""
     challenges = []
@@ -253,6 +303,7 @@ def check_cycles(logs_dir, reply_dir, per_source, findings, logs_only):
         if not isinstance(canaries, dict):
             findings.add("CYCLE-SCHEMA", "-", f"{path.name} has no canaries object")
             canaries = {}
+        cycle_entry_gate(zero, per_source, cycle, findings)
         absent = [s for s in SOURCES if s not in canaries]
         if absent:
             findings.add("CHALLENGE-INCOMPLETE", "-",
@@ -493,13 +544,23 @@ SCENARIOS = (
     ("clean", 0, set()),
     ("missing", 1, {"SOURCE-MISSING"}),
     ("dead", 1, {"HEARTBEAT-STALE"}),
-    ("stalled", 1, {"HEARTBEAT-GAP", "NOT-ADVANCING"}),
+    # stalled freezes dmesg from t=60, so cycle 3 (t=124) also sees a 64 s heartbeat age at its
+    # start: the in-cycle gap and B4's cycle-entry gate both fire on the same freeze.
+    ("stalled", 1, {"HEARTBEAT-GAP", "NOT-ADVANCING", "CYCLE-START-AGE"}),
     ("gap", 1, {"SEQ-GAP"}),
     ("prefix", 1, {"PREFIX-MISMATCH"}),
     ("canary", 1, {"CANARY-MISSING"}),
     ("noreply", 1, {"REPLY-MISSING"}),
     ("nocycle", 1, {"CYCLE-MISSING"}),
     ("slow", 1, {"CYCLE-INTERVAL"}),
+    # B4's cycle-entry gate, planted on its own: loki is silent from t=20 and resumes at t=130,
+    # and the second cycle starts at t=124. At that zero_mono loki's heartbeat is 104 s old, so
+    # the gate that must refuse the challenge before it is issued is what fires. HEARTBEAT-GAP
+    # comes with it, because the same 110 s silence is the in-cycle bound; CYCLE-START-AGE alone
+    # is not reachable on these artefacts, which is the plan's own statement that 15 s is the
+    # stricter bound. This source is alive again by the attempt's end, so HEARTBEAT-STALE does
+    # not fire: the finding is about the entry instant, not the end of the attempt.
+    ("cyclestale", 1, {"CYCLE-START-AGE", "HEARTBEAT-GAP"}),
 )
 
 

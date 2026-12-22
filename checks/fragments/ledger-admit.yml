@@ -27,3 +27,31 @@ checks:
         name: rule-enforcement
         file: .github/workflows/rule-enforcement.yml
         marker: checks/check_ledger_admit.py
+
+# ---------------------------------------------------------------------------------------------
+# 2026-12-22: what the check decides now that DEF-3 exists, and what it still does not
+# ---------------------------------------------------------------------------------------------
+# RULES.md gained a "Definitions the checks read" section (DEF-3) that defines the hash A7's
+# duplicate rule compares: sha256 over the config map in canonical JSON (sorted keys, separators
+# (",", ":"), UTF-8, no trailing newline), with an included and an excluded key list, types as
+# part of the value, the effective value rather than a default, and a variant carrying the same
+# key set as its parent. Before that, this check compared `config_sha` strings and could not tie
+# a row to a map: a lane that varied the string defeated the duplicate rule.
+#
+# With DEF-3 landed, the check recomputes the hash from the map the row is admitted on
+# (LEDGER-CONFIG-SHA), binds a resolved parent's map to `parent_sha` (LEDGER-PARENT-SHA), and
+# decides the key clauses: an excluded key in the map (LEDGER-CONFIG-EXCLUDED-KEY), this row's
+# own run identity under any other key (LEDGER-CONFIG-RUN-IDENTITY), a float value
+# (LEDGER-CONFIG-TYPE), a variant whose key set is not its parent's (LEDGER-KEYSET), and an
+# empty map (LEDGER-NO-CONFIG).
+#
+# That is what lets row A8 ("Control lane pinned: arm64, 4 cores, -m 8192, ramfb 1280x800") be
+# enforced by a landed check at all: `config_sha` was a field nothing tied to a map, so a lane
+# could claim the pin by typing a string. It is not the whole of A8, and the check's docstring
+# says so: the map is never compared with the dispatch record, because these artefacts carry
+# none, and DEF-3's included side has no literal key vocabulary, so a key that is neither
+# excluded nor an identity value is admitted and printed with its name.
+#
+# The owner's edit that reclassifies A8's token, with the lock and the fixture that has to move
+# with it, is in checks/fragments/a8-b4-owner-edits.md: one file holding two agents' pending
+# edits is how a merge goes wrong.
