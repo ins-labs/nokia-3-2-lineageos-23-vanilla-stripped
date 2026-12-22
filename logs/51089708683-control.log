@@ -997,3 +997,81 @@ console:/ $ [   13.091930][    T1] init: Service 'boringssl_self_test64' (pid 24
 [   16.000243][    T1] EXT4-fs (vda4): mounted filesystem 7bf2d447-73f4-4daf-b48f-28d0ff40646a r/w with journalled data mode. Quota mode: none.
 [   16.009395][    T1] init: [libfs_mgr] __mount(source=/dev/block/by-name/metadata,target=/metadata,type=ext4)=0: Success
 [   16.035029][    T1] init: [libfs_mgr] __mount(source=/dev/block/by-name/persist,target=/mnt/vendor/persist,type=vfat)=0: Success
+[   16.047786][    T1] virtio-fs: tag <share> not found
+[   16.055722][    T1] init: [libfs_mgr] __mount(source=share,target=/mnt/vendor/shared,type=virtiofs)=-1: Invalid argument
+[   16.068368][    T1] init: [libfs_mgr] fsck on /mnt/vendor/shared took 3ms
+[   16.079126][    T1] virtio-fs: tag <share> not found
+[   16.087293][    T1] init: [libfs_mgr] __mount(source=share,target=/mnt/vendor/shared,type=virtiofs)=-1: Invalid argument
+[   16.097503][    T1] 9pnet_virtio: no channels available for device share
+[   16.106715][    T1] init: [libfs_mgr] __mount(source=share(missing),target=/mnt/vendor/shared,type=9p)=-1: No such file or directory
+[   16.117370][  T102] init: Unable to set property 'ro.boottime.init.fsck.shared' from uid:0 gid:0 pid:1: Read-only property was already set
+[   16.129284][    T1] init: [libfs_mgr] fsck on /mnt/vendor/shared took 14ms
+[   16.138412][    T1] 9pnet_virtio: no channels available for device share
+[   16.146048][    T1] init: [libfs_mgr] __mount(source=share(missing),target=/mnt/vendor/shared,type=9p)=-1: No such file or directory
+[   16.155126][    T1] init: [libfs_mgr] Ignoring failure to mount an un-encryptable, interrupted, or wiped partition on share at /mnt/vendor/shared options: : No such file or directory
+[   16.170824][    T1] init: [libfs_mgr] superblock s_max_mnt_count:65535,/dev/block/by-name/cache
+[   16.192872][    T1] EXT4-fs (vda5): mounted filesystem 22b74bf8-ed3e-5458-bc6a-53779012d742 r/w with ordered data mode. Quota mode: none.
+[   16.201614][    T1] init: [libfs_mgr] check_fs(): mount(/dev/block/by-name/cache,/cache,ext4)=0: Success
+[   16.218906][    T1] EXT4-fs (vda5): unmounting filesystem 22b74bf8-ed3e-5458-bc6a-53779012d742.
+[   16.233442][    T1] init: [libfs_mgr] umount_retry(): unmount(/cache) succeeded
+[   16.242420][    T1] init: [libfs_mgr] Running /system/bin/e2fsck on /dev/block/vda5
+[   16.472320][    T1] e2fsck: cache: clean, 11/12800 files, 1833/12800 blocks
+[   16.487592][    T1] init: [libfs_mgr] fsck on /cache took 308ms
+[   16.505888][    T1] EXT4-fs (vda5): mounted filesystem 22b74bf8-ed3e-5458-bc6a-53779012d742 r/w with ordered data mode. Quota mode: none.
+[   16.514999][    T1] init: [libfs_mgr] __mount(source=/dev/block/by-name/cache,target=/cache,type=ext4)=0: Success
+[   16.526303][    T1] init: [libfs_mgr] mount_with_alternatives(): skipping fstab dup mountpoint=/cache rec[27].fs_type=f2fs already mounted as ext4
+[   16.538618][    T1] init: Command 'mount_all --early' action=fs (/vendor/etc/init/hw/init.virtio.rc:30) took 2397ms and succeeded
+[   16.548147][    T1] init: Service 'vendor.dlkm_loader_mainline' (pid 247) exited with status 0 oneshot service took 3.297000 seconds in background
+[   16.556459][    T1] init: Sending SIGKILL to service 'vendor.dlkm_loader_mainline' (pid 247) process group...
+[   16.569914][    T1] libprocessgroup: Removed cgroup /sys/fs/cgroup/system/uid_0/pid_247
+[   16.665596][    T1] init: processing action (fs) from (/system/etc/init/logd.rc:29)
+[   16.677834][    T1] init: processing action (fs) from (/system/etc/init/wifi.rc:25)
+[   16.689252][    T1] init: processing action (post-fs) from (/system/etc/init/hw/init.rc:595)
+[   16.700585][    T1] init: starting service 'exec 2 (/system/bin/vdc checkpoint markBootAttempt)'...
+[   16.737641][    T1] init: ... started service 'exec 2 (/system/bin/vdc checkpoint markBootAttempt)' has pid 273
+[   16.747703][    T1] init: SVC_EXEC service 'exec 2 (/system/bin/vdc checkpoint markBootAttempt)' pid 273 (uid 1000 gid 1000+0 context default) started; waiting...
+[   16.764107][    T1] init: Command 'exec - system system -- /system/bin/vdc checkpoint markBootAttempt' action=post-fs (/system/etc/init/hw/init.rc:596) took 66ms and succeeded
+[   17.016435][    T1] init: Service 'exec 2 (/system/bin/vdc checkpoint markBootAttempt)' (pid 273) exited with status 0 waiting took 0.300000 seconds
+[   17.025532][    T1] init: Sending SIGKILL to service 'exec 2 (/system/bin/vdc checkpoint markBootAttempt)' (pid 273) process group...
+[   17.037367][    T1] libprocessgroup: Removed cgroup /sys/fs/cgroup/system/uid_1000/pid_273
+[   17.185672][    T1] init: processing action (post-fs) from (/system/etc/init/aconfigd.rc:33)
+[   17.219238][    T1] init: starting service 'system_aconfigd_platform_init'...
+[   17.268475][    T1] init: ... started service 'system_aconfigd_platform_init' has pid 274
+[   17.278847][    T1] init: SVC_EXEC service 'system_aconfigd_platform_init' pid 274 (uid 1000 gid 1000+0 context default) started; waiting...
+[   17.288582][    T1] init: Command 'exec_start system_aconfigd_platform_init' action=post-fs (/system/etc/init/aconfigd.rc:38) took 71ms and succeeded
+[   17.844023][    T1] init: Service 'system_aconfigd_platform_init' (pid 274) exited with status 0 waiting took 0.607000 seconds
+[   17.852851][    T1] init: Sending SIGKILL to service 'system_aconfigd_platform_init' (pid 274) process group...
+[   17.865881][    T1] libprocessgroup: Removed cgroup /sys/fs/cgroup/system/uid_1000/pid_274
+[   17.883595][    T1] init: processing action (post-fs) from (/system/etc/init/gsid.rc:8)
+[   17.907189][    T1] init: processing action (late-fs) from (/system/etc/init/hw/init.rc:675)
+[   17.921445][    T1] init: starting service 'system_suspend'...
+[   17.968719][    T1] init: ... started service 'system_suspend' has pid 275
+[   17.980922][    T1] init: starting service 'keystore2'...
+[   18.047922][    T1] init: ... started service 'keystore2' has pid 276
+[   18.062070][    T1] init: starting service 'vendor.keymint-default'...
+[   18.115765][    T1] init: ... started service 'vendor.keymint-default' has pid 277
+[   18.128859][    T1] init: starting service 'suspend_blocker'...
+[   18.195464][    T1] init: ... started service 'suspend_blocker' has pid 278
+[   18.215383][    T1] init: starting service 'vendor.boot-default'...
+[   18.286723][    T1] init: ... started service 'vendor.boot-default' has pid 279
+[   18.304806][    T1] init: starting service 'vendor.gatekeeper_nonsecure'...
+[   18.353682][  T235] servicemanager: Caller(pid=275,uid=1000,sid=u:r:system_suspend:s0) Found android.system.suspend.ISystemSuspend/default in framework VINTF manifest.
+[   18.401463][    T1] init: ... started service 'vendor.gatekeeper_nonsecure' has pid 282
+[   18.412069][    T1] init: Command 'class_start early_hal' action=late-fs (/system/etc/init/hw/init.rc:682) took 494ms and succeeded
+[   18.421615][    T1] init: processing action (late-fs) from (/system/etc/init/hw/init.rc:693)
+[   18.435271][    T1] init: processing action (late-fs) from (/vendor/etc/init/hw/init.virtio.rc:32)
+[   18.460069][    T1] init: Calling: /system/bin/vdc checkpoint restoreCheckpoint /dev/block/vdb
+[   18.798402][  T235] servicemanager: Caller(pid=279,uid=1000,sid=u:r:hal_bootctl_default:s0) Found android.hardware.boot.IBootControl/default in device VINTF manifest.
+[   18.879754][  T283] libbinder.BackendUnifiedServiceManager: Thread Pool max thread count is 0. Cannot cache binder as linkToDeath cannot be implemented. serviceName: vold
+[   18.923190][  T235] servicemanager: Caller(pid=278,uid=0,sid=u:r:suspend_blocker:s0) Found android.system.suspend.ISystemSuspend/default in framework VINTF manifest.
+[   18.926303][  T283] vdc: Waited 0ms for vold
+[   18.975129][  T249] Checkpoint: No magic
+[   18.997177][  T235] servicemanager: Caller(pid=277,uid=9999,sid=u:r:hal_keymint_default:s0) Found android.hardware.security.keymint.IKeyMintDevice/default in device VINTF manifest.
+[   19.022875][  T283] vdc: Command: checkpoint restoreCheckpoint /dev/block/vdb Failed: Status(-8, EX_SERVICE_SPECIFIC): '22: No magic'
+[   19.027228][  T235] servicemanager: Caller(pid=277,uid=9999,sid=u:r:hal_keymint_default:s0) Found android.hardware.security.secureclock.ISecureClock/default in device VINTF manifest.
+[   19.057524][    T1] vdc: vdc terminated by exit(25)
+[   19.074651][  T235] servicemanager: Caller(pid=277,uid=9999,sid=u:r:hal_keymint_default:s0) Found android.hardware.security.sharedsecret.ISharedSecret/default in device VINTF manifest.
+[   19.076789][    T1] vdc: 
+[   19.104380][  T235] servicemanager: Caller(pid=277,uid=9999,sid=u:r:hal_keymint_default:s0) Found android.hardware.security.keymint.IRemotelyProvisionedComponent/default in device VINTF manifest.
+[   19.105803][    T1] init: vdc call failed with error code: 25
+[   19.129217][    T1] init: Calling: /system/bin/vdc checkpoint needsCheckpoint
