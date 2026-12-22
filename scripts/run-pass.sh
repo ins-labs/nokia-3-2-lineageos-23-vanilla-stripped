@@ -102,7 +102,11 @@ phase_mark() { # phase
 # which of the two it was, so a settle
 # that did not complete is a failure in the record rather than a boundary that quietly never came.
 settle_phase() {
+  # The factor's default is set here as well as at the top of the script, so this function is
+  # self-sufficient: tests/phase-marks extracts settle_phase() on its own and runs it under
+  # set -u, where a top-level default would not exist.
   local start end now host_start host_now next_progress
+  SETTLE_HOST_FACTOR="${SETTLE_HOST_FACTOR:-4}"
   start=$(guest_uptime_now)
   if [ -z "${start:-}" ]; then
     milestone "$OUT" settle-failed "the guest clock could not be read at boot_completed"
