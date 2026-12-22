@@ -268,14 +268,26 @@ wire "admission runs the per-variant bar" 'bash checks/admit_variants.sh "\${{ m
 wire "a strip-only dispatch boots nothing, so it admits nothing" "if: inputs.stage != 'strip'"
 wire "the override is a repository variable, not a dispatch input" 'ALLOW_PRE_RULES: \${{ vars.HARNESS_ALLOW_PRE_RULES }}'
 total=$((total + 1))
-# 25 was the count until the log agent's lane wiring added `logagent: off|on`, which is a real
-# dispatch input: a lane opts in to the countdown machinery or it does not. The assertion is here so
-# that adding an input is a decision somebody makes in this file, not a side effect.
-if [ "$(grep -c '^      [a-z_0-9]*:$' <(sed -n '/workflow_dispatch:/,/^# contents:/p' "$repo/.github/workflows/harness.yml"))" = 26 ]; then
-  echo "    PROOF OK: workflow_dispatch declares 26 inputs: the 25 the bar knows plus logagent, and nothing else"
-else
-  echo "    PROOF FAIL: the dispatch input count moved again"
+# GitHub refuses a workflow file outright when workflow_dispatch declares more than 25 inputs: run
+# 51031152162 was rejected at L1 with "you may only define up to 25 `inputs`" and created zero jobs.
+# So the count is a ceiling as well as a number, and the log agent's switch is a repository variable
+# (vars.HARNESS_LOGAGENT), not a 26th input.
+inputs=$(grep -c '^      [a-z_0-9]*:$' <(sed -n '/workflow_dispatch:/,/^# contents:/p' "$repo/.github/workflows/harness.yml"))
+if [ "$inputs" = 25 ]; then
+  echo "    PROOF OK: workflow_dispatch declares 25 inputs, which is both the count the bar knows and GitHub's ceiling"
+elif [ "$inputs" -lt 25 ] 2>/dev/null; then
+  echo "    PROOF FAIL: the dispatch input count moved down to $inputs, so an input was removed without this proof being told"
   fails=$((fails + 1))
+else
+  echo "    PROOF FAIL: workflow_dispatch declares $inputs inputs; GitHub allows 25 and rejects the whole file above that"
+  fails=$((fails + 1))
+fi
+total=$((total + 1))
+if grep -q 'logagent:' <(sed -n '/workflow_dispatch:/,/^# contents:/p' "$repo/.github/workflows/harness.yml"); then
+  echo "    PROOF FAIL: the log agent's switch is a dispatch input again; it is vars.HARNESS_LOGAGENT"
+  fails=$((fails + 1))
+else
+  echo "    PROOF OK: the log agent's switch is a repository variable, so it costs no dispatch input"
 fi
 
 echo

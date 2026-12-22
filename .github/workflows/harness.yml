@@ -46,11 +46,6 @@ on:
         type: choice
         options: ["off", "on"]
         default: "off"
-      logagent:
-        description: "on = start the eight §15.1 forwarders and the guest console loop for this pass, push the handover ref ins/halt-ready, and halt the lane if the other party's grader has already said FAIL; off = capture as today"
-        type: choice
-        options: ["off", "on"]
-        default: "off"
       variant_label:
         description: "short name for this run, shown in the run title and the live log"
         default: "base"
@@ -328,7 +323,7 @@ jobs:
           df -h "$ROM_WORK"
 
       - name: Start the log agent stack (forwarders, guest console loop, handover)
-        if: inputs.logagent == 'on'
+        if: vars.HARNESS_LOGAGENT == 'on'
         env:
           LOGAGENT_WORK: /mnt/romtest/logagent-${{ matrix.variant }}
           LOGAGENT_RUN: ${{ github.run_id }}-${{ matrix.variant }}
@@ -508,7 +503,7 @@ jobs:
           exit "$rc"
 
       - name: Hold the lane to the handover and the grader's halt path
-        if: always() && inputs.logagent == 'on'
+        if: always() && vars.HARNESS_LOGAGENT == 'on'
         run: |
           set -uo pipefail
           pidf=/mnt/romtest/logagent-lane.pid
@@ -539,7 +534,7 @@ jobs:
           fi
 
       - name: CHK-LOGTEST on this run's logs (the lane's own half)
-        if: always() && inputs.logagent == 'on'
+        if: always() && vars.HARNESS_LOGAGENT == 'on'
         run: |
           set -uo pipefail
           RUN="${{ github.run_id }}-${{ matrix.variant }}"
