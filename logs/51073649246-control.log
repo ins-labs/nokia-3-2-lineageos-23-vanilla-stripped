@@ -1540,3 +1540,123 @@ console:/ $ [   12.244773][    T1] init: Service 'boringssl_self_test64' (pid 24
 [   94.137412][    T1] init: ... started service 'odsign' has pid 508
 [   94.147855][    T1] init: Command 'start odsign' action=post-fs-data (/system/etc/init/hw/init.rc:1098) took 63ms and succeeded
 [   98.065558][  T508] fs-verity: sha256 using implementation "sha256-ce" (multibuffer)
+[   98.124162][  T102] init: Wait for property 'odsign.key.done=1' took 3965ms
+[   98.145661][    T1] init: starting service 'apexd-snapshotde'...
+[   98.203278][    T1] init: ... started service 'apexd-snapshotde' has pid 511
+[   98.213748][    T1] init: SVC_EXEC service 'apexd-snapshotde' pid 511 (uid 0 gid 1000+0 context default) started; waiting...
+[   98.224835][    T1] init: Command 'exec_start apexd-snapshotde' action=post-fs-data (/system/etc/init/hw/init.rc:1112) took 84ms and succeeded
+[   98.237210][    T1] init: Sending SIGKILL to service 'odsign' (pid 508) process group...
+[   98.257220][    T1] libprocessgroup: Removed cgroup /sys/fs/cgroup/system/uid_0/pid_508
+[   98.269104][    T1] init: Control message: Processed ctl.stop for 'odsign' from pid: 508 (/system/bin/odsign)
+[   98.284059][    T1] init: Service 'odsign' (pid 508) received SIGKILL
+[   98.292746][    T1] init: Sending SIGKILL to service 'odsign' (pid 508) process group...
+[   98.301678][    T1] libprocessgroup: Failed to write 1 to /sys/fs/cgroup/system/uid_0/pid_508/cgroup.kill: No such file or directory
+[   98.311058][    T1] libprocessgroup: Failed to open /sys/fs/cgroup/system/uid_0/pid_508/cgroup.procs: No such file or directory
+[   98.508432][  T511] apexd: Started. subcommand = --snapshotde
+[   98.535164][  T511] libbinder.BackendUnifiedServiceManager: Thread Pool max thread count is 0. Cannot cache binder as linkToDeath cannot be implemented. serviceName: vold
+[   98.557061][  T511] apexd-snapshotde: Marking APEXd as ready
+[   98.592291][    T1] init: Service 'apexd-snapshotde' (pid 511) exited with status 0 waiting took 0.427000 seconds
+[   98.601171][    T1] init: Sending SIGKILL to service 'apexd-snapshotde' (pid 511) process group...
+[   98.612145][    T1] libprocessgroup: Removed cgroup /sys/fs/cgroup/system/uid_0/pid_511
+[   98.648462][    T1] init: Command 'verity_update_state' action=post-fs-data (/system/etc/init/hw/init.rc:1122) took 1ms and failed: fs_mgr_load_verity_state() failed
+[   98.663285][    T1] init: processing action (post-fs-data) from (/system/etc/init/hw/init.usb.rc:6)
+[   98.682710][    T1] init: Encryption policy of /data/adb set to 56908b7f102c5044a7021d8752f3f753 v2 modes 1/4 flags 0x2
+[   98.691723][    T1] init: processing action (post-fs-data) from (/system/etc/init/bootstat.rc:9)
+[   98.714011][    T1] init: processing action (post-fs-data) from (/system/etc/init/gsid.rc:17)
+[   98.727435][    T1] init: Not setting encryption policy on: /data/gsi
+[   98.744538][    T1] init: processing action (post-fs-data) from (/system/etc/init/incidentd.rc:21)
+[   98.756217][    T1] init: processing action (post-fs-data) from (/system/etc/init/perfetto.rc:104)
+[   98.764744][    T1] init: Command 'rm /data/misc/perfetto-traces/.guardraildata' action=post-fs-data (/system/etc/init/perfetto.rc:105) took 0ms and failed: unlink() failed: No such file or directory
+[   98.779162][    T1] init: processing action (post-fs-data) from (/system/etc/init/recovery-persist.rc:1)
+[   98.789742][    T1] init: starting service 'exec 9 (/system/bin/recovery-persist)'...
+[   98.833228][    T1] init: ... started service 'exec 9 (/system/bin/recovery-persist)' has pid 512
+[   98.842099][    T1] init: Command 'exec_background - system log -- /system/bin/recovery-persist' action=post-fs-data (/system/etc/init/recovery-persist.rc:3) took 53ms and succeeded
+[   98.858122][    T1] init: processing action (post-fs-data) from (/system/etc/init/wifi.rc:18)
+[   98.871531][    T1] selinux: SELinux: Skipping restorecon on directory(/data/misc/apexdata/com.android.wifi)
+[   98.879794][    T1] init: processing action (post-fs-data) from (/system_ext/etc/init/adb_root.rc:6)
+[   98.887968][    T1] init: Top-level directory needs encryption action, eg mkdir /data/adbroot <mode> <uid> <gid> encryption=Require
+[   98.900319][    T1] init: Encryption policy of /data/adbroot set to 56908b7f102c5044a7021d8752f3f753 v2 modes 1/4 flags 0x2
+[   98.909134][    T1] init: processing action (post-fs-data) from (/system_ext/etc/init/init.lineage-updater.rc:1)
+[   98.921638][    T1] init: Encryption policy of /data/lineageos_updates set to 56908b7f102c5044a7021d8752f3f753 v2 modes 1/4 flags 0x2
+[   98.930057][    T1] init: processing action (post-fs-data) from (/product/etc/init/init.openssh.rc:1)
+[   98.942996][    T1] init: Encryption policy of /data/ssh set to 56908b7f102c5044a7021d8752f3f753 v2 modes 1/4 flags 0x2
+[   98.956276][    T1] init: processing action (load-bpf-programs) from (/system/etc/init/hw/init.rc:1137)
+[   98.969900][    T1] init: starting service 'bpfloader'...
+[   99.042098][    T1] init: ... started service 'bpfloader' has pid 513
+[   99.051641][    T1] init: SVC_EXEC service 'bpfloader' pid 513 (uid 0 gid 0+7 context default) started; waiting...
+[   99.060638][    T1] init: Command 'exec_start bpfloader' action=load-bpf-programs (/system/etc/init/hw/init.rc:1144) took 94ms and succeeded
+[   99.070258][    T1] init: Service 'exec 9 (/system/bin/recovery-persist)' (pid 512) exited with status 0 oneshot service took 0.265000 seconds in background
+[   99.079111][    T1] init: Sending SIGKILL to service 'exec 9 (/system/bin/recovery-persist)' (pid 512) process group...
+[   99.089471][    T1] libprocessgroup: Removed cgroup /sys/fs/cgroup/system/uid_1000/pid_512
+[   99.278268][  T513] NetBpfLoad: NetBpfLoad (/apex/com.android.tethering/bin/netbpfload) api:36/3610 kver:60c0051 (64-on-aarch64) libbpf: v1.4 uid:0 rc:01
+[   99.293059][  T513] NetBpfLoad: Tethering APEX version 361099999
+[   99.302918][  T513] NetBpfLoad: detected 5 of 5: 2025Q4 api:36.1.0
+[   99.329358][  T513] NetBpfLoad: Loading ELF object /apex/com.android.tethering/etc/bpf/mainline/offload.o with license Apache 2.0
+[   99.337534][  T513] NetBpfLoad: Processing ELF object /apex/com.android.tethering/etc/bpf/mainline/offload.o
+[  100.314252][  T513] NetBpfLoad: bpf_create_map[tether_error_map] btf:1 -> 5
+[  100.324886][  T513] NetBpfLoad: map /sys/fs/bpf/tethering/map_offload_tether_error_map id 1
+[  100.336381][  T513] NetBpfLoad: bpf_create_map[tether_stats_map] btf:1 -> 6
+[  100.345208][  T513] NetBpfLoad: map /sys/fs/bpf/tethering/map_offload_tether_stats_map id 2
+[  100.355459][  T513] NetBpfLoad: bpf_create_map[tether_limit_map] btf:1 -> 7
+[  100.363706][  T513] NetBpfLoad: map /sys/fs/bpf/tethering/map_offload_tether_limit_map id 3
+[  100.372556][  T513] NetBpfLoad: bpf_create_map[tether_downstream6_map] btf:1 -> 8
+[  100.380733][  T513] NetBpfLoad: map /sys/fs/bpf/tethering/map_offload_tether_downstream6_map id 4
+[  100.390128][  T513] NetBpfLoad: bpf_create_map[tether_downstream64_map] btf:1 -> 9
+[  100.398753][  T513] NetBpfLoad: map /sys/fs/bpf/tethering/map_offload_tether_downstream64_map id 5
+[  100.406968][  T513] NetBpfLoad: bpf_create_map[tether_upstream6_map] btf:1 -> 10
+[  100.414961][  T513] NetBpfLoad: map /sys/fs/bpf/tethering/map_offload_tether_upstream6_map id 6
+[  100.423632][  T513] NetBpfLoad: bpf_create_map[tether_downstream4_map] btf:1 -> 11
+[  100.431295][  T513] NetBpfLoad: map /sys/fs/bpf/tethering/map_offload_tether_downstream4_map id 7
+[  100.439430][  T513] NetBpfLoad: bpf_create_map[tether_upstream4_map] btf:1 -> 12
+[  100.447289][  T513] NetBpfLoad: map /sys/fs/bpf/tethering/map_offload_tether_upstream4_map id 8
+[  100.455022][  T513] NetBpfLoad: bpf_create_map[tether_dev_map] btf:0 -> 13
+[  100.462943][  T513] NetBpfLoad: map /sys/fs/bpf/tethering/map_offload_tether_dev_map id 9
+[  100.836978][  T513] NetBpfLoad: cs[0].name:schedcls_tether_downstream6_ether kver in [5040000,ffffffff) bpfloader ver in [0x00c1c,0x10000)
+[  100.928816][  T513] NetBpfLoad: BPF_PROG_LOAD call for /apex/com.android.tethering/etc/bpf/mainline/offload.o (schedcls_tether_downstream6_ether) returned 'processed 785 insns (limit 1000000) max_states_per_insn 2 total_states 48 peak_states 48 mark_read 7' fd: 4 (ok)
+[  100.944067][  T513] NetBpfLoad: prog /sys/fs/bpf/tethering/prog_offload_schedcls_tether_downstream6_ether id 2 len jit:2212 xlat:3384
+[  100.951434][  T513] NetBpfLoad: cs[1].name:schedcls_tether_upstream6_ether kver in [5040000,ffffffff) bpfloader ver in [0x00c1c,0x10000)
+[  101.035831][  T513] NetBpfLoad: BPF_PROG_LOAD call for /apex/com.android.tethering/etc/bpf/mainline/offload.o (schedcls_tether_upstream6_ether) returned 'processed 792 insns (limit 1000000) max_states_per_insn 2 total_states 52 peak_states 52 mark_read 8' fd: 14 (ok)
+[  101.051125][  T513] NetBpfLoad: prog /sys/fs/bpf/tethering/prog_offload_schedcls_tether_upstream6_ether id 3 len jit:2316 xlat:3536
+[  101.059571][  T513] NetBpfLoad: cs[2].name:schedcls_tether_downstream6_ether kver in [4090000,5040000) bpfloader ver in [0x00c1c,0x10000)
+[  101.067450][  T513] NetBpfLoad: cs[3].name:schedcls_tether_upstream6_ether kver in [4090000,5040000) bpfloader ver in [0x00c1c,0x10000)
+[  101.075006][  T513] NetBpfLoad: cs[4].name:schedcls_tether_downstream6_rawip kver in [5040000,ffffffff) bpfloader ver in [0x00c1c,0x10000)
+[  101.116741][  T513] NetBpfLoad: BPF_PROG_LOAD call for /apex/com.android.tethering/etc/bpf/mainline/offload.o (schedcls_tether_downstream6_rawip) returned 'processed 472 insns (limit 1000000) max_states_per_insn 1 total_states 37 peak_states 37 mark_read 7' fd: 15 (ok)
+[  101.131317][  T513] NetBpfLoad: prog /sys/fs/bpf/tethering/prog_offload_schedcls_tether_downstream6_rawip id 4 len jit:2308 xlat:3472
+[  101.139147][  T513] NetBpfLoad: cs[5].name:schedcls_tether_upstream6_rawip kver in [5040000,ffffffff) bpfloader ver in [0x00c1c,0x10000)
+[  101.184236][  T513] NetBpfLoad: BPF_PROG_LOAD call for /apex/com.android.tethering/etc/bpf/mainline/offload.o (schedcls_tether_upstream6_rawip) returned 'processed 507 insns (limit 1000000) max_states_per_insn 1 total_states 41 peak_states 41 mark_read 8' fd: 16 (ok)
+[  101.199417][  T513] NetBpfLoad: prog /sys/fs/bpf/tethering/prog_offload_schedcls_tether_upstream6_rawip id 5 len jit:2420 xlat:3632
+[  101.207498][  T513] NetBpfLoad: cs[6].name:schedcls_tether_downstream6_rawip kver in [40e0000,5040000) bpfloader ver in [0x00c1c,0x10000)
+[  101.215644][  T513] NetBpfLoad: cs[7].name:schedcls_tether_upstream6_rawip kver in [40e0000,5040000) bpfloader ver in [0x00c1c,0x10000)
+[  101.223417][  T513] NetBpfLoad: cs[8].name:schedcls_tether_downstream6_rawip kver in [4090000,40e0000) bpfloader ver in [0x00c1c,0x10000)
+[  101.231131][  T513] NetBpfLoad: cs[9].name:schedcls_tether_upstream6_rawip kver in [4090000,40e0000) bpfloader ver in [0x00c1c,0x10000)
+[  101.239543][  T513] NetBpfLoad: cs[10].name:schedcls_tether_downstream4_rawip kver in [50a0000,ffffffff) bpfloader ver in [0x00c1c,0x10000)
+[  101.316999][  T513] NetBpfLoad: BPF_PROG_LOAD call for /apex/com.android.tethering/etc/bpf/mainline/offload.o (schedcls_tether_downstream4_rawip) returned 'processed 966 insns (limit 1000000) max_states_per_insn 0 total_states 71 peak_states 71 mark_read 11' fd: 17 (ok)
+[  101.332075][  T513] NetBpfLoad: prog /sys/fs/bpf/tethering/prog_offload_schedcls_tether_downstream4_rawip id 6 len jit:5124 xlat:7664
+[  101.339927][  T513] NetBpfLoad: cs[11].name:schedcls_tether_upstream4_rawip kver in [50a0000,ffffffff) bpfloader ver in [0x00c1c,0x10000)
+[  101.417607][  T513] NetBpfLoad: BPF_PROG_LOAD call for /apex/com.android.tethering/etc/bpf/mainline/offload.o (schedcls_tether_upstream4_rawip) returned 'processed 966 insns (limit 1000000) max_states_per_insn 0 total_states 71 peak_states 71 mark_read 11' fd: 18 (ok)
+[  101.432625][  T513] NetBpfLoad: prog /sys/fs/bpf/tethering/prog_offload_schedcls_tether_upstream4_rawip id 7 len jit:5132 xlat:7648
+[  101.440897][  T513] NetBpfLoad: cs[12].name:schedcls_tether_downstream4_ether kver in [50a0000,ffffffff) bpfloader ver in [0x00c1c,0x10000)
+[  101.518186][  T513] NetBpfLoad: BPF_PROG_LOAD call for /apex/com.android.tethering/etc/bpf/mainline/offload.o (schedcls_tether_downstream4_ether) returned 'processed 925 insns (limit 1000000) max_states_per_insn 0 total_states 60 peak_states 60 mark_read 8' fd: 19 (ok)
+[  101.533973][  T513] NetBpfLoad: prog /sys/fs/bpf/tethering/prog_offload_schedcls_tether_downstream4_ether id 8 len jit:4708 xlat:7144
+[  101.542776][  T513] NetBpfLoad: cs[13].name:schedcls_tether_upstream4_ether kver in [50a0000,ffffffff) bpfloader ver in [0x00c1c,0x10000)
+[  101.620770][  T513] NetBpfLoad: BPF_PROG_LOAD call for /apex/com.android.tethering/etc/bpf/mainline/offload.o (schedcls_tether_upstream4_ether) returned 'processed 925 insns (limit 1000000) max_states_per_insn 0 total_states 60 peak_states 60 mark_read 8' fd: 20 (ok)
+[  101.636928][  T513] NetBpfLoad: prog /sys/fs/bpf/tethering/prog_offload_schedcls_tether_upstream4_ether id 9 len jit:4708 xlat:7128
+[  101.645650][  T513] NetBpfLoad: cs[14].name:schedcls_tether_downstream4_rawip kver in [5040000,50a0000) bpfloader ver in [0x00c1c,0x10000)
+[  101.654082][  T513] NetBpfLoad: cs[15].name:schedcls_tether_upstream4_rawip kver in [5040000,50a0000) bpfloader ver in [0x00c1c,0x10000)
+[  101.663541][  T513] NetBpfLoad: cs[16].name:schedcls_tether_downstream4_ether kver in [5040000,50a0000) bpfloader ver in [0x00c1c,0x10000)
+[  101.672221][  T513] NetBpfLoad: cs[17].name:schedcls_tether_upstream4_ether kver in [5040000,50a0000) bpfloader ver in [0x00c1c,0x10000)
+[  101.680805][  T513] NetBpfLoad: cs[18].name:schedcls_tether_downstream4_rawip kver in [40e0000,5040000) bpfloader ver in [0x00c1c,0x10000)
+[  101.690022][  T513] NetBpfLoad: cs[19].name:schedcls_tether_upstream4_rawip kver in [40e0000,5040000) bpfloader ver in [0x00c1c,0x10000)
+[  101.699308][  T513] NetBpfLoad: cs[20].name:schedcls_tether_downstream4_ether kver in [40e0000,5040000) bpfloader ver in [0x00c1c,0x10000)
+[  101.708093][  T513] NetBpfLoad: cs[21].name:schedcls_tether_upstream4_ether kver in [40e0000,5040000) bpfloader ver in [0x00c1c,0x10000)
+[  101.716686][  T513] NetBpfLoad: cs[22].name:schedcls_tether_downstream4_rawip kver in [5040000,50a0000) bpfloader ver in [0x00c1c,0x10000)
+[  101.726118][  T513] NetBpfLoad: cs[23].name:schedcls_tether_upstream4_rawip kver in [5040000,50a0000) bpfloader ver in [0x00c1c,0x10000)
+[  101.735450][  T513] NetBpfLoad: cs[24].name:schedcls_tether_downstream4_rawip kver in [40e0000,5040000) bpfloader ver in [0x00c1c,0x10000)
+[  101.744255][  T513] NetBpfLoad: cs[25].name:schedcls_tether_upstream4_rawip kver in [40e0000,5040000) bpfloader ver in [0x00c1c,0x10000)
+[  101.753556][  T513] NetBpfLoad: cs[26].name:schedcls_tether_downstream4_ether kver in [40e0000,50a0000) bpfloader ver in [0x00c1c,0x10000)
+[  101.762757][  T513] NetBpfLoad: cs[27].name:schedcls_tether_upstream4_ether kver in [40e0000,50a0000) bpfloader ver in [0x00c1c,0x10000)
+[  101.771459][  T513] NetBpfLoad: cs[28].name:schedcls_tether_downstream4_rawip kver in [4090000,5040000) bpfloader ver in [0x00c1c,0x10000)
+[  101.779995][  T513] NetBpfLoad: cs[29].name:schedcls_tether_upstream4_rawip kver in [4090000,5040000) bpfloader ver in [0x00c1c,0x10000)
+[  101.788831][  T513] NetBpfLoad: cs[30].name:schedcls_tether_downstream4_ether kver in [4090000,40e0000) bpfloader ver in [0x00c1c,0x10000)
+[  101.797216][  T513] NetBpfLoad: cs[31].name:schedcls_tether_upstream4_ether kver in [4090000,40e0000) bpfloader ver in [0x00c1c,0x10000)
+[  101.807881][  T513] NetBpfLoad: Loaded object: /apex/com.android.tethering
