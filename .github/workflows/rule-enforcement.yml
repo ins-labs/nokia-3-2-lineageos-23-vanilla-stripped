@@ -24,7 +24,13 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
+      # Full history: CHK-NON-FF-DENY judges the tip before the push against the tip after it, and a
+      # shallow checkout does not hold the first one. With a full clone, a recorded tip that is
+      # absent means the commit is genuinely gone from every ref - which is the signal C3 is about,
+      # not a gap in the checkout.
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
 
       - name: "Gate: rules, checks and the mapping"
         run: |
@@ -78,14 +84,33 @@ jobs:
         if: always() && github.event_name == 'push' && github.event.before != '0000000000000000000000000000000000000000'
         run: |
           set -uo pipefail
-          # The tip before the push is not in a shallow checkout by construction, so fetch it rather
-          # than asking the graph about an object that is not there. The fetch is best-effort: when
-          # the object cannot be had (a force-push after a prune), the capture says "absent" and the
-          # check exits 2, which is the honest answer.
-          git fetch --no-tags --quiet origin "${{ github.event.before }}" || true
-          bash checks/capture_ff_chain.sh . "${{ github.event.before }}" HEAD > "$RUNNER_TEMP/non-ff.txt"
+          rc=0
+          bash checks/capture_ff_chain.sh . "${{ github.event.before }}" HEAD > "$RUNNER_TEMP/non-ff.txt" || true
           cat "$RUNNER_TEMP/non-ff.txt"
-          python3 checks/check_non_ff.py "$RUNNER_TEMP/non-ff.txt"
+          python3 checks/check_non_ff.py "$RUNNER_TEMP/non-ff.txt" || rc=$?
+          # The run's own log is not readable without a token, so the step writes what it decided
+          # into the summary: the next failure names its cause instead of needing a log nobody can
+          # open. Run 51051212053 failed here and could not say why from outside.
+          {
+            echo "### CHK-NON-FF-DENY"
+            echo
+            echo "recorded tip: \`${{ github.event.before }}\`"
+            echo "check exit: $rc (0 fast-forward, 1 the branch lost commits, 2 cannot decide)"
+            echo
+            echo '```'
+            head -20 "$RUNNER_TEMP/non-ff.txt"
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"
+          case "$rc" in
+            0) echo "CHK-NON-FF-DENY: the push was a fast-forward" ;;
+            1) echo "::error::CHK-NON-FF-DENY refused: this branch no longer contains the tip it had before the push"
+               exit 1 ;;
+            *) # With fetch-depth 0 the history is complete, so an absent recorded tip is not a gap in
+               # the checkout: the commit is gone from every ref, which is what a force-push leaves
+               # behind. It is refused, and the summary says which of the two answers came back.
+               echo "::error::CHK-NON-FF-DENY could not find the tip before the push (exit $rc) with a full checkout: the commit is not reachable from any ref, which is the shape C3 refuses"
+               exit 1 ;;
+          esac
 
       - name: CHK-LOGTEST
         if: always()
