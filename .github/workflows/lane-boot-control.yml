@@ -601,8 +601,17 @@ jobs:
           # (milestones.txt); the check refuses a hole wider than 60 s between publications and
           # names the wait it fell across. A lane that cannot show its publisher alive across the
           # flash has no live record of itself, which is the whole reason to publish.
-          bash checks/capture_publish_series.sh "$out" > "$ROM_WORK/publisher-series.txt" 2>&1 || true
+          # #55: the series file gets the capture's stdout only. Git writes its push failures to
+          # stderr (`! UNKNOWN [remote ...]`), and merging them in made every row malformed, so the
+          # check could only ever answer CAPTURE-MALFORMED. The parser stays strict; the streams
+          # are separated here, and stderr is still printed for the record.
+          sh checks/run_publisher_series.sh "$out" "$ROM_WORK/publisher-series.txt" \
+                                            "$ROM_WORK/publisher-series.stderr.txt"
           head -60 "$ROM_WORK/publisher-series.txt" || true
+          if [ -s "$ROM_WORK/publisher-series.stderr.txt" ]; then
+            echo "--- capture stderr, kept out of the series:"
+            head -20 "$ROM_WORK/publisher-series.stderr.txt" || true
+          fi
           python3 checks/check_publisher_timer.py "$ROM_WORK/publisher-series.txt"
           rc=$?
           case "$rc" in
