@@ -850,6 +850,24 @@ redact() { # stdin -> stdout
 # looked like, so this runs in the process that lives for the whole pass: there is nothing to
 # outlive. It is called from the boot wait, which is already running every 20 seconds.
 
+# The eight §15.1 sources, and the capture file each forwarder tails, mirroring
+# logagent/bin/lanestart.py:38-47 (DEFAULT_CAPTURE) with the source names from
+# logagent/bin/preflight.py:20-21. A relative name is resolved against the captures dir
+# (lanestart.py:106), which is the join a forwarder makes, so the count below is the
+# source's own input and not a stream that merely looks like it. qemu is qemu.raw.log,
+# QEMU's -D trace (vm.sh:198), never qemu-host.log (QEMU's argv and stderr, vm.sh:235).
+LIVE_SOURCE_FILES="serial-hvc1=serial.log logcat=guest-logcat.txt dmesg=dmesg.feed tombstone-anr=tombstone.feed qemu=qemu.raw.log actions=actions.feed heartbeat=heartbeat.feed loki=loki.feed"
+
+live_source_counts() { # outdir -> sources=<src>:<bytes>,...
+  local out=$1 pair src rel n="" sz
+  for pair in $LIVE_SOURCE_FILES; do
+    src=${pair%%=*}; rel=${pair#*=}
+    sz=$(stat -c %s "$out/captures/$rel" 2>/dev/null || echo 0)
+    n="${n:+$n,}$src:$sz"
+  done
+  printf 'sources=%s' "$n"
+}
+
 live_publish() { # outdir
   local out=$1 tok=${GH_TOKEN:-${GITHUB_TOKEN:-}}
   [ -n "${GITHUB_RUN_ID:-}" ] && [ -n "${GITHUB_REPOSITORY:-}" ] && [ -n "$tok" ] || return 0
@@ -1010,7 +1028,7 @@ live_publish() { # outdir
   git -C "$dir" -c user.name=live-log -c user.email=live-log@users.noreply.github.com \
     commit -qm "console $(date -u '+%H:%M:%SZ')" >/dev/null 2>&1 || true
   if push_feed "$out" "$dir" "$br" \
-       "console=$(feed_size "$dir/$rel") logcat=$(feed_size "$dir/$lcrel") host=$(feed_size "$dir/$hrel") bytes"; then
+       "console=$(feed_size "$dir/$rel") logcat=$(feed_size "$dir/$lcrel") host=$(feed_size "$dir/$hrel") $(live_source_counts "$out") bytes"; then
     date +%s > "$state/last-publish" 2>/dev/null || true
   fi
   return 0
