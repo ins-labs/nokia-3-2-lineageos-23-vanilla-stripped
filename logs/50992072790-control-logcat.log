@@ -2824,3 +2824,168 @@
 01-01 00:01:33.169     1     1 I init    : processing action (post-fs-data) from (/product/etc/init/init.openssh.rc:1)
 01-01 00:01:33.177     1     1 I init    : Encryption policy of /data/ssh set to 44207a477036583280c92315b8275a5f v2 modes 1/4 flags 0x2
 01-01 00:01:33.185     1     1 I init    : processing action (load-bpf-programs) from (/system/etc/init/hw/init.rc:1137)
+01-01 00:01:33.196     1     1 I init    : starting service 'bpfloader'...
+01-01 00:01:33.230     1     1 I init    : ... started service 'bpfloader' has pid 1064
+01-01 00:01:33.236     1     1 I init    : SVC_EXEC service 'bpfloader' pid 1064 (uid 0 gid 0+7 context default) started; waiting...
+01-01 00:01:33.242     1     1 I init    : Service 'exec 15 (/system/bin/recovery-persist)' (pid 1062) exited with status 0 oneshot service took 0.146000 seconds in background
+01-01 00:01:33.253     1     1 I init    : Sending SIGKILL to service 'exec 15 (/system/bin/recovery-persist)' (pid 1062) process group...
+01-01 00:01:33.260     1     1 I libprocessgroup: Removed cgroup /sys/fs/cgroup/system/uid_1000/pid_1062
+01-01 00:01:33.385  1064  1064 I NetBpfLoad: NetBpfLoad (/apex/com.android.tethering/bin/netbpfload) api:36/3610 kver:60c0051 (64-on-aarch64) libbpf: v1.4 uid:0 rc:01
+01-01 00:01:33.395  1064  1064 I NetBpfLoad: Tethering APEX version 361099999
+01-01 00:01:33.402  1064  1064 I NetBpfLoad: detected 5 of 5: 2025Q4 api:36.1.0
+01-01 00:01:33.417  1064  1064 D NetBpfLoad: Loading ELF object /apex/com.android.tethering/etc/bpf/mainline/offload.o with license Apache 2.0
+01-01 00:01:33.423  1064  1064 D NetBpfLoad: Processing ELF object /apex/com.android.tethering/etc/bpf/mainline/offload.o
+01-01 00:01:34.014  1064  1064 D NetBpfLoad: bpf_create_map[tether_error_map] btf:1 -> 5
+01-01 00:01:34.021  1064  1064 I NetBpfLoad: map /sys/fs/bpf/tethering/map_offload_tether_error_map id 1
+01-01 00:01:34.028  1064  1064 D NetBpfLoad: bpf_create_map[tether_stats_map] btf:1 -> 6
+01-01 00:01:34.034  1064  1064 I NetBpfLoad: map /sys/fs/bpf/tethering/map_offload_tether_stats_map id 2
+01-01 00:01:34.039  1064  1064 D NetBpfLoad: bpf_create_map[tether_limit_map] btf:1 -> 7
+01-01 00:01:34.045  1064  1064 I NetBpfLoad: map /sys/fs/bpf/tethering/map_offload_tether_limit_map id 3
+01-01 00:01:34.051  1064  1064 D NetBpfLoad: bpf_create_map[tether_downstream6_map] btf:1 -> 8
+01-01 00:01:34.056  1064  1064 I NetBpfLoad: map /sys/fs/bpf/tethering/map_offload_tether_downstream6_map id 4
+01-01 00:01:34.062  1064  1064 D NetBpfLoad: bpf_create_map[tether_downstream64_map] btf:1 -> 9
+01-01 00:01:34.067  1064  1064 I NetBpfLoad: map /sys/fs/bpf/tethering/map_offload_tether_downstream64_map id 5
+01-01 00:01:34.073  1064  1064 D NetBpfLoad: bpf_create_map[tether_upstream6_map] btf:1 -> 10
+01-01 00:01:34.078  1064  1064 I NetBpfLoad: map /sys/fs/bpf/tethering/map_offload_tether_upstream6_map id 6
+01-01 00:01:34.084  1064  1064 D NetBpfLoad: bpf_create_map[tether_downstream4_map] btf:1 -> 11
+01-01 00:01:34.089  1064  1064 I NetBpfLoad: map /sys/fs/bpf/tethering/map_offload_tether_downstream4_map id 7
+01-01 00:01:34.094  1064  1064 D NetBpfLoad: bpf_create_map[tether_upstream4_map] btf:1 -> 12
+01-01 00:01:34.099  1064  1064 I NetBpfLoad: map /sys/fs/bpf/tethering/map_offload_tether_upstream4_map id 8
+01-01 00:01:34.105  1064  1064 D NetBpfLoad: bpf_create_map[tether_dev_map] btf:0 -> 13
+01-01 00:01:34.110  1064  1064 I NetBpfLoad: map /sys/fs/bpf/tethering/map_offload_tether_dev_map id 9
+01-01 00:01:34.365  1064  1064 D NetBpfLoad: cs[0].name:schedcls_tether_downstream6_ether kver in [5040000,ffffffff) bpfloader ver in [0x00c1c,0x10000)
+01-01 00:01:34.420  1064  1064 D NetBpfLoad: BPF_PROG_LOAD call for /apex/com.android.tethering/etc/bpf/mainline/offload.o (schedcls_tether_downstream6_ether) returned 'processed 785 insns (limit 1000000) max_states_per_insn 2 total_states 48 peak_states 48 mark_read 7' fd: 4 (ok)
+01-01 00:01:34.430  1064  1064 I NetBpfLoad: prog /sys/fs/bpf/tethering/prog_offload_schedcls_tether_downstream6_ether id 2 len jit:2212 xlat:3384
+01-01 00:01:34.435  1064  1064 D NetBpfLoad: cs[1].name:schedcls_tether_upstream6_ether kver in [5040000,ffffffff) bpfloader ver in [0x00c1c,0x10000)
+01-01 00:01:34.478  1064  1064 D NetBpfLoad: BPF_PROG_LOAD call for /apex/com.android.tethering/etc/bpf/mainline/offload.o (schedcls_tether_upstream6_ether) returned 'processed 792 insns (limit 1000000) max_states_per_insn 2 total_states 52 peak_states 52 mark_read 8' fd: 14 (ok)
+01-01 00:01:34.487  1064  1064 I NetBpfLoad: prog /sys/fs/bpf/tethering/prog_offload_schedcls_tether_upstream6_ether id 3 len jit:2316 xlat:3536
+01-01 00:01:34.493  1064  1064 D NetBpfLoad: cs[2].name:schedcls_tether_downstream6_ether kver in [4090000,5040000) bpfloader ver in [0x00c1c,0x10000)
+01-01 00:01:34.498  1064  1064 D NetBpfLoad: cs[3].name:schedcls_tether_upstream6_ether kver in [4090000,5040000) bpfloader ver in [0x00c1c,0x10000)
+01-01 00:01:34.503  1064  1064 D NetBpfLoad: cs[4].name:schedcls_tether_downstream6_rawip kver in [5040000,ffffffff) bpfloader ver in [0x00c1c,0x10000)
+01-01 00:01:34.529  1064  1064 D NetBpfLoad: BPF_PROG_LOAD call for /apex/com.android.tethering/etc/bpf/mainline/offload.o (schedcls_tether_downstream6_rawip) returned 'processed 472 insns (limit 1000000) max_states_per_insn 1 total_states 37 peak_states 37 mark_read 7' fd: 15 (ok)
+01-01 00:01:34.539  1064  1064 I NetBpfLoad: prog /sys/fs/bpf/tethering/prog_offload_schedcls_tether_downstream6_rawip id 4 len jit:2308 xlat:3472
+01-01 00:01:34.545  1064  1064 D NetBpfLoad: cs[5].name:schedcls_tether_upstream6_rawip kver in [5040000,ffffffff) bpfloader ver in [0x00c1c,0x10000)
+01-01 00:01:34.573  1064  1064 D NetBpfLoad: BPF_PROG_LOAD call for /apex/com.android.tethering/etc/bpf/mainline/offload.o (schedcls_tether_upstream6_rawip) returned 'processed 507 insns (limit 1000000) max_states_per_insn 1 total_states 41 peak_states 41 mark_read 8' fd: 16 (ok)
+01-01 00:01:34.583  1064  1064 I NetBpfLoad: prog /sys/fs/bpf/tethering/prog_offload_schedcls_tether_upstream6_rawip id 5 len jit:2420 xlat:3632
+01-01 00:01:34.588  1064  1064 D NetBpfLoad: cs[6].name:schedcls_tether_downstream6_rawip kver in [40e0000,5040000) bpfloader ver in [0x00c1c,0x10000)
+01-01 00:01:34.594  1064  1064 D NetBpfLoad: cs[7].name:schedcls_tether_upstream6_rawip kver in [40e0000,5040000) bpfloader ver in [0x00c1c,0x10000)
+01-01 00:01:34.599  1064  1064 D NetBpfLoad: cs[8].name:schedcls_tether_downstream6_rawip kver in [4090000,40e0000) bpfloader ver in [0x00c1c,0x10000)
+01-01 00:01:34.605  1064  1064 D NetBpfLoad: cs[9].name:schedcls_tether_upstream6_rawip kver in [4090000,40e0000) bpfloader ver in [0x00c1c,0x10000)
+01-01 00:01:34.610  1064  1064 D NetBpfLoad: cs[10].name:schedcls_tether_downstream4_rawip kver in [50a0000,ffffffff) bpfloader ver in [0x00c1c,0x10000)
+01-01 00:01:34.659  1064  1064 D NetBpfLoad: BPF_PROG_LOAD call for /apex/com.android.tethering/etc/bpf/mainline/offload.o (schedcls_tether_downstream4_rawip) returned 'processed 966 insns (limit 1000000) max_states_per_insn 0 total_states 71 peak_states 71 mark_read 11' fd: 17 (ok)
+01-01 00:01:34.670  1064  1064 I NetBpfLoad: prog /sys/fs/bpf/tethering/prog_offload_schedcls_tether_downstream4_rawip id 6 len jit:5124 xlat:7664
+01-01 00:01:34.675  1064  1064 D NetBpfLoad: cs[11].name:schedcls_tether_upstream4_rawip kver in [50a0000,ffffffff) bpfloader ver in [0x00c1c,0x10000)
+01-01 00:01:34.724  1064  1064 D NetBpfLoad: BPF_PROG_LOAD call for /apex/com.android.tethering/etc/bpf/mainline/offload.o (schedcls_tether_upstream4_rawip) returned 'processed 966 insns (limit 1000000) max_states_per_insn 0 total_states 71 peak_states 71 mark_read 11' fd: 18 (ok)
+01-01 00:01:34.734  1064  1064 I NetBpfLoad: prog /sys/fs/bpf/tethering/prog_offload_schedcls_tether_upstream4_rawip id 7 len jit:5132 xlat:7648
+01-01 00:01:34.739  1064  1064 D NetBpfLoad: cs[12].name:schedcls_tether_downstream4_ether kver in [50a0000,ffffffff) bpfloader ver in [0x00c1c,0x10000)
+01-01 00:01:34.789  1064  1064 D NetBpfLoad: BPF_PROG_LOAD call for /apex/com.android.tethering/etc/bpf/mainline/offload.o (schedcls_tether_downstream4_ether) returned 'processed 925 insns (limit 1000000) max_states_per_insn 0 total_states 60 peak_states 60 mark_read 8' fd: 19 (ok)
+01-01 00:01:34.800  1064  1064 I NetBpfLoad: prog /sys/fs/bpf/tethering/prog_offload_schedcls_tether_downstream4_ether id 8 len jit:4708 xlat:7144
+01-01 00:01:34.805  1064  1064 D NetBpfLoad: cs[13].name:schedcls_tether_upstream4_ether kver in [50a0000,ffffffff) bpfloader ver in [0x00c1c,0x10000)
+01-01 00:01:34.856  1064  1064 D NetBpfLoad: BPF_PROG_LOAD call for /apex/com.android.tethering/etc/bpf/mainline/offload.o (schedcls_tether_upstream4_ether) returned 'processed 925 insns (limit 1000000) max_states_per_insn 0 total_states 60 peak_states 60 mark_read 8' fd: 20 (ok)
+01-01 00:01:34.867  1064  1064 I NetBpfLoad: prog /sys/fs/bpf/tethering/prog_offload_schedcls_tether_upstream4_ether id 9 len jit:4708 xlat:7128
+01-01 00:01:34.873  1064  1064 D NetBpfLoad: cs[14].name:schedcls_tether_downstream4_rawip kver in [5040000,50a0000) bpfloader ver in [0x00c1c,0x10000)
+01-01 00:01:34.879  1064  1064 D NetBpfLoad: cs[15].name:schedcls_tether_upstream4_rawip kver in [5040000,50a0000) bpfloader ver in [0x00c1c,0x10000)
+01-01 00:01:34.885  1064  1064 D NetBpfLoad: cs[16].name:schedcls_tether_downstream4_ether kver in [5040000,50a0000) bpfloader ver in [0x00c1c,0x10000)
+01-01 00:01:34.891  1064  1064 D NetBpfLoad: cs[17].name:schedcls_tether_upstream4_ether kver in [5040000,50a0000) bpfloader ver in [0x00c1c,0x10000)
+01-01 00:01:34.898  1064  1064 D NetBpfLoad: cs[18].name:schedcls_tether_downstream4_rawip kver in [40e0000,5040000) bpfloader ver in [0x00c1c,0x10000)
+01-01 00:01:34.904  1064  1064 D NetBpfLoad: cs[19].name:schedcls_tether_upstream4_rawip kver in [40e0000,5040000) bpfloader ver in [0x00c1c,0x10000)
+01-01 00:01:34.910  1064  1064 D NetBpfLoad: cs[20].name:schedcls_tether_downstream4_ether kver in [40e0000,5040000) bpfloader ver in [0x00c1c,0x10000)
+01-01 00:01:34.916  1064  1064 D NetBpfLoad: cs[21].name:schedcls_tether_upstream4_ether kver in [40e0000,5040000) bpfloader ver in [0x00c1c,0x10000)
+01-01 00:01:34.922  1064  1064 D NetBpfLoad: cs[22].name:schedcls_tether_downstream4_rawip kver in [5040000,50a0000) bpfloader ver in [0x00c1c,0x10000)
+01-01 00:01:34.928  1064  1064 D NetBpfLoad: cs[23].name:schedcls_tether_upstream4_rawip kver in [5040000,50a0000) bpfloader ver in [0x00c1c,0x10000)
+01-01 00:01:34.934  1064  1064 D NetBpfLoad: cs[24].name:schedcls_tether_downstream4_rawip kver in [40e0000,5040000) bpfloader ver in [0x00c1c,0x10000)
+01-01 00:01:34.940  1064  1064 D NetBpfLoad: cs[25].name:schedcls_tether_upstream4_rawip kver in [40e0000,5040000) bpfloader ver in [0x00c1c,0x10000)
+01-01 00:01:34.946  1064  1064 D NetBpfLoad: cs[26].name:schedcls_tether_downstream4_ether kver in [40e0000,50a0000) bpfloader ver in [0x00c1c,0x10000)
+01-01 00:01:34.952  1064  1064 D NetBpfLoad: cs[27].name:schedcls_tether_upstream4_ether kver in [40e0000,50a0000) bpfloader ver in [0x00c1c,0x10000)
+01-01 00:01:34.958  1064  1064 D NetBpfLoad: cs[28].name:schedcls_tether_downstream4_rawip kver in [4090000,5040000) bpfloader ver in [0x00c1c,0x10000)
+01-01 00:01:34.964  1064  1064 D NetBpfLoad: cs[29].name:schedcls_tether_upstream4_rawip kver in [4090000,5040000) bpfloader ver in [0x00c1c,0x10000)
+01-01 00:01:34.971  1064  1064 D NetBpfLoad: cs[30].name:schedcls_tether_downstream4_ether kver in [4090000,40e0000) bpfloader ver in [0x00c1c,0x10000)
+01-01 00:01:34.976  1064  1064 D NetBpfLoad: cs[31].name:schedcls_tether_upstream4_ether kver in [4090000,40e0000) bpfloader ver in [0x00c1c,0x10000)
+01-01 00:01:34.984  1064  1064 D NetBpfLoad: Loaded object: /apex/com.android.tethering/etc/bpf/mainline/offload.o, libbpf: 0
+01-01 00:01:34.991  1064  1064 D NetBpfLoad: Loading ELF object /apex/com.android.tethering/etc/bpf/mainline/test.o with license Apache 2.0
+01-01 00:01:34.997  1064  1064 D NetBpfLoad: Processing ELF object /apex/com.android.tethering/etc/bpf/mainline/test.o
+01-01 00:01:35.015  1064  1064 D NetBpfLoad: bpf_create_map[tether_downstream6_map] btf:1 -> 5
+01-01 00:01:35.021  1064  1064 I NetBpfLoad: map /sys/fs/bpf/tethering/map_test_tether_downstream6_map id 10
+01-01 00:01:35.027  1064  1064 D NetBpfLoad: bpf_create_map[tether2_downstream6_map] btf:1 -> 6
+01-01 00:01:35.033  1064  1064 I NetBpfLoad: map /sys/fs/bpf/tethering/map_test_tether2_downstream6_map id 11
+01-01 00:01:35.039  1064  1064 D NetBpfLoad: bpf_create_map[tether3_downstream6_map] btf:1 -> 7
+01-01 00:01:35.045  1064  1064 I NetBpfLoad: map /sys/fs/bpf/tethering/map_test_tether3_downstream6_map id 12
+01-01 00:01:35.052  1064  1064 D NetBpfLoad: bpf_create_map[bitmap] btf:1 -> 8
+01-01 00:01:35.058  1064  1064 I NetBpfLoad: map /sys/fs/bpf/tethering/map_test_bitmap id 13
+01-01 00:01:35.064  1064  1064 D NetBpfLoad: Loaded object: /apex/com.android.tethering/etc/bpf/mainline/test.o, libbpf: 0
+01-01 00:01:35.072  1064  1064 D NetBpfLoad: Loading ELF object /apex/com.android.tethering/etc/bpf/mainline/clatd.o with license Apache 2.0
+01-01 00:01:35.077  1064  1064 D NetBpfLoad: Processing ELF object /apex/com.android.tethering/etc/bpf/mainline/clatd.o
+01-01 00:01:35.103  1064  1064 D NetBpfLoad: bpf_create_map[clat_ingress6_map] btf:1 -> 5
+01-01 00:01:35.109  1064  1064 I NetBpfLoad: map /sys/fs/bpf/net_shared/map_clatd_clat_ingress6_map id 14
+01-01 00:01:35.114  1064  1064 D NetBpfLoad: bpf_create_map[clat_egress4_map] btf:1 -> 6
+01-01 00:01:35.120  1064  1064 I NetBpfLoad: map /sys/fs/bpf/net_shared/map_clatd_clat_egress4_map id 15
+01-01 00:01:35.135  1064  1064 D NetBpfLoad: cs[0].name:schedcls_ingress6_clat_ether kver in [40e0000,ffffffff) bpfloader ver in [0x00ce4,0x10000)
+01-01 00:01:35.184  1064  1064 D NetBpfLoad: BPF_PROG_LOAD call for /apex/com.android.tethering/etc/bpf/mainline/clatd.o (schedcls_ingress6_clat_ether) returned 'processed 711 insns (limit 1000000) max_states_per_insn 1 total_states 20 peak_states 20 mark_read 8' fd: 4 (ok)
+01-01 00:01:35.195  1064  1064 I NetBpfLoad: prog /sys/fs/bpf/net_shared/prog_clatd_schedcls_ingress6_clat_ether id 10 len jit:2012 xlat:3176
+01-01 00:01:35.200  1064  1064 D NetBpfLoad: cs[1].name:schedcls_ingress6_clat_ether kver in [4090000,40e0000) bpfloader ver in [0x00ce4,0x10000)
+01-01 00:01:35.205  1064  1064 D NetBpfLoad: cs[2].name:schedcls_ingress6_clat_rawip kver in [40e0000,ffffffff) bpfloader ver in [0x00ce4,0x10000)
+01-01 00:01:35.243  1064  1064 D NetBpfLoad: BPF_PROG_LOAD call for /apex/com.android.tethering/etc/bpf/mainline/clatd.o (schedcls_ingress6_clat_rawip) returned 'processed 507 insns (limit 1000000) max_states_per_insn 1 total_states 19 peak_states 19 mark_read 6' fd: 7 (ok)
+01-01 00:01:35.253  1064  1064 I NetBpfLoad: prog /sys/fs/bpf/net_shared/prog_clatd_schedcls_ingress6_clat_rawip id 11 len jit:1628 xlat:2520
+01-01 00:01:35.258  1064  1064 D NetBpfLoad: cs[3].name:schedcls_ingress6_clat_rawip kver in [4090000,40e0000) bpfloader ver in [0x00ce4,0x10000)
+01-01 00:01:35.263  1064  1064 D NetBpfLoad: cs[4].name:schedcls_egress4_clat_rawip kver in [4090000,ffffffff) bpfloader ver in [0x00ce4,0x10000)
+01-01 00:01:35.288  1064  1064 D NetBpfLoad: BPF_PROG_LOAD call for /apex/com.android.tethering/etc/bpf/mainline/clatd.o (schedcls_egress4_clat_rawip) returned 'processed 355 insns (limit 1000000) max_states_per_insn 1 total_states 13 peak_states 13 mark_read 2' fd: 8 (ok)
+01-01 00:01:35.298  1064  1064 I NetBpfLoad: prog /sys/fs/bpf/net_shared/prog_clatd_schedcls_egress4_clat_rawip id 12 len jit:1364 xlat:2080
+01-01 00:01:35.304  1064  1064 D NetBpfLoad: Loaded object: /apex/com.android.tethering/etc/bpf/mainline/clatd.o, libbpf: 0
+01-01 00:01:35.311  1064  1064 D NetBpfLoad: Loading ELF object /apex/com.android.tethering/etc/bpf/mainline/dscpPolicy.o with license Apache 2.0
+01-01 00:01:35.316  1064  1064 D NetBpfLoad: Processing ELF object /apex/com.android.tethering/etc/bpf/mainline/dscpPolicy.o
+01-01 00:01:35.333  1064  1064 D NetBpfLoad: bpf_create_map[socket_policy_cache_map] btf:1 -> 5
+01-01 00:01:35.339  1064  1064 I NetBpfLoad: map /sys/fs/bpf/net_shared/map_dscpPolicy_socket_policy_cache_map id 16
+01-01 00:01:35.344  1064  1064 D NetBpfLoad: bpf_create_map[ipv4_dscp_policies_map] btf:1 -> 6
+01-01 00:01:35.349  1064  1064 I NetBpfLoad: map /sys/fs/bpf/net_shared/map_dscpPolicy_ipv4_dscp_policies_map id 17
+01-01 00:01:35.355  1064  1064 D NetBpfLoad: bpf_create_map[ipv6_dscp_policies_map] btf:1 -> 7
+01-01 00:01:35.360  1064  1064 I NetBpfLoad: map /sys/fs/bpf/net_shared/map_dscpPolicy_ipv6_dscp_policies_map id 18
+01-01 00:01:35.369  1064  1064 D NetBpfLoad: cs[0].name:schedcls_set_dscp_ether kver in [50f0000,ffffffff) bpfloader ver in [0x00ce4,0x10000)
+01-01 00:01:35.652  1064  1064 D NetBpfLoad: BPF_PROG_LOAD call for /apex/com.android.tethering/etc/bpf/mainline/dscpPolicy.o (schedcls_set_dscp_ether) returned 'processed 5366 insns (limit 1000000) max_states_per_insn 5 total_states 71 peak_states 59 mark_read 17' fd: 4 (ok)
+01-01 00:01:35.661  1064  1064 I NetBpfLoad: prog /sys/fs/bpf/net_shared/prog_dscpPolicy_schedcls_set_dscp_ether id 13 len jit:2756 xlat:4720
+01-01 00:01:35.667  1064  1064 D NetBpfLoad: Loaded object: /apex/com.android.tethering/etc/bpf/mainline/dscpPolicy.o, libbpf: 0
+01-01 00:01:35.675  1064  1064 D NetBpfLoad: Loading ELF object /apex/com.android.tethering/etc/bpf/mainline/netd.o with license Apache 2.0
+01-01 00:01:35.681  1064  1064 D NetBpfLoad: Processing ELF object /apex/com.android.tethering/etc/bpf/mainline/netd.o
+01-01 00:01:36.917  1064  1064 D NetBpfLoad: bpf_create_map[configuration_map] btf:1 -> 5
+01-01 00:01:36.923  1064  1064 I NetBpfLoad: map /sys/fs/bpf/netd_shared/map_netd_configuration_map id 19
+01-01 00:01:36.929  1064  1064 D NetBpfLoad: bpf_create_map[blocked_ports_map] btf:1 -> 6
+01-01 00:01:36.934  1064  1064 I NetBpfLoad: map /sys/fs/bpf/netd_shared/map_netd_blocked_ports_map id 20
+01-01 00:01:36.941  1064  1064 D NetBpfLoad: bpf_create_map[cookie_tag_map] btf:1 -> 7
+01-01 00:01:36.947  1064  1064 I NetBpfLoad: map /sys/fs/bpf/netd_shared/map_netd_cookie_tag_map id 21
+01-01 00:01:36.955  1064  1064 D NetBpfLoad: bpf_create_map[uid_counterset_map] btf:1 -> 8
+01-01 00:01:36.960  1064  1064 I NetBpfLoad: map /sys/fs/bpf/netd_shared/map_netd_uid_counterset_map id 22
+01-01 00:01:36.967  1064  1064 D NetBpfLoad: bpf_create_map[app_uid_stats_map] btf:1 -> 9
+01-01 00:01:36.973  1064  1064 I NetBpfLoad: map /sys/fs/bpf/netd_shared/map_netd_app_uid_stats_map id 23
+01-01 00:01:36.979  1064  1064 D NetBpfLoad: bpf_create_map[stats_map_A] btf:1 -> 10
+01-01 00:01:36.985  1064  1064 I NetBpfLoad: map /sys/fs/bpf/netd_shared/map_netd_stats_map_A id 24
+01-01 00:01:36.991  1064  1064 D NetBpfLoad: bpf_create_map[stats_map_B] btf:1 -> 11
+01-01 00:01:36.997  1064  1064 I NetBpfLoad: map /sys/fs/bpf/netd_shared/map_netd_stats_map_B id 25
+01-01 00:01:37.002  1064  1064 D NetBpfLoad: bpf_create_map[iface_stats_map] btf:1 -> 12
+01-01 00:01:37.007  1064  1064 I NetBpfLoad: map /sys/fs/bpf/netd_shared/map_netd_iface_stats_map id 26
+01-01 00:01:37.015  1064  1064 D NetBpfLoad: bpf_create_map[uid_owner_map] btf:1 -> 13
+01-01 00:01:37.021  1064  1064 I NetBpfLoad: map /sys/fs/bpf/netd_shared/map_netd_uid_owner_map id 27
+01-01 00:01:37.027  1064  1064 D NetBpfLoad: bpf_create_map[uid_permission_map] btf:1 -> 14
+01-01 00:01:37.032  1064  1064 I NetBpfLoad: map /sys/fs/bpf/netd_shared/map_netd_uid_permission_map id 28
+01-01 00:01:37.037  1064  1064 D NetBpfLoad: bpf_create_map[ingress_discard_map] btf:1 -> 15
+01-01 00:01:37.042  1064  1064 I NetBpfLoad: map /sys/fs/bpf/netd_shared/map_netd_ingress_discard_map id 29
+01-01 00:01:37.048  1064  1064 D NetBpfLoad: bpf_create_map[lock_array_test_map] btf:1 -> 16
+01-01 00:01:37.053  1064  1064 I NetBpfLoad: map /sys/fs/bpf/netd_shared/map_netd_lock_array_test_map id 30
+01-01 00:01:37.058  1064  1064 D NetBpfLoad: bpf_create_map[lock_hash_test_map] btf:1 -> 17
+01-01 00:01:37.063  1064  1064 I NetBpfLoad: map /sys/fs/bpf/netd_shared/map_netd_lock_hash_test_map id 31
+01-01 00:01:37.069  1064  1064 D NetBpfLoad: bpf_create_map[sk_storage] btf:1 -> 18
+01-01 00:01:37.074  1064  1064 I NetBpfLoad: map /sys/fs/bpf/netd_shared/map_netd_sk_storage id 32
+01-01 00:01:37.079  1064  1064 D NetBpfLoad: bpf_create_map[iface_index_name_map] btf:1 -> 19
+01-01 00:01:37.084  1064  1064 I NetBpfLoad: map /sys/fs/bpf/netd_shared/map_netd_iface_index_name_map id 33
+01-01 00:01:37.089  1064  1064 D NetBpfLoad: bpf_create_map[packet_trace_enabled_map] btf:1 -> 20
+01-01 00:01:37.094  1064  1064 I NetBpfLoad: map /sys/fs/bpf/netd_shared/map_netd_packet_trace_enabled_map id 34
+01-01 00:01:37.099  1064  1064 D NetBpfLoad: bpf_create_map[packet_trace_ringbuf] btf:0 -> 21
+01-01 00:01:37.103  1064  1064 I NetBpfLoad: map /sys/fs/bpf/netd_shared/map_netd_packet_trace_ringbuf id 35
+01-01 00:01:37.108  1064  1064 D NetBpfLoad: bpf_create_map[data_saver_enabled_map] btf:1 -> 22
+01-01 00:01:37.113  1064  1064 I NetBpfLoad: map /sys/fs/bpf/netd_shared/map_netd_data_saver_enabled_map id 36
+01-01 00:01:37.118  1064  1064 D NetBpfLoad: bpf_create_map[local_net_access_map] btf:1 -> 23
+01-01 00:01:37.122  1064  1064 I NetBpfLoad: map /sys/fs/bpf/netd_shared/map_netd_local_net_access_map id 37
+01-01 00:01:37.127  1064  1064 D NetBpfLoad: bpf_create_map[local_net_blocked_uid_map] btf:1 -> 24
+01-01 00:01:37.132  1064  1064 I NetBpfLoad: map /sys/fs/bpf/netd_shared/map_netd_local_net_blocked_uid_map id 38
+01-01 00:01:37.136  1064  1064 D NetBpfLoad: skipping map l4s_accecn_ce_map which requires bpfloader min ver 0x00e74
+01-01 00:01:37.141  1064  1064 D NetBpfLoad: skipping map l4s_accecn_byte_map which requires bpfloader min ver 0x00e74
+01-01 00:01:37.145  1064  1064 D NetBpfLoad: skipping map l4s_accecn_mss_map which requires bpfloader min ver 0x00e74
+01-01 00:01:37.358  1064  1064 D NetBpfLoad: cs[0].name:cgroupskb_ingress_stats kver in [50a0000,ffffffff) bpfloader ver in [0x00e10,0x10000)
