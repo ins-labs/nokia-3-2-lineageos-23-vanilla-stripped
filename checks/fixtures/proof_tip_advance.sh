@@ -66,7 +66,9 @@ run_generated pass-control        0 -
 run_generated single-commit       0 -
 # C2 gives the feed two bounds and either being due obliges a push: a big push inside the clock is
 # fine, a gap in which nothing was committed is not late, and a long gap that then published the
-# size bound's worth is the feed going silent with a push owed - lane-7's shape.
+# size bound's worth is the feed going silent with a push owed. The numbers in big-jump are
+# synthetic on purpose - an earlier version labelled them as lane-7's, and lane-7's real maximum
+# gap is 166 s across its own flash and reboot, not the twelve minutes a cached read reported.
 run_generated big-jump-on-time    0 -
 run_generated quiet-gap           0 -
 run_generated big-jump            1 TIP-GAP-TOO-LONG

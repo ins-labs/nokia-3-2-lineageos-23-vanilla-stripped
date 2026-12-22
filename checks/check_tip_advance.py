@@ -26,8 +26,12 @@ What it decides, and how each decision reads C2:
     `TIP-GAP-LATE` when a gap over 60 s published between 1 byte and 64 KiB (the clock bound
     expired with bytes pending), and `TIP-GAP-TOO-LONG` when it published 64 KiB or more (the size
     bound itself came due inside the gap, so the feed was silent while it had a push owed). The
-    second is the case that matters in practice: lane-7 published nothing from 10:48:40Z while its
-    console was producing megabytes, and the earlier reading of this clause excused exactly that.
+    second is the case that matters in practice. The earlier reading of this clause excused a feed
+    that went quiet and then published megabytes in one go, which is what a publisher driven from
+    inside a boot wait does across a flash and reboot: lane-6's own reboot gap is the measured shape
+    (175 s with nothing published, 10:12:20Z to 10:15:15Z), and lane-7's is 166 s across the same
+    window. An earlier draft of this comment cited twelve minutes of silence on lane-7; that number
+    came from a cached read of the feed and never happened.
   - **Append-only.** Every row's size must be at least the previous row's, and the sha256 of its
     first `min(size, prev size)` bytes must equal the previous row's blob sha256. That is the
     append-only property decided on content rather than asserted: a rewritten or truncated log
