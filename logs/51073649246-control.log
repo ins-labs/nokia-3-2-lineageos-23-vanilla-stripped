@@ -29125,3 +29125,50 @@ HARNESS-ADB phase=monitor uptime=1881 system_server=16465 adb_enabled=unknown pe
 [ 2588.855199][    T1] init: Service 'profcollectctl_set_property' (pid 23675) exited with status 0 oneshot service took 1.604000 seconds in background
 [ 2588.894525][    T1] init: Sending SIGKILL to service 'profcollectctl_set_property' (pid 23675) process group...
 [ 2588.930638][    T1] libprocessgroup: Removed cgroup /sys/fs/cgroup/system/uid_0/pid_23675
+ssgroup: Removed cgroup /sys/fs/cgroup/system/uid_0/pid_23675
+[ 2588.966294][    T1] init: Service 'exec 63 (/system/bin/slsi-booted)' (pid 23679) exited with status 0 waiting took 1.172000 seconds
+[ 2588.976045][    T1] init: Sending SIGKILL to service 'exec 63 (/system/bin/slsi-booted)' (pid 23679) process group...
+[ 2588.988921][    T1] libprocessgroup: Removed cgroup /sys/fs/cgroup/system/uid_0/pid_23679
+[ 2589.000634][    T1] init: processing action (sys.boot_completed=1) from (/system/etc/init/vndk.rc:23)
+[ 2589.016524][    T1] init: Command 'start phh_on_boot' action=sys.boot_completed=1 (/system/etc/init/vndk.rc:24) took 0ms and failed: service phh_on_boot not found
+[ 2589.045690][    T1] init: Command 'start power_mode_monitor' action=sys.boot_completed=1 (/system/etc/init/vndk.rc:25) took 0ms and failed: service power_mode_monitor not found
+[ 2589.065364][    T1] init: processing action (sys.boot_completed=1) from (/vendor/etc/init/zz-harness-serial.rc:81)
+[ 2589.086432][    T1] init: File /system/bin/sh (labeled "u:object_r:shell_exec:s0") has incorrect label or no domain transition from u:r:init:s0 to another SELinux domain defined. Have you configured your service correctly? https://source.android.com/security/selinux/device-policy#label_new_services_and_address_denials
+[ 2589.118381][    T1] init: starting service 'harness-input-observe'...
+[ 2589.259829][    T1] init: ... started service 'harness-input-observe' has pid 23687
+[ 2589.271058][    T1] init: Command 'start harness-input-observe' action=sys.boot_completed=1 (/vendor/etc/init/zz-harness-serial.rc:82) took 194ms and succeeded
+[ 2589.279373][  T260] servicemanager: Caller(pid=22399,uid=10137,sid=u:r:platform_app:s0:c512,c768) Found android.hardware.media.c2.IComponentStore/software in framework VINTF manifest.
+[ 2589.279436][  T273] type=1400 audit(1797950838.873:23841): avc:  denied  { execute_no_trans } for  comm="init" path="/system/bin/sh" dev="dm-2" ino=604 scontext=u:r:init:s0 tcontext=u:object_r:shell_exec:s0 tclass=file permissive=1
+[ 2589.279888][  T273] logd: HexToBytes: Invalid characters: ", /
+[ 2589.290699][    T1] init: processing action (bootreceiver.enable=1 && dmesgd.start=1 && ro.product.cpu.abilist64=*) from (/system/etc/init/dmesgd.rc:12)
+[ 2589.349011][    T1] init: starting service 'dmesgd'...
+[ 2589.511965][    T1] init: ... started service 'dmesgd' has pid 23690
+[ 2589.530927][    T1] init: Command 'start dmesgd' action=bootreceiver.enable=1 && dmesgd.start=1 && ro.product.cpu.abilist64=* (/system/etc/init/dmesgd.rc:13) took 183ms and succeeded
+[ 2589.556282][    T1] init: processing action (sys.user.0.ce_available=true) from (/system/etc/init/wifi.rc:21)
+[ 2589.592053][    T1] selinux: SELinux: Skipping restorecon on directory(/data/misc_ce/0/apexdata/com.android.wifi)
+[ 2589.968040][    T1] init: Service 'harness-input-observe' (pid 23687) exited with status 0 oneshot service took 0.812000 seconds in background
+[ 2590.008556][    T1] init: Sending SIGKILL to service 'harness-input-observe' (pid 23687) process group...
+[ 2590.041047][    T1] libprocessgroup: Removed cgroup /sys/fs/cgroup/system/uid_0/pid_23687
+[ 2590.102303][T23585] apexd: destroyCeSnapshotsNotSpecified() received by ApexService user_id : 0 retain_rollback_ids : []
+[ 2591.543472][  T268] logd: Skipping entries from slow reader, pid 5985, fd 14, from LogBuffer::Prune()
+[ 2591.627455][  T273] type=1400 audit(1797950841.233:23842): avc:  denied  { read } for  comm="printf" path="pipe:[73820]" dev="pipefs" ino=73820 scontext=u:r:toolbox:s0 tcontext=u:r:init:s0 tclass=fifo_file permissive=1
+[ 2591.667572][  T273] logd: HexToBytes: Invalid characters: ", p
+[ 2592.956483][  T273] type=1400 audit(1797950842.557:23843): avc:  denied  { write } for  comm="printf" path="pipe:[275192]" dev="pipefs" ino=275192 scontext=u:r:toolbox:s0 tcontext=u:r:init:s0 tclass=fifo_file permissive=1
+[ 2592.999153][  T273] logd: HexToBytes: Invalid size: 15
+[ 2593.513281][  T273] type=1400 audit(1797950843.117:23844): avc:  denied  { getattr } for  comm="printf" path="pipe:[275192]" dev="pipefs" ino=275192 scontext=u:r:toolbox:s0 tcontext=u:r:init:s0 tclass=fifo_file permissive=1
+[ 2593.575437][  T273] logd: HexToBytes: Invalid size: 15
+[ 2594.671158][  T273] type=1400 audit(1797950844.261:23845): avc:  denied  { ioctl } for  comm="ls" path="pipe:[277693]" dev="pipefs" ino=277693 ioctlcmd=0x5401 scontext=u:r:toolbox:s0 tcontext=u:r:init:s0 tclass=fifo_file permissive=1
+[ 2594.777530][  T273] logd: HexToBytes: Invalid size: 15
+[ 2594.801142][  T273] type=1400 audit(1797950844.265:23846): avc:  denied  { getattr } for  comm="ls" path="/data/tombstones" dev="vdb" ino=90113 scontext=u:r:toolbox:s0 tcontext=u:object_r:tombstone_data_file:s0 tclass=dir permissive=1
+[ 2594.848895][  T273] logd: HexToBytes: Invalid characters: ", /
+[ 2594.887653][  T273] type=1400 audit(1797950844.265:23847): avc:  denied  { read } for  comm="ls" name="tombstones" dev="vdb" ino=90113 scontext=u:r:toolbox:s0 tcontext=u:object_r:tombstone_data_file:s0 tclass=dir permissive=1
+[ 2594.933408][  T273] type=1400 audit(1797950844.265:23848): avc:  denied  { open } for  comm="ls" path="/data/tombstones" dev="vdb" ino=90113 scontext=u:r:toolbox:s0 tcontext=u:object_r:tombstone_data_file:s0 tclass=dir permissive=1
+[ 2594.990958][  T273] logd: HexToBytes: Invalid characters: ", /
+[ 2595.019341][  T273] type=1400 audit(1797950844.269:23849): avc:  denied  { search } for  comm="ls" name="tombstones" dev="vdb" ino=90113 scontext=u:r:toolbox:s0 tcontext=u:object_r:tombstone_data_file:s0 tclass=dir permissive=1
+[ 2595.242817][  T273] type=1400 audit(1797950844.845:23850): avc:  denied  { getattr } for  comm="ls" path="/data/anr" dev="vdb" ino=81921 scontext=u:r:toolbox:s0 tcontext=u:object_r:anr_data_file:s0 tclass=dir permissive=1
+[ 2595.249442][T23724] audit: audit_lost=20778 audit_rate_limit=5 audit_backlog_limit=64
+[ 2595.302423][T23724] audit: rate limit exceeded
+[ 2595.302899][  T273] logd: HexToBytes: Invalid size: 11
+[ 2595.375569][  T273] type=1400 audit(1797950844.845:23851): avc:  denied  { read } for  comm="ls" name="anr" dev="vdb" ino=81921 scontext=u:r:toolbox:s0 tcontext=u:object_r:anr_data_file:s0 tclass=dir permissive=1
+[ 2595.447735][  T273] type=1400 audit(1797950844.845:23852): avc:  denied  { open } for  comm="ls" path="/data/anr" dev="vdb" ino=81921 scontext=u:r:toolbox:s0 tcontext=u:object_r:anr_data_file:s0 tclass=dir permissive=1
+[ 2595.490967][  T273] logd: HexToBytes: Invalid size: 11
