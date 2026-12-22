@@ -192,9 +192,13 @@ date() { if [ "$1" = "+%s" ]; then n=$(cat "$OUT/fake-now"); printf '%s\\n' "$n"
         # failure now says both instruments were unreadable instead of blaming the guest.
         # The wording moved again with the third rung: run 51018828085 showed that naming two
         # instruments it never tried was a lie, so the failure now names all three.
-        check("on all three instruments" in res.stderr
-              and "serial prefix, adb logcat, console capture" in res.stderr,
-              "and says all three instruments were unreadable, instead of blaming the guest")
+        # And again with the retried adb poll and the two adb file rungs: the line now says the poll
+        # was retried before it was declared dead, and names the adb logcat capture beside the rest,
+        # because "three instruments" undercounted what the ladder actually tries.
+        check("on every instrument" in res.stderr
+              and "the adb uptime poll after its retries" in res.stderr
+              and "serial prefix, the adb uptime poll after its retries, adb logcat epoch, adb logcat capture, console capture" in res.stderr,
+              "and says every instrument was unreadable, the retried adb poll included, instead of blaming the guest")
         check("settle-failed" in (out / "milestones.txt").read_text(), "and records the failure")
 
     # 6b. The instrument fails and the guest does not: three identical uptime samples switch the
@@ -264,6 +268,54 @@ sleep() { n=$(cat "$OUT/tick2" 2>/dev/null || echo 40); n=$((n + 1)); printf '%s
         check("adb-logcat-file" in sources, "and the provenance names adb-logcat-file")
         console = (out / "guest-logcat.txt").read_text()
         check(console.count("\n") == 1, "and the dead console capture is not the one it read")
+
+    # 6e. adb answers nothing twice and then answers: the settle must take the adb clock on the
+    #     third attempt rather than dropping two rungs. Run 51033133420 dropped to the console
+    #     capture at 11:22:24Z on a single miss, while the adb logcat stream on the same connection
+    #     was delivering about 260 bytes a second.
+    with tempfile.TemporaryDirectory() as tmp:
+        out = lane(tmp, BASE + IMAGE, len(BASE.encode()))
+        (out / "adb-calls").write_text("0")
+        retrying = '''adb() { case "$*" in
+  *shell*) n=$(cat "$OUT/adb-calls"); n=$((n + 1)); printf '%s' "$n" > "$OUT/adb-calls";
+           if [ "$n" -lt 3 ]; then return 0; fi
+           printf '%s.000000 0.00 0.00\\n' "$(( 612 + n * 200 ))" ;;
+  *) return 1 ;;
+esac; }
+timeout() { shift; "$@"; }
+sleep() { :; }
+'''
+        res = run(driver(tmp, "ADB_SERIAL=test\nsettle_phase\n", sleep_stub=retrying), out)
+        marks = (out / "milestones.txt").read_text()
+        sources = (out / "clock-sources.txt").read_text() if (out / "clock-sources.txt").exists() else ""
+        check(res.returncode == 0,
+              f"the settle completes after adb's misses: {res.stderr.strip().splitlines()[-1] if res.stderr else ''}")
+        check(sources.count("adb-miss") >= 2,
+              "and every failed attempt is recorded as adb-miss, not only whichever source answered last")
+        check("settle-clock-switched" not in marks,
+              "and two misses do not drop the settle onto a file instrument")
+        check("settle-ended" in marks, "and the settle ends on the adb clock")
+        check(sources.rstrip().splitlines()[-1].endswith("\tadb"),
+              "and the provenance file's last word is the instrument that answered")
+
+    # 6f. adb never answers: the console rung is taken, and the milestone has to name the retries
+    #     and say that a console-fed rung inherits the silence that stopped the others.
+    with tempfile.TemporaryDirectory() as tmp:
+        out = lane(tmp, BASE + IMAGE, len(BASE.encode()))
+        (out / "guest-logcat.txt").write_text("12-22 09:40:00.000  1000  1000 I init: start\n")
+        dead = '''adb() { return 1; }
+timeout() { shift; "$@"; }
+sleep() { n=$(cat "$OUT/tick" 2>/dev/null || echo 40); n=$((n + 1)); printf '%s' "$n" > "$OUT/tick";
+  printf '12-22 09:%02d:00.000  1000  1000 I tick\\n' "$n" >> "$OUT/guest-logcat.txt"; }
+'''
+        res = run(driver(tmp, "ADB_SERIAL=test\nsettle_phase\n", sleep_stub=dead), out)
+        marks = (out / "milestones.txt").read_text()
+        check(res.returncode == 0, "the settle completes on the console capture with adb dead")
+        check("returned nothing on its uptime poll" in marks,
+              "and the switch says the adb poll failed, not only which rung took over")
+        check("recorded adb-miss" in marks, "and it says the misses are in the record")
+        check("console capture" in marks and "inherits the silence" in marks,
+              "and it says a console-fed rung inherits the silence that stopped the other two")
 
     # 7. No guest clock at all when the settle would start: refused before waiting.
     with tempfile.TemporaryDirectory() as tmp:

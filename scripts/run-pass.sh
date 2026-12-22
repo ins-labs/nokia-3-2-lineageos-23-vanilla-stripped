@@ -130,11 +130,35 @@ guest_uptime_now() { # -> guest uptime in seconds on stdout, or nothing
     # 10 s was too tight on a TCG guest: a shell spawn under load can take longer than that, and a
     # timeout looks exactly like a dead instrument. Run 51007305295 lost this clock that way while
     # the logcat stream on the same adb connection kept delivering.
-    up=$(timeout "${GUEST_CLOCK_TIMEOUT:-30}" adb -s "$ADB_SERIAL" shell cat /proc/uptime 2>/dev/null | tr -d '\r' | awk 'NR==1{print $1}' || true)
-    case "${up:-}" in
-      ''|*[!0-9.]*) : ;;
-      *) record_clock_source "$out" adb; printf '%s' "$up"; return 0 ;;
-    esac
+    #
+    # One attempt was the defect behind run 51033133420. At 11:22:24Z the single
+    # `adb shell cat /proc/uptime` came back with nothing while the adb logcat capture on the same
+    # connection kept delivering about 260 bytes a second, and one miss dropped the settle two
+    # rungs onto an instrument fed by the console that had just gone quiet. Ask more than once, and
+    # write every miss into clock-sources.txt as `adb-miss` so the record shows the retries and not
+    # only whichever source answered last.
+    #
+    # The retry is bounded twice, and both bounds are deliberate: GUEST_CLOCK_ATTEMPTS caps how
+    # many times we ask, and GUEST_CLOCK_RETRY_BUDGET_S caps what the asking may cost. A retry that
+    # cannot fit inside the budget is not attempted, so a hanging adb spends at most the budget and
+    # then falls through; an adb that answers "nothing" quickly still gets every attempt.
+    local attempt=1 attempts=${GUEST_CLOCK_ATTEMPTS:-3} gap=${GUEST_CLOCK_RETRY_S:-30}
+    local budget=${GUEST_CLOCK_RETRY_BUDGET_S:-90} began elapsed
+    began=$(date +%s)
+    while :; do
+      up=$(timeout "${GUEST_CLOCK_TIMEOUT:-30}" adb -s "$ADB_SERIAL" shell cat /proc/uptime 2>/dev/null | tr -d '\r' | awk 'NR==1{print $1}' || true)
+      case "${up:-}" in
+        ''|*[!0-9.]*)
+          record_clock_source "$out" adb-miss ;;
+        *)
+          record_clock_source "$out" adb; printf '%s' "$up"; return 0 ;;
+      esac
+      [ "$attempt" -ge "$attempts" ] && break
+      elapsed=$(( $(date +%s) - began ))
+      [ $(( elapsed + ${GUEST_CLOCK_TIMEOUT:-30} )) -gt "$budget" ] && break
+      attempt=$((attempt + 1))
+      sleep "$gap"
+    done
   fi
   [ -n "$out" ] || return 0
   if [ -s "$out/image-serial-offset.txt" ]; then
@@ -338,14 +362,30 @@ settle_phase() {
         if [ -n "${console_start:-}" ]; then
           remaining=$(awk -v b="$SETTLE_S" -v d="${now:-$prev}" -v s="$start" 'BEGIN{r=b-(d-s); if(r<0)r=0; printf "%.3f", r}')
           console_need=$remaining
-          milestone "$OUT" settle-clock-switched "the uptime clock stopped at ${now:-nothing} after ${stall} identical samples and adb gave no clock; switching to ${clock_label}, ${remaining}s of budget left, from ${console_start}s"
+          # Say why the rung before this one failed, not only which rung took over. A reader who
+          # sees "switching to the console capture" alone cannot tell whether adb was asked once or
+          # three times, and that difference is the whole repair: run 51033133420 dropped two rungs
+          # on a single adb miss.
+          switch_why="the uptime clock stopped at ${now:-nothing} after ${stall} identical samples"
+          misses=$(grep -c 'adb-miss' "$OUT/clock-sources.txt" 2>/dev/null || true)
+          case "${misses:-0}" in
+            ''|0) switch_why="${switch_why} and adb returned nothing on its uptime poll" ;;
+            1) switch_why="${switch_why} and adb returned nothing on its uptime poll (1 attempt, recorded adb-miss)" ;;
+            *) switch_why="${switch_why} and adb returned nothing on its uptime poll (${misses} attempts, recorded adb-miss)" ;;
+          esac
+          # A console-fed rung inherits the console's silence, and the milestone has to say so: the
+          # instrument that is carrying the wait is the one that went quiet in the first place.
+          case "${console_reader:-}" in
+            console) switch_why="${switch_why}; this rung is fed by the console capture, so it inherits the silence that stopped the other two" ;;
+          esac
+          milestone "$OUT" settle-clock-switched "${switch_why}; switching to ${clock_label}, ${remaining}s of budget left, from ${console_start}s"
           mode=console
           prev=""
           stall=0
           continue
         fi
-        milestone "$OUT" settle-failed "the guest clock stopped being readable after $(( $(date +%s) - host_start ))s of the wait, on all three instruments (serial prefix, adb logcat, console capture)"
-        die "settle: the guest clock stopped being readable while settling (boot_completed ${start}s, target ${end}s) on all three instruments (serial prefix, adb logcat, console capture), so the settle cannot be measured"
+        milestone "$OUT" settle-failed "the guest clock stopped being readable after $(( $(date +%s) - host_start ))s of the wait, on every instrument (serial prefix, the adb uptime poll after its retries, adb logcat epoch, adb logcat capture, console capture)"
+        die "settle: the guest clock stopped being readable while settling (boot_completed ${start}s, target ${end}s) on every instrument (serial prefix, the adb uptime poll after its retries, adb logcat epoch, adb logcat capture, console capture), so the settle cannot be measured"
       fi
       prev=$now
       if awk -v n="$now" -v s="$start" 'BEGIN{exit !(n + 0 < s + 0)}'; then
@@ -1193,7 +1233,22 @@ milestone "$OUT" serial-image "hw_timeout_multiplier=$HW_MULT $(./stream-gate.sh
 # now, so a settling lane is a lane with a live feed and a settle-progress milestone, not a silence
 # a watcher has to guess at. The boot snapshot above is taken before the wait, so it stays what its
 # name says - the console as it stood when the image boot was verified.
+#
+# The adb logcat capture is started for the boot wait and killed the moment boot_completed is
+# marked, which leaves the rung above the console with a file that stopped growing before the
+# settle began - and the settle is the one stage where the console goes quiet by design. Run
+# 51033133420 landed on the console rung at 11:22:24Z for exactly that reason. Run a capture that
+# lives as long as the settle and appends to the same file the rung already reads, so the middle
+# rung is a live instrument rather than a snapshot of the boot.
+SETTLE_LOGCAT_PID=""
+if [ -n "${ADB_SERIAL:-}" ]; then
+  nohup timeout "$(( SETTLE_S * SETTLE_HOST_FACTOR + SETTLE_GUARD_S + 120 ))" \
+    adb -s "$ADB_SERIAL" logcat -b all -v threadtime >> "$OUT/logcat-image.txt" 2>&1 &
+  SETTLE_LOGCAT_PID=$!
+  milestone "$OUT" settle-logcat-capture "adb logcat capture kept alive for the settle, pid ${SETTLE_LOGCAT_PID}, appending to logcat-image.txt"
+fi
 settle_phase
+[ -z "${SETTLE_LOGCAT_PID:-}" ] || kill "$SETTLE_LOGCAT_PID" 2>/dev/null || true
 
 # The two markers the other side's route uses to say the image came up properly, plus the
 # guest's own read of the control block, taken from inside the guest.
