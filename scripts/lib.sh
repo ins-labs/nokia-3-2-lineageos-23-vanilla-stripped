@@ -984,11 +984,29 @@ live_publish() { # outdir
       cp -f "$wsrc" "$dir/$wrel" 2>/dev/null && grew=1
     fi
   fi
-  [ "$grew" = 1 ] || return 0
+  # C19: the publisher has a cadence of its own. A quiet guest - booted, nothing writing - used to
+  # make live_publish return here without publishing, so the feed's silence was indistinguishable
+  # from a publisher that had stopped, and the only way to tell them apart was to read the pass's
+  # log. When nothing has grown, publish one heartbeat line instead: the feed still advances, the
+  # series still shows the publisher alive, and a reader sees that the silence was the guest's.
+  if [ "$grew" = 0 ]; then
+    local last now hb
+    hb=${LIVE_LOG_HEARTBEAT:-30}
+    last=$(cat "$state/last-publish" 2>/dev/null || echo 0)
+    now=$(date +%s)
+    if [ $((now - last)) -lt "$hb" ] 2>/dev/null; then return 0; fi
+    printf '# live: publisher heartbeat %s, no stream grew since %s\n' \
+      "$(date -u '+%Y-%m-%dT%H:%M:%SZ')" \
+      "$(cat "$state/last-grew-at" 2>/dev/null || echo the publisher started)" \
+      >> "$dir/$rel" 2>/dev/null || return 0
+  fi
+  [ "$grew" = 1 ] || printf '%s\n' "$(date -u '+%Y-%m-%dT%H:%M:%SZ')" > "$state/last-grew-at" 2>/dev/null || true
   git -C "$dir" add -A >/dev/null 2>&1 || true
   git -C "$dir" -c user.name=live-log -c user.email=live-log@users.noreply.github.com \
     commit -qm "console $(date -u '+%H:%M:%SZ')" >/dev/null 2>&1 || true
-  push_feed "$out" "$dir" "$br" \
-    "console=$(feed_size "$dir/$rel") logcat=$(feed_size "$dir/$lcrel") host=$(feed_size "$dir/$hrel") bytes"
+  if push_feed "$out" "$dir" "$br" \
+       "console=$(feed_size "$dir/$rel") logcat=$(feed_size "$dir/$lcrel") host=$(feed_size "$dir/$hrel") bytes"; then
+    date +%s > "$state/last-publish" 2>/dev/null || true
+  fi
   return 0
 }
