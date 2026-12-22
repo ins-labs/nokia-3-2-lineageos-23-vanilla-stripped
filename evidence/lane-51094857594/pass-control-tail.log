@@ -1,0 +1,217 @@
+2026-12-22T15:25:56Z settle-tier tier=tcg settle=1800s fraction=1800/1800
+2026-12-22T15:25:56Z	settle-tier	base_or_recovery	unobserved
+acl-probe tree=/mnt/romtest/out-control/acl-probe-tree logs=555 files=444 replies=755 uid=1001
+acl-probe attempt=logs-create expect=deny result=denied rc=1 path=acl-probe-tree/logs/probe.txt
+acl-probe attempt=logs-append expect=deny result=denied rc=1 path=acl-probe-tree/logs/seed.txt
+acl-probe attempt=replies-create expect=allow result=allowed rc=0 path=acl-probe-tree/replies/probe.txt
+acl-probe attempt=replies-append expect=allow result=allowed rc=0 path=acl-probe-tree/replies/probe.txt
+acl-probe verdict=OK
+2026-12-22T15:25:56Z acl-probe-ok acl-probe verdict=OK
+2026-12-22T15:25:56Z	acl-probe-ok	base_or_recovery	unobserved
+party-probe user=logagent created=yes command="useradd --system --no-create-home --shell /usr/sbin/nologin logagent"
+party-probe lane_uid=1001 lane_user=runner
+chmod: changing permissions of '/mnt/romtest/out-control/party-tree/replies': Operation not permitted
+party-probe agent uid=999 user=logagent
+party-probe logs=555 files=444 logs_owner=1001 replies=755 replies_owner=999
+party-probe attempt=logs-create expect=deny result=denied
+party-probe attempt=logs-append expect=deny result=denied
+party-probe attempt=replies-create expect=allow result=allowed
+party-probe attempt=replies-append expect=allow result=allowed
+party-probe verdict=OK
+2026-12-22T15:25:56Z party-probe-ok party-probe verdict=OK
+2026-12-22T15:25:56Z	party-probe-ok	base_or_recovery	unobserved
+2026-12-22T15:25:56Z marker path: /system/priv-app/Tag
+2026-12-22T15:25:56Z pass control (full) on /mnt/romtest/base.img (2733260800 bytes)
+2026-12-22T15:25:58Z image says: release=16 fingerprint=google/lineage_arm64_bvN4/generic_arm64:16/BP4A.251205.006/eng.andrew:userdebug/release-keys
+2026-12-22T15:25:58Z preparing the VM
+2026-12-22T15:25:58Z downloading https://github.com/jqssun/android-lineage-qemu/releases/download/v2026.09.17/UTM-VM-lineage-23.2-20260917-jqssun-virtio_arm64only.zip
+  % Total    % Received % Xferd  Average Speed   Time    Time     Time  Current
+                                 Dload  Upload   Total   Spent    Left  Speed
+  0     0    0     0    0     0      0      0 --:--:-- --:--:-- --:--:--     0  0     0    0     0    0     0      0      0 --:--:-- --:--:-- --:--:--     0
+  6 1072M    6 69.5M    0     0   141M      0  0:00:07 --:--:--  0:00:07  141M 29 1072M   29  320M    0     0   212M      0  0:00:05  0:00:01  0:00:04  247M 48 1072M   48  524M    0     0   210M      0  0:00:05  0:00:02  0:00:03  227M 70 1072M   70  759M    0     0   216M      0  0:00:04  0:00:03  0:00:01  228M 91 1072M   91  980M    0     0   217M      0  0:00:04  0:00:04 --:--:--  226M100 1072M  100 1072M    0     0   216M      0  0:00:04  0:00:04 --:--:--  224M
+2026-12-22T15:26:04Z verified vm.zip: 1124762006 bytes, sha256 0a50afc821d905848b4560c33a5a706e6aee5ac414f85b31f9e52fc1ffabbd61
+2026-12-22T15:26:23Z disk-free-before-convert /dev/root       145G   37G  108G  26% /
+2026-12-22T15:26:23Z	disk-free-before-convert	base_or_recovery	unobserved
+2026-12-22T15:26:28Z disk-free-after-convert /dev/root       145G   37G  108G  26% /
+2026-12-22T15:26:28Z	disk-free-after-convert	base_or_recovery	unobserved
+2026-12-22T15:26:33Z raw disk /mnt/romtest/out-control/vda.raw on /dev/loop0
+2026-12-22T15:26:33Z vendor-vndk-offline losetup failed at 3618635776+387223552
+2026-12-22T15:26:33Z	vendor-vndk-offline	base_or_recovery	unobserved
+2026-12-22T15:26:33Z patched ESP grub.cfg: androidboot.hw_timeout_multiplier=10
+2026-12-22T15:26:33Z ESP grub.cfg force_normal_boot occurrences left: 0
+2026-12-22T15:26:33Z persist grubenv: 1 line(s) insecure_adb=1
+2026-12-22T15:26:33Z esp-boot-listing /mnt/esp/boot/grub/.is_esp_part_on_android_boot_device /mnt/esp/boot/grub/grub.cfg /mnt/esp/boot/grub/grub.cfg.orig 
+2026-12-22T15:26:33Z	esp-boot-listing	base_or_recovery	unobserved
+2026-12-22T15:26:33Z esp-grub-cfg insmod normal|insmod gfxmenu|insmod gfxterm_background|insmod android_bootimg_fs|insmod echo|insmod eval|insmod linux|insmod loadenv|insmod loadstring|insmod reboot|insmod serial|insmod sleep|insmod test|insmod true|initrd_no_align_up|search.fs_label PERSIST partition_persist (hd0,gpt4) (hd0,gpt9) (hd1,gpt4) (hd1,gpt9) (hd2,gpt4) (hd2,gpt9)|	set kernel_cmdline_dynamic=" androidboot.hw_timeout_multiplier=10 console=ttyAMA0 androidboot.console=ttyAMA0 loglevel=8 androidboot.insecure_adb=1 androidboot.selinux=permissive"|		set kernel_cmdline_dynamic="${kernel_cmdline_dynamic} androidboot.hwui_renderer=${android_hwui_renderer}"|		set kernel_cmdline_dynamic="${kernel_cmdline_dynamic} androidboot.
+2026-12-22T15:26:33Z	esp-grub-cfg	base_or_recovery	unobserved
+2026-12-22T15:26:34Z boot-partition-structure vendor_boot: {"kind": "vendor_boot", "header_version": 4, "page_size": 2048, "header_size": 2128, "vendor_ramdisk_size": 4474525, "dtb_size": 0, "table_off": 4478976, "table_size": 108, "table_entry_num": 1, "table_entry_size": 108, "fragments": [{"name": "", "type": 1, "size": 4474525}], "ramdisks": {"": {"bytes": 4474525, "compression": "lz4-legacy", "entry_count": 223, "fstab_entries": ["system/etc/fstab.virtio", "system/etc/fstab.virtio.gsi.sda", "system/etc/fstab.virtio.gsi.vdc"], "first_stage": []}}, "changed": true, "fragment": "", "entry": "system/etc/fstab.virtio", "before": ["/dev/block/vdb /data
+2026-12-22T15:26:34Z	boot-partition-structure	base_or_recovery	unobserved
+2026-12-22T15:26:34Z boot-partition-fstabs vendor_boot: {"kind": "fstabs", "path": "/mnt/romtest/out-control/first-stage/vendor_boot.img", "fragments": [{"name": "", "size": 4474525, "fstabs": [{"name": "system/etc/fstab.virtio", "data": ["/dev/block/vdb /data ext4 nodev,noatime,nosuid,discard latemount,check,quota,formattable,fileencryption,keydirectory=/metadata/vold/metadata_encryption,checkpoint=block", "/dev/block/vdb /data f2fs nodev,noatime,nosuid,discard,reserve_root=32768 latemount,check,quota,formattable,fileencryption,keydirectory=/metadata/vold/metadata_encryption,fscompress,checkpoint=fs"]}, {"name": "system/etc/fstab.virtio.gsi.sda", "data": ["/dev/block/vdb /data ext4 nodev,noatime,nosuid,discard latemount,check,quota,formattable,fileencryption,keydirectory=/metadata/vold/metadata_encryption,checkpoint=block", "/dev/block/vdb /data f2fs nodev,noatime,nosuid,discard,reserve_root=32768 latemount,check,quota,formattable,fileencryp
+2026-12-22T15:26:34Z	boot-partition-fstabs	base_or_recovery	unobserved
+2026-12-22T15:26:34Z first-stage fstab found in partition vendor_boot
+2026-12-22T15:26:34Z write-target vendor_boot start=9650176 part=/dev/loop0p11 raw=/mnt/romtest/out-control/vda.raw free=/dev/root 145G 37G 108G 26% /
+2026-12-22T15:26:34Z	write-target	base_or_recovery	unobserved
+2026-12-22T15:26:36Z first-stage-fstab-patched partition:vendor_boot {"kind": "vendor_boot", "header_version": 4, "page_size": 2048, "header_size": 2128, "vendor_ramdisk_size": 4474525, "dtb_size": 0, "table_off": 4478976, "table_size": 108, "table_entry_num": 1, "table_entry_size": 108, "fragments": [{"name": "", "type": 1, "size": 4474525}], "changed": true, "fragment": "", "entry": "system/etc/fstab.virtio", "before": ["/dev/block/vdb /data ext4 nodev,noatime,nosuid,discard latemou
+2026-12-22T15:26:36Z	first-stage-fstab-patched	base_or_recovery	unobserved
+2026-12-22T15:26:36Z first-stage-fstab-verified partition:vendor_boot read back: {"kind": "vendor_boot", "header_version": 4, "page_size": 2048, "header_size": 2128, "vendor_ramdisk_size": 4486700, "dtb_size": 0, "table_off": 4491264, "table_size": 108, "table_entry_num": 1, "table_entry_size": 108, "fragments": [{"name": "", "type": 1, "size": 4486700}], "changed": true, "fragment": "", "entry": "system/etc/fstab.virtio", "before": ["/dev/block/vdb /data ext4 nodev,noatime,no
+2026-12-22T15:26:36Z	first-stage-fstab-verified	base_or_recovery	unobserved
+2026-12-22T15:26:37Z boot-partition-structure boot: {"kind": "boot_image", "header_version": 4, "page_size": 4096, "ramdisk_size": 1433205, "bytes": 1433205, "compression": "lz4-legacy", "entry_count": 14, "fstab_entries": [], "first_stage": [], "changed": false, "reason": "no fstab entry with a /data record in the boot ramdisk", "entries": []}
+2026-12-22T15:26:37Z	boot-partition-structure	base_or_recovery	unobserved
+2026-12-22T15:26:37Z boot-partition-fstabs boot: {"kind": "fstabs", "path": "/mnt/romtest/out-control/first-stage/boot.img", "fstabs": []}
+2026-12-22T15:26:37Z	boot-partition-fstabs	base_or_recovery	unobserved
+2026-12-22T15:26:37Z boot-partition-no-fstab boot: {"kind": "boot_image", "header_version": 4, "page_size": 4096, "ramdisk_size": 1433205, "changed": false, "reason": "no fstab entry with a /data record in the boot ramdisk", "entries": []}
+2026-12-22T15:26:37Z	boot-partition-no-fstab	base_or_recovery	unobserved
+2026-12-22T15:26:38Z disk-partitions loop0p1:EFI:268435456 loop0p10:BIOS:4194304 loop0p11:vendor_boot:104857600 loop0p2:super:4294967296 loop0p3:misc:1048576 loop0p4:metadata:33554432 loop0p5:cache:52428800 loop0p6:boot:67108864 loop0p7:recovery:67108864 loop0p8:firmware:134217728 loop0p9:persist:16777216 
+2026-12-22T15:26:38Z	disk-partitions	base_or_recovery	unobserved
+2026-12-22T15:26:38Z super is /dev/loop0p2; extracting vendor from its LP metadata
+2026-12-22T15:26:38Z super-first-bytes 00000000000000000000000000000000 (expect 6744c661 for LP geometry)
+2026-12-22T15:26:38Z	super-first-bytes	base_or_recovery	unobserved
+2026-12-22T15:26:38Z warning: could not extract vendor from super: no LP geometry magic at offset 0 (found 0x00000000)
+2026-12-22T15:26:38Z vendor-extract-failed no LP geometry magic at offset 0 (found 0x00000000) 
+2026-12-22T15:26:38Z	vendor-extract-failed	base_or_recovery	unobserved
+2026-12-22T15:26:38Z patched VM disk ready at /mnt/romtest/out-control/vda.raw
+2026-12-22T15:26:38Z adb-host-key fingerprint=unreadable source=/home/runner/.android/adbkey.pub share=hostshare/adbkey.pub
+2026-12-22T15:26:38Z	adb-host-key	base_or_recovery	unobserved
+2026-12-22T15:26:38Z booting the guest straight into fastbootd
+2026-12-22T15:26:38Z qemu: machine=virt cpu=max,pauth-impdef=on mem=8192 smp=4 host_mem_kb=16324080 host_nproc=4
+2026-12-22T15:26:38Z boot: UEFI firmware /usr/share/AAVMF/AAVMF_CODE.fd with a fresh variable store
+2026-12-22T15:26:38Z boot disk: /mnt/romtest/out-control/vda.raw
+2026-12-22T15:26:39Z qemu started, pid 12784
+2026-12-22T15:26:39Z console tap started, pid 12821
+2026-12-22T15:26:49Z HARNESS-STREAM-GATE host=live ok serial.log=329B(+193) qemu-host.log=4422B hvc-console.log=0B qemu_pid=12784
+2026-12-22T15:26:49Z stream-gate-host stream-gate host=live guest=unknown restarts=0 checked_at=2026-12-22T15:26:49Z host:ok serial.log=329B(+193) qemu-host.log=4422B hvc-console.log=0B qemu_pid=12784
+2026-12-22T15:26:49Z	stream-gate-host	base_or_recovery	unobserved
+2026-12-22T15:26:49Z run-nonce RUN_NONCE=51094857594-717723be
+2026-12-22T15:26:49Z	run-nonce	base_or_recovery	unobserved
+2026-12-22T15:26:49Z dispatch-flags INSECURE_ADB=on SELINUX=permissive HW_TIMEOUT_MULTIPLIER=10 STAGE_BASE_BOOT=3600 STAGE_ADB_TRIES=unset
+2026-12-22T15:26:49Z	dispatch-flags	base_or_recovery	unobserved
+2026-12-22T15:26:49Z host-budgets factor 4: base-boot 900->3600s fastboot 600->2400s wipe 300->1200s flash 1200->4800s image-boot 1800->7200s tests 2400->9600s; settle 1800s of 1800s guest (tier tcg), host cap 7800s
+2026-12-22T15:26:49Z	host-budgets	base_or_recovery	unobserved
+2026-12-22T15:26:49Z base-vm-wait-started budget 3600s
+2026-12-22T15:26:49Z	base-vm-wait-started	base_or_recovery	unobserved
+2026-12-22T15:35:53Z boot_completed after 541s (evidence: adb)
+2026-12-22T15:35:53Z base-vm-boot_completed after 541s, evidence=adb
+2026-12-22T15:35:53Z	base-vm-boot_completed	base_or_recovery	536.746394
+2026-12-22T15:35:53Z base-cmdline insecure_adb=yes selinux=permissive dispatched_insecure_adb=on dispatched_selinux=permissive cmdline=console=ttynull stack_depot_disable=on cgroup_disable=pressure kasan.stacktrace=off kvm-arm.mode=protected bootconfig BOOT_IMAGE=(hd0,gpt6)/kernel binder.impl=rust firmware_class.path=/vendor/firmware/ log_buf_len=4M loop.max_part=7 printk.devkmsg=on rw vt.global_cursor_default=0 acpi=nospcr androidboot.verifiedbootstate=orange console=tty0 bootconfig androidboot.hw_timeout_multiplier=10 console=t
+2026-12-22T15:35:53Z	base-cmdline	base_or_recovery	536.746394
+2026-12-22T15:35:57Z base-debuggable debuggable-actions=3 first-debuggable=12.972403 serial-last=536.746394 guest=reachable guest-cmdline=console=ttynull stack_depot_disable=on cgroup_disable=pressure kasan.stacktrace=off kvm-arm.mode=protected bootconfig BOOT_IMAGE=(hd0,gpt6)/kernel binder.impl=rust firmware_class.path=/vendor/firmware ro.debuggable=1 ro.build.type=user ro.secure=0
+2026-12-22T15:35:57Z	base-debuggable	base_or_recovery	541.043629
+2026-12-22T15:35:58Z adb-base-ready yes after at most 180s of bounded reconnects
+2026-12-22T15:35:58Z	adb-base-ready	base_or_recovery	541.043629
+2026-12-22T15:35:58Z base-usb-state sys-usb-config=init: processing action (sys.usb.config=adb && sys.usb.configfs=0) adbd-start=1 adbd-stopped-actions=0 debuggable-actions=3 format-userdata=1
+2026-12-22T15:35:58Z	base-usb-state	base_or_recovery	541.043629
+2026-12-22T15:35:58Z vendor-pull
+2026-12-22T15:35:58Z	vendor-pull	base_or_recovery	541.043629
+2026-12-22T15:37:08Z vendor-pulled 387223552 bytes over adb from /dev/block/mapper/vendor
+2026-12-22T15:37:08Z	vendor-pulled	base_or_recovery	610.976064
+2026-12-22T15:37:08Z reboot-to-fastbootd budget 2400s
+2026-12-22T15:37:08Z	reboot-to-fastbootd	base_or_recovery	610.976064
+2026-12-22T15:38:07Z fastbootd reachable after 51s (serial form tcp:127.0.0.1:5554)
+2026-12-22T15:38:07Z fastbootd-up
+2026-12-22T15:38:07Z	fastbootd-up	base_or_recovery	25.192639
+2026-12-22T15:38:07Z fastbootd-proof devices=[] is-userspace: yes product: virtio_arm64only
+2026-12-22T15:38:07Z	fastbootd-proof	base_or_recovery	25.254611
+2026-12-22T15:38:07Z vendor-source already have vendor from the base boot, 387223552 bytes
+2026-12-22T15:38:07Z	vendor-source	base_or_recovery	25.254611
+2026-12-22T15:38:07Z vendor-fetched 387223552 bytes
+2026-12-22T15:38:07Z	vendor-fetched	base_or_recovery	25.254611
+2026-12-22T15:38:07Z vendor-fs magic at 0x438: 53ef (53ef = ext4)
+2026-12-22T15:38:07Z	vendor-fs	base_or_recovery	25.254611
+2026-12-22T15:38:08Z vendor-fstab-found before=/dev/block/vdb /data ext4 nodev,noatime,nosuid,discard latemount,check,quota,formattable,fileencryption,keydirectory=/metadata/vold/metadata_encryption,checkpoint=block /dev/block/vdb /data f2fs nodev,noatime,nosuid,discard,reserve_root=32768 latemount,check,quota,formattable,fileencryption,keydirec
+2026-12-22T15:38:08Z	vendor-fstab-found	base_or_recovery	25.254611
+2026-12-22T15:38:08Z vendor-fstab-rewritten after=/dev/block/vdb /data ext4 nodev,noatime,nosuid,discard latemount,check,quota,formattable,fileencryption,checkpoint=block /dev/block/vdb /data f2fs nodev,noatime,nosuid,discard,reserve_root=32768 latemount,check,quota,formattable,fileencryption,fscompress,checkpoint=fs 
+2026-12-22T15:38:08Z	vendor-fstab-rewritten	base_or_recovery	25.254611
+2026-12-22T15:38:08Z vendor-vndk-pin-source offline pin did not land (failed: losetup failed at 3618635776+387223552); the in-image pin is the only pin this lane has
+2026-12-22T15:38:08Z	vendor-vndk-pin-source	base_or_recovery	25.254611
+2026-12-22T15:38:08Z vendor-vndk-in-image /build.prop: ro.vndk.version=34
+2026-12-22T15:38:08Z	vendor-vndk-in-image	base_or_recovery	25.254611
+2026-12-22T15:38:08Z vendor-patched 387223552 bytes, /etc/fstab.virtio rewritten
+2026-12-22T15:38:08Z	vendor-patched	base_or_recovery	25.254611
+2026-12-22T15:38:09Z harness-nonce RUN_NONCE=51094857594-717723be written to /vendor/etc/harness-nonce
+2026-12-22T15:38:09Z	harness-nonce	base_or_recovery	25.254611
+2026-12-22T15:38:09Z harness-guest-sources-switch log agent on: the guest emits logcat, dmesg (post-boot) and a tombstone poller that beats when it finds nothing
+2026-12-22T15:38:09Z	harness-guest-sources-switch	base_or_recovery	25.254611
+2026-12-22T15:38:09Z harness-injected-image  492 100644 (1) 0 0 4425 22-Dec-2026 15:38 zz-harness-serial.rc|
+2026-12-22T15:38:09Z	harness-injected-image	base_or_recovery	25.254611
+2026-12-22T15:38:09Z vendor-flash-started 387223552 bytes
+2026-12-22T15:38:09Z	vendor-flash-started	base_or_recovery	25.254611
+2026-12-22T15:38:17Z vendor-flashed
+2026-12-22T15:38:17Z	vendor-flashed	base_or_recovery	34.865226
+2026-12-22T15:38:17Z erase-userdata budget 1200s
+2026-12-22T15:38:17Z	erase-userdata	base_or_recovery	34.865226
+******** Did you mean to fastboot format this f2fs partition?
+Erasing 'userdata'                                 OKAY [  0.848s]
+Finished. Total time: 0.881s
+2026-12-22T15:38:18Z partitions-deleted
+2026-12-22T15:38:18Z	partitions-deleted	base_or_recovery	36.130930
+2026-12-22T15:38:18Z hw-timeout-multiplier value=1 profile=off set_in=build.prop of the flashed experiment copy lab_only=yes ships=no
+2026-12-22T15:38:18Z	hw-timeout-multiplier	base_or_recovery	36.130930
+2026-12-22T15:38:48Z stream-gate-preflash stream-gate host=live guest=unknown restarts=0 checked_at=2026-12-22T15:38:48Z host:ok serial.log=624052B grew since the previous gate check (prev=329B), quiet in the last 30s qemu-host.log=4422B hvc-console.log=14607B qemu_pid=12784
+2026-12-22T15:38:48Z	stream-gate-preflash	base_or_recovery	36.130930
+2026-12-22T15:38:48Z flash-started base.img 2733260800 bytes, budget 4800s
+2026-12-22T15:38:48Z	flash-started	base_or_recovery	36.130930
+Resizing 'system'                                  OKAY [  0.053s]
+Sending sparse 'system' 1/10 (262116 KB)           OKAY [  6.783s]
+Writing 'system'                                   OKAY [  0.768s]
+Sending sparse 'system' 2/10 (262048 KB)           OKAY [  6.593s]
+Writing 'system'                                   OKAY [  1.594s]
+Sending sparse 'system' 3/10 (262060 KB)           OKAY [  6.564s]
+Writing 'system'                                   OKAY [  1.648s]
+Sending sparse 'system' 4/10 (261892 KB)           OKAY [  6.730s]
+Writing 'system'                                   OKAY [  0.976s]
+Sending sparse 'system' 5/10 (261925 KB)           OKAY [  6.827s]
+Writing 'system'                                   OKAY [  1.825s]
+Sending sparse 'system' 6/10 (262068 KB)           OKAY [  6.749s]
+Writing 'system'                                   OKAY [  1.547s]
+Sending sparse 'system' 7/10 (262032 KB)           OKAY [  6.596s]
+Writing 'system'                                   OKAY [  1.801s]
+Sending sparse 'system' 8/10 (262108 KB)           OKAY [  6.581s]
+Writing 'system'                                   OKAY [  1.227s]
+Sending sparse 'system' 9/10 (262040 KB)           OKAY [  6.686s]
+Writing 'system'                                   OKAY [  1.622s]
+Sending sparse 'system' 10/10 (243428 KB)          OKAY [  6.318s]
+Writing 'system'                                   OKAY [  1.925s]
+Finished. Total time: 87.440s
+2026-12-22T15:40:16Z flash-done
+2026-12-22T15:40:16Z	flash-done	base_or_recovery	153.689750
+2026-12-22T15:40:16Z clearing the bootloader control block in misc
+Erasing 'misc'                                     OKAY [  0.738s]
+Finished. Total time: 0.765s
+2026-12-22T15:40:17Z misc-bcb-cleared erased and re-flashed a zeroed block; partition-type:misc: raw Finished. Total time: 0.011s 
+2026-12-22T15:40:17Z	misc-bcb-cleared	base_or_recovery	154.623513
+2026-12-22T15:40:17Z misc-cleared
+2026-12-22T15:40:17Z	misc-cleared	base_or_recovery	154.623513
+Rebooting                                          OKAY [  0.007s]
+Finished. Total time: 0.007s
+2026-12-22T15:40:17Z rebooted-into-image
+2026-12-22T15:40:17Z	rebooted-into-image	flashed_image	154.694508
+2026-12-22T15:40:17Z phase vm-start: guest uptime 0.0 by definition at kernel start (firmware time is not in the guest clock)
+2026-12-22T15:41:07Z HARNESS-STREAM-GATE guest=live ok starts=1 ends=0 last_start_line=94
+2026-12-22T15:41:07Z stream-gate-guest stream-gate host=live guest=live restarts=0 checked_at=2026-12-22T15:41:07Z guest:ok starts=1 ends=0 last_start_line=94
+2026-12-22T15:41:07Z	stream-gate-guest	flashed_image	31.966402
+2026-12-22T15:41:07Z guest-logcat-collector-started job=rom-harness run_id=51094857594 variant=control source=guest-logcat stage=image loki=off
+2026-12-22T15:41:07Z	guest-logcat-collector-started	flashed_image	31.966402
+2026-12-22T15:41:07Z waiting for the image under test to boot
+2026-12-22T15:41:07Z image-adb-logcat-started buffers=all format=threadtime serial=emulator-5554 parallel_with=guest-logcat
+2026-12-22T15:41:07Z	image-adb-logcat-started	flashed_image	31.966402
+2026-12-22T15:41:07Z image-wait-started budget 7200s
+2026-12-22T15:41:07Z	image-wait-started	flashed_image	31.966402
+2026-12-22T15:55:46Z boot_completed after 877s (evidence: serial, nonce 51094857594-717723be seen first)
+2026-12-22T15:55:46Z image-boot_completed after 877s, evidence=serial
+2026-12-22T15:55:46Z	image-boot_completed	flashed_image	910.690517
+2026-12-22T15:56:46Z phase boot-completed at guest uptime 970.513686s
+2026-12-22T15:56:46Z live-publish-post-boot publishing the console past boot_completed, pid 235396
+2026-12-22T15:56:46Z	live-publish-post-boot	flashed_image	970.513686
+2026-12-22T15:56:46Z serial-image hw_timeout_multiplier=1 stream-gate host=live guest=live restarts=0 checked_at=2026-12-22T15:41:07Z guest:ok starts=1 ends=0 last_start_line=94 bytes=2990276 boots=7 vendor-rc-parse=1 harness-lines=159 win-lines=6 guest-t=970.513686
+2026-12-22T15:56:46Z	serial-image	flashed_image	970.513686
+2026-12-22T15:56:46Z settle-logcat-capture adb logcat capture kept alive for the settle, pid 235494, appending to logcat-image.txt
+2026-12-22T15:56:46Z	settle-logcat-capture	flashed_image	970.513686
+2026-12-22T15:57:46Z settle-clock settling 1800 of A9's 1800 guest seconds (tier tcg), host cap 7800s at 4x, clock serial
+2026-12-22T15:57:46Z	settle-clock	flashed_image	1030.717660
+2026-12-22T15:57:46Z settle-started budget 1800s on the guest clock, from uptime 1030.717660s to 2830.718s; host cap 7800s
+2026-12-22T15:57:46Z	settle-started	flashed_image	1030.717660
+2026-12-22T15:57:46Z settle: waiting on the guest clock to reach 2830.718s (A9's +1800s after boot_completed at 1030.717660s)
+2026-12-22T16:03:47Z settle-progress guest clock 1391.358471s of 2830.718s on the uptime instrument, 361s of host wait, clock serial
+2026-12-22T16:03:47Z	settle-progress	flashed_image	1391.358471
+2026-12-22T16:07:32Z FAIL: HARNESS-STREAM-GATE attempt stopped: a log stream ended mid-attempt; see stream-gate.log
+2026-12-22T16:08:32Z phase pass-end at guest uptime 1676.658317s
