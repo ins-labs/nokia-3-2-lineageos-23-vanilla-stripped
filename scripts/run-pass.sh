@@ -87,8 +87,25 @@ DIE_REASON=""
 # same source milestone() already records beside the host clock. Empty when nothing is readable.
 # Every A9 boundary and the settle wait read this one function, so there is one clock in the pass
 # and not two that can disagree.
+# Which instrument produced the last reading: adb or serial. Recorded with every boundary and every
+# settle line, so a reader can always tell which clock a number came from.
+GUEST_CLOCK_SOURCE=""
+
 guest_uptime_now() { # -> guest uptime in seconds on stdout, or nothing
-  local out=${OUT:-} start=0 total partial guest=""
+  local out=${OUT:-} start=0 total partial guest="" up=""
+  GUEST_CLOCK_SOURCE=""
+  # Primary: the guest's own uptime, over adb. This is the guest clock itself and it keeps moving when
+  # the kernel stops printing, which the serial prefix does not: on run 50992072790 the last line the
+  # kernel wrote was at 395.328837 s and the prefix then froze, so a settle waiting on it could never
+  # end while the guest was still running. Moos ruled on 2026-12-22: adb primary, serial fallback,
+  # source recorded.
+  if [ -n "${ADB_SERIAL:-}" ]; then
+    up=$(timeout 10 adb -s "$ADB_SERIAL" shell cat /proc/uptime 2>/dev/null | tr -d '\r' | awk 'NR==1{print $1}' || true)
+    case "${up:-}" in
+      ''|*[!0-9.]*) : ;;
+      *) GUEST_CLOCK_SOURCE=adb; printf '%s' "$up"; return 0 ;;
+    esac
+  fi
   [ -n "$out" ] || return 0
   if [ -s "$out/image-serial-offset.txt" ]; then
     start=$(cat "$out/image-serial-offset.txt" 2>/dev/null || echo 0)
@@ -98,6 +115,7 @@ guest_uptime_now() { # -> guest uptime in seconds on stdout, or nothing
     partial=$((total - start))
     [ "$partial" -le 65536 ] || partial=65536
     guest=$(tail -c "$partial" "$out/serial.log" 2>/dev/null | grep -aEo '^\[[[:space:]]*[0-9]+\.[0-9]+\]' | tail -1 | tr -d '[] ' || true)
+    [ -n "${guest:-}" ] && GUEST_CLOCK_SOURCE=serial
   fi
   printf '%s' "${guest:-}"
 }
@@ -113,6 +131,7 @@ phase_mark() { # phase
     return 0
   fi
   printf '%s\t%s\n' "$guest" "$phase" >> "$OUT/phases.txt"
+  printf '%s\t%s\n' "$(date -u +%Y-%m-%dT%H:%M:%SZ)" "${GUEST_CLOCK_SOURCE:-none}" >> "$OUT/clock-sources.txt"
   log "phase $phase at guest uptime ${guest}s"
 }
 
@@ -163,10 +182,10 @@ settle_phase() {
     host_now=$(date +%s)
     if [ $((host_now - host_start)) -ge "$SETTLE_HOST_CAP_S" ]; then
       milestone "$OUT" settle-failed "guest clock reached ${now}s of ${end}s in $((host_now - host_start))s of host time, host cap ${SETTLE_HOST_CAP_S}s"
-      die "settle: the guest clock reached ${now}s of ${end}s after $((host_now - host_start))s of host time, at the host cap of ${SETTLE_HOST_CAP_S}s (${SETTLE_S}s of guest budget x ${SETTLE_HOST_FACTOR} + ${SETTLE_GUARD_S}s guard); the guest is not advancing and this is not a settle"
+      die "settle: the guest clock (${GUEST_CLOCK_SOURCE:-unknown}) reached ${now}s of ${end}s after $((host_now - host_start))s of host time, at the host cap of ${SETTLE_HOST_CAP_S}s (${SETTLE_S}s of guest budget x ${SETTLE_HOST_FACTOR} + ${SETTLE_GUARD_S}s guard); the guest is not advancing and this is not a settle"
     fi
     if [ "$host_now" -ge "$next_progress" ]; then
-      milestone "$OUT" settle-progress "guest uptime ${now}s of ${end}s, $((host_now - host_start))s of host wait"
+      milestone "$OUT" settle-progress "guest uptime ${now}s of ${end}s, $((host_now - host_start))s of host wait, clock ${GUEST_CLOCK_SOURCE:-unknown}"
       next_progress=$((host_now + 300))
     fi
     sleep 15
