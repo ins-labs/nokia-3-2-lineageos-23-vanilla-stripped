@@ -96,6 +96,10 @@ EXIT_OK = 0
 EXIT_RULE_WITHOUT_CHECK = 10
 EXIT_CHECK_ORPHANED = 11
 EXIT_CHECK_NOT_INVOKED = 12
+# 39: a registered check that is not executable. CHK-CHECKS-EXECUTABLE catches this in CI, and on
+# 2026-12-22 a new check landed mode 100644 and failed the run at step 7 while this gate passed the
+# same tree - so the gate could not see the one thing that made the tree unrunnable. It sees it now.
+EXIT_CHECK_NOT_EXECUTABLE = 39
 EXIT_DRIFT = 13
 EXIT_RULES_STALE = 14
 EXIT_PROBE_UNANSWERED = 15
@@ -360,7 +364,8 @@ class Findings:
         # conditions downstream of it fire, so the exit code names the cause, not the symptom.
         for code in (EXIT_TOKEN_UNCLASSIFIED, EXIT_RULE_WITHOUT_CHECK, EXIT_CHECK_UNREGISTERED,
                      EXIT_CHECK_ORPHANED,
-                     EXIT_CHECK_NOT_INVOKED, EXIT_DRIFT, EXIT_RULES_STALE,
+                     EXIT_CHECK_NOT_EXECUTABLE, EXIT_CHECK_NOT_INVOKED, EXIT_DRIFT,
+                     EXIT_RULES_STALE,
                      EXIT_PROBE_UNANSWERED, EXIT_PROBE_SUPERSEDED, EXIT_PROBE_STALE):
             if code in codes:
                 return code
@@ -395,6 +400,7 @@ TITLES = {
     EXIT_RULE_WITHOUT_CHECK: "RULE-WITHOUT-CHECK",
     EXIT_CHECK_ORPHANED: "CHECK-ORPHANED",
     EXIT_CHECK_NOT_INVOKED: "CHECK-NOT-INVOKED",
+    EXIT_CHECK_NOT_EXECUTABLE: "CHECK-NOT-EXECUTABLE",
     EXIT_DRIFT: "DRIFT",
     EXIT_RULES_STALE: "RULES_STALE",
     EXIT_PROBE_UNANSWERED: "PROBE_UNANSWERED",
@@ -469,8 +475,35 @@ def row_bucket(row):
     return "unenforced"
 
 
+def index_modes(root):
+    """Tracked path -> the mode git will hand CI, or {} outside a work tree.
+
+    The working-tree bit is not the thing that lands. A checkout with a permissive umask, or a
+    filesystem that drops the bit, can show 755 locally while the index carries 644 - and CI, which
+    reads the index, refuses it. On 2026-12-22 a new check landed 100644 and failed a run at
+    CHK-CHECKS-EXECUTABLE while this gate passed the same tree, so the gate reads the index first
+    and falls back to the filesystem only for a file git does not track.
+    """
+    if not (root / ".git").exists():
+        return {}
+    try:
+        out = subprocess.run(["git", "-C", str(root), "ls-files", "-s"],
+                             capture_output=True, text=True, timeout=20)
+    except (OSError, subprocess.SubprocessError):
+        return {}
+    if out.returncode != 0:
+        return {}
+    modes = {}
+    for line in out.stdout.splitlines():
+        parts = line.split(None, 3)
+        if len(parts) == 4:
+            modes[parts[3]] = parts[0]
+    return modes
+
+
 def gate(rows, registry, tokens_doc, root, lock, findings, rules_sha):
     reg_checks = {c["id"]: c for c in registry.get("checks", []) or []}
+    modes = index_modes(root)
 
     classify(rows, tokens_doc, findings)
 
@@ -525,6 +558,18 @@ def gate(rows, registry, tokens_doc, root, lock, findings, rules_sha):
             continue
         if not (root / command).is_file():
             findings.add(EXIT_CONFIG, f"check {cid} runs {command}, which is not a file")
+            continue
+        tracked = modes.get(command)
+        if tracked is not None:
+            runnable = tracked == "100755"
+            where = f"the index records mode {tracked}"
+        else:
+            runnable = os.access(root / command, os.X_OK)
+            where = "the file is not executable"
+        if not runnable:
+            findings.add(EXIT_CHECK_NOT_EXECUTABLE,
+                         f"check {cid} runs {command}, which cannot be executed: {where}, so CI "
+                         f"refuses it at CHK-CHECKS-EXECUTABLE and a lane cannot run it")
             continue
         invokers = entry.get("invoked_by") or []
         if isinstance(invokers, str):
