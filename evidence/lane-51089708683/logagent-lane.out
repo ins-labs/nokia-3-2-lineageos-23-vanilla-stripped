@@ -1,0 +1,17 @@
+ASSIGNMENT owner_party=ins log_agent_party=moos verdict_ref=moos/verdict/51089708683-lane-boot-control verdict_mode=grader-remote arm=cross-party arm_source=branch-name same_party_by_design=false
+LANE-START run=51089708683-lane-boot-control owner_repo=ins-labs/nokia-3-2-lineageos-23-vanilla-stripped variant=lane-boot-control grader_repo=https://github.com/moos-labs/gsi-boot-review.git work=/mnt/romtest/logagent-control note="no credential: the lane writes owner refs only and never writes a verdict"
+FORWARDER forwarder serial-hvc1 pid=9915 capture=/mnt/romtest/out-control/captures/serial.log
+FORWARDER forwarder logcat pid=9916 capture=/mnt/romtest/out-control/captures/guest-logcat.txt
+FORWARDER forwarder dmesg pid=9917 capture=/mnt/romtest/out-control/captures/dmesg.feed
+FORWARDER forwarder tombstone-anr pid=9918 capture=/mnt/romtest/out-control/captures/tombstone.feed
+FORWARDER forwarder qemu pid=9919 capture=/mnt/romtest/out-control/captures/qemu.raw.log
+FORWARDER forwarder actions pid=9920 capture=/mnt/romtest/out-control/captures/actions.feed
+FORWARDER forwarder heartbeat pid=9921 capture=/mnt/romtest/out-control/captures/heartbeat.feed
+FORWARDER forwarder loki pid=9922 capture=/mnt/romtest/out-control/captures/loki.feed
+FORWARDER {"forwarders": 8, "run": "51089708683-lane-boot-control", "captures": "/mnt/romtest/out-control/captures"}
+GUEST-FEED GUEST-FEED-WAIT transport=console-loop console=/mnt/romtest/out-control/serial.log waited_s=0 note="the pass that writes the console has not started yet; a file that does not exist yet is not an absent source"
+GUEST-FEED GUEST-FEED transport=console-loop console=/mnt/romtest/out-control/serial.log pid=10218 sources=dmesg,logcat,tombstone-anr note="logcat, dmesg and tombstone-anr come off the console: this image has no adbd"
+GUEST-FEED GUEST-FEED-PARTIAL transport=console-loop ready= missing=dmesg,logcat,tombstone-anr waited_s=1800 note="the sources named missing never became ready; they are named, not silent, and the lane runs on to its own halt point"
+GUEST-FEED-STATE GUEST-FEED-PARTIAL transport=console-loop ready= missing=dmesg,logcat,tombstone-anr waited_s=1800 note="the sources named missing never became ready; they are named, not silent, and the lane runs on to its own halt point" run=51089708683-lane-boot-control note="what the guest console loop settled on; a partial is named in the handover"
+READY branches=8 run=51089708683-lane-boot-control
+LANE-STOP reason="a capture stream never became live" missing=loki note="the pass writes the capture file the forwarder tails; an empty stream with the forwarder's own heartbeats is not a captured source"
