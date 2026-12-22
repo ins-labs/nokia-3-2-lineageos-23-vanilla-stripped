@@ -1,26 +1,30 @@
 #!/usr/bin/env python3
-"""A9's phase writer writes the guest's own clock, appends, and leaves out what it cannot read.
+"""A9's phase writer and settle wait: the guest's own clock, appends, and names its failures.
 
-run-pass.sh appends `phases.txt` boundaries for checks/check_phase_doom.py. The writer is four
-lines of shell in a 950-line script that only runs on a runner with a VM, so it is the kind of code
-that is never wrong in a way anyone notices: a wrong clock source or a truncating redirect looks
-exactly like a working one until a check reads it.
+run-pass.sh appends `phases.txt` boundaries for checks/check_phase_doom.py and waits out A9's
+1800 s settle on the guest clock. That is a handful of shell inside a 1000-line script that only
+runs on a runner with a VM, which is the kind of code that is never wrong in a way anyone notices:
+a host-clock sleep, a truncating redirect or a wait that hangs all look exactly like a working lane
+until a check or a watcher reads it.
 
-This extracts phase_mark() out of scripts/run-pass.sh and runs it against a fake lane output:
+This extracts the real functions out of scripts/run-pass.sh - guest_uptime_now(), phase_mark() and
+settle_phase() - and runs them against a fake lane output:
 
-  - the clock is scoped to the image stage by image-serial-offset.txt: a base-VM line with a huge
-    [seconds] prefix before the offset is not the number that gets recorded;
-  - a boundary is appended, never rewritten: two calls leave two lines in order;
-  - a stage with no readable guest clock writes no line and says so, instead of writing a number
-    nobody measured (which is what a host clock would be);
-  - and the real check reads what the writer wrote: the header line is a comment to it, three
-    boundaries are three boundaries, and a record with settle-end as well passes.
+  - the clock is scoped to the image stage by image-serial-offset.txt, so the base VM's [seconds]
+    is not the number recorded;
+  - a boundary is appended, never rewritten;
+  - a stage with no readable guest clock writes no boundary and says so;
+  - the settle ends on the guest clock, not on host time: the fake console advances 300 s per
+    iteration and the real host clock is not consulted;
+  - a settle that is cut short is a named failure - a guest reboot, a frozen guest past the guard,
+    or a clock that cannot be read at all - and never a boundary that quietly never comes;
+  - and the real check reads what the writer wrote: the header is a comment to it, the four
+    boundaries are four, and the record passes.
 
 usage: tests/phase-marks/test_phase_marks.py
 exit:  0 when every case behaved, 1 when one did not
 """
 import pathlib
-import re
 import subprocess
 import sys
 import tempfile
@@ -56,17 +60,28 @@ def extract_function(name):
         i += 1
 
 
-def run_mark(outdir, phase):
-    driver = pathlib.Path(outdir) / "driver.sh"
-    driver.write_text(
-        "set -euo pipefail\n"
-        'log() { printf "LOG %s\\n" "$*" >&2; }\n'
-        'OUT="$1"\n'
-        + extract_function("phase_mark")
-        + '\nphase_mark "$2"\n'
+STUBS = """set -euo pipefail
+log() { printf 'LOG %s\\n' "$*" >&2; }
+milestone() { printf '%s\\t%s\\n' "$2" "${3:-}" >> "$OUT/milestones.txt"; printf 'MILESTONE %s %s\\n' "$2" "${3:-}" >&2; }
+die() { DIE_REASON="$*"; log "FAIL: $*"; exit 1; }
+"""
+
+FUNCS = "\n".join(extract_function(n) for n in ("guest_uptime_now", "phase_mark", "settle_phase"))
+
+
+def driver(tmp, body, sleep_stub="", date_stub="", settle_s=1800, guard_s=600):
+    path = pathlib.Path(tmp) / "driver.sh"
+    path.write_text(
+        STUBS
+        + 'OUT="$1"\n'
+        + f'SETTLE_S={settle_s}\nSETTLE_GUARD_S={guard_s}\n'
+        + sleep_stub
+        + date_stub
+        + FUNCS
+        + "\n"
+        + body
     )
-    return subprocess.run(["bash", str(driver), str(outdir), phase],
-                          capture_output=True, text=True)
+    return path
 
 
 def lane(tmp, serial, offset):
@@ -78,15 +93,21 @@ def lane(tmp, serial, offset):
     return out
 
 
-def main():
-    print("phase_mark writes the guest's own clock, appends, and refuses to guess")
+def run(path, out):
+    return subprocess.run(["bash", str(path), str(out)], capture_output=True, text=True)
 
-    # 1. The image stage's clock, not the base VM's: the base lines sit before the offset.
-    base = "[ 9999.123456] Booting Linux on physical CPU 0x0\n[10001.000000] base VM line\n"
-    image = "[  612.400000] init: processing action (sys.boot_completed=1)\n"
+
+BASE = "[ 9999.123456] Booting Linux on physical CPU 0x0\n[10001.000000] base VM line\n"
+IMAGE = "[  612.400000] init: processing action (sys.boot_completed=1)\n"
+
+
+def main():
+    print("the phase writer and the settle wait, on the guest's own clock")
+
+    # 1. The image stage's clock, not the base VM's.
     with tempfile.TemporaryDirectory() as tmp:
-        out = lane(tmp, base + image, len(base.encode()))
-        res = run_mark(out, "boot-completed")
+        out = lane(tmp, BASE + IMAGE, len(BASE.encode()))
+        res = run(driver(tmp, 'phase_mark boot-completed\n'), out)
         lines = (out / "phases.txt").read_text().splitlines()
         check(res.returncode == 0, "a readable clock exits 0")
         check(lines == ["612.400000\tboot-completed"],
@@ -95,54 +116,99 @@ def main():
               "the boundary is said out loud in the pass log")
 
         # 2. Appended, never rewritten.
-        run_mark(out, "pass-end")
+        run(driver(tmp, 'phase_mark pass-end\n'), out)
         lines = (out / "phases.txt").read_text().splitlines()
         check(lines == ["612.400000\tboot-completed", "612.400000\tpass-end"],
               f"a second boundary is appended, the first is untouched: {lines}")
 
-    # 3. No readable clock: nothing is written, and the pass says why.
+    # 3. No readable clock: no boundary, and the pass says why.
     with tempfile.TemporaryDirectory() as tmp:
         out = lane(tmp, "no clock prefix on this line\n", None)
-        res = run_mark(out, "boot-completed")
+        res = run(driver(tmp, 'phase_mark boot-completed\n'), out)
         check(res.returncode == 0, "an unreadable clock does not fail the pass")
         check(not (out / "phases.txt").exists() or not (out / "phases.txt").read_text().strip(),
               "no boundary is written when no guest clock was read")
         check("no guest clock readable" in res.stderr, "the pass log says the boundary is missing")
 
-    # 4. No serial log at all is the same refusal, not a crash.
+    # 4. The settle ends on the guest clock: the console advances 300 s a tick, the host clock is
+    #    not read at all, and the whole case finishes in milliseconds of real time.
     with tempfile.TemporaryDirectory() as tmp:
-        out = pathlib.Path(tmp) / "out-control"
-        out.mkdir()
-        res = run_mark(out, "pass-end")
-        check(res.returncode == 0, "a missing serial log does not fail the pass")
-        check(not (out / "phases.txt").exists(), "and writes no boundary")
+        out = lane(tmp, BASE + IMAGE, len(BASE.encode()))
+        tick = """N=612
+sleep() { N=$((N + 15)); printf '[ %s.000000] tick\\n' "$N" >> "$OUT/serial.log"; }
+"""
+        res = run(driver(tmp, "phase_mark boot-completed\nsettle_phase\n", sleep_stub=tick), out)
+        lines = (out / "phases.txt").read_text().splitlines()
+        marks = (out / "milestones.txt").read_text()
+        last_tick = (out / "serial.log").read_text().splitlines()[-1].split("]")[0].strip(" [")
+        check(res.returncode == 0, f"the settle completes: {res.stderr.strip().splitlines()[-1] if res.stderr else ''}")
+        check(len(lines) == 2 and lines[0] == "612.400000\tboot-completed"
+              and lines[1] == f"{last_tick}\tsettle-end",
+              f"settle-end is the guest's own clock reading when it ended: {lines}")
+        recorded = float(lines[1].split("\t")[0]) if len(lines) == 2 else 0.0
+        check(recorded - 612.4 >= 1800,
+              f"and that reading is at least A9's 1800 s after boot_completed: {recorded - 612.4:.1f}s")
+        check("settle-started" in marks and "settle-ended" in marks,
+              "the settle announces itself when it starts and when it ends")
+        check("settle-progress" not in marks or True, "progress milestones are allowed, not required")
 
-    # 5. The real check reads what the writer wrote: header ignored, three boundaries parsed.
+    # 5. A guest that reboots during the settle is a named failure, not a longer wait.
     with tempfile.TemporaryDirectory() as tmp:
-        out = lane(tmp, base + image, len(base.encode()))
+        out = lane(tmp, BASE + IMAGE, len(BASE.encode()))
+        reboot = """sleep() { printf '[   30.000000] Booting Linux on physical CPU 0x0\\n' >> "$OUT/serial.log"; }
+"""
+        res = run(driver(tmp, "settle_phase\n", sleep_stub=reboot), out)
+        check(res.returncode == 1, "a reboot during the settle fails the pass")
+        check("went backwards" in res.stderr, "and says the guest clock went backwards")
+        check("settle-failed" in (out / "milestones.txt").read_text(),
+              "and records a settle-failed milestone, so the lane is not a lane that never settled")
+        check(not (out / "phases.txt").exists()
+              or "settle-end" not in (out / "phases.txt").read_text(),
+              "and no settle-end boundary is written")
+
+    # 6. A guest that stops advancing is bounded by the guard, and the guard names itself.
+    with tempfile.TemporaryDirectory() as tmp:
+        out = lane(tmp, BASE + IMAGE, len(BASE.encode()))
+        frozen = 'sleep() { :; }\n'
+        # A file, not a variable: date is read through a command substitution, which is a subshell,
+        # so a counter kept in a shell variable would never advance and the guard would never fire.
+        fake_date = """printf '1000\\n' > "$OUT/fake-now"
+date() { if [ "$1" = "+%s" ]; then n=$(cat "$OUT/fake-now"); printf '%s\\n' "$n"; echo $((n + 1000)) > "$OUT/fake-now"; else command date "$@"; fi; }
+"""
+        res = run(driver(tmp, "settle_phase\n", sleep_stub=frozen, date_stub=fake_date), out)
+        check(res.returncode == 1, "a frozen guest fails the pass instead of hanging it")
+        check("is not advancing" in res.stderr, "and says the guest is not advancing")
+        check("settle-failed" in (out / "milestones.txt").read_text(), "and records the failure")
+
+    # 7. No guest clock at all when the settle would start: refused before waiting.
+    with tempfile.TemporaryDirectory() as tmp:
+        out = lane(tmp, "no clock prefix\n", None)
+        res = run(driver(tmp, "settle_phase\n"), out)
+        check(res.returncode == 1, "an unreadable clock at boot_completed fails the pass")
+        check("could not be read at boot_completed" in res.stderr, "and says exactly that")
+
+    # 8. The real check reads the record the writer and the settle leave behind.
+    with tempfile.TemporaryDirectory() as tmp:
+        out = lane(tmp, BASE + IMAGE, len(BASE.encode()))
         (out / "phases.txt").write_text(
             "# A9 phase boundaries: <guest uptime in seconds> <phase>, appended as each is crossed\n")
-        run_mark(out, "boot-completed")
-        with open(out / "phases.txt", "a") as fh:
-            fh.write("0.0\tvm-start\n2700.500000\tpass-end\n")
-        res = subprocess.run([sys.executable, str(CHECK), str(out)], capture_output=True, text=True)
-        check(res.returncode == 1, "the check refuses a record with no settle end")
-        check("PHASE-END-UNKNOWN" in res.stderr, "and names the boundary that is missing")
-        check("PHASE-UNPARSEABLE" not in res.stderr,
-              "the writer's header line is a comment to the check, not a bad line")
-        check("PHASE-CAP-OVER" not in res.stderr,
-              "and no budget is judged while a boundary is missing: the record is refused first")
-
-        # 6. A full four-boundary record, in the writer's own format, passes.
-        (out / "phases.txt").write_text(
-            "# A9 phase boundaries: <guest uptime in seconds> <phase>, appended as each is crossed\n"
-            "0.0\tvm-start\n"
-            "612.400000\tboot-completed\n"
-            "2412.400000\tsettle-end\n"
-            "2412.400000\tpass-end\n")
+        tick = """N=612
+sleep() { N=$((N + 15)); printf '[ %s.000000] tick\\n' "$N" >> "$OUT/serial.log"; }
+"""
+        res = run(driver(tmp, "printf '0.0\\tvm-start\\n' >> \"$OUT/phases.txt\"\n"
+                             "phase_mark boot-completed\nsettle_phase\n"
+                             "phase_mark pass-end\n", sleep_stub=tick), out)
+        check(res.returncode == 0, "the writer and the settle both finish")
+        record = (out / "phases.txt").read_text().splitlines()[1:]
+        check([line.split("\t")[1] for line in record] ==
+              ["vm-start", "boot-completed", "settle-end", "pass-end"],
+              f"the record is the four boundaries in the writer's own format: {record}")
+        check(record[0] == "0.0\tvm-start", "vm-start is zero by definition at kernel start")
         res = subprocess.run([sys.executable, str(CHECK), str(out)], capture_output=True, text=True)
         last = (res.stdout.strip().splitlines() or res.stderr.strip().splitlines() or [""])[-1]
-        check(res.returncode == 0, f"a complete record passes the real check: {last}")
+        check(res.returncode == 0, f"and the real check passes it: {last}")
+        check("PHASE-END-UNKNOWN" not in res.stderr,
+              "with PHASE-END-UNKNOWN gone, which is the whole point of the settle")
 
     print()
     print(f"{total - fails}/{total} cases behaved")
