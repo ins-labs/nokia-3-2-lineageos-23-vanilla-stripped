@@ -34819,3 +34819,57 @@ HARNESS-ADB phase=monitor uptime=1981 system_server=15962 adb_enabled=unknown pe
 [ 2846.142252][T24213] HARNESS-GUEST-SRC dmesg DMESG [  222.316694] NetBpfLoad: cs[3].name:schedcls_tether_upstream6_ether kver in [4090000,5040000) bpfloader ver in [0x00c1c,0x10000)
 [ 2846.351894][  T279] type=1400 audit(1797955509.146:21327): avc:  denied  { getattr } for  comm="printf" path="pipe:[284731]" dev="pipefs" ino=284731 scontext=u:r:toolbox:s0 tcontext=u:r:init:s0 tclass=fifo_file permissive=1
 [ 2846.431064][  T279] logd: HexToBytes: Invalid size: 15
+[ 2846.903141][T24224] HARNESS-GUEST-SRC dmesg DMESG [  222.325424] NetBpfLoad: cs[4].name:schedcls_tether_downstream6_rawip kver in [5040000,ffffffff) bpfloader ver in [0x00c1c,0x10000)
+[ 2847.164529][  T279] type=1400 audit(1797955509.966:21328): avc:  denied  { ioctl } for  comm="ls" path="pipe:[282423]" dev="pipefs" ino=282423 ioctlcmd=0x5401 scontext=u:r:toolbox:s0 tcontext=u:r:init:s0 tclass=fifo_file permissive=1
+[ 2847.195900][  T279] logd: HexToBytes: Invalid size: 15
+[ 2847.218981][  T279] type=1400 audit(1797955509.966:21329): avc:  denied  { getattr } for  comm="ls" path="/data/tombstones" dev="vdb" ino=212993 scontext=u:r:toolbox:s0 tcontext=u:object_r:tombstone_data_file:s0 tclass=dir permissive=1
+[ 2847.255276][  T279] logd: HexToBytes: Invalid characters: ", /
+[ 2847.292043][  T279] type=1400 audit(1797955509.966:21330): avc:  denied  { read } for  comm="ls" name="tombstones" dev="vdb" ino=212993 scontext=u:r:toolbox:s0 tcontext=u:object_r:tombstone_data_file:s0 tclass=dir permissive=1
+[ 2847.352901][  T279] type=1400 audit(1797955509.966:21331): avc:  denied  { open } for  comm="ls" path="/data/tombstones" dev="vdb" ino=212993 scontext=u:r:toolbox:s0 tcontext=u:object_r:tombstone_data_file:s0 tclass=dir permissive=1
+[ 2847.410836][  T279] logd: HexToBytes: Invalid characters: ", /
+[ 2847.439100][  T279] type=1400 audit(1797955509.974:21332): avc:  denied  { search } for  comm="ls" name="tombstones" dev="vdb" ino=212993 scontext=u:r:toolbox:s0 tcontext=u:object_r:tombstone_data_file:s0 tclass=dir permissive=1
+[ 2847.565428][  T279] type=1400 audit(1797955510.366:21333): avc:  denied  { write } for  comm="logcat" path="pipe:[70426]" dev="pipefs" ino=70426 scontext=u:r:logpersist:s0 tcontext=u:r:init:s0 tclass=fifo_file permissive=1
+[ 2847.595225][  T279] logd: HexToBytes: Invalid characters: ", p
+[ 2847.624216][T24232] HARNESS-GUEST-SRC dmesg DMESG [  222.373354] NetBpfLoad: BPF_PROG_LOAD call for /apex/com.android.tethering/etc/bpf/mainline/offload.o (schedcls_tether_downstream6_rawip) returned 'processed 472 insns (limit 1000000) max_states_per_insn 1 total_states 37 peak_states 37 mark_read 7' fd: 15 (ok)
+[ 2848.015308][T24236] audit: audit_lost=18658 audit_rate_limit=5 audit_backlog_limit=64
+[ 2848.032145][T24236] audit: rate limit exceeded
+[ 2848.343918][T24237] HARNESS-GUEST-SRC dmesg DMESG [  222.389372] NetBpfLoad: prog /sys/fs/bpf/tethering/prog_offload_schedcls_tether_downstream6_rawip id 4 len jit:2308 xlat:3472
+[ 2848.803529][T24242] HARNESS-GUEST-SRC dmesg DMESG [  222.401045] NetBpfLoad: cs[5].name:schedcls_tether_upstream6_rawip kver in [5040000,ffffffff) bpfloader ver in [0x00c1c,0x10000)
+[ 2848.984813][T24244] HARNESS-GUEST-SRC tombstone-anr TOMBSTONE-LOOK looked_at=/data/tombstones,/data/anr found=55 utc=2026-12-22T16:05:11Z console=/dev/kmsg
+[ 2849.336215][T24246] HARNESS-GUEST-SRC dmesg DMESG [  222.450188] NetBpfLoad: BPF_PROG_LOAD call for /apex/com.android.tethering/etc/bpf/mainline/offload.o (schedcls_tether_upstream6_rawip) returned 'processed 507 insns (limit 1000000) max_states_per_insn 1 total_states 41 peak_states 41 mark_read 8' fd: 16 (ok)
+[ 2849.682485][T24249] HARNESS-GUEST-SRC dmesg DMESG [  222.467184] NetBpfLoad: prog /sys/fs/bpf/tethering/prog_offload_schedcls_tether_upstream6_rawip id 5 len jit:2420 xlat:3632
+[ 2850.132936][T24251] HARNESS-GUEST-SRC dmesg DMESG [  222.475831] NetBpfLoad: cs[6].name:schedcls_tether_downstream6_rawip kver in [40e0000,5040000) bpfloader ver in [0x00c1c,0x10000)
+[ 2850.605894][T24255] HARNESS-GUEST-SRC dmesg DMESG [  222.484703] NetBpfLoad: cs[7].name:schedcls_tether_upstream6_rawip kver in [40e0000,5040000) bpfloader ver in [0x00c1c,0x10000)
+[ 2850.663268][  T279] type=1400 audit(1797955513.462:21341): avc:  denied  { append } for  comm="sh" name="kmsg" dev="tmpfs" ino=5 scontext=u:r:init:s0 tcontext=u:object_r:kmsg_device:s0 tclass=chr_file permissive=1
+[ 2851.047505][T24258] HARNESS-GUEST-SRC dmesg DMESG [  222.497975] NetBpfLoad: cs[8].name:schedcls_tether_downstream6_rawip kver in [4090000,40e0000) bpfloader ver in [0x00c1c,0x10000)
+[ 2851.628617][T24261] HARNESS-GUEST-SRC dmesg DMESG [  222.506200] NetBpfLoad: cs[9].name:schedcls_tether_upstream6_rawip kver in [4090000,40e0000) bpfloader ver in [0x00c1c,0x10000)
+[ 2851.631138][  T279] type=1400 audit(1797955514.430:21342): avc:  denied  { getattr } for  comm="printf" path="/dev/kmsg" dev="tmpfs" ino=5 scontext=u:r:toolbox:s0 tcontext=u:object_r:kmsg_device:s0 tclass=chr_file permissive=1
+[ 2851.679310][  T279] logd: HexToBytes: Invalid size: 11
+[ 2851.693107][  T279] type=1400 audit(1797955514.430:21343): avc:  denied  { read } for  comm="printf" path="pipe:[70426]" dev="pipefs" ino=70426 scontext=u:r:toolbox:s0 tcontext=u:r:init:s0 tclass=fifo_file permissive=1
+[ 2851.794523][  T279] logd: HexToBytes: Invalid characters: ", p
+[ 2851.815508][  T279] type=1400 audit(1797955514.430:21344): avc:  denied  { append } for  comm="printf" path="/dev/kmsg" dev="tmpfs" ino=5 scontext=u:r:toolbox:s0 tcontext=u:object_r:kmsg_device:s0 tclass=chr_file permissive=1
+[ 2851.864422][  T279] logd: HexToBytes: Invalid size: 11
+[ 2852.156564][T24272] HARNESS-GUEST-SRC dmesg DMESG [  222.514415] NetBpfLoad: cs[10].name:schedcls_tether_downstream4_rawip kver in [50a0000,ffffffff) bpfloader ver in [0x00c1c,0x10000)
+[ 2852.645336][T24276] HARNESS-GUEST-SRC dmesg DMESG [  222.593078] NetBpfLoad: BPF_PROG_LOAD call for /apex/com.android.tethering/etc/bpf/mainline/offload.o (schedcls_tether_downstream4_rawip) returned 'processed 966 insns (limit 1000000) max_states_per_insn 0 total_states 71 peak_states 71 mark_read 11' fd: 17 (ok)
+[ 2853.132346][  T279] type=1400 audit(1797955515.934:21345): avc:  denied  { getattr } for  comm="printf" path="/dev/kmsg" dev="tmpfs" ino=5 scontext=u:r:toolbox:s0 tcontext=u:object_r:kmsg_device:s0 tclass=chr_file permissive=1
+[ 2853.132427][T24283] HARNESS-GUEST-SRC dmesg DMESG [  222.608138] NetBpfLoad: prog /sys/fs/bpf/tethering/prog_offload_schedcls_tether_downstream4_rawip id 6 len jit:5124 xlat:7664
+[ 2853.141646][  T279] logd: HexToBytes: Invalid size: 11
+[ 2853.239860][  T279] type=1400 audit(1797955515.934:21346): avc:  denied  { append } for  comm="printf" path="/dev/kmsg" dev="tmpfs" ino=5 scontext=u:r:toolbox:s0 tcontext=u:object_r:kmsg_device:s0 tclass=chr_file permissive=1
+[ 2853.281339][  T279] logd: HexToBytes: Invalid size: 11
+[ 2853.303668][  T279] type=1400 audit(1797955516.022:21347): avc:  denied  { append } for  comm="sh" name="kmsg" dev="tmpfs" ino=5 scontext=u:r:init:s0 tcontext=u:object_r:kmsg_device:s0 tclass=chr_file permissive=1
+[ 2853.340451][  T279] type=1400 audit(1797955516.046:21348): avc:  denied  { read } for  comm="printf" path="pipe:[62267]" dev="pipefs" ino=62267 scontext=u:r:toolbox:s0 tcontext=u:r:init:s0 tclass=fifo_file permissive=1
+[ 2853.364212][  T279] logd: HexToBytes: Invalid characters: ", p
+[ 2853.377289][  T279] type=1400 audit(1797955516.134:21349): avc:  denied  { getattr } for  comm="printf" path="/dev/hvc1" dev="tmpfs" ino=1086 scontext=u:r:toolbox:s0 tcontext=u:object_r:console_device:s0 tclass=chr_file permissive=1
+[ 2853.401597][  T279] logd: HexToBytes: Invalid size: 11
+[ 2853.421006][  T279] type=1400 audit(1797955516.134:21350): avc:  denied  { write } for  comm="printf" path="/dev/hvc1" dev="tmpfs" ino=1086 scontext=u:r:toolbox:s0 tcontext=u:object_r:console_device:s0 tclass=chr_file permissive=1
+[ 2853.448417][  T279] logd: HexToBytes: Invalid size: 11
+[ 2853.623701][T24291] HARNESS-GUEST-SRC dmesg DMESG [  222.616235] NetBpfLoad: cs[11].name:schedcls_tether_upstream4_rawip kver in [50a0000,ffffffff) bpfloader ver in [0x00c1c,0x10000)
+[ 2853.822322][ T6013] audit: audit_lost=18665 audit_rate_limit=5 audit_backlog_limit=64
+[ 2853.874116][ T6013] audit: rate limit exceeded
+[ 2854.164763][T24300] HARNESS-GUEST-SRC dmesg DMESG [  222.692303] NetBpfLoad: BPF_PROG_LOAD call for /apex/com.android.tethering/etc/bpf/mainline/offload.o (schedcls_tether_upstream4_rawip) returned 'processed 966 insns (limit 1000000) max_states_per_insn 0 total_states 71 peak_states 71 mark_read 11' fd: 18 (ok)
+[ 2854.510853][  T279] type=1400 audit(1797955517.306:21352): avc:  denied  { write } for  comm="printf" path="pipe:[283556]" dev="pipefs" ino=283556 scontext=u:r:toolbox:s0 tcontext=u:r:init:s0 tclass=fifo_file permissive=1
+[ 2854.554620][  T279] logd: HexToBytes: Invalid size: 15
+[ 2854.735009][T24304] HARNESS-GUEST-SRC dmesg DMESG [  222.707786] NetBpfLoad: prog /sys/fs/bpf/tethering/prog_offload_schedcls_tether_upstream4_rawip id 7 len jit:5132 xlat:7648
+[ 2855.075180][  T279] type=1400 audit(1797955517.874:21353): avc:  denied  { getattr } for  comm="printf" path="pipe:[283556]" dev="pipefs" ino=283556 scontext=u:r:toolbox:s0 tcontext=u:r:init:s0 tclass=fifo_file permissive=1
+[ 2855.111088][  T279] logd: HexToBytes: Invalid size: 15
+[ 2855.364531][T24309] HARNESS-GUEST-SRC dmesg DMESG [  222.715824] NetBpfLoad: cs[12].name:schedcls_tether_downstream4_ether kver in [50a0000,ffffffff) bpfloader ver in [0x00c1c,0x10000)
