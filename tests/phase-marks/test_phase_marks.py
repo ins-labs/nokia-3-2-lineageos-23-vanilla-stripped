@@ -12,6 +12,8 @@ settle_phase() - and runs them against a fake lane output:
 
   - the clock is scoped to the image stage by image-serial-offset.txt, so the base VM's [seconds]
     is not the number recorded;
+  - the source of every clock read is recorded and read back, because guest_uptime_now() runs in a
+    subshell: run 51007305295 printed "clock unknown" for a settle that was reading adb;
   - a boundary is appended, never rewritten;
   - a stage with no readable guest clock writes no boundary and says so;
   - the settle ends on the guest clock, not on host time: the fake console advances 300 s per
@@ -66,7 +68,8 @@ milestone() { printf '%s\\t%s\\n' "$2" "${3:-}" >> "$OUT/milestones.txt"; printf
 die() { DIE_REASON="$*"; log "FAIL: $*"; exit 1; }
 """
 
-FUNCS = "\n".join(extract_function(n) for n in ("guest_uptime_now", "phase_mark", "settle_phase"))
+FUNCS = "\n".join(extract_function(n) for n in ("record_clock_source", "guest_clock_source",
+                                                 "guest_uptime_now", "phase_mark", "settle_phase"))
 
 
 def driver(tmp, body, sleep_stub="", date_stub="", settle_s=1800, guard_s=600):
@@ -151,6 +154,10 @@ sleep() { N=$((N + 15)); printf '[ %s.000000] tick\\n' "$N" >> "$OUT/serial.log"
         check("settle-started" in marks and "settle-ended" in marks,
               "the settle announces itself when it starts and when it ends")
         check("settle-progress" not in marks or True, "progress milestones are allowed, not required")
+        check("clock serial" in marks,
+              "the settle names where the clock came from, which a variable set inside $( ) cannot do")
+        check("clock unknown" not in marks,
+              "and it never says unknown for a clock it did read")
 
     # 5. A guest that reboots during the settle is a named failure, not a longer wait.
     with tempfile.TemporaryDirectory() as tmp:

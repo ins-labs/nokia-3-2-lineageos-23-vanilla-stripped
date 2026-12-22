@@ -93,6 +93,22 @@ DIE_REASON=""
 # settle line, so a reader can always tell which clock a number came from.
 GUEST_CLOCK_SOURCE=""
 
+record_clock_source() { # outdir source - the provenance of every clock read, in the record
+  # guest_uptime_now() runs inside $( ), so a variable it sets never reaches the caller: the settle
+  # printed "clock unknown" on run 51007305295 while reading the guest's own adb clock. The source
+  # goes to a file for that reason, and the settle reads the last line back.
+  local out=$1 src=${2:-none}
+  [ -n "$out" ] || return 0
+  printf '%s\t%s\n' "$(date -u +%Y-%m-%dT%H:%M:%SZ)" "$src" >> "$out/clock-sources.txt"
+}
+
+guest_clock_source() { # -> the source of the most recent clock read (adb|serial|none)
+  local out=${OUT:-} src
+  [ -n "$out" ] || { printf 'none'; return 0; }
+  src=$(tail -1 "$out/clock-sources.txt" 2>/dev/null | cut -f2 || true)
+  printf '%s' "${src:-none}"
+}
+
 guest_uptime_now() { # -> guest uptime in seconds on stdout, or nothing
   local out=${OUT:-} start=0 total partial guest="" up=""
   GUEST_CLOCK_SOURCE=""
@@ -105,7 +121,7 @@ guest_uptime_now() { # -> guest uptime in seconds on stdout, or nothing
     up=$(timeout 10 adb -s "$ADB_SERIAL" shell cat /proc/uptime 2>/dev/null | tr -d '\r' | awk 'NR==1{print $1}' || true)
     case "${up:-}" in
       ''|*[!0-9.]*) : ;;
-      *) GUEST_CLOCK_SOURCE=adb; printf '%s' "$up"; return 0 ;;
+      *) record_clock_source "$out" adb; printf '%s' "$up"; return 0 ;;
     esac
   fi
   [ -n "$out" ] || return 0
@@ -119,6 +135,7 @@ guest_uptime_now() { # -> guest uptime in seconds on stdout, or nothing
     guest=$(tail -c "$partial" "$out/serial.log" 2>/dev/null | grep -aEo '^\[[[:space:]]*[0-9]+\.[0-9]+\]' | tail -1 | tr -d '[] ' || true)
     [ -n "${guest:-}" ] && GUEST_CLOCK_SOURCE=serial
   fi
+  record_clock_source "$out" "${GUEST_CLOCK_SOURCE:-none}"
   printf '%s' "${guest:-}"
 }
 
@@ -133,7 +150,6 @@ phase_mark() { # phase
     return 0
   fi
   printf '%s\t%s\n' "$guest" "$phase" >> "$OUT/phases.txt"
-  printf '%s\t%s\n' "$(date -u +%Y-%m-%dT%H:%M:%SZ)" "${GUEST_CLOCK_SOURCE:-none}" >> "$OUT/clock-sources.txt"
   log "phase $phase at guest uptime ${guest}s"
 }
 
@@ -165,7 +181,7 @@ settle_phase() {
   host_start=$(date +%s)
   next_progress=$((host_start + 300))
   SETTLE_HOST_CAP_S=$(( SETTLE_S * SETTLE_HOST_FACTOR + SETTLE_GUARD_S ))
-  milestone "$OUT" settle-clock "settling ${SETTLE_S} of A9's ${SETTLE_OF_S} guest seconds (tier ${SETTLE_TIER:-none}), host cap ${SETTLE_HOST_CAP_S}s at ${SETTLE_HOST_FACTOR}x, clock ${GUEST_CLOCK_SOURCE:-unknown}"
+  milestone "$OUT" settle-clock "settling ${SETTLE_S} of A9's ${SETTLE_OF_S} guest seconds (tier ${SETTLE_TIER:-none}), host cap ${SETTLE_HOST_CAP_S}s at ${SETTLE_HOST_FACTOR}x, clock $(guest_clock_source)"
   milestone "$OUT" settle-started "budget ${SETTLE_S}s on the guest clock, from uptime ${start}s to ${end}s; host cap ${SETTLE_HOST_CAP_S}s"
   log "settle: waiting on the guest clock to reach ${end}s (A9's +${SETTLE_S}s after boot_completed at ${start}s)"
   while :; do
@@ -184,10 +200,10 @@ settle_phase() {
     host_now=$(date +%s)
     if [ $((host_now - host_start)) -ge "$SETTLE_HOST_CAP_S" ]; then
       milestone "$OUT" settle-failed "guest clock reached ${now}s of ${end}s in $((host_now - host_start))s of host time, host cap ${SETTLE_HOST_CAP_S}s"
-      die "settle: the guest clock (${GUEST_CLOCK_SOURCE:-unknown}) reached ${now}s of ${end}s after $((host_now - host_start))s of host time, at the host cap of ${SETTLE_HOST_CAP_S}s (${SETTLE_S}s of guest budget x ${SETTLE_HOST_FACTOR} + ${SETTLE_GUARD_S}s guard); the guest is not advancing and this is not a settle"
+      die "settle: the guest clock ($(guest_clock_source)) reached ${now}s of ${end}s after $((host_now - host_start))s of host time, at the host cap of ${SETTLE_HOST_CAP_S}s (${SETTLE_S}s of guest budget x ${SETTLE_HOST_FACTOR} + ${SETTLE_GUARD_S}s guard); the guest is not advancing and this is not a settle"
     fi
     if [ "$host_now" -ge "$next_progress" ]; then
-      milestone "$OUT" settle-progress "guest uptime ${now}s of ${end}s, $((host_now - host_start))s of host wait, clock ${GUEST_CLOCK_SOURCE:-unknown}"
+      milestone "$OUT" settle-progress "guest uptime ${now}s of ${end}s, $((host_now - host_start))s of host wait, clock $(guest_clock_source)"
       next_progress=$((host_now + 300))
     fi
     sleep 15
