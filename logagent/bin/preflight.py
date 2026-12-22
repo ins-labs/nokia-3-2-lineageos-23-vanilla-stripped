@@ -1,0 +1,144 @@
+#!/usr/bin/env python3
+"""Preflight (§15.6 LOG-01..LOG-06 creation gates).
+
+Creates the local origin, installs the protection hook, creates the eight
+orphan log branches with their preflight heartbeat, the announce branch with
+its two empty files and the verdict branch with its two empty files, records
+branch creation + protection state + role assignment + clock offset in the
+ledger, and writes the config both sides read.
+"""
+import argparse
+import json
+import os
+import shutil
+import subprocess
+import sys
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from gitutil import BranchWriter, iso, ls_remote, mono, run
+
+SOURCES = ["serial-hvc1", "logcat", "dmesg", "tombstone-anr",
+           "qemu", "actions", "heartbeat", "loki"]
+
+
+def write_json(path, obj):
+    tmp = path + ".tmp"
+    with open(tmp, "w") as f:
+        json.dump(obj, f, indent=2, sort_keys=True)
+        f.flush()
+        os.fsync(f.fileno())
+    os.replace(tmp, path)
+
+
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--work", required=True)
+    ap.add_argument("--run", required=True)
+    ap.add_argument("--out", required=True)
+    ap.add_argument("--cycle-s", type=float, default=12.0)
+    ap.add_argument("--poll-s", type=float, default=2.0)
+    ap.add_argument("--heartbeat-s", type=float, default=10.0)
+    ap.add_argument("--push-every-s", type=float, default=10.0)
+    ap.add_argument("--fresh", action="store_true", help="wipe the work dir")
+    a = ap.parse_args()
+
+    if a.fresh and os.path.isdir(a.work):
+        shutil.rmtree(a.work)
+    os.makedirs(a.work, exist_ok=True)
+    os.makedirs(a.out, exist_ok=True)
+
+    origin = os.path.join(a.work, "origin.git")
+    if not os.path.isdir(origin):
+        run(["git", "init", "-q", "--bare", "-b", "main", origin])
+    hook_src = os.path.join(os.path.dirname(os.path.abspath(__file__)), "hooks", "pre-receive")
+    hook_dst = os.path.join(origin, "hooks", "pre-receive")
+    shutil.copyfile(hook_src, hook_dst)
+    os.chmod(hook_dst, 0o755)
+
+    repos = {}
+    for name in ("attempt", "logagent", "poll"):
+        d = os.path.join(a.work, name)
+        if not os.path.isdir(d):
+            run(["git", "clone", "-q", origin, d])
+        run(["git", "-C", d, "config", "user.name", "preflight"])
+        run(["git", "-C", d, "config", "user.email", "preflight@system.local"])
+        repos[name] = d
+
+    ledger = os.path.join(a.out, "ledger.jsonl")
+    if a.fresh and os.path.exists(ledger):
+        os.unlink(ledger)
+
+    def record(kind, **kw):
+        entry = {"utc": iso(), "mono": mono(), "kind": kind}
+        entry.update(kw)
+        with open(ledger, "a") as f:
+            f.write(json.dumps(entry, sort_keys=True) + "\n")
+            f.flush()
+            os.fsync(f.fileno())
+
+    log_dir = os.path.join(a.work, "logs", a.run)
+    os.makedirs(log_dir, exist_ok=True)
+    os.makedirs(os.path.join(a.work, "in"), exist_ok=True)
+    os.makedirs(os.path.join(a.work, "executed"), exist_ok=True)
+
+    refs_before = ls_remote(origin)
+    for src in SOURCES:
+        branch = f"logs/{a.run}/{src}"
+        if f"refs/heads/{branch}" in refs_before:
+            continue
+        path = os.path.join(log_dir, f"{src}.log")
+        line = (f"seq=1 off=0 ts={iso()} mono={mono():.3f} src={src} "
+                f"HEARTBEAT preflight capture_pid=0 payload_seq=0\n")
+        with open(path, "w") as f:
+            f.write(line)
+            f.flush()
+            os.fsync(f.fileno())
+        w = BranchWriter(repos["attempt"], branch, f"pusher+{src}", f"pusher+{src}@attempt.local")
+        r = w.commit({f"{src}.log": line.encode()},
+                     f"log {a.run} {src} seq=1 bytes={len(line.encode())} mono={mono():.3f} preflight")
+        if not r["ok"]:
+            sys.exit(f"preflight: could not create {branch}: {r['stderr']}")
+        record("branch-created", branch=branch, tip=r["sha"], mono=mono(), source=src)
+
+    for branch, files in ((f"announce/{a.run}", {"announce.jsonl": b"", "ack.jsonl": b""}),
+                          (f"verdict/{a.run}", {"alerts.jsonl": b"", "verdict.json": b""})):
+        if f"refs/heads/{branch}" in refs_before:
+            continue
+        w = BranchWriter(repos["attempt"], branch, "preflight", "preflight@system.local")
+        r = w.commit(files, f"preflight: create {branch} (two files, one writer each)")
+        if not r["ok"]:
+            sys.exit(f"preflight: could not create {branch}: {r['stderr']}")
+        record("branch-created", branch=branch, tip=r["sha"], mono=mono())
+
+    refs = ls_remote(origin)
+    log_refs = sorted(r for r in refs if r.startswith(f"refs/heads/logs/{a.run}/"))
+    protection = {"logs/*": "protected(hook: fast-forward + append-only + one writer)",
+                  "announce/*": "protected(hook: fast-forward + append-only + one writer per file)",
+                  "verdict/*": "protected(hook: fast-forward + one writer)"}
+    record("preflight", protection=protection, log_branch_count=len(log_refs),
+           announce_branch=f"announce/{a.run}" in {r.split("refs/heads/")[-1] for r in refs},
+           verdict_branch=f"verdict/{a.run}" in {r.split("refs/heads/")[-1] for r in refs},
+           roles={"attempt_owner": "ins", "log_agent": "moos",
+                  "cross_party": True,
+                  "note": "§15.7 cross-party rule; §15.10 same-party experiment not exercised here"},
+           clock_offset_ms=0.0, clock_note="both sides on one host; NTP offset check is trivial locally")
+
+    cfg = {
+        "origin": origin, "attempt": repos["attempt"], "logagent_repo": repos["logagent"],
+        "poll_repo": repos["poll"],
+        "run": a.run, "sources": SOURCES, "log_dir": log_dir,
+        "in_dir": os.path.join(a.work, "in"), "work": a.work, "out": a.out,
+        "cycle_s": a.cycle_s, "poll_s": a.poll_s,
+        "heartbeat_s": a.heartbeat_s, "push_every_s": a.push_every_s,
+        "lane_pgid_file": os.path.join(a.work, "lane.pgid"),
+        "exempt_cmdlines": ["qemu-system", "logfwd", "producer.py", "lane.py",
+                            "logagent.py", "ackmeas.py", "announce_exec.py"],
+        "operator_uids": [os.getuid()],
+    }
+    write_json(os.path.join(a.work, "config.json"), cfg)
+    print(json.dumps({"origin": origin, "run": a.run, "log_branches": len(log_refs),
+                      "config": os.path.join(a.work, "config.json")}))
+
+
+if __name__ == "__main__":
+    main()
