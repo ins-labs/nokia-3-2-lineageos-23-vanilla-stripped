@@ -14015,3 +14015,101 @@ HARNESS-STABILITY system_server=1892 uptime=312
 [  577.688326][ T1957]  vfs_write+0x1a4/0x458
 [  577.688343][ T1957]  ksys_write+0x70/0xe0
 [  577.688358][ T1957]  __arm64_sys_write+0x1c/0x2c
+[  577.688273][ T1957]  __handle_sysrq+0x180/0x18c
+[  577.688292][ T1957]  write_sysrq_trigger+0x10c/0x218
+[  577.688307][ T1957]  proc_reg_write+0xc0/0x138
+[  577.688326][ T1957]  vfs_write+0x1a4/0x458
+[  577.688343][ T1957]  ksys_write+0x70/0xe0
+[  577.688358][ T1957]  __arm64_sys_write+0x1c/0x2c
+[  577.688375][ T1957]  invoke_syscall+0x58/0x10c
+[  577.688390][ T1957]  el0_svc_common+0xa8/0xdc
+[  577.688406][ T1957]  do_el0_svc+0x1c/0x28
+[  577.688421][ T1957]  el0_svc+0x4c/0xd8
+[  577.688437][ T1957]  el0t_64_sync_handler+0x70/0xbc
+[  577.688453][ T1957]  el0t_64_sync+0x1bc/0x1c0
+[  577.688559][ T1957] Sending NMI from CPU 3 to CPUs 0-2:
+[  577.822353][    C1] NMI backtrace for cpu 1
+[  577.822459][    C1] CPU: 1 UID: 0 PID: 3516 Comm: tr Not tainted 6.12.81-4k-g4f6bf47200d9 #1 c9bff6041b8c2a922d146f7758c7fccdd82d104c
+[  577.822502][    C1] Hardware name: QEMU QEMU Virtual Machine, BIOS 2024.02-2ubuntu0.10 09/23/2026
+[  577.822573][    C1] pstate: 81400005 (Nzcv daif +PAN -UAO -TCO +DIT -SSBS BTYPE=--)
+[  577.822638][    C1] pc : _raw_spin_lock+0x0/0x6c
+[  577.822711][    C1] lr : __pte_offset_map_lock+0xc8/0x1c8
+[  577.822817][    C1] sp : ffffffc08620baa0
+[  577.822845][    C1] x29: ffffffc08620baa0 x28: ffffff80c407cfd0 x27: 0800000156750003
+[  577.822949][    C1] x26: fffffffec0000028 x25: ffffffd19d33d000 x24: 0000000000000801
+[  577.822986][    C1] x23: 0000000000000050 x22: fffffffec459d428 x21: ffffff8116750280
+[  577.823021][    C1] x20: ffffff81441d4328 x19: ffffffc08620bd10 x18: ffffffd19e0dcb80
+[  577.823060][    C1] x17: 00000000cd647e35 x16: 00000000cd647e35 x15: 000000000000000d
+[  577.823095][    C1] x14: ffffff8111f9fa00 x13: ffffff80c07c9b88 x12: 0000000000000000
+[  577.823159][    C1] x11: fffffffec7cc3e74 x10: 0000000000000000 x9 : 000000000559d400
+[  577.823234][    C1] x8 : 000000000459d400 x7 : 0000000000000000 x6 : 0000000000000000
+[  577.823272][    C1] x5 : 0000000000000000 x4 : ffffffc08620bd10 x3 : ffffffc08620bd10
+[  577.823300][    C1] x2 : 000000768ca50000 x1 : ffffff81441d4328 x0 : fffffffec459d428
+[  577.830925][    C1] Call trace:
+[  577.830994][    C1]  _raw_spin_lock+0x0/0x6c
+[  577.831041][    C1]  filemap_map_pages+0x1c8/0x980
+[  577.831067][    C1]  do_pte_missing+0xaf4/0x1534
+[  577.831085][    C1]  handle_mm_fault+0x4c8/0x810
+[  577.831102][    C1]  do_page_fault+0x2dc/0x634
+[  577.831121][    C1]  do_translation_fault+0x40/0x114
+[  577.831139][    C1]  do_mem_abort+0x54/0xa8
+[  577.831162][    C1]  el0_da+0x58/0xcc
+[  577.831180][    C1]  el0t_64_sync_handler+0x50/0xbc
+[  577.831198][    C1]  el0t_64_sync+0x1bc/0x1c0
+[  577.831310][    C2] NMI backtrace for cpu 2
+[  577.831368][    C2] CPU: 2 UID: 0 PID: 3515 Comm: getprop Not tainted 6.12.81-4k-g4f6bf47200d9 #1 c9bff6041b8c2a922d146f7758c7fccdd82d104c
+[  577.831412][    C2] Hardware name: QEMU QEMU Virtual Machine, BIOS 2024.02-2ubuntu0.10 09/23/2026
+[  577.831434][    C2] pstate: a1400005 (NzCv daif +PAN -UAO -TCO +DIT -SSBS BTYPE=--)
+[  577.831461][    C2] pc : __kmalloc_node_track_caller_noprof+0x108/0x624
+[  577.831500][    C2] lr : memdup_user+0x48/0xfc
+[  577.831522][    C2] sp : ffffffc0862a3c50
+[  577.831531][    C2] x29: ffffffc0862a3c80 x28: ffffffd19e0cadf0 x27: ffffff8143c62880
+[  577.831677][    C2] x26: 0000000000000000 x25: 000000000004cf42 x24: ffffff80c0f59330
+[  577.831712][    C2] x23: ffffff80c0ac4a00 x22: 00000000ffffffff x21: 0000000000000005
+[  577.831817][    C2] x20: 0000000000102cc0 x19: 0000000000000005 x18: ffffffd19e0dcb80
+[  577.831880][    C2] x17: 00000000582bf3e1 x16: 00000000582bf3e1 x15: 0000000000000000
+[  577.831922][    C2] x14: 0000000000000000 x13: 0000000000000000 x12: 0000000000000003
+[  577.831963][    C2] x11: 8000000000000000 x10: ff00000101000000 x9 : ffffffb060c84000
+[  577.832004][    C2] x8 : fffffffec303d640 x7 : 0000000000000000 x6 : 0000000000000000
+[  577.832041][    C2] x5 : 0000000000000000 x4 : ffffffd19bc1f5d4 x3 : 00000000ffffffff
+[  577.832078][    C2] x2 : 0000000000102cc0 x1 : ffffff80c0ac9460 x0 : 0000000000000005
+[  577.832117][    C2] Call trace:
+[  577.832136][    C2]  __kmalloc_node_track_caller_noprof+0x108/0x624
+[  577.832167][    C2]  memdup_user+0x48/0xfc
+[  577.832189][    C2]  strndup_user+0x4c/0x80
+[  577.832208][    C2]  prctl_set_vma+0x94/0x240
+[  577.832230][    C2]  __arm64_sys_prctl+0xd8/0x760
+[  577.832248][    C2]  invoke_syscall+0x58/0x10c
+[  577.832267][    C2]  el0_svc_common+0xa8/0xdc
+[  577.832284][    C2]  do_el0_svc+0x1c/0x28
+[  577.832301][    C2]  el0_svc+0x4c/0xd8
+[  577.832322][    C2]  el0t_64_sync_handler+0x70/0xbc
+[  577.832340][    C2]  el0t_64_sync+0x1bc/0x1c0
+[  577.833862][    C0] NMI backtrace for cpu 0
+[  577.833919][    C0] CPU: 0 UID: 1000 PID: 1680 Comm: Thread<00> Not tainted 6.12.81-4k-g4f6bf47200d9 #1 c9bff6041b8c2a922d146f7758c7fccdd82d104c
+[  577.833958][    C0] Hardware name: QEMU QEMU Virtual Machine, BIOS 2024.02-2ubuntu0.10 09/23/2026
+[  577.833974][    C0] pstate: 80001000 (Nzcv daif -PAN -UAO -TCO -DIT +SSBS BTYPE=--)
+[  577.834026][    C0] pc : 0000007a5ca4b5a0
+[  577.834044][    C0] lr : 0000007a5ca4b2ac
+[  577.834053][    C0] sp : 00000077c2910340
+[  577.834060][    C0] x29: 00000000000000ff x28: 000000000000007a x27: 0000000000000003
+[  577.834099][    C0] x26: b4000077af39dc30 x25: 000000000000000f x24: 0000000000000004
+[  577.834129][    C0] x23: b400007a5c82b500 x22: b4000077a45e9e70 x21: 00000077c6ee35e8
+[  577.834158][    C0] x20: b400007867271a70 x19: b400007917026fd0 x18: 0000000000000180
+[  577.834187][    C0] x17: 000000000000001f x16: 0000000000000005 x15: 000000000000001b
+[  577.834215][    C0] x14: 0000000000000133 x13: 000000000000003f x12: 0000000000000133
+[  577.834244][    C0] x11: b400007a5cbfcb30 x10: b400007a5cbfcb38 x9 : b400007a5c82b578
+[  577.834274][    C0] x8 : 0000000000000600 x7 : 0000000000000004 x6 : 0000000000000000
+[  577.834301][    C0] x5 : b400007917026fd0 x4 : 0000000000000010 x3 : b400007a5c82b500
+[  577.834329][    C0] x2 : 00000077c2910570 x1 : 00000077c29105b0 x0 : b4000077af39dc50
+[  584.355639][   T11] binder: release 1892:1920 transaction 36713 in, still active
+[  584.370805][   T11] binder: send failed reply for transaction 36713 to 3177:3305
+[  584.380346][   T11] binder: undelivered TRANSACTION_COMPLETE
+[  584.390397][   T11] binder: undelivered transaction 37043, process died.
+[  584.402240][   T11] binder: release 1892:3058 transaction 37023 in, still active
+[  584.421167][   T11] binder: send failed reply for transaction 37023 to 3319:3319
+[  584.430234][   T11] binder: send failed reply for transaction 37039 to 3177:3383
+[  584.438314][   T11] binder: release 1892:3480 transaction 37036 in, still active
+[  584.455256][   T11] binder: send failed reply for transaction 37036 to 3159:3228
+[  584.515261][ T3305] binder_alloc: 1892: binder_alloc_buf, no vma
+[  584.555689][   T11] binder: send failed reply for transaction 37073 to 3159:3159
