@@ -2305,3 +2305,20 @@
 01-01 00:00:19.834     1     1 I libprocessgroup: Removed cgroup /sys/fs/cgroup/system/uid_0/pid_250
 01-01 00:00:19.848     1     1 I init    : processing action (ro.boot.seriallogging=* && early-init) from (/vendor/etc/init/init.logcat-to-serial.rc:9)
 01-01 00:00:19.863     1     1 I init    : processing action (early-init) from (/vendor/etc/init/zram.rc:7)
+01-01 00:00:19.877     1     1 I init    : starting service 'exec 2 (/system/bin/modprobe -d /system/lib/modules zram.ko)'...
+01-01 00:00:19.920     1     1 I init    : ... started service 'exec 2 (/system/bin/modprobe -d /system/lib/modules zram.ko)' has pid 251
+01-01 00:00:19.931     1     1 I init    : SVC_EXEC service 'exec 2 (/system/bin/modprobe -d /system/lib/modules zram.ko)' pid 251 (uid 0 gid 0+0 context u:r:modprobe:s0) started; waiting...
+01-01 00:00:19.953     1     1 I init    : Command 'exec u:r:modprobe:s0 -- /system/bin/modprobe -d /system/lib/modules zram.ko' action=early-init (/vendor/etc/init/zram.rc:8) took 79ms and succeeded
+01-01 00:00:20.180   251   251 I zram    : Added device: zram0
+01-01 00:00:20.198     1     1 I init    : Service 'exec 2 (/system/bin/modprobe -d /system/lib/modules zram.ko)' (pid 251) exited with status 0 waiting took 0.300000 seconds
+01-01 00:00:20.208     1     1 I init    : Sending SIGKILL to service 'exec 2 (/system/bin/modprobe -d /system/lib/modules zram.ko)' (pid 251) process group...
+01-01 00:00:20.220     1     1 I libprocessgroup: Removed cgroup /sys/fs/cgroup/system/uid_0/pid_251
+01-01 00:00:20.231     1     1 I init    : processing action (early-init) from (/vendor/etc/init/zz-harness-serial.rc:49)
+01-01 00:00:20.245     1     1 E init    : File /system/bin/sh (labeled "u:object_r:shell_exec:s0") has incorrect label or no domain transition from u:r:init:s0 to another SELinux domain defined. Have you configured your service correctly? https://source.android.com/security/selinux/device-policy#label_new_services_and_address_denials
+01-01 00:00:20.269     1     1 I init    : starting service 'harness-ident'...
+01-01 00:00:20.232   253   253 I auditd  : type=1400 audit(0.0:4): avc:  denied  { execute_no_trans } for  comm="init" path="/system/bin/sh" dev="dm-2" ino=604 scontext=u:r:init:s0 tcontext=u:object_r:shell_exec:s0 tclass=file permissive=1
+01-01 00:00:20.317     1     1 I init    : ... started service 'harness-ident' has pid 253
+01-01 00:00:20.349     1     1 I init    : Command 'start harness-ident' action=early-init (/vendor/etc/init/zz-harness-serial.rc:50) took 108ms and succeeded
+01-01 00:00:20.359     1     1 I init    : processing action (ConnectEarlyStageSnapuserd) from (<Builtin Action>:0)
+01-01 00:00:20.370     1     1 I init    : processing action (wait_for_coldboot_done) from (<Builtin Action>:0)
+01-01 00:00:20.380     1     1 I init    : start_waiting_for_property("ro.cold_boot_done", "true"): already set
