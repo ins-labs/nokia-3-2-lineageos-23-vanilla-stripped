@@ -24356,3 +24356,40 @@ HARNESS-WIN-SHADE focus= uptime=1532
 [ 1544.653371][  T263] servicemanager: Caller(pid=9335,uid=1000,sid=u:r:system_server:s0) Found android.frameworks.devicestate.IDeviceStateService/default in framework VINTF manifest.
 [ 1544.701644][  T263] servicemanager: Caller(pid=9335,uid=1000,sid=u:r:system_server:s0) Found android.frameworks.devicestate.IDeviceStateService/default in framework VINTF manifest.
 [ 1545.588989][T10154] HARNESS-GUEST-SRC dmesg DMESG [   20.570923] init: Command 'mount vfat /dev/block/by-name/firmware /vendor/firmware_mnt rw shortname=lower,uid=0,gid=1000,dmask=007,fmask=117,context=u:object_r:firmware_file:s0' action=early-init (/vendor/etc/init/hw/init.virt.rc:27) took 11ms and failed: mount() failed: Invalid argument
+[ 1546.290742][T10162] HARNESS-GUEST-SRC dmesg DMESG [   20.617179] init: processing action (early-init) from (/system/etc/init/00-fix-metadata.rc:1)
+[ 1546.825441][  T275] type=1400 audit(1797955582.173:12463): avc:  denied  { read } for  comm="pidof" scontext=u:r:toolbox:s0 tcontext=u:r:vendor_init:s0 tclass=file permissive=1
+[ 1546.847195][T10166] audit: audit_lost=10697 audit_rate_limit=5 audit_backlog_limit=64
+[ 1546.862404][T10166] audit: rate limit exceeded
+[ 1546.867629][  T275] type=1400 audit(1797955582.177:12464): avc:  denied  { open } for  comm="pidof" path="/proc/106/cmdline" dev="proc" ino=1215 scontext=u:r:toolbox:s0 tcontext=u:r:vendor_init:s0 tclass=file permissive=1
+[ 1546.909745][  T275] logd: HexToBytes: Invalid size: 19
+[ 1546.929736][  T275] type=1400 audit(1797955582.177:12465): avc:  denied  { read } for  comm="pidof" scontext=u:r:toolbox:s0 tcontext=u:r:logd:s0 tclass=file permissive=1
+[ 1546.959629][  T275] type=1400 audit(1797955582.177:12466): avc:  denied  { read } for  comm="pidof" scontext=u:r:toolbox:s0 tcontext=u:r:tablet2multitouch:s0 tclass=file permissive=1
+[ 1546.963332][T10163] HARNESS-GUEST-SRC dmesg DMESG [   20.626559] init: starting service 'exec 1 (/system/bin/sh /system/etc/00-fix-metadata.sh)'...
+[ 1546.997487][  T275] type=1400 audit(1797955582.177:12467): avc:  denied  { read } for  comm="pidof" scontext=u:r:toolbox:s0 tcontext=u:r:mediaswcodec:s0 tclass=file permissive=1
+[ 1547.890675][T10171] HARNESS-GUEST-SRC dmesg DMESG [   20.668553] init: ... started service 'exec 1 (/system/bin/sh /system/etc/00-fix-metadata.sh)' has pid 249
+[ 1548.874278][T10176] HARNESS-GUEST-SRC dmesg DMESG [   20.676295] init: SVC_EXEC service 'exec 1 (/system/bin/sh /system/etc/00-fix-metadata.sh)' pid 249 (uid 0 gid 0+0 context u:r:phhsu_daemon:s0) started; waiting...
+[ 1549.805419][T10187] HARNESS-GUEST-SRC dmesg DMESG [   20.689648] init: Command 'exec u:r:phhsu_daemon:s0 root -- /system/bin/sh /system/etc/00-fix-metadata.sh' action=early-init (/system/etc/init/00-fix-metadata.rc:2) took 65ms and succeeded
+[ 1549.898957][  T275] type=1400 audit(1797955585.249:12476): avc:  denied  { getattr } for  comm="printf" path="/dev/hvc1" dev="tmpfs" ino=1065 scontext=u:r:toolbox:s0 tcontext=u:object_r:console_device:s0 tclass=chr_file permissive=1
+[ 1549.981638][  T275] logd: HexToBytes: Invalid size: 11
+[ 1550.002952][  T275] type=1400 audit(1797955585.253:12477): avc:  denied  { write } for  comm="printf" path="/dev/hvc1" dev="tmpfs" ino=1065 scontext=u:r:toolbox:s0 tcontext=u:object_r:console_device:s0 tclass=chr_file permissive=1
+[ 1550.042974][  T275] logd: HexToBytes: Invalid size: 11
+[ 1550.074652][  T275] type=1400 audit(1797955585.425:12478): avc:  denied  { read } for  comm="cut" name="uptime" dev="proc" ino=4026531992 scontext=u:r:toolbox:s0 tcontext=u:object_r:proc_uptime:s0 tclass=file permissive=1
+HARNESS-WIN-WINDOW-TRY attempt=15 via=unavailable ss=9335 winerr=Can't find service: window hw_timeout= bootanim_svc=running settings_window=no fallback_home=no component= windows=[source-unavailable] uptime=1550
+[ 1550.134663][  T275] type=1400 audit(1797955585.425:12479): avc:  denied  { open } for  comm="cut" path="/proc/uptime" dev="proc" ino=4026531992 scontext=u:r:toolbox:s0 tcontext=u:object_r:proc_uptime:s0 tclass=file permissive=1
+[ 1550.193358][  T275] logd: HexToBytes: Invalid characters: ", /
+[ 1550.221370][  T275] type=1400 audit(1797955585.425:12480): avc:  denied  { getattr } for  comm="cut" path="/proc/uptime" dev="proc" ino=4026531992 scontext=u:r:toolbox:s0 tcontext=u:object_r:proc_uptime:s0 tclass=file permissive=1
+[ 1550.261608][  T275] logd: HexToBytes: Invalid characters: ", /
+[ 1550.281996][T10190] audit: audit_lost=10705 audit_rate_limit=5 audit_backlog_limit=64
+[ 1550.309858][T10190] audit: rate limit exceeded
+[ 1550.529472][T10193] HARNESS-GUEST-SRC dmesg DMESG [   21.223763] init: Service 'exec 1 (/system/bin/sh /system/etc/00-fix-metadata.sh)' (pid 249) exited with status 0 waiting took 0.579000 seconds
+HARNESS-WIN-WINDOWS-COUNT attempt=15 settings=source-failed uptime=1550 via=unavailable
+[ 1551.225927][T10198] HARNESS-GUEST-SRC dmesg DMESG [   21.231237] init: Sending SIGKILL to service 'exec 1 (/system/bin/sh /system/etc/00-fix-metadata.sh)' (pid 249) process group...
+[ 1551.448315][  T263] servicemanager: Caller(pid=9335,uid=1000,sid=u:r:system_server:s0) Found android.frameworks.sensorservice.ISensorManager/default in framework VINTF manifest.
+[ 1551.628915][T10201] HARNESS-GUEST-SRC tombstone-anr TOMBSTONE-LOOK looked_at=/data/tombstones,/data/anr found=15 utc=2026-12-22T16:06:26Z console=/dev/kmsg
+[ 1551.716104][  T275] type=1400 audit(1797955587.021:12482): avc:  denied  { read } for  comm="InputReader" name="country" dev="sysfs" ino=27301 scontext=u:r:system_server:s0 tcontext=u:object_r:sysfs:s0 tclass=file permissive=1
+[ 1551.808666][  T275] type=1400 audit(1797955587.021:12483): avc:  denied  { open } for  comm="InputReader" path="/sys/devices/pci0000:00/0000:00:05.0/usb1/1-2/1-2:1.0/0003:0627:0001.0002/country" dev="sysfs" ino=27301 scontext=u:r:system_server:s0 tcontext=u:object_r:sysfs:s0 tclass=file permissive=1
+[ 1551.887407][  T275] logd: HexToBytes: Invalid size: 83
+[ 1551.930087][  T275] type=1400 audit(1797955587.021:12484): avc:  denied  { getattr } for  comm="InputReader" path="/sys/devices/pci0000:00/0000:00:05.0/usb1/1-2/1-2:1.0/0003:0627:0001.0002/country" dev="sysfs" ino=27301 scontext=u:r:system_server:s0 tcontext=u:object_r:sysfs:s0 tclass=file permissive=1
+[ 1551.965783][  T275] logd: HexToBytes: Invalid size: 83
+[ 1552.094935][T10202] HARNESS-GUEST-SRC dmesg DMESG [   21.241354] libprocessgroup: Removed cgroup /sys/fs/cgroup/system/uid_0/pid_249
+[ 1552.443243][T10209] HARNESS-GUEST-SRC dmesg DMESG [   21.250087] init: processing action (early-init) from (/system/etc/init/aconfigd.rc:26)
