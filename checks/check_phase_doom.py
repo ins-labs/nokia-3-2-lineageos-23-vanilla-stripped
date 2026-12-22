@@ -21,11 +21,14 @@ reads:
   ignored. The four phase names are `vm-start`, `boot-completed`, `settle-end` and `pass-end`;
   any other name is refused rather than skipped, and a name that appears twice is refused too.
 
-  Writer: the lane harness (`harness/scripts/run-pass.sh`) on the host, reading the guest's own
-  `/proc/uptime` at each boundary over adb and appending one line. The host clock is not used for
-  these numbers: they are guest phase durations, and subtracting a host clock from a guest clock
-  is the mistake B9 names. B9's rule is about latency (B8) and is not weakened here: this check
-  measures no latency and prints no latency.
+  Writer: the lane harness (`scripts/run-pass.sh`, `harness/scripts/run-pass.sh` in the lane's
+  checkout), appending one line per boundary as it is crossed. The clock is the guest's own: the
+  console's `[seconds]` prefix, scoped to the image stage by `image-serial-offset.txt`, which is
+  the source the harness already records beside the host clock; `/proc/uptime` is the same clock,
+  and this check reads a number rather than a source, so either writer is read the same way. The
+  host clock is not used for these numbers: they are guest phase durations, and subtracting a host
+  clock from a guest clock is the mistake B9 names. B9's rule is about latency (B8) and is not
+  weakened here: this check measures no latency and prints no latency.
 
 What the three numbers are read as, and where that reading is mine rather than the plan's:
 
