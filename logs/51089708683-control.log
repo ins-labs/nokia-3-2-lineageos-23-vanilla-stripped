@@ -29899,3 +29899,45 @@ HARNESS-ADB phase=monitor uptime=1981 system_server=15962 adb_enabled=unknown pe
 [ 2179.542777][  T279] type=1400 audit(1797954842.342:20639): avc:  denied  { append } for  comm="sh" name="kmsg" dev="tmpfs" ino=5 scontext=u:r:init:s0 tcontext=u:object_r:kmsg_device:s0 tclass=chr_file permissive=1
 [ 2179.697166][T18451] HARNESS-GUEST-SRC tombstone-anr TOMBSTONE-LOOK looked_at=/data/tombstones,/data/anr found=41 utc=2026-12-22T15:54:02Z console=/dev/kmsg
 [ 2180.110287][T18459] HARNESS-GUEST-SRC dmesg DMESG [  116.815641] vold: keystore2 Keystore generateKey returned service specific error: -67
+[ 2180.579867][T18463] HARNESS-GUEST-SRC dmesg DMESG [  116.829225] vold: Failed to generate rollback-resistant key.  This is expected if keystore doesn't support rollback resistance.  Falling back to non-rollback-resistant key.
+[ 2180.994772][  T279] type=1400 audit(1797954843.794:20640): avc:  denied  { getattr } for  comm="printf" path="/dev/kmsg" dev="tmpfs" ino=5 scontext=u:r:toolbox:s0 tcontext=u:object_r:kmsg_device:s0 tclass=chr_file permissive=1
+[ 2180.995795][T18465] HARNESS-GUEST-SRC dmesg DMESG [  117.058562] init: Service 'exec 10 (/system/bin/vdc --wait cryptfs enablefilecrypto)' (pid 1031) exited with status 0 waiting took 0.656000 seconds
+[ 2181.043279][  T279] logd: HexToBytes: Invalid size: 11
+[ 2181.056808][  T279] type=1400 audit(1797954843.798:20641): avc:  denied  { read } for  comm="printf" path="pipe:[70426]" dev="pipefs" ino=70426 scontext=u:r:toolbox:s0 tcontext=u:r:init:s0 tclass=fifo_file permissive=1
+[ 2181.106850][  T279] logd: HexToBytes: Invalid characters: ", p
+[ 2181.123641][  T279] type=1400 audit(1797954843.798:20642): avc:  denied  { append } for  comm="printf" path="/dev/kmsg" dev="tmpfs" ino=5 scontext=u:r:toolbox:s0 tcontext=u:object_r:kmsg_device:s0 tclass=chr_file permissive=1
+[ 2181.146073][  T279] logd: HexToBytes: Invalid size: 11
+[ 2181.440367][T18467] HARNESS-GUEST-SRC dmesg DMESG [  117.067254] init: Sending SIGKILL to service 'exec 10 (/system/bin/vdc --wait cryptfs enablefilecrypto)' (pid 1031) process group...
+[ 2181.758879][T18469] HARNESS-GUEST-SRC dmesg DMESG [  117.078342] libprocessgroup: Removed cgroup /sys/fs/cgroup/system/uid_0/pid_1031
+[ 2182.395223][T18470] HARNESS-GUEST-SRC dmesg DMESG [  117.105206] init: Encryption policy of /data/bootchart set to 5c11d2153b0eb380d3b2fa68d2ba1697 v2 modes 1/4 flags 0x2
+[ 2182.876205][T18472] HARNESS-GUEST-SRC dmesg DMESG [  117.117607] fscrypt: AES-256-CBC-CTS using implementation "cts-cbc-aes-ce"
+[ 2183.480624][T18475] HARNESS-GUEST-SRC dmesg DMESG [  117.133231] init: Command 'copy /data/system/entropy.dat /dev/urandom' action=post-fs-data (/system/etc/init/hw/init.rc:727) took 1ms and failed: Could not read input file '/data/system/entropy.dat': open() failed: No such file or directory
+[ 2183.889368][T18478] HARNESS-GUEST-SRC dmesg DMESG [  117.163459] init: Encryption policy of /data/vendor set to 5c11d2153b0eb380d3b2fa68d2ba1697 v2 modes 1/4 flags 0x2
+[ 2184.238022][  T279] type=1400 audit(1797954847.034:20643): avc:  denied  { write } for  comm="logcat" path="pipe:[70426]" dev="pipefs" ino=70426 scontext=u:r:logpersist:s0 tcontext=u:r:init:s0 tclass=fifo_file permissive=1
+[ 2184.296713][  T279] logd: HexToBytes: Invalid characters: ", p
+[ 2184.384198][T18480] HARNESS-GUEST-SRC dmesg DMESG [  117.188397] init: Encryption policy of /data/anr set to 5c11d2153b0eb380d3b2fa68d2ba1697 v2 modes 1/4 flags 0x2
+[ 2184.872128][T18482] HARNESS-GUEST-SRC dmesg DMESG [  117.208192] init: Encryption policy of /data/tombstones set to 5c11d2153b0eb380d3b2fa68d2ba1697 v2 modes 1/4 flags 0x2
+[ 2185.201599][T18484] HARNESS-GUEST-SRC dmesg DMESG [  117.228923] init: starting service 'tombstoned'...
+[ 2185.220890][  T279] type=1400 audit(1797954848.022:20644): avc:  denied  { write } for  comm="printf" path="pipe:[217359]" dev="pipefs" ino=217359 scontext=u:r:toolbox:s0 tcontext=u:r:init:s0 tclass=fifo_file permissive=1
+[ 2185.254857][  T279] logd: HexToBytes: Invalid size: 15
+[ 2185.795893][  T279] type=1400 audit(1797954848.594:20645): avc:  denied  { getattr } for  comm="tr" path="pipe:[217358]" dev="pipefs" ino=217358 scontext=u:r:toolbox:s0 tcontext=u:r:init:s0 tclass=fifo_file permissive=1
+[ 2185.826954][  T279] logd: HexToBytes: Invalid size: 15
+[ 2185.886425][T18488] HARNESS-GUEST-SRC dmesg DMESG [  117.247074] init: Created socket '/dev/socket/tombstoned_crash', mode 666, user 1000, group 1000
+[ 2186.412439][T18493] HARNESS-GUEST-SRC dmesg DMESG [  117.259777] init: Created socket '/dev/socket/tombstoned_intercept', mode 666, user 1000, group 1000
+[ 2186.547581][  T279] type=1400 audit(1797954849.350:20646): avc:  denied  { ioctl } for  comm="ls" path="pipe:[217377]" dev="pipefs" ino=217377 ioctlcmd=0x5401 scontext=u:r:toolbox:s0 tcontext=u:r:init:s0 tclass=fifo_file permissive=1
+[ 2186.598623][  T279] logd: HexToBytes: Invalid size: 15
+[ 2186.618686][  T279] type=1400 audit(1797954849.350:20647): avc:  denied  { getattr } for  comm="ls" path="/data/tombstones" dev="vdb" ino=212993 scontext=u:r:toolbox:s0 tcontext=u:object_r:tombstone_data_file:s0 tclass=dir permissive=1
+[ 2186.651465][  T279] logd: HexToBytes: Invalid characters: ", /
+[ 2186.678721][  T279] type=1400 audit(1797954849.350:20648): avc:  denied  { read } for  comm="ls" name="tombstones" dev="vdb" ino=212993 scontext=u:r:toolbox:s0 tcontext=u:object_r:tombstone_data_file:s0 tclass=dir permissive=1
+[ 2186.715609][  T279] type=1400 audit(1797954849.386:20649): avc:  denied  { open } for  comm="ls" path="/data/tombstones" dev="vdb" ino=212993 scontext=u:r:toolbox:s0 tcontext=u:object_r:tombstone_data_file:s0 tclass=dir permissive=1
+[ 2186.783332][  T279] logd: HexToBytes: Invalid characters: ", /
+[ 2186.799047][  T279] type=1400 audit(1797954849.386:20650): avc:  denied  { search } for  comm="ls" name="tombstones" dev="vdb" ino=212993 scontext=u:r:toolbox:s0 tcontext=u:object_r:tombstone_data_file:s0 tclass=dir permissive=1
+[ 2187.063611][T18495] HARNESS-GUEST-SRC dmesg DMESG [  117.271961] init: Created socket '/dev/socket/tombstoned_java_trace', mode 666, user 1000, group 1000
+[ 2187.243496][  T279] type=1400 audit(1797954850.042:20651): avc:  denied  { getattr } for  comm="ls" path="/data/anr" dev="vdb" ino=196609 scontext=u:r:toolbox:s0 tcontext=u:object_r:anr_data_file:s0 tclass=dir permissive=1
+[ 2187.254677][T18496] audit: audit_lost=18533 audit_rate_limit=5 audit_backlog_limit=64
+[ 2187.291472][  T279] logd: HexToBytes: Invalid size: 11
+[ 2187.294149][T18496] audit: rate limit exceeded
+[ 2187.304596][  T279] type=1400 audit(1797954850.050:20652): avc:  denied  { read } for  comm="ls" name="anr" dev="vdb" ino=196609 scontext=u:r:toolbox:s0 tcontext=u:object_r:anr_data_file:s0 tclass=dir permissive=1
+[ 2187.334963][  T279] type=1400 audit(1797954850.050:20653): avc:  denied  { open } for  comm="ls" path="/data/anr" dev="vdb" ino=196609 scontext=u:r:toolbox:s0 tcontext=u:object_r:anr_data_file:s0 tclass=dir permissive=1
+[ 2187.356912][  T279] logd: HexToBytes: Invalid size: 11
+[ 2187.543507][T18500] HARNESS-GUEST-SRC dmesg DMESG [  117.350668] init: ... started service 'tombstoned' has pid 1038
