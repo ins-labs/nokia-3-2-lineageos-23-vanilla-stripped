@@ -327,7 +327,11 @@ jobs:
           # exec, so the pid recorded below is the supervisor itself and a TERM reaches it; the
           # supervisor writes its own exit code to a file, because a later step cannot wait() on
           # a process it did not start
-          nohup bash -c 'exec ./scripts/harness-vendor/logagent-lane.sh --handover-wait 21600 --poll-s 15 --exit-file /mnt/romtest/logagent-lane.rc' \
+          # the stack starts before the pass, so its readiness gates have to outlast a flash and
+          # a boot: a 120 s default is what stopped run 51068963007 at this step, not a defect in
+          # the guest. 1800 s for the guest's first line, 900 s for the pass's capture streams,
+          # 300 s for the eight log branches the forwarders push.
+          nohup bash -c 'exec ./scripts/harness-vendor/logagent-lane.sh --handover-wait 21600 --poll-s 15 --guest-ready-wait 1800 --capture-wait 900 --branch-wait 300 --exit-file /mnt/romtest/logagent-lane.rc' \
             > /mnt/romtest/logagent-lane.out 2>&1 &
           echo "$!" > /mnt/romtest/logagent-lane.pid
           sleep 8

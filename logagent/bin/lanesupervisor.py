@@ -60,6 +60,7 @@ class Supervisor:
         self.verdicts = []
         self._cache = None       # the scratch repo the grader's refs are fetched into
         self._fetched = set()
+        self.empty_seen = False  # the grader's verdict.json exists and carries nothing yet
 
     def spawn(self, name, script, extra):
         log = open(os.path.join(self.cfg["out"], f"{name}.log"), "ab")
@@ -107,7 +108,9 @@ class Supervisor:
                                   "--ready-wait", str(self.a.guest_ready_wait)],
                                  stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True)
         self.children["guestfeed"] = guest
-        deadline = time.time() + self.a.guest_ready_wait + 10
+        # the loop may spend ready-wait waiting for the console file to appear and ready-wait
+        # more waiting for the guest's first lines, so the supervisor's own bound is both
+        deadline = time.time() + 2 * self.a.guest_ready_wait + 60
         while time.time() < deadline and not STOP:
             line = guest.stdout.readline()
             if line:
@@ -323,12 +326,15 @@ class Supervisor:
                         except ValueError:
                             verdict = "FAIL"
                     else:
-                        say(f'LANE-STOP reason="the grader\'s verdict.json is empty" '
-                            f'ref={self.verdict_ref()} tip={tip[:12]} '
-                            f'note="an empty verdict is not an absent one and neither is a pass"')
-                        say(f"LANE-END run={self.run} handover=recorded verdict=empty utc={iso()}")
-                        return 6
-                    if not verdict:
+                        # Read, and says nothing yet: a grader that has created its ref and not
+                        # decided. That is not a pass and it is not an absent verdict either, so
+                        # it keeps waiting and, if the clock runs out, the end line says "empty"
+                        # rather than "none". A malformed document is a different thing and is
+                        # refused below.
+                        self.empty_seen = True
+                        seen = tip
+                        raw = None
+                    if raw is not None and not verdict:
                         say(f'LANE-STOP reason="the grader\'s verdict.json carries no verdict" '
                             f'ref={self.verdict_ref()} tip={tip[:12]} '
                             f'note="a document that does not say PASS or FAIL has not graded this '
@@ -358,9 +364,11 @@ class Supervisor:
                 last = self.verdicts[-1] if self.verdicts else None
                 if last is None:
                     say(f"HANDOVER-PENDING run={self.run} ref={self.verdict_ref()} utc={iso()} "
+                        f'verdict={"empty" if self.empty_seen else "none"} '
                         f'note="no verdict from the grader yet; the lane does not grade itself '
                         f'and does not wait on another repo\'s schedule"')
-                    say(f"LANE-END run={self.run} handover=recorded verdict=none utc={iso()}")
+                    say(f"LANE-END run={self.run} handover=recorded "
+                        f'verdict={"empty" if self.empty_seen else "none"} utc={iso()}')
                     return 0
                 say(f"LANE-END run={self.run} handover=recorded verdicts={len(self.verdicts)} "
                     f"last={last} utc={iso()} note=\"reported, not concluded\"")

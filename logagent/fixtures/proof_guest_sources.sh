@@ -91,8 +91,34 @@ printf '  beats: %s, all naming the paths: %s\n' \
   "$(grep -c 'TOMBSTONE-LOOK' "$C1")" \
   "$(grep 'TOMBSTONE-LOOK' "$C1" | grep -c 'looked_at=' )"
 
-echo "=== 4. the lane stops when a guest source never reports ready"
+echo "=== 4. a console that does not exist yet is waited for, not failed on"
+# This is the shape of a real lane: the log agent starts before the pass, so serial.log does not
+# exist when the loop starts. Run 51068963007 stopped on exactly that, instantly, before its
+# first pass ran a second.
+C4="$W/console-4.log"; rm -f "$C4"; mkdir -p "$W/cap4"
+( timeout 40 python3 "$HERE/bin/guestfeed.py" --console "$C4" --out "$W/cap4" \
+    --ready-wait 20 --poll 0.2 > "$W/cap4.out" 2>&1 ) &
+LOOP=$!
+sleep 3
+: > "$C4"
+for _s in logcat dmesg tombstone-anr; do
+  printf 'HARNESS-GUEST-SRC %s GUEST-READY src=%s transport=console after_boot=yes\n' "$_s" "$_s" >> "$C4"
+done
+printf '[    1.000000] kernel: binder: 1:1 transaction ok\n' >> "$C4"
+wait $LOOP; rc=$?
+waits=$(grep -c 'GUEST-FEED-WAIT' "$W/cap4.out" 2>/dev/null); [ -n "$waits" ] || waits=0
+ready=$(grep -c 'GUEST-FEED-READY' "$W/cap4.out" 2>/dev/null); [ -n "$ready" ] || ready=0
+grep 'GUEST-FEED-WAIT\|GUEST-FEED-READY\|GUEST-FEED-FAIL' "$W/cap4.out" | cut -c1-120 | sed 's/^/    /'
+if [ "$waits" -ge 1 ] && [ "$ready" -ge 1 ] && [ "$rc" -eq 0 ]; then
+  echo "  CASE OK: the loop waited ($waits wait line(s)) and then became ready"
+else
+  echo "  CASE FAIL: wait lines=$waits ready lines=$ready exit=$rc"
+  FAILED=1
+fi
+
+echo "=== 5. the lane stops when a guest source never reports ready"
 cd "$HERE" && timeout 40 sh fixtures/proof_lane.sh guest-absent 2>&1 | grep -E "^(GUEST-FEED|LANE-STOP)" | cut -c1-140 | sed 's/^/  /'
 
 pkill -f "gsi[-]guest-proof" 2>/dev/null || true
+[ "${FAILED:-0}" = 1 ] && exit 1
 exit 0

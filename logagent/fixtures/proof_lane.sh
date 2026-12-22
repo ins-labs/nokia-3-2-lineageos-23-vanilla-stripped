@@ -5,6 +5,9 @@
 #   sh fixtures/proof_lane.sh guest-absent   # no guest lines -> GUEST-FEED-ABSENT, lane stops
 #   sh fixtures/proof_lane.sh handover-failed # the halt-ready push is refused -> LANE-STOP, "tried and failed"
 #   sh fixtures/proof_lane.sh capture-absent  # a pass stream never starts -> CAPTURE-ABSENT, lane stops
+#   sh fixtures/proof_lane.sh guest-late     # the console appears after the agent starts (the lane's
+#                                            # real shape) -> the loop waits, the lane proceeds
+#   sh fixtures/proof_lane.sh guest-never    # no guest line for the whole wait -> GUEST-FEED-ABSENT/FAIL, lane stops
 #   sh fixtures/proof_lane.sh pending        # handover recorded, no verdict yet -> HANDOVER-PENDING
 #   sh fixtures/proof_lane.sh fail           # the grader's verdict says FAIL -> ALERT printed, then the kill
 #   sh fixtures/proof_lane.sh clean          # the grader's verdict says PASS -> the lane reports it, never concludes it
@@ -40,6 +43,8 @@ case "$CASE" in
   pending)      LANE_ARGS=""; SUP_ARGS="--handover-wait 6 --poll-s 2" ;;
   handover-failed) LANE_ARGS=""; SUP_ARGS="--fail-handover" ;;
   capture-absent) LANE_ARGS="--no-ready loki"; SUP_ARGS="--capture-wait 5" ;;
+  guest-late)   LANE_ARGS="--console-delay 15"; SUP_ARGS="--guest-ready-wait 40 --capture-wait 10 --handover-wait 8 --poll-s 2" ;;
+  guest-never)  LANE_ARGS="--console-delay 600"; SUP_ARGS="--guest-ready-wait 4" ;;
   fail)         LANE_ARGS=""; SUP_ARGS="--handover-wait 40 --poll-s 2" ;;
   clean)        LANE_ARGS=""; SUP_ARGS="--handover-wait 45 --poll-s 2" ;;
   *) echo "unknown case $CASE" >&2; exit 2 ;;
@@ -121,6 +126,36 @@ PY
     ;;
   guest-absent)
     grep -n "GUEST-FEED-ABSENT\|LANE-STOP" "$W/supervisor.out" || true
+    ;;
+  guest-late)
+    # run 51068963007 stopped here before its first pass ran a second: the console file did not
+    # exist yet, the loop failed instantly, and the lane never started. It must wait instead.
+    grep -n "GUEST-FEED-WAIT\|GUEST-FEED-READY\|^READY \|^HANDOVER \|LANE-STOP" "$W/supervisor.out" || true
+    waited=$(grep -c "^GUEST-FEED GUEST-FEED-WAIT" "$W/supervisor.out" 2>/dev/null); [ -n "$waited" ] || waited=0
+    hand=$(grep -c "^HANDOVER .*push=ok" "$W/supervisor.out" 2>/dev/null); [ -n "$hand" ] || hand=0
+    stop=$(grep -c "^LANE-STOP" "$W/supervisor.out" 2>/dev/null); [ -n "$stop" ] || stop=0
+    # the wait line itself is proved in fixtures/proof_guest_sources.sh case 4 (the supervisor
+    # starts the loop only after its forwarders, so a lane-level case cannot place the console
+    # after the loop's first poll reliably); what this case proves is the outcome: no stop, a
+    # handover pushed, and the lane ending on a named pending verdict
+    if [ "$hand" -ge 1 ] && [ "$stop" -eq 0 ] && [ "$RC" -eq 0 ] && grep -q "verdict=empty" "$W/supervisor.out"; then
+      echo "CASE OK: the lane ran through with a late console: handover push=ok, pending verdict=empty, no stop (wait lines=$waited)"
+    else
+      echo "CASE FAIL: wait lines=$waited handover=$hand stops=$stop exit=$RC"
+      exit 1
+    fi
+    ;;
+  guest-never)
+    # the forwarders create the capture files they tail, so the loop's "file never appeared"
+    # path is rare in a lane; what a lane sees is an empty feed for the whole wait. Both are
+    # named and both stop the lane, and neither is a quiet source.
+    grep -n "GUEST-FEED-ABSENT\|GUEST-FEED-FAIL\|LANE-STOP" "$W/supervisor.out" | cut -c1-150 || true
+    if grep -q 'GUEST-FEED-ABSENT\|GUEST-FEED-FAIL' "$W/supervisor.out" && [ "$RC" -eq 4 ]; then
+      echo "CASE OK: a guest feed with no line in it is named (ABSENT or FAIL) and exit 4"
+    else
+      echo "CASE FAIL: expected a named GUEST-FEED stop and exit 4, got exit=$RC"
+      exit 1
+    fi
     ;;
   capture-absent)
     grep -n "CAPTURE-READY\|CAPTURE-ABSENT\|LANE-STOP" "$W/supervisor.out" || true

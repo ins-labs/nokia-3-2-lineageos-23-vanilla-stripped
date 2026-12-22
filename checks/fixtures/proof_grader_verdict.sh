@@ -119,11 +119,13 @@ refuses "$work/noread.out" 'verdict=none' "an unreadable verdict is not reported
 refuses "$work/noread.out" '^HANDOVER-PENDING' "the lane does not wait out the clock on an unreadable verdict"
 
 echo
-echo "=== an empty verdict.json is a named failure too"
+echo "=== an empty verdict.json is not a pass and not an absent one: it is named empty"
 bare=$(new_bare empty); push_ref "$bare" "moos/verdict/R-EMPTY" ''
 drive "file://$bare" R-EMPTY 2 > "$work/empty.out" 2>&1
-report "halt_path rc" 6 "$(grep -o 'RC=[0-9]*' "$work/empty.out" | cut -d= -f2)"
-named "$work/empty.out" "verdict.json is empty" "the stop says the document was empty"
+report "halt_path rc" 0 "$(grep -o 'RC=[0-9]*' "$work/empty.out" | cut -d= -f2)"
+named "$work/empty.out" 'HANDOVER-PENDING run=R-EMPTY .*verdict=empty' "the pending line says empty, not none"
+refuses "$work/empty.out" 'verdict=none' "an empty verdict is never reported as absent"
+refuses "$work/empty.out" '^VERDICT ' "an empty document is never read as a verdict"
 
 echo
 echo "=== a verdict.json that carries no verdict is a named failure"

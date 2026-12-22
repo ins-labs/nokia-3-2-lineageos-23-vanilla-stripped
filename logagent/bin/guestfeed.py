@@ -63,10 +63,26 @@ def main():
             os.fsync(f.fileno())
         print(line, flush=True)
 
-    if not os.path.exists(a.console):
-        say(f"GUEST-FEED-FAIL transport=console-loop console={a.console} reason=\"the console file "
-            f"does not exist; no guest source can be captured\"")
-        return 4
+    # The lane starts this loop before the pass that writes the console file (the lane workflow
+    # starts the log agent, then runs the pass), so a console that does not exist yet is a lane
+    # that has not started, not an absent source. Run 51068963007 died on exactly this: the file
+    # was missing, the loop failed instantly, and the supervisor stopped the lane with exit 4
+    # before its first pass had run a second. Waiting here is the difference between a lane that
+    # starts the log agent and one that stops before its boot.
+    waited = 0.0
+    next_announce = 0.0
+    while not os.path.exists(a.console):
+        if waited >= a.ready_wait:
+            say(f"GUEST-FEED-FAIL transport=console-loop console={a.console} waited_s={waited:g} "
+                f"reason=\"the console file never appeared; no guest source can be captured\"")
+            return 4
+        if waited >= next_announce:
+            say(f"GUEST-FEED-WAIT transport=console-loop console={a.console} waited_s={waited:g} "
+                f"note=\"the pass that writes the console has not started yet; a file that does "
+                f"not exist yet is not an absent source\"")
+            next_announce = waited + 60.0
+        time.sleep(a.poll)
+        waited += a.poll
     say(f"GUEST-FEED transport=console-loop console={a.console} pid={os.getpid()} "
         f"sources={','.join(sorted(feeds))} "
         f"note=\"logcat, dmesg and tombstone-anr come off the console: this image has no adbd\"")

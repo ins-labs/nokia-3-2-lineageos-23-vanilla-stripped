@@ -28,6 +28,9 @@ ap.add_argument("--no-ready", action="append", default=[],
 ap.add_argument("--no-qemu-raw", action="store_true",
                 help="do not write QEMU's raw trace: a QEMU-shaped stub owns that file")
 ap.add_argument("--tick", type=float, default=1.0)
+ap.add_argument("--console-delay", type=float, default=0.0,
+                help="create serial.log this many seconds after start, the way the real pass "
+                     "does when the log agent starts before the boot")
 a = ap.parse_args()
 
 os.makedirs(a.captures, exist_ok=True)
@@ -35,17 +38,22 @@ os.setsid()                      # the lane's own process group, which the super
 with open(a.pgid_file, "w") as f:
     f.write(str(os.getpgid(0)))
 
-console = open(os.path.join(a.captures, "serial.log"), "a", buffering=1)
-qemu = open(os.path.join(a.captures, "qemu.raw.log"), "a", buffering=1)
-actions = open(os.path.join(a.captures, "actions.feed"), "a", buffering=1)
-heartbeat = open(os.path.join(a.captures, "heartbeat.feed"), "a", buffering=1)
-loki = open(os.path.join(a.captures, "loki.feed"), "a", buffering=1)
-
 for _src in ("actions", "heartbeat", "loki"):
     if _src not in a.no_ready:
         with open(os.path.join(a.captures, f"{_src}.feed.ready"), "w") as _f:
             _f.write(f"CAPTURE-READY src={_src} transport=fake-lane pid={os.getpid()} "
                      f"after_boot=yes\n")
+
+# The real lane starts the log agent before the pass, so the console file does not exist for the
+# first minutes of the lane. A case that opens it immediately cannot see that shape at all.
+if a.console_delay:
+    time.sleep(a.console_delay)
+
+console = open(os.path.join(a.captures, "serial.log"), "a", buffering=1)
+qemu = open(os.path.join(a.captures, "qemu.raw.log"), "a", buffering=1)
+actions = open(os.path.join(a.captures, "actions.feed"), "a", buffering=1)
+heartbeat = open(os.path.join(a.captures, "heartbeat.feed"), "a", buffering=1)
+loki = open(os.path.join(a.captures, "loki.feed"), "a", buffering=1)
 
 STOP = False
 

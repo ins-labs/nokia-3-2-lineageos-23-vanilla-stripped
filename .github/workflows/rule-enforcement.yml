@@ -231,6 +231,15 @@ jobs:
         if: always()
         run: bash checks/fixtures/proof_grader_verdict.sh
 
+      - name: PROOF-LOGAGENT-LANE
+        if: always()
+        run: |
+          # the lane's own wiring, on a local origin: the console that appears late (run
+          # 51068963007 stopped on it), the guest sources, and a lane that runs through to a
+          # named pending verdict with no stop
+          sh logagent/fixtures/proof_guest_sources.sh
+          sh logagent/fixtures/proof_lane.sh guest-late
+
       - name: Unenforced rules
         if: always()
         run: |
