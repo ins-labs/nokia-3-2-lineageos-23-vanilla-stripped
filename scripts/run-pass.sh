@@ -41,14 +41,17 @@ printf 'host_utc\tmilestone\tphase\tguest_uptime_s\n' > "$OUT/phase-clocks.tsv"
 # pass-end (from the single exit path below, so a pass that dies during the settle still records
 # where it ended). Firmware time before the kernel is not in the guest clock and is not added from
 # the host clock; the check prints that exclusion on every run.
-SETTLE_S="${SETTLE_S:-1800}"          # A9's settle: +1800 s after boot_completed, on the guest clock
+SETTLE_S="${SETTLE_S:-1800}"          # the settle this lane takes, on the guest clock
+SETTLE_OF_S="${SETTLE_OF_S:-1800}"    # what A9 asks for, so a tier that takes less can say so
+SETTLE_TIER="${SETTLE_TIER:-full}"    # full = A9 as written; TCG = the reduced settle Moos ruled for TCG lanes
 SETTLE_GUARD_S="${SETTLE_GUARD_S:-600}"  # how long past the budget to wait for a guest that is not moving
-# The budget above is guest seconds; the wait below is bounded in host seconds. Under TCG the
-# guest clock runs slower than the host, so a host bound equal to the guest budget kills a
-# healthy settle: run 50992072790 measured 84 guest seconds in 300 host seconds (~0.28x) and
-# would have died at about 672 of 1800 guest seconds. The host bound is therefore the guest
-# budget times this factor, and the factor is stated rather than hidden in the arithmetic.
-SETTLE_HOST_FACTOR="${SETTLE_HOST_FACTOR:-4}"
+# The budget above is guest seconds; the wait below is bounded in host seconds, and on a TCG guest
+# the two clocks are far apart. Run 50992072790 measured the guest sustaining about 1 guest second
+# per 25 host seconds (~0.04x) once system_server was initialising, so the settle's host cap uses
+# SETTLE_HOST_FACTOR, which is 25 by default because that is the measured ratio, and is separate
+# from HOST_BUDGET_FACTOR because the other stage budgets are ceilings on host operations that
+# already finish in a fraction of their budget, while this one waits on sustained guest throughput.
+SETTLE_HOST_FACTOR="${SETTLE_HOST_FACTOR:-25}"
 printf '# A9 phase boundaries: <guest uptime in seconds> <phase>, appended as each is crossed\n' > "$OUT/phases.txt"
 # The pass has to say why it stopped, not only that it did: a reader who sees rc=1 should not
 # have to reconstruct the reason from the tail of a log. And the artifact owes two files on every
@@ -106,7 +109,11 @@ settle_phase() {
   # self-sufficient: tests/phase-marks extracts settle_phase() on its own and runs it under
   # set -u, where a top-level default would not exist.
   local start end now host_start host_now next_progress
-  SETTLE_HOST_FACTOR="${SETTLE_HOST_FACTOR:-4}"
+  # Self-sufficient on purpose: tests/phase-marks extracts this function and runs it alone
+  # under set -u, so every input needs a default in here and not only at the top of the file.
+  SETTLE_HOST_FACTOR="${SETTLE_HOST_FACTOR:-25}"
+  SETTLE_OF_S="${SETTLE_OF_S:-1800}"
+  SETTLE_TIER="${SETTLE_TIER:-full}"
   start=$(guest_uptime_now)
   if [ -z "${start:-}" ]; then
     milestone "$OUT" settle-failed "the guest clock could not be read at boot_completed"
@@ -116,7 +123,8 @@ settle_phase() {
   host_start=$(date +%s)
   next_progress=$((host_start + 300))
   SETTLE_HOST_CAP_S=$(( SETTLE_S * SETTLE_HOST_FACTOR + SETTLE_GUARD_S ))
-  milestone "$OUT" settle-started "budget ${SETTLE_S}s on the guest clock, from uptime ${start}s to ${end}s; host cap ${SETTLE_HOST_CAP_S}s (factor ${SETTLE_HOST_FACTOR})"
+  milestone "$OUT" settle-tier "tier ${SETTLE_TIER}: settling ${SETTLE_S} of A9's ${SETTLE_OF_S} guest seconds ($(awk -v a="$SETTLE_S" -v b="$SETTLE_OF_S" 'BEGIN{printf "%.3f", (b+0>0)?a/b:0}') of the settle), host cap ${SETTLE_HOST_CAP_S}s at ${SETTLE_HOST_FACTOR}x"
+  milestone "$OUT" settle-started "budget ${SETTLE_S}s on the guest clock, from uptime ${start}s to ${end}s; host cap ${SETTLE_HOST_CAP_S}s"
   log "settle: waiting on the guest clock to reach ${end}s (A9's +${SETTLE_S}s after boot_completed at ${start}s)"
   while :; do
     now=$(guest_uptime_now)
@@ -376,6 +384,7 @@ RUN_NONCE="${GITHUB_RUN_ID:-local}-$(head -c 4 /dev/urandom | od -An -tx1 | tr -
 export RUN_NONCE
 milestone "$OUT" run-nonce "RUN_NONCE=$RUN_NONCE"
 milestone "$OUT" dispatch-flags "INSECURE_ADB=${INSECURE_ADB:-unset} SELINUX=${SELINUX_MODE:-unset} HW_TIMEOUT_MULTIPLIER=${HW_TIMEOUT_MULTIPLIER:-unset} STAGE_BASE_BOOT=${STAGE_BASE_BOOT:-unset} STAGE_ADB_TRIES=${STAGE_ADB_TRIES:-unset}"
+milestone "$OUT" host-budgets "factor ${HOST_BUDGET_FACTOR}: base-boot ${STAGE_BASE_BOOT_PLAN}->${STAGE_BASE_BOOT}s fastboot ${STAGE_FASTBOOT_PLAN}->${STAGE_FASTBOOT}s wipe ${STAGE_WIPE_PLAN}->${STAGE_WIPE}s flash ${STAGE_FLASH_PLAN}->${STAGE_FLASH}s image-boot ${STAGE_IMAGE_BOOT_PLAN}->${STAGE_IMAGE_BOOT}s tests ${STAGE_TESTS_PLAN}->${STAGE_TESTS}s; settle ${SETTLE_S}s of ${SETTLE_OF_S}s guest (tier ${SETTLE_TIER}), host cap $(( SETTLE_S * SETTLE_HOST_FACTOR + SETTLE_GUARD_S ))s"
 
 # The base boot, then one adb command. The bootloader control block is a dead end on this ROM:
 # first-stage init ignores it (fnb1 booted Android with the block written and no

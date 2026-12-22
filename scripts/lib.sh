@@ -41,6 +41,26 @@ STAGE_FLASH="${STAGE_FLASH:-1200}"              # fastboot flash system
 STAGE_IMAGE_BOOT="${STAGE_IMAGE_BOOT:-900}"     # flashed image to sys.boot_completed (Sherbo: 15 min)
 STAGE_TESTS="${STAGE_TESTS:-2400}"              # the test suite
 
+# Every budget above is in host seconds, but each of them waits on guest progress, and under TCG the
+# guest clock runs slower than the host: run 50992072790 measured 84 guest seconds in 300 host
+# seconds (~0.28x). A budget sized as if the two clocks were the same therefore cuts a healthy
+# stage. Moos's ruling of 2026-12-22: scale all host budgets by the same factor, keep guest-second
+# semantics. The plan's numbers above stay as written and the effective numbers are derived from
+# them, so the record can always show both the number the plan asked for and the number the lane got.
+HOST_BUDGET_FACTOR="${HOST_BUDGET_FACTOR:-4}"
+STAGE_BASE_BOOT_PLAN=$STAGE_BASE_BOOT
+STAGE_FASTBOOT_PLAN=$STAGE_FASTBOOT
+STAGE_WIPE_PLAN=$STAGE_WIPE
+STAGE_FLASH_PLAN=$STAGE_FLASH
+STAGE_IMAGE_BOOT_PLAN=$STAGE_IMAGE_BOOT
+STAGE_TESTS_PLAN=$STAGE_TESTS
+STAGE_BASE_BOOT=$(( STAGE_BASE_BOOT_PLAN * HOST_BUDGET_FACTOR ))
+STAGE_FASTBOOT=$(( STAGE_FASTBOOT_PLAN * HOST_BUDGET_FACTOR ))
+STAGE_WIPE=$(( STAGE_WIPE_PLAN * HOST_BUDGET_FACTOR ))
+STAGE_FLASH=$(( STAGE_FLASH_PLAN * HOST_BUDGET_FACTOR ))
+STAGE_IMAGE_BOOT=$(( STAGE_IMAGE_BOOT_PLAN * HOST_BUDGET_FACTOR ))
+STAGE_TESTS=$(( STAGE_TESTS_PLAN * HOST_BUDGET_FACTOR ))
+
 # A boot that overruns its budget is not automatically a broken image: a first boot doing
 # dex2oat on an emulated core legitimately takes longer. Say which one this was, from the
 # evidence the guest left behind, and write it where the job can quote it.
