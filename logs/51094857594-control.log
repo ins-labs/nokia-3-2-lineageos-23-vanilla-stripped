@@ -24393,3 +24393,27 @@ HARNESS-WIN-WINDOWS-COUNT attempt=15 settings=source-failed uptime=1550 via=unav
 [ 1551.965783][  T275] logd: HexToBytes: Invalid size: 83
 [ 1552.094935][T10202] HARNESS-GUEST-SRC dmesg DMESG [   21.241354] libprocessgroup: Removed cgroup /sys/fs/cgroup/system/uid_0/pid_249
 [ 1552.443243][T10209] HARNESS-GUEST-SRC dmesg DMESG [   21.250087] init: processing action (early-init) from (/system/etc/init/aconfigd.rc:26)
+[ 1553.175349][T10214] HARNESS-GUEST-SRC dmesg DMESG [   21.264852] init: starting service 'early_system_aconfigd_platform_init'...
+[ 1553.199366][  T275] type=1400 audit(1797955588.549:12485): avc:  denied  { append } for  comm="sh" name="kmsg" dev="tmpfs" ino=5 scontext=u:r:init:s0 tcontext=u:object_r:kmsg_device:s0 tclass=chr_file permissive=1
+[ 1553.460114][T10217] HARNESS-GUEST-SRC dmesg DMESG [   21.336161] init: ... started service 'early_system_aconfigd_platform_init' has pid 251
+[ 1553.931955][T10223] HARNESS-GUEST-SRC dmesg DMESG [   21.343976] init: SVC_EXEC service 'early_system_aconfigd_platform_init' pid 251 (uid 1000 gid 1000+0 context default) started; waiting...
+[ 1554.023877][    T1] init: processing action (sys.sysctl.extra_free_kbytes=*) from (/system/etc/init/hw/init.rc:1307)
+[ 1554.100111][    T1] init: starting service 'exec 37 (/system/bin/extra_free_kbytes.sh 12000)'...
+[ 1554.129005][  T275] type=1400 audit(1797955589.473:12486): avc:  denied  { read } for  comm="pidof" scontext=u:r:toolbox:s0 tcontext=u:r:init:s0 tclass=file permissive=1
+[ 1554.190331][  T275] type=1400 audit(1797955589.493:12487): avc:  denied  { read } for  comm="pidof" scontext=u:r:toolbox:s0 tcontext=u:r:ueventd:s0 tclass=file permissive=1
+[ 1554.193808][T10222] audit: audit_lost=10706 audit_rate_limit=5 audit_backlog_limit=64
+[ 1554.230199][T10222] audit: rate limit exceeded
+[ 1554.257743][  T275] type=1400 audit(1797955589.493:12488): avc:  denied  { search } for  comm="pidof" name="1" dev="proc" ino=2837 scontext=u:r:toolbox:s0 tcontext=u:r:init:s0 tclass=dir permissive=1
+[ 1554.297231][  T275] type=1400 audit(1797955589.493:12489): avc:  denied  { open } for  comm="pidof" path="/proc/1/cmdline" dev="proc" ino=2845 scontext=u:r:toolbox:s0 tcontext=u:r:init:s0 tclass=file permissive=1
+[ 1554.309232][    T1] init: ... started service 'exec 37 (/system/bin/extra_free_kbytes.sh 12000)' has pid 10227
+[ 1554.323527][  T275] logd: HexToBytes: Invalid size: 17
+[ 1554.341520][  T275] type=1400 audit(1797955589.525:12490): avc:  denied  { search } for  comm="pidof" name="107" dev="proc" ino=1253 scontext=u:r:toolbox:s0 tcontext=u:r:ueventd:s0 tclass=dir permissive=1
+[ 1554.358584][    T1] init: Command 'exec_background -- /system/bin/extra_free_kbytes.sh ${sys.sysctl.extra_free_kbytes}' action=sys.sysctl.extra_free_kbytes=* (/system/etc/init/hw/init.rc:1308) took 268ms and succeeded
+[ 1554.372820][  T275] type=1400 audit(1797955589.525:12491): avc:  denied  { open } for  comm="pidof" path="/proc/107/cmdline" dev="proc" ino=1260 scontext=u:r:toolbox:s0 tcontext=u:r:ueventd:s0 tclass=file permissive=1
+[ 1554.418029][  T275] logd: HexToBytes: Invalid size: 19
+[ 1554.559745][T10226] HARNESS-GUEST-SRC dmesg DMESG [   21.351946] init: Command 'exec_start early_system_aconfigd_platform_init' action=early-init (/system/etc/init/aconfigd.rc:31) took 89ms and succeeded
+[ 1554.872307][    T1] init: processing action (persist.sys.theme=*) from (/vendor/etc/init/hw/init.virt.rc:18)
+[ 1555.014332][    T1] init: starting service 'vendor.grub-editenv-set-android_theme'...
+[ 1555.294105][    T1] init: ... started service 'vendor.grub-editenv-set-android_theme' has pid 10233
+[ 1555.345929][    T1] init: Command 'start vendor.grub-editenv-set-android_theme' action=persist.sys.theme=* (/vendor/etc/init/hw/init.virt.rc:19) took 380ms and succeeded
+[ 1555.462620][T10230] HARNESS-GUEST-SRC dmesg DMESG [   21.866513] main[251]: Starting aconfigd_system command: EarlyPlatformInit
