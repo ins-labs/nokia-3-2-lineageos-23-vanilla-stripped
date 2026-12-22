@@ -247,3 +247,14 @@ checks:
         name: rule-enforcement
         file: .github/workflows/rule-enforcement.yml
         marker: checks/check_tip_advance.py
+
+  # merged from the C7/B11 increment
+  - id: CHK-STREAM-GATE
+    command: checks/check_stream_gate.py
+    what: the no-log gate ran, refused with a reason, kept one story across its two records, stopped the pass before anything else was recorded, and its byte counters advanced between gate decisions
+    serves: plan
+    invoked_by:
+      - kind: workflow
+        name: rule-enforcement
+        file: .github/workflows/rule-enforcement.yml
+        marker: checks/check_stream_gate.py

@@ -1,8 +1,8 @@
 # Rules with no mechanical check
 
-coverage: 18/79 rows of the plan are enforced by a check that exists in this repository and that a workflow runs.
+coverage: 20/79 rows of the plan are enforced by a check that exists in this repository and that a workflow runs.
 
-55 rows are unenforced: 19 the plan declares UNENFORCED, 2 name a check the plan marks as not landed, 34 name a check that does not exist here.
+53 rows are unenforced: 19 the plan declares UNENFORCED, 2 name a check the plan marks as not landed, 32 name a check that does not exist here.
 8 more rows name a field, function or symbol instead of a check.
 
 ## Unenforced
@@ -32,7 +32,6 @@ coverage: 18/79 rows of the plan are enforced by a check that exists in this rep
 - `A3` STEP-01 baseline = post-rebase commit, never `0259ddea`: the named check is not landed in this repository: baseline-pin
 - `A4` STEP-02 remove 30,000-byte floor; frame PASS = `frame_code in (0,1)`, never 500-edge rule: the named check is not landed in this repository: fixtures-4of4
 - `B10` Verifier crash = FAIL; watchdog `verifier.alive` age >20 s or PID dead = FAIL/kill: the named check is not landed in this repository: verifier-watchdog
-- `B11` STALLED_PIPE byte-counter watchdog every 5 s; heartbeat-only advancement = FAIL: the named check is not landed in this repository: stalled-pipe
 - `B12` Log agent read-only on logs/, writable replies/ only; cross-write probe must fail pre-lane: the named check is not landed in this repository: acl-probe
 - `B13` verdict.json atomic every cycle, full schema; missing/stale/unparseable/absent field = FAIL: the named check is not landed in this repository: verdict-schema
 - `B14` Instant reactions per source (ANR, panic, OOM, reset, pid churn, tombstone) same pass: the named check is not landed in this repository: alert-latency
@@ -48,7 +47,6 @@ coverage: 18/79 rows of the plan are enforced by a check that exists in this rep
 - `C3` Fast-forward only; force-push/amend/rebase/squash/truncate = tampering = FAIL: the named check is not landed in this repository: non-ff-deny
 - `C4` Single missed push = INFRA_FAIL, halt only second consecutive: the named check is not landed in this repository: push-miss-count
 - `C5` Branch protection state recorded pre-lane; creation/deletion ledger-recorded; retention PASS 14 d / FAIL 90 d: the named check is not landed in this repository: protection-record
-- `C7` NO_LOG gate: any source heartbeat >15 s/missing → wrapper refuses, command not executed: the named check is not landed in this repository: no-log-gate
 - `D1` context.jsonl append-only, single writer log agent; submissions handshake, unmatched = FAIL: the named check is not landed in this repository: ctxverify.py --submissions
 - `D10` Withdraw own entry only, pre-gate, corrects cited actions: the named check is not landed in this repository: check_corrects
 - `D11` Taint: correcting entry cites action_ids; tainted results never count: the named check is not landed in this repository: taint-out

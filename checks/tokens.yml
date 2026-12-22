@@ -163,8 +163,9 @@ tokens:
     why: no executable named merge-timestamp in this repository
 
   - token: no-log-gate
-    kind: not-landed
-    why: no executable named no-log-gate in this repository
+    kind: runnable
+    check: CHK-STREAM-GATE
+    why: the lane's stream gate is the wrapper; the check decides its record: it ran, it refused with a reason, its state and log agree, and nothing ran after a refusal
 
   - token: non-ff-deny
     kind: not-landed
@@ -223,8 +224,9 @@ tokens:
     check: CHK-STABILITY-GATE
 
   - token: stalled-pipe
-    kind: not-landed
-    why: no executable named stalled-pipe in this repository
+    kind: runnable
+    check: CHK-STREAM-GATE
+    why: decided from the gate's own byte counters: each host=live line carries all three, and serial.log must advance between gate decisions
 
   - token: suite-frame-dialog
     kind: not-landed
