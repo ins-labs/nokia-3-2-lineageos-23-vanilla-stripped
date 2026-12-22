@@ -20910,3 +20910,31 @@ HARNESS-WIN-WINDOWS-COUNT attempt=12 settings=6 uptime=1132 via=windows
 [ 1149.683082][ T9424] selinux: SELinux: Skipping restorecon on directory(/data/misc_ce/0)
 [ 1149.851392][    T1] init: ... started service 'exec 37 (/system/bin/lmkd --boot_completed)' has pid 9420
 [ 1149.903231][    T1] init: Command 'exec_background /system/bin/lmkd --boot_completed' action=sys.boot_completed=1 (/system/etc/init/lmkd.rc:14) took 462ms and succeeded
+[ 1149.972944][    T1] init: processing action (sys.boot_completed=1) from (/system/etc/init/logd.rc:34)
+[ 1150.045955][    T1] init: starting service 'logd-auditctl'...
+[ 1150.292994][    T1] init: ... started service 'logd-auditctl' has pid 9429
+[ 1150.323341][  T273] type=1400 audit(1797949399.913:12272): avc:  denied  { getattr } for  comm="grep" path="pipe:[111822]" dev="pipefs" ino=111822 scontext=u:r:toolbox:s0 tcontext=u:r:init:s0 tclass=fifo_file permissive=1
+[ 1150.363112][    T1] init: Command 'start logd-auditctl' action=sys.boot_completed=1 (/system/etc/init/logd.rc:35) took 335ms and succeeded
+[ 1150.395211][  T273] logd: HexToBytes: Invalid size: 15
+[ 1150.407161][    T1] init: processing action (sys.boot_completed=1) from (/system/etc/init/mtk-sms-fwk-ready.rc:1)
+[ 1150.438345][    T1] init: starting service 'exec 38 (/system/bin/mtk-sms-fwk-ready slot1)'...
+[ 1150.453637][ T7494] binder: 6896:7494 ioctl 400c620e 707e973bbc returned -11
+[ 1150.662515][  T273] type=1400 audit(1797949400.265:12273): avc:  denied  { write } for  comm="dumpsys" path="pipe:[110409]" dev="pipefs" ino=110409 scontext=u:r:system_server:s0 tcontext=u:r:init:s0 tclass=fifo_file permissive=1
+[ 1150.693561][    T1] init: ... started service 'exec 38 (/system/bin/mtk-sms-fwk-ready slot1)' has pid 9431
+[ 1150.740136][  T273] logd: HexToBytes: Invalid size: 15
+[ 1150.755946][  T273] type=1400 audit(1797949400.353:12274): avc:  denied  { read } for  comm="printf" path="pipe:[73820]" dev="pipefs" ino=73820 scontext=u:r:toolbox:s0 tcontext=u:r:init:s0 tclass=fifo_file permissive=1
+[ 1150.758857][    T1] init: SVC_EXEC service 'exec 38 (/system/bin/mtk-sms-fwk-ready slot1)' pid 9431 (uid 0 gid 0+0 context u:r:phhsu_daemon:s0) started; waiting...
+[ 1150.870877][  T273] logd: HexToBytes: Invalid characters: ", p
+[ 1150.871116][    T1] init: Command 'exec u:r:phhsu_daemon:s0 root -- /system/bin/mtk-sms-fwk-ready slot1' action=sys.boot_completed=1 (/system/etc/init/mtk-sms-fwk-ready.rc:2) took 433ms and succeeded
+[ 1150.897176][  T273] type=1400 audit(1797949400.493:12275): avc:  denied  { getattr } for  comm="pidof" path="pipe:[111080]" dev="pipefs" ino=111080 scontext=u:r:toolbox:s0 tcontext=u:r:init:s0 tclass=fifo_file permissive=1
+[ 1150.897623][  T273] logd: HexToBytes: Invalid size: 15
+[ 1150.901173][ T8495] audit: audit_lost=11277 audit_rate_limit=5 audit_backlog_limit=64
+[ 1150.943043][ T8495] audit: rate limit exceeded
+[ 1150.955148][    T1] init: Service 'exec 37 (/system/bin/lmkd --boot_completed)' (pid 9420) exited with status 255 oneshot service took 1.409000 seconds in background
+[ 1151.014997][    T1] init: Sending SIGKILL to service 'exec 37 (/system/bin/lmkd --boot_completed)' (pid 9420) process group...
+[ 1151.041445][  T273] type=1400 audit(1797949400.501:12276): avc:  denied  { read } for  comm="pidof" scontext=u:r:toolbox:s0 tcontext=u:r:init:s0 tclass=file permissive=1
+[ 1151.057776][    T1] libprocessgroup: Removed cgroup /sys/fs/cgroup/system/uid_0/pid_9420
+[ 1151.089044][  T284] binder: release 9411:9432 transaction 131848 out, still active
+[ 1151.173814][    T1] init: Service 'logd-auditctl' (pid 9429) exited with status 0 oneshot service took 0.998000 seconds in background
+[ 1151.195473][    T1] init: Sending SIGKILL to service 'logd-auditctl' (pid 9429) process group...
+[ 1151.228703][    T1] libprocessgroup: Removed cgroup /sys/fs/cgroup/system/uid_1036/pid_9429
