@@ -1,0 +1,557 @@
+name: lane-boot-control
+
+# ONE lane, end to end, on our own repo. No matrix, no dispatch requirement, no secrets.
+# Pushing a lane/** branch is the trigger. The run prints one machine-readable block
+# (-----LANE-EVIDENCE-BEGIN----- ... -----LANE-EVIDENCE-END-----) and mirrors it to the branch
+# evidence/lane-<run_id>, so the result can also be read through the GitHub API without a token.
+#
+# Harness pin: 785907d7f27185750c7c05c1b5cf73c803735765 (Moos, 2026-12-22: "Move pin to
+# 785907d7"), the commit that reads the guest clock over adb, falls back to the serial prefix and
+# records which one it used. This lane runs its own tree rather than the bare pin - the pin alone
+# has no live feed, no ceiling above the stage budgets, no VNDK gate and no A9 phase writer - so
+# the tree check asserts those features by name and records the pin as the harness base.
+#
+# The boot dance follows moos-labs/gsi-boot-test .github/workflows/boot-test.yml@81aefce for the
+# environment it proves (package set, UEFI firmware pin, free space, timeouts). Its harness
+# patches are NOT applied here: they target strings that exist at 71586dc1 and not at this pin,
+# so this lane runs the pin unpatched and lets the harness fail loudly on its own terms.
+#
+# Settings this lane needs, from the harness itself (scripts/lib.sh, scripts/run-pass.sh):
+#   INSECURE_ADB=on   without androidboot.insecure_adb=1 the base VM comes up with
+#                     sys.usb.config=none, adbd never starts and nothing can be flashed.
+#   SELINUX_MODE=permissive  with the flag on, adbd asks for a dyntransition into su, the ROM
+#                     policy denies it and adbd aborts; permissive is the only combination that
+#                     gives both root adb and a live adbd on this VM.
+#   FSTAB_MODE=patch  strips metadata_encryption/keydirectory/forceencrypt from the vendor fstab
+#                     so the flashed image mounts a plain /data instead of dying in cryptfs.
+#   USERDATA_MODE=erase  the image under test formats /data itself.
+
+run-name: "lane boot control (pin 785907d7, attempt ${{ github.run_attempt }})"
+
+on:
+  push:
+    branches: ["lane/**"]
+  workflow_dispatch:
+
+# contents: write is for the live feed branch and the evidence branch; checks: write is for the
+# live digest check run. Nothing is pushed to main, no PR, no comment.
+permissions:
+  contents: write
+  checks: write
+
+env:
+  HARNESS_PIN: "785907d7f27185750c7c05c1b5cf73c803735765"
+  ROM_WORK: "/mnt/romtest"
+  PASS_LOG: "/mnt/romtest/pass-control.out"
+  PASS_RC: "/mnt/romtest/pass-control.rc"
+
+concurrency:
+  group: lane-boot-control
+  cancel-in-progress: false
+
+jobs:
+  # The lane bar, first, the same bar boot-test.yml runs: a lane starts only when every row its
+  # own steps rely on is enforced by a landed, invoked check. checks/coverage.py --lane refuses
+  # otherwise and names each row that is not enforced, with its rule text and why.
+  # A12 says arm64 only, no x86 host, so this check job runs on the lane's own label. The
+  # reference puts the same job on ubuntu-latest; that is a difference of no consequence to a
+  # python script, and this way the record has no x86 machine in it at all.
+  admission:
+    runs-on: ubuntu-24.04-arm
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: "Lane admission: every row this lane relies on is enforced"
+        run: |
+          set -euo pipefail
+          python3 checks/coverage.py --lane checks/lanes/gsi-boot-test-control.yml
+
+  boot:
+    needs: admission
+    runs-on: ubuntu-24.04-arm
+    # Job-level on purpose: the evidence block reports these, and a step-scoped variable is invisible
+    # to the evidence step. Run 50992072790 shipped `settle_s: ""` and `vndk_version_requested: ""`
+    # for a lane that ran with SETTLE_S=1800 and VNDK_VERSION=34.
+    env:
+      # A9's settle. Moos's ruling of 2026-12-22 stands as "keep the mechanism, budget back to
+      # 1800": the tier is declared in the run's own artifact, the budget is the plan's, and a TCG
+      # lane that claims a shorter settle is refused by CHK-PHASE-DOOM.
+      SETTLE_S: "1800"
+      SETTLE_TIER: "tcg"
+      # Moos, 2026-12-22: "VNDK_REQUIRE=1 both lane and boot-test." An image flashed without the
+      # VNDK pin dies in linkerconfig and spends 25 minutes in a service restart loop (50983282755),
+      # so this lane declares that it needs the pin and refuses to run without one.
+      VNDK_REQUIRE: "1"
+      # The settle completed in 1990.909 s of host time for 1800 guest seconds on run 50992072790,
+      # so the host bound is the same factor as every other host budget (4) plus the guard: 7800 s,
+      # about four times the measurement and well inside the wrapper. The 25x figure that produced
+      # 8100 s came from two broken instruments and is not used.
+      SETTLE_HOST_FACTOR: "4"
+      VNDK_VERSION: "34"
+      QEMU_SMP: "4"
+      QEMU_MEM: "8192"
+    # The job clock has to outlast the pass wrapper below, so that the wrapper is what ends a pass
+    # that overruns and the evidence steps still run. 350 minutes against a 20400 s (340 min)
+    # wrapper, and inside GitHub's 360-minute job maximum. Raised on Moos's ruling of 2026-12-22
+    # (raise job and wrapper, scale all host budgets by the same factor, keep guest-second
+    # semantics) after run 50992072790 measured the guest clock at ~0.28x the host under TCG.
+    timeout-minutes: 350
+    steps:
+      - name: Checkout this lane's tree
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 1
+          persist-credentials: false
+
+      - name: Tree check and environment evidence
+        run: |
+          set -euo pipefail
+          head=$(git rev-parse HEAD)
+          echo "checked_out=$head"
+          echo "harness_base=$HARNESS_PIN"
+          # This lane runs its own tree, not the bare pin. The pin alone has no live feed, no
+          # ceiling above the stage budgets, no VNDK gate and no A9 phase writer, so checking the
+          # pin out would run none of what this branch adds and the pass would be the one that
+          # already failed. What is asserted instead is that the tree carries them, by name, and
+          # that it is the commit this run is for.
+          if [ "$head" != "${GITHUB_SHA}" ]; then
+            echo "TREE-MISMATCH: checked out $head, this run is for ${GITHUB_SHA}"
+            exit 1
+          fi
+          #
+          # Every name below is something this tree has at the commit the lane runs. Run 51007082110
+          # died in 8 s right here, on two strings (HARNESS-VNDK, vendor-vndk.state) that existed
+          # only on the old lane branch and are not in this tree at all: a tree check that greps for
+          # a marker nobody wrote is a lane that never starts. Each line prints as it is checked, so
+          # the log says which names the tree answered to.
+          tree_has() { # file, literal, what it proves
+            grep -q -- "$2" "$1" || { echo "TREE-MISSING: $1 has no $3"; exit 1; }
+            echo "tree-ok: $3 ($1)"
+          }
+          tree_has scripts/run-pass.sh 'phase_mark()'   'A9 phase writer'
+          tree_has scripts/run-pass.sh 'settle_phase()' 'A9 settle on the guest clock'
+          tree_has scripts/run-pass.sh 'VNDK_VERSION'   'VNDK gate'
+          tree_has scripts/run-pass.sh 'VNDK_REQUIRE'   'VNDK pin requirement'
+          tree_has scripts/lib.sh 'vendor-vndk.state'   'offline pin state'
+          tree_has scripts/lib.sh 'pin_vendor_vndk()'   'VNDK pin state'
+          tree_has scripts/lib.sh 'live_publish'        'live feed publisher'
+          tree_has scripts/lib.sh 'HOST_BUDGET_FACTOR'  'host budget factor'
+          tree_has scripts/lib.sh 'win_producer_die()'  'a dead capture producer fails the wait at once'
+          tree_has scripts/run-pass.sh 'guest_epoch_now()' 'the third clock, from the logcat stream'
+          tree_has scripts/run-pass.sh 'settle-clock-switched' 'a frozen instrument switches clocks instead of failing'
+          tree_has scripts/run-pass.sh 'write_verdict()' 'the verdict document B13 and C17 decide'
+          if [ ! -f scripts/harness-vendor/harness-image-props.sh ]; then
+            echo "TREE-MISSING: scripts/harness-vendor/harness-image-props.sh, the identity producer that does not depend on the capture"
+            exit 1
+          fi
+          echo "tree-ok: identity producer independent of the capture (scripts/harness-vendor/harness-image-props.sh)"
+          if [ ! -f checks/coverage.py ] || [ ! -f checks/lanes/gsi-boot-test-control.yml ]; then
+            echo "TREE-MISSING: the lane bar is not in this tree"
+            exit 1
+          fi
+          echo "tree-ok: the lane bar (checks/coverage.py, checks/lanes/gsi-boot-test-control.yml)"
+          echo "== host"
+          uname -a
+          echo "arch=$(uname -m) nproc=$(nproc)"
+          free -h || true
+          df -h / "$ROM_WORK" 2>/dev/null || df -h /
+          if [ -e /dev/kvm ]; then echo "kvm=present"; ls -l /dev/kvm; else echo "kvm=absent (TCG lane, expected)"; fi
+          if sudo -n true 2>/dev/null; then echo "sudo=passwordless"; else echo "sudo=NOT-passwordless"; fi
+          echo "== harness tree"
+          ls -1 scripts | head -60
+          {
+            echo "### lane boot control"
+            echo
+            echo "- harness pin: \`$HARNESS_PIN\`"
+            echo "- runner: $(uname -srm), nproc=$(nproc)"
+            echo "- kvm: $( [ -e /dev/kvm ] && echo present || echo absent )"
+          } >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Make room and pick a work volume
+        run: |
+          set -euo pipefail
+          df -h /
+          sudo rm -rf /usr/share/dotnet /opt/ghc /usr/local/lib/android /opt/hostedtoolcache \
+            /usr/local/share/boost /usr/local/.ghcup || true
+          sudo mkdir -p "$ROM_WORK"
+          sudo chown "$(id -u):$(id -g)" "$ROM_WORK"
+          df -h / "$ROM_WORK"
+          free_gb=$(df -BG --output=avail / | tail -1 | tr -dc '0-9')
+          echo "free_gb_on_root=$free_gb"
+          if [ "${free_gb:-0}" -lt 25 ]; then
+            echo "LOW-DISK: ${free_gb}G free on /; the pass needs the 2.7G GSI, the VM disk and the evidence"
+          fi
+
+      - name: Install QEMU, adb, fastboot and pin the UEFI firmware
+        run: |
+          set -euo pipefail
+          source scripts/pins.env
+          # The set below is what the harness itself invokes in a control pass, plus the two
+          # packages the other side's workflow carries: qemu-system-aarch64 + qemu-img
+          # (qemu-system-arm, qemu-utils), debugfs + e2fsck (e2fsprogs), lz4 (boot_fstab.py
+          # decompresses the ESP ramdisk with it), unzip (the VM zip), curl, adb, fastboot,
+          # xz-utils (the GSI is .xz), jq (scripts/live-log.sh builds its check-run payloads
+          # with it). android-sdk-libsparse-utils, f2fs-tools and python3-pil are carried for
+          # parity with harness.yml; the control pass does not call them.
+          sudo apt-get update
+          sudo DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends \
+            qemu-system-arm qemu-efi-aarch64 qemu-utils e2fsprogs f2fs-tools \
+            android-sdk-libsparse-utils xz-utils lz4 unzip curl adb fastboot python3-pil jq
+          # The firmware line decides whether this VM boots at all: 2024.02-2ubuntu0.10 reaches
+          # init/apexd, the 2025.11 line never leaves the banner. Pin by version, and if the
+          # pocket no longer carries it, take the pinned .deb from the archive pool and verify
+          # its size and hash before installing it.
+          installed=$(dpkg-query -W -f='${Version}' qemu-efi-aarch64 2>/dev/null || echo none)
+          echo "firmware installed before pin: $installed"
+          if [ "$installed" != "$FIRMWARE_VERSION" ]; then
+            echo "pinning aarch64 firmware to $FIRMWARE_VERSION"
+            if ! sudo DEBIAN_FRONTEND=noninteractive apt-get install -y --allow-downgrades \
+                 "qemu-efi-aarch64=${FIRMWARE_VERSION}"; then
+              echo "apt could not install the pin; fetching $FIRMWARE_DEB_URL"
+              curl -fL --retry 3 -o /tmp/fw.deb "$FIRMWARE_DEB_URL"
+              size=$(stat -c %s /tmp/fw.deb)
+              if [ "$size" != "$FIRMWARE_DEB_SIZE" ]; then
+                echo "FIRMWARE-SIZE-MISMATCH: got $size, pinned $FIRMWARE_DEB_SIZE"
+                exit 1
+              fi
+              echo "$FIRMWARE_DEB_SHA256  /tmp/fw.deb" | sha256sum -c -
+              sudo dpkg -i /tmp/fw.deb
+            fi
+          fi
+          installed=$(dpkg-query -W -f='${Version}' qemu-efi-aarch64 2>/dev/null || echo none)
+          echo "firmware installed after pin: $installed"
+          if [ "$installed" != "$FIRMWARE_VERSION" ]; then
+            echo "FIRMWARE-PIN-FAILED: have $installed, pinned $FIRMWARE_VERSION"
+            exit 1
+          fi
+          firmware_build=$(strings "$FIRMWARE_CODE_FILE" 2>/dev/null | grep -m1 -o 'UEFI firmware (version [^)]*)' || true)
+          echo "firmware_build=${firmware_build:-build-string-not-found}"
+          echo "FIRMWARE_INSTALLED=$installed" >> "$GITHUB_ENV"
+          echo "FIRMWARE_BUILD=$firmware_build" >> "$GITHUB_ENV"
+          {
+            echo "### toolchain"
+            echo
+            echo "- firmware package: $(dpkg-query -W -f='${Package} ${Version}' qemu-efi-aarch64)"
+            echo "- firmware build: ${firmware_build:-not found in $FIRMWARE_CODE_FILE}"
+            echo "- qemu: $(qemu-system-aarch64 --version | head -1)"
+            echo "- adb: $(adb version | head -1)"
+            echo "- fastboot: $(fastboot --version 2>&1 | head -1)"
+            echo "- lz4: $(lz4 --version 2>&1 | head -1)"
+            echo "- e2fsprogs: $(dpkg-query -W -f='${Version}' e2fsprogs)"
+          } >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Fetch the GSI and verify both checksums
+        run: |
+          set -euo pipefail
+          source scripts/pins.env
+          curl -fL --retry 6 --retry-delay 5 -o "$ROM_WORK/source.img.xz" "$GSI_ASSET_URL"
+          got=$(stat -c %s "$ROM_WORK/source.img.xz")
+          echo "downloaded_bytes=$got pinned=$GSI_ASSET_SIZE"
+          if [ "$got" != "$GSI_ASSET_SIZE" ]; then
+            echo "GSI-XZ-SIZE-MISMATCH: got $got, pinned $GSI_ASSET_SIZE"
+            exit 1
+          fi
+          echo "$GSI_ASSET_SHA256  $ROM_WORK/source.img.xz" | sha256sum -c -
+          xz -dc "$ROM_WORK/source.img.xz" > "$ROM_WORK/base.img"
+          rm -f "$ROM_WORK/source.img.xz"
+          got=$(stat -c %s "$ROM_WORK/base.img")
+          echo "raw_bytes=$got pinned=$GSI_RAW_SIZE"
+          if [ "$got" != "$GSI_RAW_SIZE" ]; then
+            echo "GSI-RAW-SIZE-MISMATCH: got $got, pinned $GSI_RAW_SIZE"
+            exit 1
+          fi
+          echo "$GSI_RAW_SHA256  $ROM_WORK/base.img" | sha256sum -c -
+          file "$ROM_WORK/base.img" || true
+          df -h "$ROM_WORK"
+
+      - name: Start the live log publisher
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -uo pipefail
+          # GitHub exposes a job's log only after the job ends, so without this a watcher sees
+          # nothing for the whole life of the pass. Two channels, the same pair harness.yml runs:
+          #   - the raw guest console and the pass's own stream, pushed to branch run-logs/<run_id>
+          #     by lib.sh live_publish from inside the pass (that needs GH_TOKEN on the pass step);
+          #   - a digest check run, kept current by this publisher.
+          chmod +x scripts/live-log.sh
+          export VARIANT_LABEL="lane-boot-control"
+          nohup ./scripts/live-log.sh "$ROM_WORK/out-control" control > "$ROM_WORK/live-log.out" 2>&1 &
+          sleep 3
+          cat "$ROM_WORK/live-log.out" || true
+          {
+            echo "### live feed"
+            echo
+            echo "raw guest console and pass stream: branch \`run-logs/${GITHUB_RUN_ID}\`, files \`logs/${GITHUB_RUN_ID}-control*.log\`"
+            echo
+            echo '```'
+            echo "git fetch origin run-logs/${GITHUB_RUN_ID}"
+            echo "git show origin/run-logs/${GITHUB_RUN_ID}:logs/${GITHUB_RUN_ID}-control.log | tail -40"
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Boot pass - untouched GSI as system (harness run-pass.sh, control)
+        id: pass
+        continue-on-error: true
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          ROM_WORK: /mnt/romtest
+          INSECURE_ADB: "on"
+          SELINUX_MODE: "permissive"
+          STAGE_BASE_BOOT: "900"
+          STAGE_IMAGE_BOOT: "1800"
+          # A8 pins the control lane at 4 cores and -m 8192. vm.sh's defaults follow the host's
+          # RAM (12288 MB on a 16 GB runner), so the pin is passed explicitly instead of landing
+          # on a number that happens to fit the machine.
+          FSTAB_MODE: "patch"
+          USERDATA_MODE: "erase"
+          SCREEN: "off"
+          WINCAP: "on"
+          # The pin this image needs to boot: the vendor asks linkerconfig for a VNDK it does not
+          # ship, linkerconfig aborts and no APEX namespace is written (scripts/run-pass.sh:473).
+          # harness.yml passes 34 by default; this lane did not, so run 50983282755 booted an
+          # unpinned image and spent 25 minutes in a service restart loop (surfaceflinger SIGABRT,
+          # netd and vendor.audio-hal-aidl exiting 4 times before boot_completed) instead of failing.
+          VARIANT_LABEL: "lane-boot-control"
+        run: |
+          # No set -e here: the exit status is the product of this step and every line after the
+          # pass has to run whatever it returned.
+          set -o pipefail
+          # The wrapper was 5100 s when this pass had no settle stage, then 6600 s, which was sized
+          # as if guest seconds and host seconds were the same clock. They are not: run 50992072790
+          # measured 84 guest seconds in 300 host seconds (~0.28x). Every host budget in the pass is
+          # now multiplied by HOST_BUDGET_FACTOR (lib.sh, default 4), so the settle alone needs about
+          # 6400 host seconds and a realistic pass is 12000-16000 host seconds.
+          # 20400 s sits above that realistic path and below the 350-minute job clock, so the wrapper
+          # is still what ends an overrun and the evidence steps still run.
+          # Honest limit: the sum of every stage budget at factor 4 is about 36600 s, which is more
+          # than GitHub's 360-minute job maximum allows. No wrapper can sit above every stage's worst
+          # case, so the wrapper bounds the realistic path and a lane that approaches it needs fewer
+          # or shorter stages, not a bigger job.
+          # The pass output goes to the artifact through tee, and the lines a watcher needs - every
+          # timestamped milestone or log line the harness writes, every FAIL, every HARNESS- marker
+          # - are shown in the step log as they happen instead of only in a 60-line tail at the end.
+          timeout --signal=TERM --kill-after=60 20400 ./scripts/run-pass.sh control "$ROM_WORK/base.img" full 2>&1 \
+            | tee "$PASS_LOG" \
+            | grep --line-buffered -aE '^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9:]+Z |FAIL|HARNESS-|===='
+          # PIPESTATUS[0] is the pass (timeout), not tee or grep. It has to be read on the very
+          # next line: any command in between, even `|| true`, resets PIPESTATUS.
+          rc=${PIPESTATUS[0]}
+          printf '%s\n' "$rc" > "$PASS_RC"
+          echo "PASS_RC=$rc"
+          # A guest that outlives the pass keeps this step open forever: a step does not end
+          # until every process it started is gone, and the upload/evidence steps cannot run
+          # until it does. Sweep unconditionally and say what was still alive.
+          OUT="$ROM_WORK/out-control"
+          survivors=""
+          if [ -f "$OUT/qemu.pid" ] && kill -0 "$(cat "$OUT/qemu.pid")" 2>/dev/null; then
+            survivors="qemu pid $(cat "$OUT/qemu.pid")"
+            kill -9 "$(cat "$OUT/qemu.pid")" 2>/dev/null || true
+          fi
+          left=$(pgrep -f "qemu-system-aarch64.*out-control" 2>/dev/null | tr '\n' ',' || true)
+          if [ -n "$left" ]; then
+            survivors="$survivors stray qemu pids $left"
+            pkill -9 -f "qemu-system-aarch64.*out-control" 2>/dev/null || true
+          fi
+          pkill -9 -f 'stream-gate.sh' 2>/dev/null || true
+          pkill -9 -f 'win-capture' 2>/dev/null || true
+          pkill -9 -f 'fail-fast.sh' 2>/dev/null || true
+          # Stop the live publisher before the evidence steps read the tree it writes into.
+          touch "$OUT/live-state/stop" 2>/dev/null || true
+          pkill -9 -f 'live-log.sh' 2>/dev/null || true
+          echo "survivors after the pass: ${survivors:-none}"
+          echo "== pass log tail"
+          tail -60 "$PASS_LOG" || true
+
+      - name: Machine-readable evidence block
+        if: always()
+        run: |
+          set -uo pipefail
+          OUT="$ROM_WORK/out-control"
+          echo "== milestones.txt"
+          cat "$OUT/milestones.txt" 2>/dev/null || echo "no milestones.txt"
+          echo "== exit-code.txt"
+          cat "$OUT/exit-code.txt" 2>/dev/null || echo "no exit-code.txt"
+          echo "== win-evidence.txt"
+          cat "$OUT/win-evidence.txt" 2>/dev/null || echo "no win-evidence.txt"
+          python3 - <<'PY'
+          import hashlib, json, os, pathlib
+          out = pathlib.Path("/mnt/romtest/out-control")
+          work = pathlib.Path("/mnt/romtest")
+          def read(p):
+              try:
+                  return p.read_text(errors="replace")
+              except Exception:
+                  return ""
+          def sha256(p):
+              h = hashlib.sha256()
+              with open(p, "rb") as f:
+                  for chunk in iter(lambda: f.read(1 << 20), b""):
+                      h.update(chunk)
+              return h.hexdigest()
+          milestones = []
+          for line in read(out / "milestones.txt").splitlines():
+              parts = line.split(" ", 2)
+              if len(parts) >= 2:
+                  milestones.append({"ts": parts[0], "name": parts[1],
+                                     "detail": parts[2] if len(parts) > 2 else ""})
+          names = [m["name"] for m in milestones]
+          def last(name):
+              for m in reversed(milestones):
+                  if m["name"] == name:
+                      return m
+              return None
+          exitcode = {}
+          for line in read(out / "exit-code.txt").splitlines():
+              if "=" in line:
+                  k, v = line.split("=", 1)
+                  exitcode[k.strip()] = v.strip()
+          try:
+              rc = int(read(work / "pass-control.rc").strip())
+          except Exception:
+              rc = None
+          png = out / "hostshare" / "guest-settings.png"
+          img = work / "base.img"
+          evidence = {
+              "lane": "control",
+              "harness_pin": os.environ.get("HARNESS_PIN", ""),
+              "harness_head": os.environ.get("GITHUB_SHA", ""),
+              "qemu_resources": read(out / "qemu-resources.txt").strip(),
+              "run": {
+                  "id": os.environ.get("GITHUB_RUN_ID", ""),
+                  "attempt": os.environ.get("GITHUB_RUN_ATTEMPT", ""),
+                  "repository": os.environ.get("GITHUB_REPOSITORY", ""),
+                  "pushed_sha": os.environ.get("GITHUB_SHA", ""),
+                  "runner_os": os.environ.get("RUNNER_OS", ""),
+                  "runner_arch": os.environ.get("RUNNER_ARCH", ""),
+                  "url": "%s/%s/actions/runs/%s" % (
+                      os.environ.get("GITHUB_SERVER_URL", "https://github.com"),
+                      os.environ.get("GITHUB_REPOSITORY", ""),
+                      os.environ.get("GITHUB_RUN_ID", "")),
+              },
+              "image": {
+                  "path": str(img),
+                  "bytes": img.stat().st_size if img.exists() else None,
+                  "sha256": sha256(img) if img.exists() else None,
+              },
+              "pass": {
+                  "exit_status": rc,
+                  "reason": exitcode.get("reason", ""),
+                  "recorded_rc": exitcode.get("rc", ""),
+                  "finished_at": exitcode.get("at", ""),
+              },
+              "guest_reached_boot_completed": "image-boot_completed" in names,
+              "boot_completed_milestone": last("image-boot_completed"),
+              "base_boot_completed_milestone": last("base-vm-boot_completed"),
+              "milestone_count": len(milestones),
+              "milestones": milestones,
+              "capture_png": {
+                  "exists": png.exists() and png.stat().st_size > 0,
+                  "path": str(png),
+                  "bytes": png.stat().st_size if png.exists() else 0,
+                  "sha256": sha256(png) if png.exists() else None,
+                  "milestone": last("win-png-host") or last("win-png-chosen"),
+              },
+              "stream_gate": read(out / "stream-gate.state").strip().splitlines()[-1:] or [""],
+              "live_feed": {
+                  "branch": "run-logs/" + os.environ.get("GITHUB_RUN_ID", ""),
+                  "pass_log_file": os.environ.get("PASS_LOG", ""),
+              },
+              "firmware": {
+                  "version": os.environ.get("FIRMWARE_INSTALLED", ""),
+                  "build": os.environ.get("FIRMWARE_BUILD", ""),
+              },
+              "vndk_version_requested": os.environ.get("VNDK_VERSION", ""),
+              "settle_s": os.environ.get("SETTLE_S", ""),
+              "settle_tier": os.environ.get("SETTLE_TIER", ""),
+              "phases_txt": read(out / "phases.txt").strip().splitlines(),
+          }
+          text = json.dumps(evidence, indent=2)
+          # A lane that dies before the pass has no work volume, so the evidence block still has to
+          # be written from nothing: run 51007082110 failed its tree check and this step then failed
+          # on a missing directory instead of publishing the reason.
+          try:
+              pathlib.Path("/mnt/romtest").mkdir(parents=True, exist_ok=True)
+              pathlib.Path("/mnt/romtest/lane-evidence.json").write_text(text + "\n")
+          except Exception as exc:
+              print("EVIDENCE-WRITE-FAILED: %s" % exc)
+          print("-----LANE-EVIDENCE-BEGIN-----")
+          print(text)
+          print("-----LANE-EVIDENCE-END-----")
+          PY
+          {
+            echo "### evidence"
+            echo
+            echo '```json'
+            cat "$ROM_WORK/lane-evidence.json" 2>/dev/null || echo '{}'
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Upload evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: lane-boot-control-${{ github.run_id }}
+          path: |
+            /mnt/romtest/lane-evidence.json
+            /mnt/romtest/pass-control.out
+            /mnt/romtest/pass-control.rc
+            /mnt/romtest/out-control/milestones.txt
+            /mnt/romtest/out-control/exit-code.txt
+            /mnt/romtest/out-control/win-evidence.txt
+            /mnt/romtest/out-control/serial.log
+            /mnt/romtest/out-control/serial-evidence.txt
+            /mnt/romtest/out-control/guest-console.log
+            /mnt/romtest/out-control/hostshare/guest-settings.png
+            /mnt/romtest/out-control/device-props.txt
+            /mnt/romtest/out-control/logcat-image.txt
+            /mnt/romtest/out-control/host-env.txt
+          if-no-files-found: ignore
+          retention-days: 14
+
+      - name: Publish the evidence to a branch (API-readable, no token needed to read)
+        if: always()
+        continue-on-error: true
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          OUT: /mnt/romtest/out-control
+        run: |
+          set -uo pipefail
+          branch="evidence/lane-${GITHUB_RUN_ID}"
+          work=/tmp/evidence-repo
+          rm -rf "$work"
+          git clone --depth 1 "https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" "$work" || exit 0
+          mkdir -p "$work/evidence/lane-${GITHUB_RUN_ID}"
+          dst="$work/evidence/lane-${GITHUB_RUN_ID}"
+          cp "$ROM_WORK/lane-evidence.json" "$dst/" 2>/dev/null || true
+          cp "$OUT/milestones.txt" "$OUT/exit-code.txt" "$OUT/win-evidence.txt" "$dst/" 2>/dev/null || true
+          cp "$OUT/hostshare/guest-settings.png" "$dst/" 2>/dev/null || true
+          tail -400 "$PASS_LOG" > "$dst/pass-control-tail.log" 2>/dev/null || true
+          cd "$work"
+          git config user.name "ins-lane-bot"
+          git config user.email "ins-lane-bot@users.noreply.github.com"
+          git checkout -q -b "$branch"
+          git add "evidence/lane-${GITHUB_RUN_ID}"
+          git commit -q -m "lane boot control evidence for run ${GITHUB_RUN_ID} [skip ci]" || echo "nothing to commit"
+          for i in 1 2 3; do
+            if git push -q origin "HEAD:refs/heads/$branch"; then echo "evidence pushed to $branch"; break; fi
+            echo "push failed, retry $i"; sleep $((i * 5))
+          done
+
+      - name: Verdict
+        if: always()
+        run: |
+          set -uo pipefail
+          rc=$(cat "$PASS_RC" 2>/dev/null || echo missing)
+          echo "pass exit status: $rc"
+          if [ "$rc" = missing ]; then
+            echo "VERDICT: the pass never wrote an exit status (it did not start or the step was cancelled)"
+            exit 1
+          fi
+          if [ "$rc" = 0 ]; then
+            echo "VERDICT: pass succeeded"
+          else
+            echo "VERDICT: pass exited $rc - see the evidence block above and the uploaded artifact"
+          fi
+          exit "$rc"
