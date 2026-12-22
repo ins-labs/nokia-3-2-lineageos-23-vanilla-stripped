@@ -20098,3 +20098,33 @@ HARNESS-WIN-BOOTANIM-DONE waited=0s uptime=936
 [ 1010.173352][ T5746] HARNESS-GUEST-SRC dmesg DMESG [    0.026679] ACPI: Core revision 20240827
 [ 1011.392501][ T5756] HARNESS-GUEST-SRC dmesg DMESG [    0.031941] Calibrating delay loop (skipped), value calculated using timer frequency.. 125.00 BogoMIPS (lpj=250000)
 [ 1012.056772][ T5757] HARNESS-GUEST-SRC dmesg DMESG [    0.032606] pid_max: default: 32768 minimum: 301
+[ 1012.635951][ T5761] HARNESS-GUEST-SRC dmesg DMESG [    0.035328] LSM: initializing lsm=capability,landlock,safesetid,selinux,bpf
+[ 1012.990678][  T275] type=1400 audit(1797955048.337:7641): avc:  denied  { write } for  comm="logcat" path="pipe:[66579]" dev="pipefs" ino=66579 scontext=u:r:logpersist:s0 tcontext=u:r:init:s0 tclass=fifo_file permissive=1
+[ 1013.037227][  T275] logd: HexToBytes: Invalid characters: ", p
+[ 1013.384060][ T5764] HARNESS-GUEST-SRC dmesg DMESG [    0.037403] landlock: Up and running.
+[ 1014.040082][ T5768] HARNESS-GUEST-SRC dmesg DMESG [    0.037601] SELinux:  Initializing.
+[ 1014.607807][  T275] type=1400 audit(1797955049.957:7642): avc:  denied  { ioctl } for  comm="ls" path="pipe:[69774]" dev="pipefs" ino=69774 ioctlcmd=0x5401 scontext=u:r:toolbox:s0 tcontext=u:r:init:s0 tclass=fifo_file permissive=1
+[ 1014.667725][  T275] logd: HexToBytes: Invalid characters: ", p
+[ 1014.687115][  T275] type=1400 audit(1797955049.957:7643): avc:  denied  { getattr } for  comm="ls" path="/data/tombstones" dev="vdb" ino=49153 scontext=u:r:toolbox:s0 tcontext=u:object_r:tombstone_data_file:s0 tclass=dir permissive=1
+[ 1014.722220][  T275] logd: HexToBytes: Invalid characters: ", /
+[ 1014.748297][  T275] type=1400 audit(1797955049.957:7644): avc:  denied  { read } for  comm="ls" name="tombstones" dev="vdb" ino=49153 scontext=u:r:toolbox:s0 tcontext=u:object_r:tombstone_data_file:s0 tclass=dir permissive=1
+[ 1014.771425][  T275] type=1400 audit(1797955049.957:7645): avc:  denied  { open } for  comm="ls" path="/data/tombstones" dev="vdb" ino=49153 scontext=u:r:toolbox:s0 tcontext=u:object_r:tombstone_data_file:s0 tclass=dir permissive=1
+[ 1014.794333][ T5773] HARNESS-GUEST-SRC dmesg DMESG [    0.045917] LSM support for eBPF active
+[ 1014.801362][  T275] logd: HexToBytes: Invalid characters: ", /
+[ 1014.822105][  T275] type=1400 audit(1797955049.965:7646): avc:  denied  { search } for  comm="ls" name="tombstones" dev="vdb" ino=49153 scontext=u:r:toolbox:s0 tcontext=u:object_r:tombstone_data_file:s0 tclass=dir permissive=1
+[ 1015.426618][ T5778] HARNESS-GUEST-SRC dmesg DMESG [    0.049768] Mount-cache hash table entries: 16384 (order: 5, 131072 bytes, linear)
+[ 1015.618545][  T275] type=1400 audit(1797955050.965:7647): avc:  denied  { getattr } for  comm="ls" path="/data/anr" dev="vdb" ino=114689 scontext=u:r:toolbox:s0 tcontext=u:object_r:anr_data_file:s0 tclass=dir permissive=1
+[ 1015.646194][  T275] logd: HexToBytes: Invalid size: 11
+[ 1015.679904][  T275] type=1400 audit(1797955050.969:7648): avc:  denied  { read } for  comm="ls" name="anr" dev="vdb" ino=114689 scontext=u:r:toolbox:s0 tcontext=u:object_r:anr_data_file:s0 tclass=dir permissive=1
+[ 1015.710127][  T275] type=1400 audit(1797955050.969:7649): avc:  denied  { open } for  comm="ls" path="/data/anr" dev="vdb" ino=114689 scontext=u:r:toolbox:s0 tcontext=u:object_r:anr_data_file:s0 tclass=dir permissive=1
+[ 1015.737644][  T275] logd: HexToBytes: Invalid size: 11
+[ 1015.754795][  T275] type=1400 audit(1797955050.969:7650): avc:  denied  { search } for  comm="ls" name="anr" dev="vdb" ino=114689 scontext=u:r:toolbox:s0 tcontext=u:object_r:anr_data_file:s0 tclass=dir permissive=1
+[ 1015.779855][  T275] type=1400 audit(1797955050.969:7651): avc:  denied  { getattr } for  comm="ls" path="/data/anr/anr_2026-12-22-15-56-04-459" dev="vdb" ino=114700 scontext=u:r:toolbox:s0 tcontext=u:object_r:anr_data_file:s0 tclass=file permissive=1
+[ 1015.809924][  T275] logd: HexToBytes: Invalid size: 39
+[ 1015.997539][ T5780] HARNESS-GUEST-SRC dmesg DMESG [    0.050050] Mountpoint-cache hash table entries: 16384 (order: 5, 131072 bytes, linear)
+[ 1016.571828][ T5784] HARNESS-GUEST-SRC dmesg DMESG [    0.108207] rcu: Hierarchical SRCU implementation.
+[ 1016.849928][ T5785] HARNESS-GUEST-SRC tombstone-anr TOMBSTONE-LOOK looked_at=/data/tombstones,/data/anr found=2 utc=2026-12-22T15:57:31Z console=/dev/kmsg
+[ 1017.140365][ T5787] HARNESS-GUEST-SRC dmesg DMESG [    0.108401] rcu: 	Max phase no-delay instances is 1000.
+[ 1017.621692][ T5790] HARNESS-GUEST-SRC dmesg DMESG [    0.120830] Timer migration: 1 hierarchy levels; 8 children per group; 1 crossnode level
+[ 1018.041887][ T5791] HARNESS-GUEST-SRC dmesg DMESG [    0.125169] dyndbg: Ignore empty _ddebug table in a CONFIG_DYNAMIC_DEBUG_CORE build
+[ 1018.741449][ T5793] HARNESS-GUEST-SRC dmesg DMESG [    0.126792] Remapping and enabling EFI services.
