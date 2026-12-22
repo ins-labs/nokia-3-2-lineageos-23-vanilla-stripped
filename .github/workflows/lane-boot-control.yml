@@ -31,9 +31,11 @@ on:
     branches: ["lane/**"]
   workflow_dispatch:
 
-# contents: write is for the evidence branch only. Nothing is pushed to main, no PR, no comment.
+# contents: write is for the live feed branch and the evidence branch; checks: write is for the
+# live digest check run. Nothing is pushed to main, no PR, no comment.
 permissions:
   contents: write
+  checks: write
 
 env:
   HARNESS_PIN: "026bd2930c63feae4cf017b8aa86c60a9b2bc612"
@@ -48,7 +50,7 @@ concurrency:
 jobs:
   boot:
     runs-on: ubuntu-24.04-arm
-    timeout-minutes: 240
+    timeout-minutes: 90
     steps:
       - name: Checkout the harness at the pin
         uses: actions/checkout@v4
@@ -106,12 +108,13 @@ jobs:
           # packages the other side's workflow carries: qemu-system-aarch64 + qemu-img
           # (qemu-system-arm, qemu-utils), debugfs + e2fsck (e2fsprogs), lz4 (boot_fstab.py
           # decompresses the ESP ramdisk with it), unzip (the VM zip), curl, adb, fastboot,
-          # xz-utils (the GSI is .xz). android-sdk-libsparse-utils, f2fs-tools and python3-pil
-          # are carried for parity with harness.yml; the control pass does not call them.
+          # xz-utils (the GSI is .xz), jq (scripts/live-log.sh builds its check-run payloads
+          # with it). android-sdk-libsparse-utils, f2fs-tools and python3-pil are carried for
+          # parity with harness.yml; the control pass does not call them.
           sudo apt-get update
           sudo DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends \
             qemu-system-arm qemu-efi-aarch64 qemu-utils e2fsprogs f2fs-tools \
-            android-sdk-libsparse-utils xz-utils lz4 unzip curl adb fastboot python3-pil
+            android-sdk-libsparse-utils xz-utils lz4 unzip curl adb fastboot python3-pil jq
           # The firmware line decides whether this VM boots at all: 2024.02-2ubuntu0.10 reaches
           # init/apexd, the 2025.11 line never leaves the banner. Pin by version, and if the
           # pocket no longer carries it, take the pinned .deb from the archive pool and verify
@@ -179,10 +182,37 @@ jobs:
           file "$ROM_WORK/base.img" || true
           df -h "$ROM_WORK"
 
+      - name: Start the live log publisher
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -uo pipefail
+          # GitHub exposes a job's log only after the job ends, so without this a watcher sees
+          # nothing for the whole life of the pass. Two channels, the same pair harness.yml runs:
+          #   - the raw guest console and the pass's own stream, pushed to branch run-logs/<run_id>
+          #     by lib.sh live_publish from inside the pass (that needs GH_TOKEN on the pass step);
+          #   - a digest check run, kept current by this publisher.
+          chmod +x scripts/live-log.sh
+          export VARIANT_LABEL="lane-boot-control"
+          nohup ./scripts/live-log.sh "$ROM_WORK/out-control" control > "$ROM_WORK/live-log.out" 2>&1 &
+          sleep 3
+          cat "$ROM_WORK/live-log.out" || true
+          {
+            echo "### live feed"
+            echo
+            echo "raw guest console and pass stream: branch \`run-logs/${GITHUB_RUN_ID}\`, files \`logs/${GITHUB_RUN_ID}-control*.log\`"
+            echo
+            echo '```'
+            echo "git fetch origin run-logs/${GITHUB_RUN_ID}"
+            echo "git show origin/run-logs/${GITHUB_RUN_ID}:logs/${GITHUB_RUN_ID}-control.log | tail -40"
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"
+
       - name: Boot pass - untouched GSI as system (harness run-pass.sh, control)
         id: pass
         continue-on-error: true
         env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           ROM_WORK: /mnt/romtest
           INSECURE_ADB: "on"
           SELINUX_MODE: "permissive"
@@ -194,10 +224,18 @@ jobs:
           WINCAP: "on"
           VARIANT_LABEL: "lane-boot-control"
         run: |
+          # No set -e here: the exit status is the product of this step and every line after the
+          # pass has to run whatever it returned.
           set -o pipefail
-          rc=0
-          timeout --signal=TERM --kill-after=60 4200 ./scripts/run-pass.sh control "$ROM_WORK/base.img" full \
-            > "$PASS_LOG" 2>&1 || rc=$?
+          # The pass output goes to the artifact through tee, and the lines a watcher needs - every
+          # timestamped milestone or log line the harness writes, every FAIL, every HARNESS- marker
+          # - are shown in the step log as they happen instead of only in a 60-line tail at the end.
+          timeout --signal=TERM --kill-after=60 5100 ./scripts/run-pass.sh control "$ROM_WORK/base.img" full 2>&1 \
+            | tee "$PASS_LOG" \
+            | grep --line-buffered -aE '^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9:]+Z |FAIL|HARNESS-|===='
+          # PIPESTATUS[0] is the pass (timeout), not tee or grep. It has to be read on the very
+          # next line: any command in between, even `|| true`, resets PIPESTATUS.
+          rc=${PIPESTATUS[0]}
           printf '%s\n' "$rc" > "$PASS_RC"
           echo "PASS_RC=$rc"
           # A guest that outlives the pass keeps this step open forever: a step does not end
@@ -217,6 +255,9 @@ jobs:
           pkill -9 -f 'stream-gate.sh' 2>/dev/null || true
           pkill -9 -f 'win-capture' 2>/dev/null || true
           pkill -9 -f 'fail-fast.sh' 2>/dev/null || true
+          # Stop the live publisher before the evidence steps read the tree it writes into.
+          touch "$OUT/live-state/stop" 2>/dev/null || true
+          pkill -9 -f 'live-log.sh' 2>/dev/null || true
           echo "survivors after the pass: ${survivors:-none}"
           echo "== pass log tail"
           tail -60 "$PASS_LOG" || true
@@ -309,6 +350,10 @@ jobs:
                   "milestone": last("win-png-host") or last("win-png-chosen"),
               },
               "stream_gate": read(out / "stream-gate.state").strip().splitlines()[-1:] or [""],
+              "live_feed": {
+                  "branch": "run-logs/" + os.environ.get("GITHUB_RUN_ID", ""),
+                  "pass_log_file": os.environ.get("PASS_LOG", ""),
+              },
               "firmware": {
                   "version": os.environ.get("FIRMWARE_INSTALLED", ""),
                   "build": os.environ.get("FIRMWARE_BUILD", ""),
