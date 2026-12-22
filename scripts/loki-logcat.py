@@ -52,6 +52,37 @@ auth = 'Basic ' + base64.b64encode(f'{user}:{secret}'.encode()).decode()
 counts = collections.Counter(); processes = {}; seen_processes = set()
 offset = 0; last_ts = 0; pending = []; sent = 0; captured = 0; status_code = None
 disabled = bool(push_off)
+# B15: "Loki push every line, scoped token vault-only; push failure 3x = halt". Every attempt is
+# recorded so a lane can be read back, and three consecutive failures stop the pass instead of
+# letting it run on with no log. Before this the shipper retried forever and a 401 disabled the
+# push silently: the run finished with a gap and nothing said so.
+pushes = out / 'loki-push.log'
+halt_file = out / 'live-state' / 'loki-halt'
+consecutive_failures = 0
+HALT_AFTER = 3
+
+
+def record_push(result, batch_lines):
+    stamp = time.strftime('%Y-%m-%dT%H:%M:%SZ', time.gmtime())
+    with pushes.open('a') as stream:
+        stream.write('{} source=guest-logcat result={} batch={} captured={} sent={} pending={} '
+                     'consecutive_failures={} last_push={}\n'.format(
+                         stamp, result, batch_lines, captured, sent, len(pending),
+                         consecutive_failures, status_code))
+
+
+def halt(reason):
+    stamp = time.strftime('%Y-%m-%dT%H:%M:%SZ', time.gmtime())
+    halt_file.parent.mkdir(parents=True, exist_ok=True)
+    halt_file.write_text('{} loki push halted after {} consecutive failures: {}; captured={} sent={} unsent={}\n'.format(
+        stamp, consecutive_failures, reason, captured, sent, captured - sent))
+    with pushes.open('a') as stream:
+        stream.write('{} source=guest-logcat result=halt batch=0 captured={} sent={} pending={} '
+                     'consecutive_failures={} last_push={} reason={}\n'.format(
+                         stamp, captured, sent, len(pending), consecutive_failures, status_code, reason))
+    status.write_text('LOKI-PUSH-HALT: {} consecutive push failures ({}); captured={} sent={} unsent={}; '
+                      'the pass is halted because its log has a hole\n'.format(
+                          consecutive_failures, reason, captured, sent, captured - sent))
 line_re = re.compile(r'^(\d\d-\d\d\s+\d\d:\d\d:\d\d\.\d+)\s+(\d+)\s+(\d+)\s+([VDIWEFS])\s+([^:]+):\s*(.*)$')
 name_re = r'[A-Za-z0-9._:$@/-]+'
 
@@ -133,8 +164,12 @@ with verbatim.open('a') as copy:
                 with opener.open(req, timeout=4) as resp:
                     status_code = resp.status
                 del pending[:len(batch)]; sent += len(batch)
+                consecutive_failures = 0
+                record_push('ok', len(batch))
             except error.HTTPError as exc:
                 status_code = exc.code
+                consecutive_failures += 1
+                record_push('fail', len(batch))
                 if exc.code in (301, 302, 303, 307, 308, 400, 401, 403, 404, 413):
                     disabled = True
                     pending.clear()
@@ -142,12 +177,19 @@ with verbatim.open('a') as copy:
                     status.write_text(f'Loki push disabled: HTTP {exc.code}; local capture continues in guest-logcat.txt\n')
             except (OSError, error.URLError):
                 status_code = 'unreachable'
+                consecutive_failures += 1
+                record_push('fail', len(batch))
+            if consecutive_failures >= HALT_AFTER:
+                halt(status_code)
+                break
         if time.monotonic() - last_report >= 5 or stop.exists():
             write_summary(); last_report = time.monotonic()
         if stop.exists() and ((at_end and not pending) or (pending and status_code not in (200, 204))):
             break
         time.sleep(0.2 if pending and status_code in (200, 204) else 2)
-if push_off:
+if halt_file.exists():
+    pass
+elif push_off:
     status.write_text(f'Loki push off: {push_off}; captured={captured} lines in guest-logcat.txt\n')
 else:
     status.write_text(f'Loki stopped: captured={captured} sent={sent} captured_not_sent={captured - sent} last_push={status_code}\n')

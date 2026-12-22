@@ -114,6 +114,12 @@ cp -a "$repo" "$work/base" || { echo "proof: copy failed" >&2; exit 1; }
 ( cd "$work/base" && python3 - "$check_epoch" <<'PY'
 import hashlib, pathlib, re, subprocess, sys
 
+# The live claims answer probes about the real plan; this scratch plan is two rows, so a claim
+# carried in from the clone names a rule this plan does not have and the pin is refused as stale
+# before the world exists. The proof writes its own claim below, so the real ones go.
+import shutil
+shutil.rmtree('checks/claims', ignore_errors=True)
+
 plan = pathlib.Path('checks/proof-plan.md')
 plan.write_text("""## P. Proof plan
 

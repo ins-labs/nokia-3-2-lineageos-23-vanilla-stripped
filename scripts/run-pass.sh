@@ -539,6 +539,11 @@ echo $! > "$OUT/log-reader.pid"
 # mid-attempt" for a pass that fail-fast had stopped on "Encryption failed" nine minutes earlier,
 # while bash held the trap until the guest gate's command substitution returned.
 on_term() {
+  # B15: the Loki shipper halts the attempt after three consecutive push failures, and the FAIL
+  # has to name that rather than blame a log stream: the stream was fine, the record of it was not.
+  if [ -f "$OUT/live-state/loki-halt" ]; then
+    die "LOKI-PUSH halted: $(tr '\n' ' ' < "$OUT/live-state/loki-halt")"
+  fi
   if [ -s "$OUT/fatal.txt" ]; then
     die "HARNESS-STREAM-GATE attempt stopped by fail-fast on: $(head -1 "$OUT/fatal.txt")"
   fi

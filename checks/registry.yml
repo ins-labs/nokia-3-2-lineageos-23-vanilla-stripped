@@ -269,3 +269,14 @@ checks:
         name: rule-enforcement
         file: .github/workflows/rule-enforcement.yml
         marker: checks/check_verdict.py
+
+  # merged from the B15 increment
+  - id: CHK-LOKI-PUSH
+    command: checks/check_loki_push.py
+    what: the shipper recorded every push attempt, its failure counter follows the attempts, three consecutive failures halted the pass with a marker the watcher stops on, every captured line was sent, and the token came from the vault
+    serves: plan
+    invoked_by:
+      - kind: workflow
+        name: rule-enforcement
+        file: .github/workflows/rule-enforcement.yml
+        marker: checks/check_loki_push.py

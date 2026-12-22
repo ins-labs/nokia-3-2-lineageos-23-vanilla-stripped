@@ -140,6 +140,12 @@ jobs:
         if: always()
         run: checks/check_verdict.py checks/fixtures/verdict/pass-control
 
+      - name: CHK-LOKI-PUSH
+        if: always()
+        run: |
+          checks/check_loki_push.py checks/fixtures/loki-push/clean \
+            --repo checks/fixtures/loki-push/repo-vault
+
       - name: Unenforced rules
         if: always()
         run: |

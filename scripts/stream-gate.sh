@@ -129,6 +129,19 @@ case "$MODE" in
     while :; do
       sleep 10
       kill -0 "$PASS_PID" 2>/dev/null || { printf '%s pass %s gone, watcher stops\n' "$(stamp)" "$PASS_PID" >> "$LOG"; exit 0; }
+      # B15: "push failure 3x = halt". The Loki shipper records a halt marker when three
+      # consecutive pushes fail; the attempt stops here rather than running on with a hole in
+      # its log. Silence is not health, the same rule as the guest stream ending.
+      if [ -f "$OUT/live-state/loki-halt" ]; then
+        why=$(tr '\n' ' ' < "$OUT/live-state/loki-halt")
+        line="HARNESS-STREAM-HARDSTOP loki push halted at $(stamp): $why"
+        printf '%s %s\n' "$(stamp)" "$line" >> "$LOG"
+        printf '%s\n' "$line" >&2
+        write_state "$(sed -n 's/.*host=\([a-z]*\).*/\1/p' "$STATE" 2>/dev/null || echo unknown)" dead \
+          "$(sed -n 's/.*restarts=\([0-9]*\).*/\1/p' "$STATE" 2>/dev/null || echo 0)" "hardstop:loki push halted"
+        kill -TERM "$PASS_PID" 2>/dev/null || true
+        exit 1
+      fi
       read -r s e pos <<<"$(guest_counts)"
       # Any end marker after the gate passed is a hard stop, even when the writer came straight
       # back: the attempt would be continuing over a gap in its own record. The restart loop
