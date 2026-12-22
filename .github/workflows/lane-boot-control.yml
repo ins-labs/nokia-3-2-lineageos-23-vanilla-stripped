@@ -403,6 +403,22 @@ jobs:
           # where log() and milestone() write the actions and heartbeat capture streams; empty
           # when the log agent is off, which makes each of those writers a no-op
           LOGAGENT_CAPTURES: ${{ vars.HARNESS_LOGAGENT == 'on' && '/mnt/romtest/out-control/captures' || '' }}
+          # §15.1 source 8 (loki), live. scripts/loki-logcat.py reads the guest logcat and pushes
+          # each batch through these, and records the push result into the lane's loki capture -
+          # but only when the push is on and the endpoint is configured. GUEST_LOGCAT_LOKI=on also
+          # moves the console log to the private path vm.sh writes when the push is on; without it
+          # the collector watches a file nothing writes.
+          #
+          # The token is ROM_GUEST_LOKI_TOKEN, not LOKI_TOKEN: it is the credential harness.yml
+          # already pushes with against this same stack and user, with successful pushes behind it
+          # (job="rom-harness", newest 2026-12-21), while LOKI_TOKEN has never been exercised by a
+          # workflow. Same logs:write scope, proven rather than assumed. If the first push answers
+          # 401, the fix is to point this line at secrets.LOKI_TOKEN (the vault item "Grafana Cloud
+          # Loki token (rom-harness-logs policy, logs:write only, 2026-12-19)") and nothing else.
+          GUEST_LOGCAT_LOKI: "on"
+          LOKI_URL: ${{ secrets.LOKI_URL }}
+          LOKI_USER: ${{ secrets.LOKI_USER }}
+          LOKI_TOKEN: ${{ secrets.ROM_GUEST_LOKI_TOKEN }}
           INSECURE_ADB: "on"
           SELINUX_MODE: "permissive"
           STAGE_BASE_BOOT: "900"

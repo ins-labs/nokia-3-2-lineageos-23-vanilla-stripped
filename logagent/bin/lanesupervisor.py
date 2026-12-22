@@ -40,20 +40,17 @@ from layout import Layout  # noqa: E402
 
 STOP = False
 
-# §15.1 source 8 (loki) has no live path on this lane, and none can be added from inside it: the
-# only writer of loki.feed is scripts/loki-logcat.py's capture_loki, which reads `adb logcat`, and
-# this image has no adbd (the guest's logcat comes off the console instead - see guestfeed.py);
-# the push path needs LOKI_URL/LOKI_USER/LOKI_TOKEN and lane-boot-control.yml configures none of
-# them. A lane that requires it therefore cannot get a live source: it can only wait out the
-# capture wait and exit 4, which is neither live nor recorded. Run 51094857594 did exactly that
-# after 1800s, with loki.feed at 0 bytes and its branch carrying only the forwarder's heartbeats.
-# So the lane declares the absence, writes the reason where the evidence step can carry it, and
-# does not wait on it. A lane that names it with --require-captures still has to have it.
-ABSENT_BY_DESIGN = {
-    "loki": ("no adbd on this image: scripts/loki-logcat.py is the only writer of loki.feed and it "
-             "reads `adb logcat`, while the guest's logcat comes off the console (guestfeed.py); and "
-             "no LOKI_URL/LOKI_USER/LOKI_TOKEN is configured for this lane, so there is no push "
-             "endpoint either"),
+# §15.1 source 8 (loki) is required like the other pass streams: the lane runs with
+# LOKI_URL/LOKI_USER/LOKI_TOKEN set as Actions secrets and scripts/loki-logcat.py pushes the guest
+# logcat through them. When it never becomes ready, this table is what the stop says: a reader gets
+# the reason the source is unreachable rather than an empty feed, which is the state run
+# 51094857594 spent 1800s in before exiting 4 with loki.feed at 0 bytes and nothing on record
+# saying why. The record is a failure marker, not a permission to run without the source.
+UNREACHABLE_REASON = {
+    "loki": ("no line ever reached loki.feed: the push path is scripts/loki-logcat.py and it needs "
+             "LOKI_URL/LOKI_USER/LOKI_TOKEN in the lane's environment, and it reads the guest "
+             "logcat, which this image carries off the console because it has no adbd "
+             "(guestfeed.py). Check the three secrets on the repo first, then the logcat feed"),
 }
 
 
@@ -79,7 +76,6 @@ class Supervisor:
         self.guest_captures = {}
         self.guest_feed_state = "unknown"   # ready | partial ... | unknown
         self.empty_seen = False  # the grader's verdict.json exists and carries nothing yet
-        self.absent_records = []  # captures this lane declares absent, with the reason and record
 
     def spawn(self, name, script, extra):
         log = open(os.path.join(self.cfg["out"], f"{name}.log"), "ab")
@@ -201,36 +197,6 @@ class Supervisor:
         say('LANE-STOP reason="log branches missing" missing=' + ",".join(missing))
         return 4
 
-    def declare_absent(self):
-        """Write, before anything is waited for, every source this lane cannot make live.
-
-        The record is what makes the absence explicit: a source the lane does not wait on and does
-        not name is the silent empty stream the lane exists not to have. A source named with
-        --require-captures is not declared here - it has to arrive, or wait_captures stops the lane.
-        """
-        self.absent_records = []
-        d = os.path.join(self.work, "out", "capture-absent")
-        for src, reason in sorted(ABSENT_BY_DESIGN.items()):
-            if src in self.a.require_captures:
-                continue
-            path = os.path.join(d, f"{src}.txt")
-            try:
-                os.makedirs(d, exist_ok=True)
-                with open(path, "w") as f:
-                    f.write(f"CAPTURE-ABSENT src={src} reason=\"{reason}\"\n")
-                    f.write("declared by logagent/bin/lanesupervisor.py before the capture wait. "
-                            "This source is not waited on and is not a stop. If its producer does "
-                            "write <src>.feed.ready before the handover, it is captured like any "
-                            "other source and this record says so in the handover.\n")
-            except OSError as exc:
-                say('LANE-STOP reason="a capture declared absent could not be recorded" '
-                    f'src={src} error="{exc}" note="an unrecorded absence is the silent source '
-                    'this lane exists not to have"')
-                return 4
-            self.absent_records.append({"source": src, "reason": reason, "record": path})
-            say(f'CAPTURE-ABSENT src={src} reason="{reason}" record={path}')
-        return 0
-
     def wait_captures(self):
         """The three streams the pass owns must have written a line before grading is handed over.
 
@@ -256,6 +222,25 @@ class Supervisor:
                         f'and are named in the handover rather than stopping the lane"')
                 return 0
             time.sleep(0.5)
+        # The stop carries the reason, not just the name: a source that never became live is the
+        # one thing a reader needs explained, and the explanation has to leave the runner with the
+        # evidence. One record per missing source that has a known reason; a source with none is
+        # named in the LANE-STOP line alone.
+        d = os.path.join(self.work, "out", "capture-absent")
+        for src in missing:
+            reason = UNREACHABLE_REASON.get(src)
+            if not reason:
+                continue
+            path = os.path.join(d, f"{src}.txt")
+            try:
+                os.makedirs(d, exist_ok=True)
+                with open(path, "w") as f:
+                    f.write(f'CAPTURE-ABSENT src={src} reason="{reason}"\n')
+                    f.write("written by logagent/bin/lanesupervisor.py when the capture wait "
+                            "expired: this source was required and never became live\n")
+                say(f'CAPTURE-ABSENT src={src} reason="{reason}" record={path}')
+            except OSError as exc:
+                say(f'CAPTURE-ABSENT src={src} reason="{reason}" record=FAILED error="{exc}"')
         say('LANE-STOP reason="a capture stream never became live" missing=' + ",".join(missing)
             + ' note="the pass writes the capture file the forwarder tails; an empty stream with '
               'the forwarder\'s own heartbeats is not a captured source"')
@@ -328,26 +313,8 @@ class Supervisor:
     def handover(self):
         L = Layout(self.cfg)
         ready, missing = [], []
-        absent = {r["source"]: r for r in self.absent_records}
-        declared_absent = []
         for src in self.cfg["sources"]:
-            if src in absent:
-                # A branch is not evidence for a source the lane has declared it cannot capture:
-                # preflight gives every branch a heartbeat, and the forwarder keeps pushing its
-                # own, so `seq > 1` calls an empty loki.feed "captured" - which is how run
-                # 51094857594 came to hand over a source whose capture file was 0 bytes. Only
-                # the producer's own readiness record counts here.
-                ok = os.path.exists(os.path.join(self.a.captures, f"{src}.feed.ready"))
-                seq = 0
-            else:
-                ok, seq = self.source_ready(src)
-            if src in absent and not ok:
-                # Declared absent and never captured: not a branch, not a "missing" with a reason
-                # the lane could not know, but its own record, carried into the handover so the
-                # evidence says which source the lane ran without and why.
-                declared_absent.append({"source": src, "reason": absent[src]["reason"],
-                                        "record": absent[src]["record"]})
-                continue
+            ok, seq = self.source_ready(src)
             if ok:
                 ready.append(src)
             else:
@@ -360,8 +327,7 @@ class Supervisor:
                   "missing": missing,
                   "verdict_ref": self.verdict_ref(), "verdict_mode": self.verdict_mode(),
                   "log_count": len(ready), "guest_feed": self.guest_feed_state,
-                  "guest_captures": self.guest_captures,
-                  "capture_absent": declared_absent, "utc": iso()}
+                  "guest_captures": self.guest_captures, "utc": iso()}
         body = (json.dumps(record, indent=2, sort_keys=True) + "\n").encode()
         if self.a.fail_handover:
             # test only: the same line a reader sees when the push is refused, without having to
@@ -674,12 +640,12 @@ def main():
         return 3
 
     if not a.require_captures:
-        # The two the pass writes that this lane can actually produce gate the handover. The three
+        # The three the pass owns gate the handover, loki included: the lane runs with the Loki
+        # secrets set and scripts/loki-logcat.py pushes the guest logcat through them. The three
         # the guest emits are recorded beside them and not required: a lane that never reaches
         # sys.boot_completed never gets dmesg ready, and that is the failing lane whose evidence
-        # the lane exists to collect. loki is declared absent by ABSENT_BY_DESIGN and recorded,
-        # because this lane has no way to make it live; requiring it could only stop the lane.
-        a.require_captures = ["actions", "heartbeat"]
+        # the lane exists to collect.
+        a.require_captures = ["actions", "heartbeat", "loki"]
     s = Supervisor(a)
     # The assignment record: who owns the lane, who holds the log agent, which ref the verdict is
     # read from, and whether the two parties being one identity is the point of the attempt or a
@@ -703,12 +669,6 @@ def main():
         f"grader_repo={a.grader_repo} work={a.work} "
         f'note="no credential: the lane writes owner refs only and never writes a verdict"')
     rc = s.start_owner_side()
-    if rc != 0:
-        s.stop_children()
-        return rc
-    # preflight wipes the work directory it starts in, so the record is written after it and
-    # before anything is waited for.
-    rc = s.declare_absent()
     if rc != 0:
         s.stop_children()
         return rc
