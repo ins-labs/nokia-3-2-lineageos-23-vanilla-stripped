@@ -610,6 +610,16 @@ vendor_inject_harness() { # outdir
   debugfs -w -R 'rm /etc/harness-live-logcat.on' "$img" >/dev/null 2>&1 || true
   printf 'on\n' > "$out/harness-live-logcat.on"
   debugfs -w -R "write $out/harness-live-logcat.on /etc/harness-live-logcat.on" "$img" >> "$out/harness-inject-live-logcat.log" 2>&1
+  # §15.1 sources 2, 3 and 4 in a guest with no adbd: logcat, dmesg and tombstone-anr off the
+  # console.  The switch is written only when the log agent is on, because the readiness records
+  # it produces are what the lane waits for; with the log agent off nothing changes.  The script
+  # itself rides the same vendor path as the rest of scripts/harness-vendor.
+  debugfs -w -R 'rm /etc/harness-guest-sources.on' "$img" >/dev/null 2>&1 || true
+  if [ -n "${LOGAGENT_CAPTURES:-}" ]; then
+    printf 'on\n' > "$out/harness-guest-sources.on"
+    debugfs -w -R "write $out/harness-guest-sources.on /etc/harness-guest-sources.on" "$img" >> "$out/harness-inject-guest-sources.log" 2>&1
+    milestone "$out" harness-guest-sources-switch "log agent on: the guest emits logcat, dmesg (post-boot) and a tombstone poller that beats when it finds nothing"
+  fi
   debugfs -w -R 'rm /etc/harness-perf-display.on' "$img" >/dev/null 2>&1 || true
   case "${PERF_PROFILE:-off}" in timeout4-display1024|display1024) PERF_DISPLAY=on ;; *) PERF_DISPLAY=off ;; esac
   if [ "$PERF_DISPLAY" = on ]; then

@@ -44,7 +44,8 @@ loki = open(os.path.join(a.captures, "loki.feed"), "a", buffering=1)
 for _src in ("actions", "heartbeat", "loki"):
     if _src not in a.no_ready:
         with open(os.path.join(a.captures, f"{_src}.feed.ready"), "w") as _f:
-            _f.write(f"CAPTURE-READY src={_src} transport=fake-lane pid={os.getpid()}\n")
+            _f.write(f"CAPTURE-READY src={_src} transport=fake-lane pid={os.getpid()} "
+                     f"after_boot=yes\n")
 
 STOP = False
 
@@ -58,6 +59,12 @@ signal.signal(signal.SIGTERM, on_term)
 i = 0
 while not STOP:
     i += 1
+    if not a.no_guest and i == 1:
+        for _src, _extra in (("logcat", "after_boot=no emitter=harness-live-logcat.sh"),
+                             ("dmesg", "after_boot=yes boot_marker=sys.boot_completed"),
+                             ("tombstone-anr", "after_boot=yes looked_at=/data/tombstones,/data/anr found=0")):
+            console.write(f"HARNESS-GUEST-SRC {_src} GUEST-READY src={_src} "
+                          f"transport=console {_extra}\n")
     if not a.no_guest:
         console.write(f"[{i:6d}.000000] kernel: binder: {i}:{i} transaction ok\n")
         console.write(f"I/ActivityManager: Start proc {1200 + i}:com.android.settings/u0a87\n")

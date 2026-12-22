@@ -71,6 +71,26 @@ def main():
         f"sources={','.join(sorted(feeds))} "
         f"note=\"logcat, dmesg and tombstone-anr come off the console: this image has no adbd\"")
 
+    def record_ready(src, line):
+        """<captures>/<src>.feed.ready, the same shape the pass-side writers use.
+
+        It carries the guest's own words, so a reader can see the transport and, for
+        dmesg, which side of the boot the proof sits on.
+        """
+        path = os.path.join(a.out, f"{src}.feed.ready")
+        if os.path.exists(path):
+            return
+        fields = dict(kv.split("=", 1) for kv in line.split() if "=" in kv)
+        with open(path + ".tmp", "w") as f:
+            f.write("CAPTURE-READY src={} transport={} after_boot={} guest_line=\"{}\"\n".format(
+                src, fields.get("transport", "console"), fields.get("after_boot", "unknown"),
+                line[:300]))
+            f.flush()
+            os.fsync(f.fileno())
+        os.replace(path + ".tmp", path)
+        say(f"GUEST-FEED-READY {src} after_boot={fields.get('after_boot', 'unknown')} "
+            f"transport={fields.get('transport', 'console')}")
+
     counts = {src: 0 for src in feeds}
     started = time.time()
     pos = 0
@@ -84,6 +104,22 @@ def main():
         except OSError:
             chunk = ""
         for line in chunk.splitlines():
+            # The guest's own record wins over any host-side guess about what a line is:
+            # `HARNESS-GUEST-SRC <src> ...` says which source emitted it, and
+            # `GUEST-READY src=<src> ...` is that source's readiness, in its own words.
+            if line.startswith("HARNESS-GUEST-SRC "):
+                parts = line.split()
+                src = parts[1] if len(parts) > 1 else ""
+                if src in feeds:
+                    with open(feeds[src], "a") as f:
+                        f.write(line + "\n")
+                    counts[src] += 1
+                    if " GUEST-READY " in line or line.split()[2:3] == ["GUEST-READY"]:
+                        record_ready(src, line)
+                    if " GUEST-NOT-READY " in line:
+                        say(f"GUEST-FEED-NOT-READY {src} {line[:200]}")
+                        return 5
+                continue
             for src, rx in DEFAULT_ROUTES:
                 if rx.search(line):
                     with open(feeds[src], "a") as f:
@@ -102,9 +138,11 @@ def main():
                 f.flush()
                 os.fsync(f.fileno())
             os.replace(ready + ".tmp", ready)
-            if all(v > 0 for v in counts.values()):
-                say("GUEST-FEED-READY transport=console-loop "
-                    + " ".join(f"{s}={counts[s]}" for s in sorted(counts)))
+            ready_srcs = [s for s in sorted(counts)
+                          if os.path.exists(os.path.join(a.out, f"{s}.feed.ready"))]
+            if len(ready_srcs) == len(counts):
+                say("GUEST-FEED-READY transport=console-loop sources=" + ",".join(ready_srcs)
+                    + " " + " ".join(f"{s}={counts[s]}" for s in sorted(counts)))
                 return 0
             if now - started > a.ready_wait:
                 missing = [s for s in sorted(counts) if counts[s] == 0]

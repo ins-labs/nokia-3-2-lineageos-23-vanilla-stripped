@@ -322,7 +322,8 @@ def main():
     ap.add_argument("--capture-wait", type=float, default=180.0,
                     help="how long the pass's own capture streams may take to write their first line")
     ap.add_argument("--require-captures", action="append", default=None,
-                    help="capture streams the pass must start (default actions, heartbeat, loki)")
+                    help="capture streams that must be live before the handover (default: the "
+                         "three the pass writes and the three the guest emits)")
     ap.add_argument("--handover-wait", type=float, default=0.0,
                     help="seconds to look for an existing verdict after the handover (0 = look "
                          "once and record handover-pending if there is none)")
@@ -346,7 +347,8 @@ def main():
         return 3
 
     if not a.require_captures:
-        a.require_captures = ["actions", "heartbeat", "loki"]
+        a.require_captures = ["actions", "heartbeat", "loki",
+                              "logcat", "dmesg", "tombstone-anr"]
     s = Supervisor(a)
     say(f"LANE-START run={a.run} owner_repo={a.owner_repo} variant={a.variant} "
         f"grader_repo={a.grader_repo} work={a.work} "
