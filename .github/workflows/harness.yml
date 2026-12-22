@@ -188,8 +188,42 @@ jobs:
             echo 'variants=["candidate"]' >> "$GITHUB_OUTPUT"
           fi
 
+  # A variant is admitted on the plan rows its own steps rely on, one manifest per variant:
+  # checks/lanes/harness-<variant>.yml. A single shared manifest over this matrix would
+  # under-declare every variant that relies on more than the shared list, which is the failure the
+  # lane bar exists to catch, so admission is one job leg per variant and boot waits for it. A
+  # variant the plan job names but checks/lanes/ has no manifest for is refused, never admitted by
+  # default: that is the variant a shared manifest would have quietly covered.
+  #
+  # The override is the lane bar's own and unchanged: it waives only LANE-ROW-UNENFORCED, it needs
+  # a reason, and it cannot waive a missing or malformed manifest, an unknown row, a declared gap
+  # or a gate that is itself failing. It is read from the repository variables
+  # HARNESS_ALLOW_PRE_RULES and HARNESS_ALLOW_PRE_RULES_REASON rather than from dispatch inputs
+  # because workflow_dispatch is at its 25-input limit in this file, and an input would mean
+  # deleting one of the experiment's own. The PRE-RULES stamp names the run and the dispatcher;
+  # the variable's settings history names who set it.
+  admission:
+    needs: [plan]
+    if: inputs.stage != 'strip'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    strategy:
+      fail-fast: false
+      matrix:
+        variant: ${{ fromJSON(needs.plan.outputs.variants) }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: "Admission: variant ${{ matrix.variant }} starts only on the rows it declares"
+        env:
+          ALLOW_PRE_RULES: ${{ vars.HARNESS_ALLOW_PRE_RULES }}
+          ALLOW_PRE_RULES_REASON: ${{ vars.HARNESS_ALLOW_PRE_RULES_REASON }}
+        run: |
+          set -euo pipefail
+          bash checks/admit_variants.sh "${{ matrix.variant }}"
+
   boot:
-    needs: [strip, plan]
+    needs: [strip, plan, admission]
     if: inputs.stage != 'strip'
     runs-on: ${{ inputs.runs_on }}
     permissions:
