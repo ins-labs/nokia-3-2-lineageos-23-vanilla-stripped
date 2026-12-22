@@ -43,7 +43,8 @@ PAYLOAD = {
 }
 
 SCENARIOS = {
-    # name: (cycles, zeros)
+    # name: (cycles, zeros[, span]) - span defaults to SPAN; a scenario that needs a cycle past
+    # 600 s has to run longer than the default attempt, or the gap it plants cannot exist.
     "clean":     (3, [1.0, 62.0, 124.0]),
     "missing":   (3, [1.0, 62.0, 124.0]),
     "dead":      (2, [1.0, 62.0]),
@@ -55,6 +56,9 @@ SCENARIOS = {
     "nocycle":   (0, []),
     "slow":      (3, [1.0, 30.0, 124.0]),
     "cyclestale": (2, [1.0, 124.0]),
+    # B5's upper bound: cycle 3 starts 638 s after cycle 2, past the 600 s ceiling. Needs a
+    # longer attempt, which is why a scenario may carry its own span.
+    "overrun":   (3, [1.0, 62.0, 700.0], 760.0),
 }
 
 
@@ -63,7 +67,7 @@ def nonce_for(cycle):
     return f"{cycle:02d}" + "0123456789abcd"
 
 
-def timeline(src):
+def timeline(src, span=SPAN):
     """(relative time, text) records for one source, before any scenario is applied."""
     recs = [(0.0, "HEARTBEAT preflight capture_pid=0 payload_seq=0"),
             (0.5, "START capture-ready"),
@@ -71,21 +75,23 @@ def timeline(src):
             (1.5, PAYLOAD[src]),
             (2.0, PAYLOAD[src])]
     t, i = 6.0, 3
-    while t < SPAN:
+    while t < span:
         if i % 3 == 0:
             recs.append((t, f"HEARTBEAT capture-alive payload_seq={i}"))
         else:
             recs.append((t, PAYLOAD[src]))
         t += STEP
         i += 1
-    recs.append((SPAN, "STOP capture-exit payload_seq=0"))
+    recs.append((span, "STOP capture-exit payload_seq=0"))
     return recs
 
 
 def build(out, scenario):
     if scenario not in SCENARIOS:
         raise SystemExit(f"unknown scenario {scenario!r}; want one of {', '.join(SCENARIOS)}")
-    cycles, zeros = SCENARIOS[scenario]
+    entry = SCENARIOS[scenario]
+    cycles, zeros = entry[0], entry[1]
+    span = entry[2] if len(entry) > 2 else SPAN
     logs = out / "logs" / RUN
     replies = out / "replies" / RUN
     if out.exists():
@@ -93,7 +99,7 @@ def build(out, scenario):
     logs.mkdir(parents=True)
     replies.mkdir(parents=True)
 
-    recs = {src: timeline(src) for src in SOURCES}
+    recs = {src: timeline(src, span) for src in SOURCES}
 
     # --- the one planted defect that changes the stream itself -------------------------
     if scenario == "dead":                      # qemu stops writing at t=70, attempt runs to 130

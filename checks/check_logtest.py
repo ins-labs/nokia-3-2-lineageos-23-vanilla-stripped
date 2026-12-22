@@ -70,6 +70,7 @@ GUEST = ("logcat", "dmesg")
 HEARTBEAT_MAX_S = 15.0      # B4, the in-cycle bound (`alive()`)
 CYCLE_START_MAX_S = 60.0    # B4, the cycle-entry gate (section 15.3.1), checked at zero_mono
 CYCLE_MIN_S = 60.0          # B5, every cycle after the first
+CYCLE_MAX_S = 600.0         # B5, and the ceiling on the same interval
 REPLY_LINES = 5             # section 15.3, "last 5 lines of EVERY log"
 MAX_PER_CODE_SOURCE = 2     # keep a broken log from flooding the report
 
@@ -314,7 +315,11 @@ def check_cycles(logs_dir, reply_dir, per_source, findings, logs_only):
             if gap < CYCLE_MIN_S - 0.001:
                 findings.add("CYCLE-INTERVAL", "-",
                              f"cycle {cycle} starts {gap:.1f}s after cycle {prev_cycle}; B5 makes "
-                             f"every cycle after the first 60-600 s")
+                             f"every cycle after the first 60-600 s, and this is under the floor")
+            elif gap > CYCLE_MAX_S + 0.001:
+                findings.add("CYCLE-INTERVAL", "-",
+                             f"cycle {cycle} starts {gap:.1f}s after cycle {prev_cycle}; B5 makes "
+                             f"every cycle after the first 60-600 s, and this is over the ceiling")
         if zero is not None:
             prev_zero = zero
         prev_cycle = cycle
@@ -561,6 +566,7 @@ SCENARIOS = (
     # stricter bound. This source is alive again by the attempt's end, so HEARTBEAT-STALE does
     # not fire: the finding is about the entry instant, not the end of the attempt.
     ("cyclestale", 1, {"CYCLE-START-AGE", "HEARTBEAT-GAP"}),
+    ("overrun", 1, {"CYCLE-INTERVAL"}),
 )
 
 
