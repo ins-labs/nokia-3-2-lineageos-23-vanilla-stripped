@@ -865,15 +865,12 @@ jobs:
         if: always()
         run: |
           set -uo pipefail
-          rc=$(cat "$PASS_RC" 2>/dev/null || echo missing)
-          echo "pass exit status: $rc"
-          if [ "$rc" = missing ]; then
-            echo "VERDICT: the pass never wrote an exit status (it did not start or the step was cancelled)"
-            exit 1
-          fi
-          if [ "$rc" = 0 ]; then
-            echo "VERDICT: pass succeeded"
-          else
-            echo "VERDICT: pass exited $rc - see the evidence block above and the uploaded artifact"
-          fi
-          exit "$rc"
+          # #56: the pass writes its own outcome to out-control/exit-code.txt (scripts/run-pass.sh:447).
+          # This step used to read /mnt/romtest/pass-control.rc, which no pass has ever written, so
+          # every lane said "pass exit status: missing" - run 51094857594 had run and failed with
+          # `rc=1 reason=HARNESS-STREAM-GATE ...` and was reported as a pass that never started.
+          # checks/pass_outcome.sh names four states: succeeded, failed with rc=N and the pass's own
+          # reason, ran-but-not-recorded (the file exists and carries no rc, including 0 bytes), and
+          # never started (no file). Proved by checks/fixtures/proof_pass_outcome.sh.
+          sh checks/pass_outcome.sh "$OUT"
+          exit $?
