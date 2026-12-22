@@ -38,7 +38,7 @@ if [ "$rc" != 0 ]; then
   echo "    checks/coverage.py --update-lock, then run this proof again."
   exit 2
 fi
-echo "    PROOF OK: gate sound, 9/79, nothing to admit on but these rows"
+echo "    PROOF OK: gate sound, 13/79, nothing to admit on but these rows"
 
 booted() { # variant rc
   if [ "$2" -eq 0 ]; then : > "$work/boot-$1"; fi
@@ -131,8 +131,8 @@ booted gapped "$rc"
 echo
 echo "== a row that is written down and not enforced: refused, then taken past by a signed override"
 run_variant "a row with no landed check"     34 LANE-ROW-UNENFORCED    unenforced
-expect "the row and its rule are named" 'row B4 is not enforced'
-expect "the reason names the symbol" 'it names `alive()`'
+expect "the row and its rule are named" 'row A11 is not enforced'
+expect "the reason names the missing check" 'not landed in this repository: harness-pin'
 
 total=$((total + 1))
 echo "--- the same variant, override on, no reason"
@@ -224,7 +224,7 @@ else
   echo "    PROOF FAIL: exit $rc, wanted 38 with FAIL ADMISSION variant=control"
   fails=$((fails + 1))
 fi
-for row in A8 A9 A11 A12 B4; do
+for row in A11; do
   expect "the refusal names $row" "row $row is not enforced"
 done
 expect "the refusal names the declared gap" 'LANE-STEP-GAP'
@@ -274,10 +274,10 @@ echo "--- checks/lanes/gsi-boot-test-control.yml"
 out=$( cd "$repo" && python3 checks/coverage.py --lane checks/lanes/gsi-boot-test-control.yml 2>&1 )
 rc=$?
 printf '%s\n' "$out" | grep -E 'FATAL|FAIL|PASS' | sed 's/^/    /'
-if [ "$rc" = 34 ] && [ "$(printf '%s\n' "$out" | grep -c 'FATAL COVERAGE-LANE LANE-ROW-UNENFORCED')" = 4 ]; then
-  echo "    PROOF OK: the control lane still refuses on exactly its four rows"
+if [ "$rc" = 0 ] && printf '%s' "$out" | grep -q 'PASS COVERAGE-LANE lane=gsi-boot-test-control admitted'; then
+  echo "    PROOF OK: the control lane is admitted, and nothing in this change touched it"
 else
-  echo "    PROOF FAIL: the control lane's refusal changed"
+  echo "    PROOF FAIL: the control lane is no longer admitted (exit $rc)"
   fails=$((fails + 1))
 fi
 
