@@ -324,8 +324,10 @@ jobs:
           LOGAGENT_KILL_PATTERN: "qemu-system-aarch64.*out-control"
           LOGAGENT_GRADER_REPO: ${{ vars.LOGAGENT_GRADER_REPO }}
           VARIANT_LABEL: "lane-boot-control"
-          # the experiment's arm: the only thing that differs between the two sets of attempts
-          LANE_ARM: ${{ inputs.arm || 'cross-party' }}
+          # the experiment's arm: the only thing that differs between the two sets of attempts.
+          # Empty when the run was triggered by a branch push, which is the case the branch-name
+          # derivation exists for. See logagent/bin/resolve-arm.sh for the precedence rule.
+          LANE_ARM_INPUT: ${{ inputs.arm }}
         run: |
           set -uo pipefail
           # Fail closed before any pass work: no grader repo, no lane. The lane does not grade
@@ -353,20 +355,25 @@ jobs:
           #   same-party:  owner ins, log agent ins, verdict ins/verdict/<run> in this repo,
           #                written by Ins's verifier and read through the lane's own clone
           RUN_ID="${GITHUB_RUN_ID}-lane-boot-control"
-          case "${LANE_ARM:-cross-party}" in
+          # One precedence rule, in one place: the dispatch input wins when it is present, the
+          # branch name is used only when it is absent, and a lane/exp-* branch that names no arm
+          # stops here with a named reason rather than running an arm nobody chose.
+          if ! resolved=$(bash logagent/bin/resolve-arm.sh "${LANE_ARM_INPUT:-}" "${GITHUB_REF_NAME:-}" 2>&1); then
+            echo "::error::$resolved"
+            exit 1
+          fi
+          ARM=${resolved%% *}
+          ARM_SOURCE=${resolved##* }
+          case "$ARM" in
             same-party)
               PARTY_ARGS="--owner-party ins --log-agent-party ins --verdict-ref ins/verdict/$RUN_ID --verdict-local"
               ;;
             cross-party)
               PARTY_ARGS="--owner-party ins --log-agent-party moos"
               ;;
-            *)
-              echo "::error::LANE_ARM=$LANE_ARM is neither cross-party nor same-party; nothing was started"
-              exit 1
-              ;;
           esac
-          echo "arm=$LANE_ARM party_args=$PARTY_ARGS" | tee -a "$GITHUB_STEP_SUMMARY"
-          nohup bash -c "exec ./scripts/harness-vendor/logagent-lane.sh --handover-wait 21600 --poll-s 15 --guest-ready-wait 1800 --capture-wait 900 --branch-wait 300 $PARTY_ARGS --exit-file /mnt/romtest/logagent-lane.rc" \
+          echo "arm=$ARM arm_source=$ARM_SOURCE party_args=$PARTY_ARGS" | tee -a "$GITHUB_STEP_SUMMARY"
+          nohup bash -c "exec ./scripts/harness-vendor/logagent-lane.sh --handover-wait 21600 --poll-s 15 --guest-ready-wait 1800 --capture-wait 900 --branch-wait 300 --arm $ARM --arm-source $ARM_SOURCE $PARTY_ARGS --exit-file /mnt/romtest/logagent-lane.rc" \
             > /mnt/romtest/logagent-lane.out 2>&1 &
           echo "$!" > /mnt/romtest/logagent-lane.pid
           sleep 8

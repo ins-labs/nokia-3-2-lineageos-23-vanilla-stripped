@@ -193,7 +193,7 @@ PY
     asg=$(python3 -c "import json,sys;d=json.load(open(sys.argv[1]));print(d['arm'],d['owner_party'],d['log_agent_party'],d['verdict_ref'],d['verdict_mode'],d['same_party_by_design'])" "$LOGAGENT_WORK/out/assignment.json" 2>&1)
     echo "    assignment: $asg"
     ok=1
-    grep -q '^ASSIGNMENT .*arm=same-party same_party_by_design=true' "$W/supervisor.out" || ok=0
+    grep -q '^ASSIGNMENT .*arm=same-party .*same_party_by_design=true' "$W/supervisor.out" || ok=0
     grep -q '^VERDICT PASS' "$W/supervisor.out" || ok=0
     grep -q 'LANE-END .*verdicts=1 last=PASS' "$W/supervisor.out" || ok=0
     printf '%s' "$asg" | grep -q "ins ins ins/verdict/$RUN owner-local True" || ok=0

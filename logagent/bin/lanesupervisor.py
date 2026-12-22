@@ -563,6 +563,11 @@ def main():
     ap.add_argument("--owner-repo", default=os.environ.get("GITHUB_REPOSITORY", ""))
     ap.add_argument("--owner-party", default="ins")
     ap.add_argument("--log-agent-party", default="moos")
+    ap.add_argument("--arm", default="",
+                    help="the resolved arm: cross-party or same-party (default: derived from the "
+                         "parties)")
+    ap.add_argument("--arm-source", default="flags",
+                    help="where the arm came from: input, branch-name, branch-default or flags")
     ap.add_argument("--verdict-ref", default="",
                     help="the ref the verdict is read from (default: <log-agent-party>/verdict/<run>)")
     ap.add_argument("--verdict-local", action="store_true",
@@ -602,13 +607,16 @@ def main():
     assignment = {"schema": "assignment/1", "run": a.run, "variant": a.variant,
                   "owner_party": a.owner_party, "log_agent_party": a.log_agent_party,
                   "verdict_ref": s.verdict_ref(), "verdict_mode": s.verdict_mode(),
-                  "arm": ("same-party" if a.owner_party == a.log_agent_party else "cross-party"),
+                  "arm": (a.arm or ("same-party" if a.owner_party == a.log_agent_party
+                                    else "cross-party")),
+                  "arm_source": a.arm_source,
                   "same_party_by_design": a.owner_party == a.log_agent_party,
                   "declared_at": iso()}
     s.assignment = assignment
     say(f"ASSIGNMENT owner_party={a.owner_party} log_agent_party={a.log_agent_party} "
         f"verdict_ref={assignment['verdict_ref']} verdict_mode={assignment['verdict_mode']} "
-        f"arm={assignment['arm']} same_party_by_design={str(assignment['same_party_by_design']).lower()}")
+        f"arm={assignment['arm']} arm_source={assignment['arm_source']} "
+        f"same_party_by_design={str(assignment['same_party_by_design']).lower()}")
     say(f"LANE-START run={a.run} owner_repo={a.owner_repo} variant={a.variant} "
         f"grader_repo={a.grader_repo} work={a.work} "
         f'note="no credential: the lane writes owner refs only and never writes a verdict"')
