@@ -122,6 +122,13 @@ jobs:
           python3 checks/fixtures/input-pixel/make_case.py "$RUNNER_TEMP/lane-input-pixel" pass-control
           checks/check_input_pixel.py "$RUNNER_TEMP/lane-input-pixel"
 
+      - name: CHK-TIP-ADVANCE
+        if: always()
+        run: |
+          set -e
+          bash checks/fixtures/tip-advance/make_capture.sh "$RUNNER_TEMP/feed" pass-control
+          checks/check_tip_advance.py "$RUNNER_TEMP/feed/capture.tsv"
+
       - name: Unenforced rules
         if: always()
         run: |

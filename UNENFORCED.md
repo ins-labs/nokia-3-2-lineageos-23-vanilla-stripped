@@ -1,8 +1,8 @@
 # Rules with no mechanical check
 
-coverage: 17/79 rows of the plan are enforced by a check that exists in this repository and that a workflow runs.
+coverage: 18/79 rows of the plan are enforced by a check that exists in this repository and that a workflow runs.
 
-56 rows are unenforced: 19 the plan declares UNENFORCED, 2 name a check the plan marks as not landed, 35 name a check that does not exist here.
+55 rows are unenforced: 19 the plan declares UNENFORCED, 2 name a check the plan marks as not landed, 34 name a check that does not exist here.
 8 more rows name a field, function or symbol instead of a check.
 
 ## Unenforced
@@ -45,7 +45,6 @@ coverage: 17/79 rows of the plan are enforced by a check that exists in this rep
 - `C15` Verdict branch sole writer log agent; owner write = FAIL: the named check is not landed in this repository: verdict-writer
 - `C17` Missing/stale/unparseable verdict = FAIL halt; silence never health: the named check is not landed in this repository: verdict-stale
 - `C18` Experiment 5+5: identical conditions, assignment sole variable, INFRA_FAIL replaced, metrics LLM-free from branches, decision before attempt 11, tie = cross-party: the named check is not landed in this repository: experiment-ledger
-- `C2` Push every 60 s or 64 KiB, flush+fsync before commit, exact snapshot: the named check is not landed in this repository: tip-advance
 - `C3` Fast-forward only; force-push/amend/rebase/squash/truncate = tampering = FAIL: the named check is not landed in this repository: non-ff-deny
 - `C4` Single missed push = INFRA_FAIL, halt only second consecutive: the named check is not landed in this repository: push-miss-count
 - `C5` Branch protection state recorded pre-lane; creation/deletion ledger-recorded; retention PASS 14 d / FAIL 90 d: the named check is not landed in this repository: protection-record

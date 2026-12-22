@@ -236,3 +236,14 @@ checks:
         name: rule-enforcement
         file: .github/workflows/rule-enforcement.yml
         marker: checks/check_input_pixel.py
+
+  # merged from the C2 increment
+  - id: CHK-TIP-ADVANCE
+    command: checks/check_tip_advance.py
+    what: the feed branch's own commit log shows every push on time (60 s) or on size (64 KiB), every push an append, and one line of commits
+    serves: plan
+    invoked_by:
+      - kind: workflow
+        name: rule-enforcement
+        file: .github/workflows/rule-enforcement.yml
+        marker: checks/check_tip_advance.py
