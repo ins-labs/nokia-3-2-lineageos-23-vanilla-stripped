@@ -35,14 +35,14 @@ OUT="$WORK/out-$VARIANT"
 rm -rf "$OUT"; mkdir -p "$OUT"
 printf 'host_utc\tmilestone\tphase\tguest_uptime_s\n' > "$OUT/phase-clocks.tsv"
 # A9's phase record: `<guest uptime in seconds> <phase>` per line, appended as each boundary is
-# crossed and never rewritten, read by checks/check_phase_doom.py. A9 names four boundaries and
-# this pass can observe three of them: vm-start (guest uptime is zero by definition at kernel
-# start), boot-completed (when the guest says it fired) and pass-end (from the single exit path
-# below). The fourth, settle-end, has no writer because this pass runs no settle phase: writing it
-# after a host-clock sleep would be a number nobody measured, so it is left out and the check
-# refuses the record with PHASE-END-UNKNOWN until the pass grows a settle phase or A9's settle
-# number is re-read. Firmware time before the kernel is not in the guest clock and is not added
-# from the host clock; the check prints that exclusion on every run.
+# crossed and never rewritten, read by checks/check_phase_doom.py. All four boundaries are written
+# here: vm-start (guest uptime is zero by definition at kernel start), boot-completed (when the
+# guest says it fired), settle-end (settle_phase, SETTLE_S seconds later on the guest clock) and
+# pass-end (from the single exit path below, so a pass that dies during the settle still records
+# where it ended). Firmware time before the kernel is not in the guest clock and is not added from
+# the host clock; the check prints that exclusion on every run.
+SETTLE_S="${SETTLE_S:-1800}"          # A9's settle: +1800 s after boot_completed, on the guest clock
+SETTLE_GUARD_S="${SETTLE_GUARD_S:-600}"  # how long past the budget to wait for a guest that is not moving
 printf '# A9 phase boundaries: <guest uptime in seconds> <phase>, appended as each is crossed\n' > "$OUT/phases.txt"
 # The pass has to say why it stopped, not only that it did: a reader who sees rc=1 should not
 # have to reconstruct the reason from the tail of a log. And the artifact owes two files on every
@@ -53,13 +53,12 @@ printf '# A9 phase boundaries: <guest uptime in seconds> <phase>, appended as ea
 # "never created". Both are written from the one exit path below, whatever the reason.
 DIE_REASON=""
 
-# Append one A9 boundary. The clock is the guest's own: the console's [seconds] prefix, scoped to
-# the image stage by image-serial-offset.txt, which is the same source milestone() already records
-# beside the host clock. A boundary whose guest clock cannot be read is left out and said so, never
-# filled in from the host clock: the check then reports that phase's end as unknown, which is true,
-# instead of reading a number nobody measured.
-phase_mark() { # phase
-  local out=${OUT:-} phase=$1 start=0 total partial guest=""
+# The guest's own clock, scoped to the image stage: the console's [seconds] prefix, which is the
+# same source milestone() already records beside the host clock. Empty when nothing is readable.
+# Every A9 boundary and the settle wait read this one function, so there is one clock in the pass
+# and not two that can disagree.
+guest_uptime_now() { # -> guest uptime in seconds on stdout, or nothing
+  local out=${OUT:-} start=0 total partial guest=""
   [ -n "$out" ] || return 0
   if [ -s "$out/image-serial-offset.txt" ]; then
     start=$(cat "$out/image-serial-offset.txt" 2>/dev/null || echo 0)
@@ -70,12 +69,68 @@ phase_mark() { # phase
     [ "$partial" -le 65536 ] || partial=65536
     guest=$(tail -c "$partial" "$out/serial.log" 2>/dev/null | grep -aEo '^\[[[:space:]]*[0-9]+\.[0-9]+\]' | tail -1 | tr -d '[] ' || true)
   fi
+  printf '%s' "${guest:-}"
+}
+
+# Append one A9 boundary, on that clock. A boundary whose guest clock cannot be read is left out
+# and said so, never filled in from the host clock: the check then reports that phase's end as
+# unknown, which is true, instead of reading a number nobody measured.
+phase_mark() { # phase
+  local phase=$1 guest
+  guest=$(guest_uptime_now)
   if [ -z "${guest:-}" ]; then
     log "phase $phase: no guest clock readable in the image stage, so no boundary is written"
     return 0
   fi
-  printf '%s\t%s\n' "$guest" "$phase" >> "$out/phases.txt"
+  printf '%s\t%s\n' "$guest" "$phase" >> "$OUT/phases.txt"
   log "phase $phase at guest uptime ${guest}s"
+}
+
+# A9's settle phase: SETTLE_S seconds measured on the guest's own clock, starting at the
+# boot-completed boundary. A host sleep is the wrong instrument - the guest can be up, wedged, or
+# already rebooting while the host sleeps - so the wait reads the guest clock and ends when it has
+# advanced past boot_completed by the budget. The host clock bounds only how long we are willing to
+# wait for a guest that is not moving (SETTLE_GUARD_S past the budget), and it never decides the
+# number A9 is judged on. Every failure here is named and says which of the two it was, so a settle
+# that did not complete is a failure in the record rather than a boundary that quietly never came.
+settle_phase() {
+  local start end now host_start host_now next_progress
+  start=$(guest_uptime_now)
+  if [ -z "${start:-}" ]; then
+    milestone "$OUT" settle-failed "the guest clock could not be read at boot_completed"
+    die "settle: the guest clock could not be read at boot_completed, so A9's ${SETTLE_S}s settle cannot be measured"
+  fi
+  end=$(awk -v a="$start" -v b="$SETTLE_S" 'BEGIN{printf "%.3f", a + b}')
+  host_start=$(date +%s)
+  next_progress=$((host_start + 300))
+  milestone "$OUT" settle-started "budget ${SETTLE_S}s on the guest clock, from uptime ${start}s to ${end}s"
+  log "settle: waiting on the guest clock to reach ${end}s (A9's +${SETTLE_S}s after boot_completed at ${start}s)"
+  while :; do
+    now=$(guest_uptime_now)
+    if [ -z "${now:-}" ]; then
+      milestone "$OUT" settle-failed "the guest clock stopped being readable after $(( $(date +%s) - host_start ))s of the wait"
+      die "settle: the guest clock stopped being readable while settling (boot_completed ${start}s, target ${end}s)"
+    fi
+    if awk -v n="$now" -v s="$start" 'BEGIN{exit !(n + 0 < s + 0)}'; then
+      milestone "$OUT" settle-failed "guest clock went backwards, ${start}s -> ${now}s, which is a reboot"
+      die "settle: the guest clock went backwards from ${start}s to ${now}s during the settle, so the guest rebooted and A9's ${SETTLE_S}s settle was not completed"
+    fi
+    if awk -v n="$now" -v e="$end" 'BEGIN{exit !(n + 0 >= e + 0)}'; then
+      break
+    fi
+    host_now=$(date +%s)
+    if [ $((host_now - host_start)) -ge $((SETTLE_S + SETTLE_GUARD_S)) ]; then
+      milestone "$OUT" settle-failed "guest clock reached ${now}s of ${end}s in $((host_now - host_start))s of host time"
+      die "settle: the guest clock reached ${now}s of ${end}s after $((host_now - host_start))s of host time, ${SETTLE_GUARD_S}s past the budget; the guest is not advancing and this is not a settle"
+    fi
+    if [ "$host_now" -ge "$next_progress" ]; then
+      milestone "$OUT" settle-progress "guest uptime ${now}s of ${end}s, $((host_now - host_start))s of host wait"
+      next_progress=$((host_now + 300))
+    fi
+    sleep 15
+  done
+  phase_mark settle-end
+  milestone "$OUT" settle-ended "guest uptime ${now}s, ${SETTLE_S}s after boot_completed at ${start}s, $(( $(date +%s) - host_start ))s of host wait"
 }
 
 write_exit_code() { # rc
@@ -759,6 +814,12 @@ milestone "$OUT" live-publish-post-boot "publishing the console past boot_comple
 # belonged to; this makes the image stage's own console impossible to mistake.
 cp -f "$OUT/serial.log" "$OUT/serial-image-stage.log" 2>/dev/null || true
 milestone "$OUT" serial-image "hw_timeout_multiplier=$HW_MULT $(./stream-gate.sh state "$OUT") bytes=$(stat -c %s "$OUT/serial.log" 2>/dev/null || echo 0) boots=$(grep -ac 'Booting Linux' "$OUT/serial.log" 2>/dev/null || echo 0) vendor-rc-parse=$(grep -ac 'Parsing file /vendor/etc/init/zz-harness-serial.rc' "$OUT/serial.log" 2>/dev/null || echo 0) harness-lines=$(grep -aic harness "$OUT/serial.log" 2>/dev/null || echo 0) win-lines=$(grep -ac 'HARNESS-WIN' "$OUT/serial.log" 2>/dev/null || echo 0) guest-t=$(grep -aoE '^\[ *[0-9]+\.[0-9]+\]' "$OUT/serial.log" 2>/dev/null | tail -1 | tr -d '[] ' || echo 0)"
+
+# A9's settle, here rather than straight after the boot: the post-boot live publisher is running by
+# now, so a settling lane is a lane with a live feed and a settle-progress milestone, not a silence
+# a watcher has to guess at. The boot snapshot above is taken before the wait, so it stays what its
+# name says - the console as it stood when the image boot was verified.
+settle_phase
 
 # The two markers the other side's route uses to say the image came up properly, plus the
 # guest's own read of the control block, taken from inside the guest.
