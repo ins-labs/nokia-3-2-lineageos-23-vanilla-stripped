@@ -236,6 +236,17 @@ window_titles() {  # reads the attempt's dump on stdin; every title, untruncated
 # window, and the 18-attempt loop ended missing with a clean set that could not exist. Clear the
 # wizard before Settings is launched, say what it read before and after, and launch once so the
 # window loop has something real to watch.
+clear_shade() { # collapse the shade and dismiss the keyguard before asking for the window
+  # Run 51007305295 failed the capture with the Settings activity resumed and the notification shade
+  # holding focus: mCurrentFocus=Window{e4daef1 u0 NotificationShade} against mFocusedApp=
+  # com.android.settings/.Settings$MyDeviceInfoActivity. The window gate refuses a frame whose focus
+  # is not the resumed Settings window - correctly - so nothing was ever captured. On this image
+  # nothing collapses the shade, so the lane has to.
+  /system/bin/cmd statusbar collapse >/dev/null 2>&1
+  /system/bin/wm dismiss-keyguard >/dev/null 2>&1
+  say "HARNESS-WIN-SHADE focus=$(dumpsys window 2>/dev/null | grep -am1 'mCurrentFocus' | sed 's/^ *//' | cut -c1-120) uptime=$(cut -d. -f1 /proc/uptime)"
+}
+
 clear_setup_wizard() {
   say "HARNESS-WIN-WIZARD before setup_complete=$(settings get secure user_setup_complete 2>/dev/null) provisioned=$(settings get global device_provisioned 2>/dev/null) top=$(dumpsys window windows 2>/dev/null | grep -aE 'Window\{' | sed 's/.*u0 //; s/}.*//' | head -3 | tr '\n' ',') uptime=$(cut -d. -f1 /proc/uptime)"
   settings put secure user_setup_complete 1 2>/dev/null
@@ -243,6 +254,7 @@ clear_setup_wizard() {
   pm disable-user --user 0 org.lineageos.setupwizard >/dev/null 2>&1
   am force-stop org.lineageos.setupwizard >/dev/null 2>&1
   say "HARNESS-WIN-WIZARD after setup_complete=$(settings get secure user_setup_complete 2>/dev/null) provisioned=$(settings get global device_provisioned 2>/dev/null) wizard_in_disabled_list=$(pm list packages -d 2>/dev/null | grep -ac org.lineageos.setupwizard) uptime=$(cut -d. -f1 /proc/uptime)"
+  clear_shade
   say "HARNESS-WIN-AM attempt=pre-window $(/system/bin/am start -a android.settings.DEVICE_INFO_SETTINGS 2>&1 | head -2 | tr '\n' ' ')"
 }
 clear_setup_wizard
@@ -252,6 +264,8 @@ WIN_DUMP=; WIN_SOURCE=unavailable; WIN_ERR=
 TMPWINERR=/data/local/tmp/harness-winerr.txt
 while [ "$attempt" -lt 18 ]; do
   attempt=$((attempt + 1))
+  # Every attempt, not only the first: the shade comes back with a notification or a stray input.
+  clear_shade
   anim=$(getprop init.svc.bootanim)
   window_dump || true
   if [ "$WIN_SOURCE" = unavailable ]; then
