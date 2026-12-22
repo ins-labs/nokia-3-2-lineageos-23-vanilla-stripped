@@ -48,24 +48,54 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
+  # The lane bar, first, the same bar boot-test.yml runs: a lane starts only when every row its
+  # own steps rely on is enforced by a landed, invoked check. checks/coverage.py --lane refuses
+  # otherwise and names each row that is not enforced, with its rule text and why.
+  # A12 says arm64 only, no x86 host, so this check job runs on the lane's own label. The
+  # reference puts the same job on ubuntu-latest; that is a difference of no consequence to a
+  # python script, and this way the record has no x86 machine in it at all.
+  admission:
+    runs-on: ubuntu-24.04-arm
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: "Lane admission: every row this lane relies on is enforced"
+        run: |
+          set -euo pipefail
+          python3 checks/coverage.py --lane checks/lanes/gsi-boot-test-control.yml
+
   boot:
+    needs: admission
     runs-on: ubuntu-24.04-arm
     timeout-minutes: 90
     steps:
-      - name: Checkout the harness at the pin
+      - name: Checkout this lane's tree
         uses: actions/checkout@v4
         with:
-          ref: "026bd2930c63feae4cf017b8aa86c60a9b2bc612"
           fetch-depth: 1
           persist-credentials: false
 
-      - name: Pin check and environment evidence
+      - name: Tree check and environment evidence
         run: |
           set -euo pipefail
           head=$(git rev-parse HEAD)
           echo "checked_out=$head"
-          if [ "$head" != "$HARNESS_PIN" ]; then
-            echo "PIN-MISMATCH: checked out $head, expected $HARNESS_PIN"
+          echo "harness_base=$HARNESS_PIN"
+          # This lane runs its own tree, not the bare pin. The pin alone has no live feed, no
+          # ceiling above the stage budgets, no VNDK gate and no A9 phase writer, so checking the
+          # pin out would run none of what this branch adds and the pass would be the one that
+          # already failed. What is asserted instead is that the tree carries them, by name, and
+          # that it is the commit this run is for.
+          if [ "$head" != "${GITHUB_SHA}" ]; then
+            echo "TREE-MISMATCH: checked out $head, this run is for ${GITHUB_SHA}"
+            exit 1
+          fi
+          grep -q 'phase_mark()' scripts/run-pass.sh || { echo "TREE-MISSING: scripts/run-pass.sh has no A9 phase writer"; exit 1; }
+          grep -q 'HARNESS-VNDK' scripts/run-pass.sh || { echo "TREE-MISSING: scripts/run-pass.sh has no VNDK gate"; exit 1; }
+          grep -q 'vendor-vndk.state' scripts/lib.sh || { echo "TREE-MISSING: scripts/lib.sh has no VNDK pin state"; exit 1; }
+          if [ ! -f checks/coverage.py ] || [ ! -f checks/lanes/gsi-boot-test-control.yml ]; then
+            echo "TREE-MISSING: the lane bar is not in this tree"
             exit 1
           fi
           echo "== host"
@@ -218,6 +248,11 @@ jobs:
           SELINUX_MODE: "permissive"
           STAGE_BASE_BOOT: "900"
           STAGE_IMAGE_BOOT: "1800"
+          # A8 pins the control lane at 4 cores and -m 8192. vm.sh's defaults follow the host's
+          # RAM (12288 MB on a 16 GB runner), so the pin is passed explicitly instead of landing
+          # on a number that happens to fit the machine.
+          QEMU_SMP: "4"
+          QEMU_MEM: "8192"
           FSTAB_MODE: "patch"
           USERDATA_MODE: "erase"
           SCREEN: "off"
@@ -320,6 +355,8 @@ jobs:
           evidence = {
               "lane": "control",
               "harness_pin": os.environ.get("HARNESS_PIN", ""),
+              "harness_head": os.environ.get("GITHUB_SHA", ""),
+              "qemu_resources": read(out / "qemu-resources.txt").strip(),
               "run": {
                   "id": os.environ.get("GITHUB_RUN_ID", ""),
                   "attempt": os.environ.get("GITHUB_RUN_ATTEMPT", ""),
