@@ -527,6 +527,12 @@ trap on_exit EXIT
 ./acl-probe.sh "$OUT" || die "ACL-PROBE: the log agent's write contract does not hold on this host: $(tail -1 "$OUT/acl-probe.txt" 2>/dev/null)"
 milestone "$OUT" acl-probe-ok "$(tail -1 "$OUT/acl-probe.txt" 2>/dev/null)"
 
+# C11: the log agent is a different party from this lane, proven on this host before the lane runs:
+# a dedicated unprivileged user, denied logs/, given replies/, with the uid it was refused for
+# recorded beside the uid the agent runs as. A lane that cannot establish that does not start.
+./party-probe.sh "$OUT" || die "PARTY-PROBE: the log agent's party separation does not hold on this host: $(tail -1 "$OUT/party-probe.txt" 2>/dev/null)"
+milestone "$OUT" party-probe-ok "$(tail -1 "$OUT/party-probe.txt" 2>/dev/null)"
+
 [ -f "$IMG" ] || die "no image at $IMG"
 
 CMDS="${CMDS_FILE:-strip/cmds5.txt}"

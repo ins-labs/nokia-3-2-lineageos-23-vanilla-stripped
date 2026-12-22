@@ -330,12 +330,19 @@ jobs:
           LOGAGENT_CAPTURES: /mnt/romtest/out-${{ matrix.variant }}/captures
           LOGAGENT_CONSOLE: /mnt/romtest/out-${{ matrix.variant }}/serial.log
           LOGAGENT_LANE_PGID: /mnt/romtest/out-${{ matrix.variant }}/lane.pgid
+          LOGAGENT_OUT: /mnt/romtest/out-${{ matrix.variant }}
           LOGAGENT_GRADER_REPO: ${{ vars.LOGAGENT_GRADER_REPO }}
           VARIANT_LABEL: ${{ inputs.variant_label }}
         run: |
           set -uo pipefail
           chmod +x scripts/harness-vendor/logagent-lane.sh
-          nohup ./scripts/harness-vendor/logagent-lane.sh > /mnt/romtest/logagent-lane.out 2>&1 &
+          # C11: the agent runs as its own unprivileged user when the lane has created it, so the
+          # party separation the probe proved is the separation the agent actually runs under.
+          if id -u logagent >/dev/null 2>&1; then
+            sudo -n -u logagent nohup ./scripts/harness-vendor/logagent-lane.sh > /mnt/romtest/logagent-lane.out 2>&1 &
+          else
+            nohup ./scripts/harness-vendor/logagent-lane.sh > /mnt/romtest/logagent-lane.out 2>&1 &
+          fi
           echo "$!" > /mnt/romtest/logagent-lane.pid
           sleep 8
           cat /mnt/romtest/logagent-lane.out || true

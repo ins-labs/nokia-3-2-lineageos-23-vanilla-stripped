@@ -1,0 +1,9 @@
+party-probe user=logagent created=yes command="useradd --system --no-create-home --shell /usr/sbin/nologin logagent"
+party-probe lane_uid=1000 lane_user=runner
+party-probe agent uid=1001 user=logagent
+party-probe modes logs=555 files=444 logs_owner=1000 replies=755 replies_owner=1001
+party-probe attempt=logs-create expect=deny result=denied
+party-probe attempt=logs-append expect=deny result=denied
+party-probe attempt=replies-create expect=allow result=denied
+party-probe attempt=replies-append expect=allow result=allowed
+party-probe verdict=FAIL

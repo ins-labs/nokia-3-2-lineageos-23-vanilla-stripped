@@ -313,3 +313,14 @@ checks:
         name: rule-enforcement
         file: .github/workflows/rule-enforcement.yml
         marker: checks/check_clock_domain.py
+
+  # merged from the C11 increment
+  - id: CHK-C11-PARTY
+    command: checks/check_c11_party.py
+    what: the lane's pre-lane probe ran as a dedicated unprivileged uid, was refused both writes inside logs/ and allowed both inside replies/, and the uid it was refused for is the uid the log agent process reports for itself
+    serves: plan
+    invoked_by:
+      - kind: workflow
+        name: rule-enforcement
+        file: .github/workflows/rule-enforcement.yml
+        marker: checks/check_c11_party.py

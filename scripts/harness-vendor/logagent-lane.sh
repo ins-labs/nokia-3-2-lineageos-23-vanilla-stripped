@@ -27,6 +27,16 @@
 # 6 the lane could not be graded.
 set -uo pipefail
 
+# C11: the party this process runs as, written where the lane's check can bind it to the probe.
+# The probe runs as the same uid; if these two numbers ever differ, the lane says the separation
+# was not proven rather than assuming it.
+if [ -n "${LOGAGENT_OUT:-}" ]; then
+  printf '%s HARNESS-PARTY-AGENT uid=%s user=%s run=%s\n' \
+    "$(date -u '+%Y-%m-%dT%H:%M:%SZ')" "$(id -u)" "$(id -un)" "${LOGAGENT_RUN:-unknown}" \
+    > "$LOGAGENT_OUT/party-agent.txt" 2>/dev/null || true
+fi
+
+
 HERE=$(cd "$(dirname "$0")/../.." && pwd)
 SUP="$HERE/logagent/bin/lanesupervisor.py"
 
