@@ -20308,3 +20308,33 @@ HARNESS-WIN-SHADE focus= uptime=1039
 [ 1042.251923][ T7362] HARNESS-GUEST-SRC dmesg DMESG [    2.560332] hid-generic 0003:0627:0001.0002: input,hidraw1: USB HID v1.11 Keyboard [QEMU QEMU USB Keyboard] on usb-0000:00:05.0-2/input0
 [ 1042.528576][ T7366] HARNESS-GUEST-SRC tombstone-anr TOMBSTONE-LOOK looked_at=/data/tombstones,/data/anr found=9 utc=2026-12-22T15:35:04Z console=/dev/kmsg
 [ 1042.620119][ T7368] HARNESS-GUEST-SRC dmesg DMESG [    2.588670] Freeing unused kernel memory: 4992K
+[ 1043.014298][ T7371] HARNESS-GUEST-SRC dmesg DMESG [    2.597125] Run /init as init process
+[ 1043.285099][ T7374] HARNESS-GUEST-SRC dmesg DMESG [    2.603229] with arguments:
+[ 1043.731067][ T7377] HARNESS-GUEST-SRC dmesg DMESG [    2.608705] /init
+[ 1044.013079][ T7381] HARNESS-GUEST-SRC dmesg DMESG [    2.615323] with environment:
+[ 1044.141523][    T1] init: Sending SIGKILL to service 'idmap2d' (pid 7261) process group...
+[ 1044.245587][    T1] libprocessgroup: Removed cgroup /sys/fs/cgroup/system/uid_1000/pid_7261
+[ 1044.272415][    T1] init: Control message: Processed ctl.stop for 'idmap2d' from pid: 6748 (system_server)
+[ 1044.278414][ T7383] HARNESS-GUEST-SRC dmesg DMESG [    2.620892] HOME=/
+[ 1044.305124][    T1] init: Service 'idmap2d' (pid 7261) received SIGKILL
+[ 1044.334662][    T1] init: Sending SIGKILL to service 'idmap2d' (pid 7261) process group...
+[ 1044.359019][    T1] libprocessgroup: Failed to write 1 to /sys/fs/cgroup/system/uid_1000/pid_7261/cgroup.kill: No such file or directory
+[ 1044.379015][    T1] libprocessgroup: Failed to open /sys/fs/cgroup/system/uid_1000/pid_7261/cgroup.procs: No such file or directory
+[ 1044.501421][  T279] type=1400 audit(1797953707.302:9064): avc:  denied  { read } for  comm="pidof" scontext=u:r:toolbox:s0 tcontext=u:r:kernel:s0 tclass=file permissive=1
+[ 1044.533554][ T7384] audit: audit_lost=9050 audit_rate_limit=5 audit_backlog_limit=64
+[ 1044.542932][  T279] type=1400 audit(1797953707.326:9065): avc:  denied  { open } for  comm="pidof" path="/proc/2/cmdline" dev="proc" ino=867 scontext=u:r:toolbox:s0 tcontext=u:r:kernel:s0 tclass=file permissive=1
+[ 1044.543915][ T7384] audit: rate limit exceeded
+[ 1044.545161][  T279] logd: HexToBytes: Invalid size: 17
+[ 1044.570250][ T7386] HARNESS-GUEST-SRC dmesg DMESG [    2.626221] TERM=linux
+[ 1044.590449][  T279] type=1400 audit(1797953707.334:9066): avc:  denied  { search } for  comm="pidof" name="105" dev="proc" ino=3767 scontext=u:r:toolbox:s0 tcontext=u:r:vendor_init:s0 tclass=dir permissive=1
+[ 1044.620297][  T279] type=1400 audit(1797953707.334:9067): avc:  denied  { read } for  comm="pidof" scontext=u:r:toolbox:s0 tcontext=u:r:prng_seeder:s0 tclass=file permissive=1
+[ 1044.659028][  T279] type=1400 audit(1797953707.334:9068): avc:  denied  { read } for  comm="pidof" scontext=u:r:toolbox:s0 tcontext=u:r:lmkd:s0 tclass=file permissive=1
+[ 1044.690998][  T279] type=1400 audit(1797953707.334:9069): avc:  denied  { read } for  comm="pidof" scontext=u:r:toolbox:s0 tcontext=u:r:servicemanager:s0 tclass=file permissive=1
+[ 1044.699286][  T267] servicemanager: Caller(pid=6748,uid=1000,sid=u:r:system_server:s0) Found android.frameworks.sensorservice.ISensorManager/default in framework VINTF manifest.
+[ 1044.720067][  T279] type=1400 audit(1797953707.334:9070): avc:  denied  { read } for  comm="pidof" scontext=u:r:toolbox:s0 tcontext=u:r:hal_gatekeeper_default:s0 tclass=file permissive=1
+[ 1045.203640][ T7389] HARNESS-GUEST-SRC dmesg DMESG [    2.724833] init: init first stage started!
+[ 1045.462351][ T7396] HARNESS-GUEST-SRC dmesg DMESG [    2.735814] init: Unable to open /lib/modules, skipping module loading.
+[ 1045.830598][ T7398] HARNESS-GUEST-SRC dmesg DMESG [    2.748204] init: [libfstab] Using Android DT directory /proc/device-tree/firmware/android/
+[ 1045.840395][  T279] type=1400 audit(1797953708.634:9142): avc:  denied  { write } for  comm="logcat" path="pipe:[70426]" dev="pipefs" ino=70426 scontext=u:r:logpersist:s0 tcontext=u:r:init:s0 tclass=fifo_file permissive=1
+[ 1045.914450][  T279] logd: HexToBytes: Invalid characters: ", p
+[ 1046.226941][ T7406] HARNESS-GUEST-SRC dmesg DMESG [    2.755953] init: [libfstab] ReadFstabFromDt(): failed to read fstab from dt
