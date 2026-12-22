@@ -877,6 +877,28 @@ jobs:
             echo "push failed, retry $i"; sleep $((i * 5))
           done
 
+      # #69: the plan evidence checklist, in the lane and not only in CI. A gate that runs only in
+      # CI judges a fixture of itself - that is #86's whole finding - so the checklist is read here,
+      # against this lane's own recorded output, and it fails by row id on anything unaccounted or
+      # any claim that does not resolve.
+      - name: "Plan evidence checklist (#69)"
+        if: always()
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          OUT: /mnt/romtest/out-control
+        run: |
+          set -uo pipefail
+          # The gap column must name an issue that exists and is open. Read them from the API with
+          # the run's own token rather than trusting a checked-in copy that can go stale.
+          curl -sS -H "Authorization: Bearer $GH_TOKEN" \
+               -H "Accept: application/vnd.github+json" \
+               "https://api.github.com/repos/${GITHUB_REPOSITORY}/issues?state=open&per_page=100" \
+               -o /tmp/open-issues.json || echo "could not read the open issue list; every gap row will fail as unverifiable"
+          python3 checks/check_plan_evidence.py \
+            --issues-file /tmp/open-issues.json \
+            --evidence "$PASS_LOG" "$ROM_WORK/logagent-lane.out" \
+                       "$OUT/milestones.txt" "$OUT/exit-code.txt" "$OUT/win-evidence.txt"
+
       - name: Verdict
         if: always()
         run: |
