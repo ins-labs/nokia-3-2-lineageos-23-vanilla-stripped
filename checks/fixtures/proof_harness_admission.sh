@@ -266,12 +266,15 @@ wire "boot waits for admission"          'needs: \[strip, plan, admission\]'
 wire "admission runs on the plan's own variant list" 'variant: \${{ fromJSON(needs.plan.outputs.variants) }}'
 wire "admission runs the per-variant bar" 'bash checks/admit_variants.sh "\${{ matrix.variant }}"'
 wire "a strip-only dispatch boots nothing, so it admits nothing" "if: inputs.stage != 'strip'"
-wire "the override is a repository variable, not a 26th dispatch input" 'ALLOW_PRE_RULES: \${{ vars.HARNESS_ALLOW_PRE_RULES }}'
+wire "the override is a repository variable, not a dispatch input" 'ALLOW_PRE_RULES: \${{ vars.HARNESS_ALLOW_PRE_RULES }}'
 total=$((total + 1))
-if [ "$(grep -c '^      [a-z_0-9]*:$' <(sed -n '/workflow_dispatch:/,/^# contents:/p' "$repo/.github/workflows/harness.yml"))" = 25 ]; then
-  echo "    PROOF OK: workflow_dispatch still declares 25 inputs, so no input was added for this"
+# 25 was the count until the log agent's lane wiring added `logagent: off|on`, which is a real
+# dispatch input: a lane opts in to the countdown machinery or it does not. The assertion is here so
+# that adding an input is a decision somebody makes in this file, not a side effect.
+if [ "$(grep -c '^      [a-z_0-9]*:$' <(sed -n '/workflow_dispatch:/,/^# contents:/p' "$repo/.github/workflows/harness.yml"))" = 26 ]; then
+  echo "    PROOF OK: workflow_dispatch declares 26 inputs: the 25 the bar knows plus logagent, and nothing else"
 else
-  echo "    PROOF FAIL: the dispatch input count moved"
+  echo "    PROOF FAIL: the dispatch input count moved again"
   fails=$((fails + 1))
 fi
 
