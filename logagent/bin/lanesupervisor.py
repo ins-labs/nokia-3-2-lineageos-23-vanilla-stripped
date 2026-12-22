@@ -95,6 +95,21 @@ class Supervisor:
                  "--reply-timeout", str(self.a.reply_timeout)]
         for item in self.a.capture:
             extra += ["--capture", item]
+        # #48: two of the eight capture files are the pass's own, and the pass writes them at the
+        # run root - serial.log from the console tap, guest-logcat.txt from loki-logcat.py - while
+        # lanestart joins a relative DEFAULT_CAPTURE name to the captures dir. A forwarder tailing
+        # <captures>/serial.log or <captures>/guest-logcat.txt therefore tails a file nothing
+        # writes, and for serial-hvc1 the readiness rule already reads the run root, so the lane
+        # could report a source present that its forwarder never saw. The forwarder moves, not the
+        # pass: the pass's capture is the measurement and must not change, and the run root is
+        # where the readiness rule and the artifact already look. An operator --capture for either
+        # source still wins, so this adds a default and never overrides a caller.
+        lane_out = os.path.dirname(self.a.console)
+        given = {item.partition("=")[0] for item in self.a.capture}
+        for src, path in (("serial-hvc1", self.a.console),
+                          ("logcat", os.path.join(lane_out, "guest-logcat.txt"))):
+            if src not in given:
+                extra += ["--capture", f"{src}={path}"]
         p = subprocess.run([sys.executable, os.path.join(HERE, "lanestart.py")] + extra,
                            capture_output=True, text=True, cwd=self.work)
         for line in p.stdout.splitlines():
