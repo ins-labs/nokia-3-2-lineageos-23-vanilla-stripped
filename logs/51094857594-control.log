@@ -19610,3 +19610,64 @@ CTL$ /system/bin/am start -a android.settings.DEVICE_INFO_SETTINGS
 [  918.392690][    T1] init: starting service 'profcollectctl_set_property'...
 [  918.417450][  T275] logd: HexToBytes: Invalid characters: ", p
 [  918.466478][  T275] type=1400 audit(1797954951.577:6996): avc:  denied  { transfer } for  comm="cmd" scontext=u:r:init:s0 tcontext=u:r:system_server:s0 tclass=binder permissive=1
+[  918.567455][ T5324] HARNESS-GUEST-SRC dmesg DMESG [    0.000000] efi: EFI v2.7 by Ubuntu distribution of EDK II
+[  918.591096][    T1] init: ... started service 'profcollectctl_set_property' has pid 5329
+[  918.611780][    T1] init: Command 'start profcollectctl_set_property' action=sys.boot_completed=1 (/system/etc/init/profcollectd.rc:29) took 235ms and succeeded
+[  918.635632][    T1] init: processing action (sys.boot_completed=1) from (/system/etc/init/slsi-booted.rc:1)
+[  918.652417][    T1] init: starting service 'exec 33 (/system/bin/slsi-booted)'...
+[  918.737285][    T1] init: ... started service 'exec 33 (/system/bin/slsi-booted)' has pid 5331
+[  918.767098][  T275] type=1400 audit(1797954954.089:7002): avc:  denied  { call } for  comm="binder:3907_7" scontext=u:r:system_server:s0 tcontext=u:r:init:s0 tclass=binder permissive=1
+[  918.825918][    T1] init: SVC_EXEC service 'exec 33 (/system/bin/slsi-booted)' pid 5331 (uid 0 gid 0+0 context u:r:phhsu_daemon:s0) started; waiting...
+[  918.849767][    T1] init: Command 'exec u:r:phhsu_daemon:s0 root -- /system/bin/slsi-booted' action=sys.boot_completed=1 (/system/etc/init/slsi-booted.rc:2) took 201ms and succeeded
+CTL> Starting: Intent { act=android.settings.DEVICE_INFO_SETTINGS }
+[  919.118329][  T275] type=1400 audit(1797954954.461:7003): avc:  denied  { write } for  comm="logcat" path="pipe:[64981]" dev="pipefs" ino=64981 scontext=u:r:logpersist:s0 tcontext=u:r:init:s0 tclass=fifo_file permissive=1
+[  919.221928][  T275] logd: HexToBytes: Invalid characters: ", p
+[  919.735341][ T5330] HARNESS-GUEST-SRC dmesg DMESG [    0.000000] efi: SMBIOS 3.0=0x23fed0000 MEMATTR=0x23f0b8298 ACPI 2.0=0x23c460018 INITRD=0x23cb43718 RNG=0x23c46e698 MEMRESERVE=0x23cb43418 
+[  920.051310][ T5334] HARNESS-GUEST-SRC tombstone-anr GUEST-READY src=tombstone-anr transport=console after_boot=yes  utc=2026-12-22T15:55:54Z looked_at=/data/tombstones,/data/anr found=9  note="the poller beats when it finds nothing, so quiet is an observation" console=/dev/kmsg
+[  920.110270][    T1] init: Service 'exec 33 (/system/bin/slsi-booted)' (pid 5331) exited with status 0 waiting took 1.425000 seconds
+[  920.379994][    T1] init: Sending SIGKILL to service 'exec 33 (/system/bin/slsi-booted)' (pid 5331) process group...
+[  920.456327][    T1] libprocessgroup: Removed cgroup /sys/fs/cgroup/system/uid_0/pid_5331
+[  920.475437][    T1] init: processing action (sys.boot_completed=1) from (/system/etc/init/vndk.rc:23)
+[  920.506821][    T1] init: Command 'start phh_on_boot' action=sys.boot_completed=1 (/system/etc/init/vndk.rc:24) took 0ms and failed: service phh_on_boot not found
+[  920.607256][    T1] init: Command 'start power_mode_monitor' action=sys.boot_completed=1 (/system/etc/init/vndk.rc:25) took 0ms and failed: service power_mode_monitor not found
+[  920.680186][    T1] init: processing action (sys.boot_completed=1 && sys.wifitracing.started=0) from (/system/etc/init/wifi.rc:28)
+[  920.774787][    T1] init: Command 'mkdir /sys/kernel/tracing/instances/wifi 711' action=sys.boot_completed=1 && sys.wifitracing.started=0 (/system/etc/init/wifi.rc:30) took 57ms and succeeded
+[  920.991437][  T271] logd: logdr: UID=0 GID=0 PID=5332 n tail=0 logMask=bf pid=0 start=0ns deadline=0ns
+[  921.051487][    T1] init: processing action (sys.boot_completed=1) from (/vendor/etc/init/zz-harness-serial.rc:81)
+[  921.134605][ T5338] HARNESS-GUEST-SRC dmesg DMESG [    0.000000] random: crng init done
+[  921.219551][    T1] init: File /system/bin/sh (labeled "u:object_r:shell_exec:s0") has incorrect label or no domain transition from u:r:init:s0 to another SELinux domain defined. Have you configured your service correctly? https://source.android.com/security/selinux/device-policy#label_new_services_and_address_denials
+[  921.319752][    T1] init: starting service 'harness-input-observe'...
+[  921.347468][  T275] type=1400 audit(1797954956.677:7004): avc:  denied  { getattr } for  comm="logcat" path="pipe:[64981]" dev="pipefs" ino=64981 scontext=u:r:logpersist:s0 tcontext=u:r:init:s0 tclass=fifo_file permissive=1
+[  921.465711][  T275] logd: HexToBytes: Invalid characters: ", p
+[  921.547715][  T275] type=1400 audit(1797954956.705:7005): avc:  denied  { write } for  comm="logcat" path="pipe:[64981]" dev="pipefs" ino=64981 scontext=u:r:logpersist:s0 tcontext=u:r:init:s0 tclass=fifo_file permissive=1
+[  921.590801][  T275] logd: HexToBytes: Invalid characters: ", p
+[  921.641317][    T1] init: ... started service 'harness-input-observe' has pid 5343
+[  921.641813][  T275] type=1400 audit(1797954956.917:7006): avc:  denied  { read } for  comm="cut" name="uptime" dev="proc" ino=4026531992 scontext=u:r:toolbox:s0 tcontext=u:object_r:proc_uptime:s0 tclass=file permissive=1
+[  921.661691][    T1] init: Command 'start harness-input-observe' action=sys.boot_completed=1 (/vendor/etc/init/zz-harness-serial.rc:82) took 492ms and succeeded
+[  921.695896][    T1] init: processing action (bootreceiver.enable=1 && dmesgd.start=1 && ro.product.cpu.abilist64=*) from (/system/etc/init/dmesgd.rc:12)
+[  921.712215][    T1] init: starting service 'dmesgd'...
+[  921.829964][  T275] type=1400 audit(1797954956.917:7007): avc:  denied  { open } for  comm="cut" path="/proc/uptime" dev="proc" ino=4026531992 scontext=u:r:toolbox:s0 tcontext=u:object_r:proc_uptime:s0 tclass=file permissive=1
+[  921.877724][    T1] init: ... started service 'dmesgd' has pid 5345
+[  921.897560][  T275] logd: HexToBytes: Invalid characters: ", /
+[  921.925767][    T1] init: Command 'start dmesgd' action=bootreceiver.enable=1 && dmesgd.start=1 && ro.product.cpu.abilist64=* (/system/etc/init/dmesgd.rc:13) took 217ms and succeeded
+[  921.942855][  T275] type=1400 audit(1797954956.925:7008): avc:  denied  { read } for  comm="grep" path="pipe:[64981]" dev="pipefs" ino=64981 scontext=u:r:toolbox:s0 tcontext=u:r:init:s0 tclass=fifo_file permissive=1
+[  921.996235][    T1] init: Service 'profcollectctl_set_property' (pid 5329) exited with status 0 oneshot service took 3.530000 seconds in background
+[  922.001861][  T275] logd: HexToBytes: Invalid characters: ", p
+[  922.039414][    T1] init: Sending SIGKILL to service 'profcollectctl_set_property' (pid 5329) process group...
+[  922.071640][    T1] libprocessgroup: Removed cgroup /sys/fs/cgroup/system/uid_0/pid_5329
+[  922.078266][  T275] type=1400 audit(1797954956.925:7009): avc:  denied  { getattr } for  comm="cut" path="/proc/uptime" dev="proc" ino=4026531992 scontext=u:r:toolbox:s0 tcontext=u:object_r:proc_uptime:s0 tclass=file permissive=1
+[  922.143638][    T1] init: processing action (sys.user.0.ce_available=true) from (/system/etc/init/wifi.rc:21)
+[  922.183759][  T275] logd: HexToBytes: Invalid characters: ", /
+[  922.260310][  T275] type=1400 audit(1797954956.925:7010): avc:  denied  { write } for  comm="cut" path="pipe:[65025]" dev="pipefs" ino=65025 scontext=u:r:toolbox:s0 tcontext=u:r:init:s0 tclass=fifo_file permissive=1
+[  922.318511][ T5342] audit: audit_lost=6256 audit_rate_limit=5 audit_backlog_limit=64
+[  922.350470][  T275] logd: HexToBytes: Invalid characters: ", p
+[  922.361813][ T5342] audit: rate limit exceeded
+[  922.375983][ T5342] HARNESS-GUEST-SRC dmesg DMESG [    0.000000] ACPI: Early table checksum verification disabled
+[  922.387935][  T275] type=1400 audit(1797954956.969:7011): avc:  denied  { execute_no_trans } for  comm="init" path="/system/bin/sh" dev="dm-2" ino=604 scontext=u:r:init:s0 tcontext=u:object_r:shell_exec:s0 tclass=file permissive=1
+[  922.401890][    T1] init: Service 'harness-input-observe' (pid 5343) exited with status 0 oneshot service took 0.973000 seconds in background
+[  922.469402][  T275] logd: HexToBytes: Invalid characters: ", /
+[  922.469668][    T1] init: Sending SIGKILL to service 'harness-input-observe' (pid 5343) process group...
+[  922.538058][    T1] libprocessgroup: Removed cgroup /sys/fs/cgroup/system/uid_0/pid_5343
+[  923.158635][ T5346] HARNESS-GUEST-SRC dmesg DMESG [    0.000000] ACPI: RSDP 0x000000023C460018 000024 (v02 BOCHS )
+[  924.138957][ T5350] HARNESS-GUEST-SRC dmesg DMESG [    0.000000] ACPI: XSDT 0x000000023C46FE98 00006C (v01 BOCHS  BXPC     00000001      01000013)
+[  924.821783][ T5352] HARNESS-GUEST-SRC dmesg DMESG [    0.000000] ACPI: FACP 0x000000023C46FA98 000114 (v06 BOCHS  BXPC     00000001 BXPC 00000001)
