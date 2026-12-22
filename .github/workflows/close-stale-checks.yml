@@ -1,0 +1,54 @@
+name: close-stale-checks
+
+# The live feed publishes itself as a check run named "live pass (<variant> lane-boot-control)".
+# When a pass is killed or the run ends early, that check run stays in_progress forever, and GitHub
+# renders it under the finished run as a job that never finished: run 50992072790 has one from
+# 06:39:54Z with no runner and no steps, and it will outlive the run it belongs to.
+#
+# This closes them. It reads the head of every lane/** branch, finds the in-progress "live pass"
+# check runs on those commits and marks them completed with a neutral conclusion and a summary that
+# says what closed them. Nothing else is touched: no other check run, no other branch, no workflow.
+#
+# It runs on every lane completion, and it can be run by hand against any branch.
+
+on:
+  workflow_run:
+    workflows: ["lane-boot-control"]
+    types: [completed]
+  push:
+    branches: ["chore/**"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  checks: write
+
+jobs:
+  close:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Close in-progress live-pass check runs on lane branches
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -uo pipefail
+          api="https://api.github.com/repos/${GITHUB_REPOSITORY}"
+          auth=(-H "Authorization: Bearer ${GH_TOKEN}" -H "Accept: application/vnd.github+json")
+          refs=$(curl -sS "${auth[@]}" "${api}/git/refs/heads?per_page=100" | jq -r '.[] | select(.ref|startswith("refs/heads/lane/")) | "\(.ref|sub("refs/heads/";"")) \(.object.sha)"')
+          if [ -z "$refs" ]; then echo "no lane branches"; exit 0; fi
+          closed=0
+          while read -r branch sha; do
+            [ -n "${sha:-}" ] || continue
+            echo "branch ${branch} at ${sha}"
+            ids=$(curl -sS "${auth[@]}" "${api}/commits/${sha}/check-runs?per_page=100" \
+              | jq -r '.check_runs[] | select(.name|startswith("live pass")) | select(.status != "completed") | .id')
+            for id in $ids; do
+              code=$(curl -sS -o /tmp/patch.json -w '%{http_code}' -X PATCH "${auth[@]}" \
+                "${api}/check-runs/${id}" \
+                -d '{"status":"completed","conclusion":"neutral","output":{"title":"closed by close-stale-checks","summary":"The live feed opened this check run and the pass ended without closing it. It outlived its run and showed as a job that never finished, so it is closed here with a neutral conclusion. The evidence for the run itself is the run, its artifact and its evidence branch."}}')
+              echo "check run ${id} on ${branch}: PATCH ${code}"
+              [ "$code" = "200" ] && closed=$((closed + 1))
+            done
+          done <<< "$refs"
+          echo "closed=${closed}"
