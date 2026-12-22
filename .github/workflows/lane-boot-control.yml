@@ -796,6 +796,42 @@ jobs:
           else
             echo "log agent record: the switch is off, no record expected at $la"
           fi
+          # #49: the handover and the eight refs, published as files. The log agent pushes to a
+          # bare repo on this runner (logagent/bin/gitutil.py: "Local only"), so nothing it writes
+          # ever reaches GitHub, and the evidence step is the only route off the runner. The
+          # handover record was reaching no artifact at all; here it is copied verbatim out of the
+          # ref that carries it. The eight log branches are NOT published - only their names, tips,
+          # seq and mono, which the ref itself states, with byte counts taken from the publisher's
+          # own sources= field rather than from the branch blobs.
+          LOG_ORIGIN=/mnt/romtest/logagent-control/origin.git
+          LOG_RUN="${GITHUB_RUN_ID}-lane-boot-control"
+          if git -C "$LOG_ORIGIN" rev-parse -q --verify "refs/heads/ins/halt-ready/$LOG_RUN" >/dev/null 2>&1; then
+            if git -C "$LOG_ORIGIN" show "refs/heads/ins/halt-ready/$LOG_RUN:halt-ready.json" > "$dst/halt-ready.json" 2>/dev/null; then
+              echo "handover: $dst/halt-ready.json ($(wc -c < "$dst/halt-ready.json" 2>/dev/null || echo '?') bytes)"
+            else
+              echo "handover: the ref exists but halt-ready.json could not be read from it" > "$dst/halt-ready.absent.txt"
+            fi
+          else
+            echo "handover: no refs/heads/ins/halt-ready/$LOG_RUN in $LOG_ORIGIN" > "$dst/halt-ready.absent.txt"
+          fi
+          {
+            echo "# the eight log refs at evidence time, read from $LOG_ORIGIN"
+            echo "# source sha seq mono bytes"
+            last_push=$(tail -1 "$OUT/live-state/repo/logs/${GITHUB_RUN_ID}-control-live-push.log" 2>/dev/null || true)
+            for src in serial-hvc1 logcat dmesg tombstone-anr qemu actions heartbeat loki; do
+              ref="refs/heads/logs/$LOG_RUN/$src"
+              if ! sha=$(git -C "$LOG_ORIGIN" rev-parse -q --verify "$ref" 2>/dev/null); then
+                echo "$src - - - -"
+                continue
+              fi
+              subj=$(git -C "$LOG_ORIGIN" log -1 --format=%s "$sha" 2>/dev/null || true)
+              seq=$(printf '%s' "$subj" | tr ' ' '\n' | sed -n 's/^seq=//p' | head -1)
+              mono=$(printf '%s' "$subj" | tr ' ' '\n' | sed -n 's/^mono=//p' | head -1)
+              bytes=$(printf '%s' "$last_push" | tr ' ,=' '\n\n\n' | grep -m1 "^$src:" | cut -d: -f2)
+              echo "$src $sha ${seq:--} ${mono:--} ${bytes:--}"
+            done
+          } > "$dst/sources-manifest.txt" 2>/dev/null || echo "manifest: could not be written"
+          echo "manifest: $dst/sources-manifest.txt"
           cd "$work"
           git config user.name "ins-lane-bot"
           git config user.email "ins-lane-bot@users.noreply.github.com"
