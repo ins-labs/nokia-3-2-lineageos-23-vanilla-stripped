@@ -631,25 +631,46 @@ if [ "${FSTAB_MODE:-patch}" = patch ]; then
             # of the pass: every recent run logged "vendor-vndk-pinned error: closed" and shipped
             # an unpinned vendor. Set it in the fetched vendor image, the same way the fstab is
             # rewritten, so there is no adb in the path at all.
-            if [ -n "${VNDK_VERSION:-}" ] && [ "$VNDK_VERSION" != off ]; then
-              VP=""
-              for cand in /build.prop /default.prop /etc/build.prop; do
-                if debugfs -R "dump $cand $OUT/vendor-prop.orig" "$OUT/vendor.img" >/dev/null 2>&1 && [ -s "$OUT/vendor-prop.orig" ]; then VP=$cand; break; fi
-              done
-              if [ -n "$VP" ]; then
-                awk -v v="$VNDK_VERSION" 'BEGIN{done=0} /^ro\.vndk\.version=/{print "ro.vndk.version=" v; done=1; next} {print} END{if(!done) print "ro.vndk.version=" v}' \
-                  "$OUT/vendor-prop.orig" > "$OUT/vendor-prop.new"
-                if debugfs -w -R "rm $VP" "$OUT/vendor.img" >/dev/null 2>&1 \
-                   && debugfs -w -R "write $OUT/vendor-prop.new $VP" "$OUT/vendor.img" >/dev/null 2>&1 \
-                   && debugfs -w -R "set_inode_field $VP mode 0100644" "$OUT/vendor.img" >/dev/null 2>&1; then
-                  milestone "$OUT" vendor-vndk-in-image "$VP: $(grep -m1 '^ro\.vndk\.version=' "$OUT/vendor-prop.new")"
-                else
-                  milestone "$OUT" vendor-vndk-in-image-failed "could not rewrite $VP in the fetched vendor image"
-                fi
-              else
-                milestone "$OUT" vendor-vndk-no-prop "no build.prop or default.prop at the root of the fetched vendor image"
-              fi
-            fi
+            # A pin that cannot be named is a boot that cannot happen: run 50983282755 spent 25
+            # minutes restarting surfaceflinger, netd and the audio HAL because this stage could
+            # fail with only a milestone and the pass went on to flash an image with no VNDK.
+            # lib.sh's pin_vendor_vndk writes $OUT/vendor-vndk.state on every way out, so the
+            # decision below is made on a recorded fact instead of on silence.
+            VNDK_STATE=$(cat "$OUT/vendor-vndk.state" 2>/dev/null || echo "failed: no offline pin was recorded")
+            case "${VNDK_VERSION:-}" in
+              "") if [ "${VNDK_REQUIRE:-0}" = 1 ]; then
+                    die "HARNESS-VNDK no pin: this lane requires a pin (VNDK_REQUIRE=1), VNDK_VERSION is unset, and the offline pin did not land (${VNDK_STATE}); the image would boot without a VNDK its vendor does not ship and die in linkerconfig"
+                  fi
+                  milestone "$OUT" vendor-vndk-none "no pin requested (VNDK_VERSION unset); offline pin state: ${VNDK_STATE}" ;;
+              off) milestone "$OUT" vendor-vndk-off-declared "VNDK_VERSION=off: this lane declares it wants no pin; offline pin state: ${VNDK_STATE}" ;;
+              *)  case "$VNDK_STATE" in
+                    ok*) milestone "$OUT" vendor-vndk-pin-source "offline pin landed (${VNDK_STATE}); the in-image pin runs as well" ;;
+                    *)   milestone "$OUT" vendor-vndk-pin-source "offline pin did not land (${VNDK_STATE}); the in-image pin is the only pin this lane has" ;;
+                  esac
+                  VP=""
+                  for cand in /build.prop /default.prop /etc/build.prop; do
+                    if debugfs -R "dump $cand $OUT/vendor-prop.orig" "$OUT/vendor.img" >/dev/null 2>&1 && [ -s "$OUT/vendor-prop.orig" ]; then VP=$cand; break; fi
+                  done
+                  if [ -n "$VP" ]; then
+                    awk -v v="$VNDK_VERSION" 'BEGIN{done=0} /^ro\.vndk\.version=/{print "ro.vndk.version=" v; done=1; next} {print} END{if(!done) print "ro.vndk.version=" v}' \
+                      "$OUT/vendor-prop.orig" > "$OUT/vendor-prop.new"
+                    if debugfs -w -R "rm $VP" "$OUT/vendor.img" >/dev/null 2>&1 \
+                       && debugfs -w -R "write $OUT/vendor-prop.new $VP" "$OUT/vendor.img" >/dev/null 2>&1 \
+                       && debugfs -w -R "set_inode_field $VP mode 0100644" "$OUT/vendor.img" >/dev/null 2>&1; then
+                      milestone "$OUT" vendor-vndk-in-image "$VP: $(grep -m1 '^ro\.vndk\.version=' "$OUT/vendor-prop.new")"
+                    else
+                      case "$VNDK_STATE" in
+                        ok*) milestone "$OUT" vendor-vndk-in-image-failed "could not rewrite $VP; the offline pin landed (${VNDK_STATE}), so the image is pinned" ;;
+                        *)   die "HARNESS-VNDK pin failed: could not rewrite $VP in the fetched vendor image and the offline pin did not land (${VNDK_STATE}); the image would boot unpinned" ;;
+                      esac
+                    fi
+                  else
+                    case "$VNDK_STATE" in
+                      ok*) milestone "$OUT" vendor-vndk-no-prop "no build.prop or default.prop at the root of the fetched vendor image; the offline pin landed (${VNDK_STATE}), so the image is pinned" ;;
+                      *)   die "HARNESS-VNDK pin failed: no build.prop or default.prop at the root of the fetched vendor image and the offline pin did not land (${VNDK_STATE}); the image would boot unpinned" ;;
+                    esac
+                  fi
+            esac
             cp -f "$OUT/vendor.img" "$OUT/vendor-patched.img"
             milestone "$OUT" vendor-patched "$(stat -c %s "$OUT/vendor-patched.img") bytes, /etc/$FSTAB_IN_IMAGE rewritten"
           else

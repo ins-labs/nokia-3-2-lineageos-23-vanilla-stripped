@@ -255,18 +255,28 @@ pin_vendor_vndk() { # raw out - write ro.vndk.version=34 into the disk's vendor 
   # The base boot does not show /vendor/build.prop even though the vendor partition on this disk
   # carries it, so the pin cannot depend on adb or on /vendor. This writes the same file Moos
   # writes through adb, on our own disk, before the VM boots.
+  #
+  # A pin that did not happen is a boot that cannot happen, so every way out of this function
+  # writes $out/vendor-vndk.state: "ok: ..." or "failed: <reason>". run-pass.sh reads it and
+  # refuses to flash an image whose pin it cannot name (HARNESS-VNDK). Run 50983282755 spent 25
+  # minutes in a service restart loop because this function could fail with only a milestone and
+  # the caller carried on.
   local raw=$1 out=$2 off="" size="" vloop="" before="" after="" tmp
   read -r off size < <(python3 ./lp-vendor.py "$raw" 2>/dev/null || true)
   if [ -z "${off:-}" ] || [ -z "${size:-}" ]; then
     milestone "$out" vendor-vndk-offline "no vendor extent found in super"
+    printf 'failed: no vendor extent found in super\n' > "$out/vendor-vndk.state"
     return 0
   fi
   vloop=$(sudo losetup --show --offset "$off" --sizelimit "$size" "$raw" 2>/dev/null) || {
-    milestone "$out" vendor-vndk-offline "losetup failed at $off+$size"; return 0; }
+    milestone "$out" vendor-vndk-offline "losetup failed at $off+$size"
+    printf 'failed: losetup failed at %s+%s\n' "$off" "$size" > "$out/vendor-vndk.state"
+    return 0; }
   sudo mkdir -p /mnt/vendorpin
   if ! sudo mount -o rw "$vloop" /mnt/vendorpin 2>/dev/null; then
     sudo losetup -d "$vloop" 2>/dev/null || true
     milestone "$out" vendor-vndk-offline "mount failed on $vloop at $off+$size"
+    printf 'failed: mount failed on %s at %s+%s\n' "$vloop" "$off" "$size" > "$out/vendor-vndk.state"
     return 0
   fi
   before=$(sudo grep -m1 '^ro.vndk.version=' /mnt/vendorpin/build.prop 2>/dev/null || echo none)
@@ -287,6 +297,7 @@ pin_vendor_vndk() { # raw out - write ro.vndk.version=34 into the disk's vendor 
   sudo umount /mnt/vendorpin 2>/dev/null || true
   sudo losetup -d "$vloop" 2>/dev/null || true
   milestone "$out" vendor-vndk-offline "vendor@${off}+${size} before=${before} after=${after}"
+  printf 'ok: vendor@%s+%s before=%s after=%s\n' "$off" "$size" "$before" "$after" > "$out/vendor-vndk.state"
 }
 
   pin_vendor_vndk "$raw" "$out"
