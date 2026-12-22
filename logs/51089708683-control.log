@@ -22374,3 +22374,30 @@ HARNESS-WIN-SHADE focus= uptime=1270
 [ 1273.808937][ T9773] HARNESS-GUEST-SRC dmesg DMESG [   19.295684] init: Sending SIGKILL to service 'exec 1 (/system/bin/sh /system/etc/00-fix-metadata.sh)' (pid 253) process group...
 [ 1273.962963][  T267] servicemanager: Caller(pid=8829,uid=1041,sid=u:r:audioserver:s0) Since 'sensor_privacy' could not be found trying to start it as a lazy AIDL service. (if it's not configured to be a lazy service, it may be stuck starting or still starting).
 [ 1274.035572][    T1] init: Control message: Could not find 'aidl/sensor_privacy' for ctl.interface_start from pid: 267 (/system/bin/servicemanager)
+[ 1274.111529][ T9788] servicemanager: Caller(pid=8829,uid=1041,sid=u:r:audioserver:s0) Tried to start aidl service sensor_privacy as a lazy service, but was unable to. Usually this happens when a service is not installed, but if the service is intended to be used as a lazy service, then it may be configured incorrectly.
+[ 1275.030980][  T267] servicemanager: Caller(pid=8829,uid=1041,sid=u:r:audioserver:s0) Since 'sensor_privacy' could not be found trying to start it as a lazy AIDL service. (if it's not configured to be a lazy service, it may be stuck starting or still starting).
+[ 1275.036078][ T9783] HARNESS-GUEST-SRC dmesg DMESG [   19.305310] libprocessgroup: Removed cgroup /sys/fs/cgroup/system/uid_0/pid_253
+[ 1275.133125][    T1] init: Control message: Could not find 'aidl/sensor_privacy' for ctl.interface_start from pid: 267 (/system/bin/servicemanager)
+[ 1275.157729][ T9793] servicemanager: Caller(pid=8829,uid=1041,sid=u:r:audioserver:s0) Tried to start aidl service sensor_privacy as a lazy service, but was unable to. Usually this happens when a service is not installed, but if the service is intended to be used as a lazy service, then it may be configured incorrectly.
+[ 1275.196919][  T279] type=1400 audit(1797953937.994:11924): avc:  denied  { search } for  comm="head" name="tmp" dev="vdb" ino=16386 scontext=u:r:toolbox:s0 tcontext=u:object_r:shell_data_file:s0 tclass=dir permissive=1
+[ 1275.219755][  T279] type=1400 audit(1797953938.018:11925): avc:  denied  { read } for  comm="head" name="harness-winerr.txt" dev="vdb" ino=16393 scontext=u:r:toolbox:s0 tcontext=u:object_r:shell_data_file:s0 tclass=file permissive=1
+[ 1275.247979][  T279] type=1400 audit(1797953938.018:11926): avc:  denied  { open } for  comm="head" path="/data/local/tmp/harness-winerr.txt" dev="vdb" ino=16393 scontext=u:r:toolbox:s0 tcontext=u:object_r:shell_data_file:s0 tclass=file permissive=1
+[ 1275.276001][  T279] logd: HexToBytes: Invalid characters: ", /
+[ 1275.293223][  T279] type=1400 audit(1797953938.082:11927): avc:  denied  { getattr } for  comm="ls" path="/data/anr/anr_2026-12-22-15-32-04-933" dev="vdb" ino=196693 scontext=u:r:toolbox:s0 tcontext=u:object_r:anr_data_file:s0 tclass=file permissive=1
+[ 1275.325017][  T279] logd: HexToBytes: Invalid size: 39
+[ 1275.692397][ T9794] HARNESS-GUEST-SRC dmesg DMESG [   19.317392] init: processing action (early-init) from (/system/etc/init/aconfigd.rc:26)
+[ 1275.756128][  T267] libbinder.BpBinder: onLastStrongRef automatically unlinking death recipients for descriptor: '(not cached)'
+[ 1275.911491][  T267] servicemanager: Caller(pid=9209,uid=1000,sid=u:r:system_server:s0) Found android.hardware.sensors.ISensors/default in device VINTF manifest.
+[ 1275.979908][  T267] servicemanager: Caller(pid=9209,uid=1000,sid=u:r:system_server:s0) Found android.hardware.health.IHealth/default in device VINTF manifest.
+[ 1276.083950][ T1571] healthd: battery none chg=
+[ 1276.307626][ T9800] HARNESS-GUEST-SRC dmesg DMESG [   19.345030] init: starting service 'early_system_aconfigd_platform_init'...
+[ 1276.635243][ T9801] HARNESS-GUEST-SRC tombstone-anr TOMBSTONE-LOOK looked_at=/data/tombstones,/data/anr found=14 utc=2026-12-22T15:38:58Z console=/dev/kmsg
+[ 1276.647293][ T9805] HARNESS-GUEST-SRC dmesg DMESG [   19.421384] init: ... started service 'early_system_aconfigd_platform_init' has pid 255
+[ 1277.427880][  T279] type=1400 audit(1797953940.230:11928): avc:  denied  { getattr } for  comm="printf" path="/dev/kmsg" dev="tmpfs" ino=5 scontext=u:r:toolbox:s0 tcontext=u:object_r:kmsg_device:s0 tclass=chr_file permissive=1
+[ 1277.450993][  T279] logd: HexToBytes: Invalid size: 11
+[ 1277.462778][ T9811] HARNESS-GUEST-SRC dmesg DMESG [   19.430803] init: SVC_EXEC service 'early_system_aconfigd_platform_init' pid 255 (uid 1000 gid 1000+0 context default) started; waiting...
+[ 1277.491297][  T279] type=1400 audit(1797953940.266:11929): avc:  denied  { append } for  comm="printf" path="/dev/kmsg" dev="tmpfs" ino=5 scontext=u:r:toolbox:s0 tcontext=u:object_r:kmsg_device:s0 tclass=chr_file permissive=1
+[ 1277.516131][  T279] logd: HexToBytes: Invalid size: 11
+[ 1277.532017][  T279] type=1400 audit(1797953940.318:11930): avc:  denied  { read } for  comm="printf" path="pipe:[70426]" dev="pipefs" ino=70426 scontext=u:r:toolbox:s0 tcontext=u:r:init:s0 tclass=fifo_file permissive=1
+[ 1277.555252][  T279] logd: HexToBytes: Invalid characters: ", p
+[ 1277.849448][ T9818] HARNESS-GUEST-SRC dmesg DMESG [   19.439172] init: Command 'exec_start early_system_aconfigd_platform_init' action=early-init (/system/etc/init/aconfigd.rc:31) took 103ms and succeeded
