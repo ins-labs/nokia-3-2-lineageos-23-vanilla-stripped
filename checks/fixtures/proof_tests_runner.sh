@@ -52,13 +52,13 @@ echo "=== every green test passes, and the count is stated"
 mk "$work/b/one" one 0
 mk "$work/b/two" two 0
 bash "$runner" "$work/b" 2 > "$work/b.out" 2>&1; report "two files, minimum 2" 0 "$?"
-named "$work/b.out" 'ALL TESTS PASSED (2 files)' "it says how many it ran"
+named "$work/b.out" 'ALL TESTS PASSED (2 files, 0 skipped)' "it says how many it ran"
 
 echo "=== one red test fails the run, and is named"
 mk "$work/c/one" one 0
 mk "$work/c/two" two 3
 bash "$runner" "$work/c" 2 > "$work/c.out" 2>&1; report "one red of two" 1 "$?"
-named "$work/c.out" 'FAILED: .*test_two.py' "the red file is named"
+named "$work/c.out" 'test_two.py (exit 3)' "the red file is named"
 named "$work/c.out" 'TESTS FAILED (1 of 2 files)' "the summary says failed"
 
 echo "=== a red test does not stop the ones after it"
@@ -77,14 +77,14 @@ mkdir -p "$work/e/two"
 printf 'import sys\nprint("SKIP needs a tool this machine does not have")\nsys.exit(77)\n' \
   > "$work/e/two/test_two.py"
 bash "$runner" "$work/e" 2 > "$work/e.out" 2>&1; report "one green, one skip" 0 "$?"
-named "$work/e.out" 'SKIPPED: .*test_two.py: needs a tool this machine does not have' "the skip is named with its reason"
+named "$work/e.out" 'test_two.py: needs a tool this machine does not have' "the skip is named with its reason"
 named "$work/e.out" 'passed=1 skipped=1 failed=0' "the counts are stated"
 
 echo "=== a skip with no reason is still counted, and says so"
 mkdir -p "$work/f/one"
 printf 'import sys\nsys.exit(77)\n' > "$work/f/one/test_one.py"
 bash "$runner" "$work/f" 1 > "$work/f.out" 2>&1; report "one bare skip" 0 "$?"
-named "$work/f.out" 'SKIPPED: .*test_one.py: exit 77 with no SKIP line' "a bare skip is named, not silently green"
+named "$work/f.out" 'test_one.py: exit 77 with no SKIP line' "a bare skip is named, not silently green"
 
 echo "=== the real tree is found and counted (its colour is CI's business, not this proof's)"
 # A proof that asserts the repository's own suite is green is fragile by construction: it turns
