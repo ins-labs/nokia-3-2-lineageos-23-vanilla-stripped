@@ -332,6 +332,16 @@ settings_resumed() {  # $1 = the resumed-activity line
   printf '%s\n' "$1" | grep -Eq 'com\.android\.settings/(\.|com\.android\.settings\.)(FallbackHome|homepage\.)' && return 1
   return 0
 }
+# A resumed activity is not the thing on the screen. Run 51023913575 captured a frame whose
+# mCurrentFocus was Window{... Application Not Responding: com.android.settings} and passed this
+# gate, because the gate only looked at what was resumed. A14 refuses that frame - its condition 2
+# says Settings focused and not an ANR dialog, condition 4 refuses an ANR in any frame - so the gate
+# was accepting a screen the stability row will fail. Same list as the check's BAD_SURFACES, kept in
+# one place here and one there, on purpose: this gate is the producer of the artefact A14 judges, and
+# it must not produce one A14 can never accept.
+focus_blocks() { # $1 = the focus line, e.g. "mCurrentFocus=Window{... Application Not Responding: ...}"
+  printf '%s\n' "$1" | grep -aqE 'Application Not Responding|NotificationShade|FallbackHome|UsbDebuggingActivity'
+}
 not_resumed_line() { # $1 = attempt, $2 = the resumed-activity line, $3 = before|after
   printf 'attempt=%s %s=[%s] focus=[%s]' "$1" "${3:-before}" "${2:-none}" "$(focus_raw)"
 }
@@ -356,6 +366,10 @@ while [ "$n" -lt 6 ]; do
     say "HARNESS-WIN-settings-not-resumed $(not_resumed_line "$n" "$activity" before)"
     continue
   fi
+  if focus_blocks "$(focus_raw)"; then
+    say "HARNESS-WIN-FOCUS-BLOCKED attempt=$n focus=[$(focus_raw)] note=\"a dialog or the shade holds focus, so this frame is not Settings even though it is resumed; A14 refuses it\""
+    continue
+  fi
   say "HARNESS-WIN-SCREENCAP attempt=$n uptime=$(cut -d. -f1 /proc/uptime)"
   # Which surfaces the compositor is actually holding at this instant. A resumed activity is not a
   # drawn one, and when a frame comes back empty this line is the difference between "the app never
@@ -369,6 +383,10 @@ while [ "$n" -lt 6 ]; do
   activity_after=$(resumed_activity)
   if ! settings_resumed "$activity_after"; then
     say "HARNESS-WIN-settings-not-resumed $(not_resumed_line "$n" "$activity_after" after)"
+    continue
+  fi
+  if focus_blocks "$(focus_raw)"; then
+    say "HARNESS-WIN-FOCUS-BLOCKED attempt=$n after=[$(focus_raw)] note=\"the focus moved to a dialog or the shade while the frame was being taken; retrying rather than shipping a frame A14 will refuse\""
     continue
   fi
   if ! mv -f /data/local/tmp/harness-win.tmp /data/local/tmp/harness-win.png; then
