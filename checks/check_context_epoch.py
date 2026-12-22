@@ -14,30 +14,48 @@ and what it requires of every claim:
   2. a probe was issued by the verifier after that announce and after the previous claim in the
      unit, and the party answered it. Otherwise: FAIL PROBE_UNANSWERED.
   3. the answer is for that nonce, from the current epoch, about the rule that was chosen, and
-     carries that rule's text hash as the plan has it plus the id of the check the lock maps to
-     that rule. Otherwise: FAIL PROBE_STALE.
+     carries that rule's text hash and the id of the check that enforces that rule. Otherwise:
+     FAIL PROBE_STALE.
+  4. both of those values are recomputed here, from the plan and the registry as they are now,
+     and the answer has to agree with the recomputation - not with the copy the lock recorded at
+     the last agreement. An answer that is internally consistent but was computed from a
+     superseded revision (the rule's text hash, or the check id, is the one the lock recorded
+     before the plan or the mapping moved) fails as PROBE_SUPERSEDED. That is the case a naive
+     check misses: comparing the answer to the lock's stored hash passes, because the lock is
+     the stale copy the answer was computed from.
 
 Why the answer cannot be prepared in advance: the verifier picks the rule and the nonce after
 the party has announced the epoch it is working against, and both values the answer has to carry
-(the rule's text hash, the id of the check that enforces it) move when the rule moves. A party
-holding an old copy of the tree can produce neither.
+(the rule's text hash, the id of the check that enforces it) move when the rule moves or when
+the check that enforces it moves. A party holding an old copy of the tree can produce neither
+value for the current revision.
 
 What it does not prove: that the party used current state while it worked. It proves the party
-could read current state at the moment it answered, and that a stale copy could not have
-produced the answer. A passing claim means "this party was not working from a stale plan", not
-"this party complied".
+could read current state at the moment it answered, and that a stale copy of the plan or of the
+mapping could not have produced the answer. A passing claim means "this party was not working
+from a stale plan", not "this party complied", and not "the work is correct".
 
 Exit 0 when every claim holds, or when there is nothing to check. 14 RULES_STALE, 15
-PROBE_UNANSWERED, 16 PROBE_STALE, 20 when the check cannot read its inputs.
+PROBE_UNANSWERED, 16 PROBE_STALE, 18 PROBE_SUPERSEDED, 20 when the check cannot read its inputs.
 """
 import argparse
+import hashlib
 import re
 import sys
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from coverage import YamlError, parse_yaml  # noqa: E402  (same directory, one YAML subset)
+from coverage import (  # noqa: E402  (same directory, one YAML subset and one plan parser)
+    REGISTRY,
+    TOKENS,
+    YamlError,
+    classify,
+    digest,
+    load_source,
+    parse_plan,
+    parse_yaml,
+)
 
 ID = "CHK-CONTEXT-EPOCH"
 LOCK = "checks/rules.lock"
@@ -49,6 +67,7 @@ EXIT_OK = 0
 EXIT_RULES_STALE = 14
 EXIT_PROBE_UNANSWERED = 15
 EXIT_PROBE_STALE = 16
+EXIT_PROBE_SUPERSEDED = 18
 EXIT_CONFIG = 20
 
 
@@ -66,7 +85,10 @@ class Findings:
         return sorted({c for c, _ in self.lines if c != EXIT_OK})
 
     def exit_code(self):
-        for code in (EXIT_RULES_STALE, EXIT_PROBE_UNANSWERED, EXIT_PROBE_STALE):
+        # PROBE_SUPERSEDED ahead of PROBE_STALE: it is the more specific cause. An answer that
+        # matches the superseded revision is stale too, and the code should name why.
+        for code in (EXIT_RULES_STALE, EXIT_PROBE_UNANSWERED, EXIT_PROBE_SUPERSEDED,
+                     EXIT_PROBE_STALE):
             if code in self.codes():
                 return code
         return EXIT_CONFIG if EXIT_CONFIG in self.codes() else EXIT_OK
@@ -83,10 +105,20 @@ def parse_time(value, where, findings):
         return None
 
 
+def superseded_match(superseded, rule, sha):
+    """Which superseded revision, if any, holds this rule at this text hash."""
+    for where, rid, value in superseded:
+        if rid == rule and value == sha:
+            return where
+    return None
+
+
 def main(argv):
     ap = argparse.ArgumentParser(add_help=False)
     ap.add_argument("--root", default=None)
     ap.add_argument("--now", default=None)
+    ap.add_argument("--rules-file", default=None)
+    ap.add_argument("--previous-plan", action="append", default=[])
     ap.add_argument("--probe-window-minutes", type=int, default=60)
     ap.add_argument("-h", "--help", action="store_true")
     args, unknown = ap.parse_known_args(argv)
@@ -117,6 +149,80 @@ def main(argv):
     if not isinstance(rows, dict):
         print(f"FAIL CONFIG {LOCK} has a malformed rows block")
         return EXIT_CONFIG
+
+    # The current plan and the current mapping, recomputed here rather than read from the lock.
+    # The lock is the record of the last agreement; the plan is the thing the answer has to be
+    # true about. Comparing the answer to the lock is the naive check this check exists to be
+    # stricter than.
+    try:
+        raw, plan_text, plan_source = load_source(lock, root, args.rules_file)
+    except SystemExit as exc:
+        print(f"FAIL CONFIG cannot read the plan: {exc}")
+        return EXIT_CONFIG
+    plan_sha = hashlib.sha256(raw).hexdigest()
+    current_rows, errors = parse_plan(plan_text, plan_source)
+    if errors:
+        for err in errors:
+            print(f"FAIL CONFIG {err}")
+        return EXIT_CONFIG
+    if not current_rows:
+        print(f"FAIL CONFIG {plan_source} parsed to zero rows; nothing could be recomputed")
+        return EXIT_CONFIG
+    for name, path in ((REGISTRY, root / REGISTRY), (TOKENS, root / TOKENS)):
+        if not path.is_file():
+            print(f"FAIL CONFIG {name} is missing, so the mapping cannot be recomputed")
+            return EXIT_CONFIG
+    try:
+        registry = parse_yaml((root / REGISTRY).read_text(encoding="utf-8"), REGISTRY)
+        tokens_doc = parse_yaml((root / TOKENS).read_text(encoding="utf-8"), TOKENS)
+    except YamlError as exc:
+        print(f"FAIL CONFIG {exc}")
+        return EXIT_CONFIG
+    if not isinstance(tokens_doc.get("tokens"), list):
+        print(f"FAIL CONFIG {TOKENS} has no `tokens:` list")
+        return EXIT_CONFIG
+
+    class _Sink:
+        """classify() reports unclassified tokens; here that is a CONFIG finding, not coverage."""
+
+        def add(self, code, reason):
+            findings.fail(EXIT_CONFIG, "CONFIG", reason)
+
+    classify(current_rows, tokens_doc, _Sink())
+
+    # Superseded revisions, for naming the one an answer was computed from. The lock's per-row
+    # record is always one of them; --previous-plan adds copies of the plan kept as evidence
+    # (`git show <old-sha>:RULES.md`). A hash match against any of these is not a wrong hash, it
+    # is a right hash for a revision that is no longer current, and the failure says so.
+    superseded = []
+    for rid, row in sorted(rows.items()):
+        if isinstance(row, dict) and (row.get("text_sha") or ""):
+            superseded.append((f"{LOCK} (last agreement)", rid, row["text_sha"].strip()))
+    for path in args.previous_plan:
+        prev = Path(path)
+        if not prev.is_absolute():
+            prev = root / prev
+        if not prev.is_file():
+            print(f"FAIL CONFIG --previous-plan {path} does not exist")
+            return EXIT_CONFIG
+        try:
+            prev_rows, prev_errors = parse_plan(prev.read_text(encoding="utf-8"), str(prev))
+        except (OSError, UnicodeDecodeError) as exc:
+            print(f"FAIL CONFIG --previous-plan {path} could not be read: {exc}")
+            return EXIT_CONFIG
+        if prev_errors:
+            for err in prev_errors:
+                print(f"FAIL CONFIG {err}")
+            return EXIT_CONFIG
+        for rid, row in prev_rows.items():
+            superseded.append((str(prev), rid, digest(row["text"])))
+
+
+    if plan_sha != epoch:
+        findings.fail(EXIT_RULES_STALE, "RULES_STALE",
+                      f"{LOCK} pins epoch {epoch}, and the plan at {plan_source} now hashes to "
+                      f"{plan_sha}: the lock is behind the plan, so no answer can be judged "
+                      f"current until it is re-agreed")
 
     if args.now:
         try:
@@ -278,19 +384,44 @@ def main(argv):
                               f"{rule!r}")
 
             row = rows.get(rule)
-            if not isinstance(row, dict):
+            current = current_rows.get(rule)
+            if not isinstance(row, dict) and current is None:
                 findings.fail(EXIT_PROBE_STALE, "PROBE_STALE",
-                              f"{tag}.probe names rule {rule!r}, which the plan does not contain")
+                              f"{tag}.probe names rule {rule!r}, which neither the plan nor "
+                              f"{LOCK} contains")
+            elif current is None:
+                findings.fail(EXIT_PROBE_SUPERSEDED, "PROBE_SUPERSEDED",
+                              f"{tag}.probe names rule {rule!r}, which {LOCK} records and the "
+                              f"plan at {plan_source} no longer contains: the challenge is "
+                              f"about a superseded revision")
             else:
-                if (answer.get("rule_sha") or "").strip() != (row.get("text_sha") or ""):
-                    findings.fail(EXIT_PROBE_STALE, "PROBE_STALE",
-                                  f"{tag}.answer gives rule_sha "
-                                  f"{(answer.get('rule_sha') or 'missing')!r} for {rule}; the "
-                                  f"plan's text hashes to {row.get('text_sha')}")
-                served = row.get("checks") or []
-                if isinstance(served, str):
-                    served = [served]
-                served = [c for c in served if c]
+                # Both values below are recomputed from the current plan and the current
+                # registry. The lock's copies are only used to recognise an answer that is
+                # consistent with the superseded revision, so the failure can name it.
+                want_sha = digest(current["text"])
+                given_sha = (answer.get("rule_sha") or "").strip()
+                if given_sha != want_sha:
+                    where = superseded_match(superseded, rule, given_sha) if given_sha else None
+                    if where:
+                        findings.fail(EXIT_PROBE_SUPERSEDED, "PROBE_SUPERSEDED",
+                                      f"{tag}.answer gives rule_sha {given_sha} for {rule}, which "
+                                      f"is that rule's text hash in a superseded revision "
+                                      f"({where}); the plan at {plan_source} now hashes it to "
+                                      f"{want_sha}. The answer is internally consistent with the "
+                                      f"superseded revision and would pass a check that compared "
+                                      f"it to the recorded hash")
+                    else:
+                        findings.fail(EXIT_PROBE_STALE, "PROBE_STALE",
+                                      f"{tag}.answer gives rule_sha "
+                                      f"{given_sha or 'missing'!r} for {rule}; the plan's "
+                                      f"current text hashes to {want_sha}")
+                served = current.get("checks") or []
+                locked_served = []
+                if isinstance(row, dict):
+                    locked_served = row.get("checks") or []
+                    if isinstance(locked_served, str):
+                        locked_served = [locked_served]
+                locked_served = [c for c in locked_served if c]
                 cited = (answer.get("check") or "").strip()
                 if not served:
                     findings.fail(EXIT_PROBE_UNANSWERED, "PROBE_UNANSWERED",
@@ -300,9 +431,18 @@ def main(argv):
                     findings.fail(EXIT_PROBE_STALE, "PROBE_STALE",
                                   f"{tag}.answer names no check for {rule}")
                 elif cited not in served:
-                    findings.fail(EXIT_PROBE_STALE, "PROBE_STALE",
-                                  f"{tag}.answer names check {cited!r} for {rule}; the plan maps "
-                                  f"{rule} to {', '.join(served)}")
+                    if cited in locked_served:
+                        findings.fail(EXIT_PROBE_SUPERSEDED, "PROBE_SUPERSEDED",
+                                      f"{tag}.answer names check {cited!r} for {rule}, which is "
+                                      f"the check {LOCK} recorded at the last agreement; the "
+                                      f"mapping in {REGISTRY} now gives {rule} "
+                                      f"{', '.join(served)}: the answer was computed from a "
+                                      f"superseded mapping")
+                    else:
+                        findings.fail(EXIT_PROBE_STALE, "PROBE_STALE",
+                                      f"{tag}.answer names check {cited!r} for {rule}; the "
+                                      f"mapping in {REGISTRY} gives {rule} "
+                                      f"{', '.join(served)}")
 
             party = (claim.get("party") or "").strip()
             if ann is not None and (ann.get("party") or "").strip() != party:

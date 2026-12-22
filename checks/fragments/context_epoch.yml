@@ -1,0 +1,32 @@
+# checks/fragments/context_epoch.yml - the replacement registry entry for CHK-CONTEXT-EPOCH.
+#
+# Replace the existing CHK-CONTEXT-EPOCH entry in checks/registry.yml with this one. Only `what`
+# changes: the check now recomputes the answer's rule hash and check id from the current plan and
+# registry instead of comparing them to the copy the lock recorded, so an answer computed from a
+# superseded revision fails as PROBE_SUPERSEDED (exit 18) instead of passing a naive comparison.
+#
+# `serves: gate` stays. It enforces the condition every claim has to meet, not one of the plan's
+# 79 rows, so it is never counted as coverage. No tokens.yml change: no plan row names it.
+#
+# The workflow step already exists and already names the path, so invoked_by is unchanged:
+#
+#         - name: CHK-CONTEXT-EPOCH
+#           if: always()
+#           run: checks/check_context_epoch.py
+#
+# Two companion edits travel with this fragment, both in checks/coverage.py:
+#   - run_epoch_check() passes --rules-file through when the gate was given one, so the gate and
+#     the check judge answers against the same plan;
+#   - exit 18 is mapped to PROBE_SUPERSEDED, so a superseded answer is not reported as CONFIG (20).
+# checks/rules.lock needs `--update-lock` in the same commit: the check file's hash changed.
+
+checks:
+  - id: CHK-CONTEXT-EPOCH
+    command: checks/check_context_epoch.py
+    what: every claim cites the lock's epoch and answers a probe with the current rule hash and check id
+    serves: gate
+    invoked_by:
+      - kind: workflow
+        name: rule-enforcement
+        file: .github/workflows/rule-enforcement.yml
+        marker: checks/check_context_epoch.py

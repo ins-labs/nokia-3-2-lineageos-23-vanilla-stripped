@@ -1,0 +1,38 @@
+# checks/fragments/bypass_scan.yml - registry entry for CHK-BYPASS-SCAN (plan row C8).
+#
+# Append the `checks:` entry below to checks/registry.yml. Three things go with it, and the gate
+# fails until all three are in the same commit:
+#
+#  1. this entry, merged into checks/registry.yml;
+#  2. checks/tokens.yml, the `bypass_scan` token moved from not-landed to:
+#         - token: bypass_scan
+#           kind: runnable
+#           check: CHK-BYPASS-SCAN
+#     without that edit the row still reads not-landed and this check is orphaned (exit 11);
+#  3. a workflow step that names the check's own path, because the gate verifies the invocation
+#     claim by finding that path in the file:
+#
+#         - name: CHK-BYPASS-SCAN
+#           if: always()
+#           run: |
+#             checks/check_bypass_scan.py --announce checks/fixtures/bypass/announce.jsonl \
+#               --snapshot checks/fixtures/bypass/clean.json
+#
+#     That step runs the scan on the committed clean capture: a real invocation that must pass.
+#     The planted violations are proven by checks/fixtures/proof_bypass_and_probe.sh, which runs
+#     the same check against checks/fixtures/bypass/{no-action-id,unannounced-action-id,
+#     unreadable-environ}.json and a live /proc walk.
+#
+# `serves: plan` because row C8 names `bypass_scan`: once tokens.yml says so, this check is
+# coverage for C8, not machinery.
+
+checks:
+  - id: CHK-BYPASS-SCAN
+    command: checks/check_bypass_scan.py
+    what: every non-exempt operator process in a lane's process group carries an announced action id
+    serves: plan
+    invoked_by:
+      - kind: workflow
+        name: rule-enforcement
+        file: .github/workflows/rule-enforcement.yml
+        marker: checks/check_bypass_scan.py

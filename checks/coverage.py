@@ -19,6 +19,7 @@ What it fails on, each with its own exit code:
   15  a claim has no answer, or the challenge came too early       (PROBE_UNANSWERED)
   16  an answer does not match the challenge it claims to answer   (PROBE_STALE)
   17  a token in the plan's Enforcement column is not classified   (TOKEN_UNCLASSIFIED)
+  18  an answer is consistent with a superseded revision            (PROBE_SUPERSEDED)
   20  the gate could not read its inputs                           (CONFIG)
 
 20 is not a coverage condition: it means the gate is broken or its inputs are missing, so a
@@ -67,6 +68,7 @@ EXIT_DRIFT = 13
 EXIT_RULES_STALE = 14
 EXIT_PROBE_UNANSWERED = 15
 EXIT_PROBE_STALE = 16
+EXIT_PROBE_SUPERSEDED = 18
 EXIT_TOKEN_UNCLASSIFIED = 17
 EXIT_CONFIG = 20
 
@@ -311,7 +313,7 @@ class Findings:
         # conditions downstream of it fire, so the exit code names the cause, not the symptom.
         for code in (EXIT_TOKEN_UNCLASSIFIED, EXIT_RULE_WITHOUT_CHECK, EXIT_CHECK_ORPHANED,
                      EXIT_CHECK_NOT_INVOKED, EXIT_DRIFT, EXIT_RULES_STALE,
-                     EXIT_PROBE_UNANSWERED, EXIT_PROBE_STALE):
+                     EXIT_PROBE_UNANSWERED, EXIT_PROBE_SUPERSEDED, EXIT_PROBE_STALE):
             if code in codes:
                 return code
         return EXIT_OK
@@ -325,6 +327,7 @@ TITLES = {
     EXIT_RULES_STALE: "RULES_STALE",
     EXIT_PROBE_UNANSWERED: "PROBE_UNANSWERED",
     EXIT_PROBE_STALE: "PROBE_STALE",
+    EXIT_PROBE_SUPERSEDED: "PROBE_SUPERSEDED",
     EXIT_TOKEN_UNCLASSIFIED: "TOKEN_UNCLASSIFIED",
     EXIT_CONFIG: "CONFIG",
 }
@@ -535,11 +538,17 @@ def run_epoch_check(root, findings, args):
         return
     cmd = [sys.executable, str(path), "--root", str(root),
            "--probe-window-minutes", str(args.probe_window_minutes)]
+    if args.rules_file:
+        # The epoch check judges answers against the plan; when the gate was pointed at a
+        # different plan, the check has to read the same one, or the two disagree about what
+        # is current and the gate fails on its own override.
+        cmd += ["--rules-file", str(args.rules_file)]
     if args.now:
         cmd += ["--now", args.now]
     proc = subprocess.run(cmd, capture_output=True, text=True)
     code = {0: EXIT_OK, 14: EXIT_RULES_STALE, 15: EXIT_PROBE_UNANSWERED,
-            16: EXIT_PROBE_STALE}.get(proc.returncode, EXIT_CONFIG)
+            16: EXIT_PROBE_STALE, 18: EXIT_PROBE_SUPERSEDED}.get(proc.returncode,
+                                                                    EXIT_CONFIG)
     for line in (proc.stdout + proc.stderr).splitlines():
         line = line.strip()
         if not line:
