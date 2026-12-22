@@ -222,6 +222,12 @@ jobs:
           USERDATA_MODE: "erase"
           SCREEN: "off"
           WINCAP: "on"
+          # The pin this image needs to boot: the vendor asks linkerconfig for a VNDK it does not
+          # ship, linkerconfig aborts and no APEX namespace is written (scripts/run-pass.sh:473).
+          # harness.yml passes 34 by default; this lane did not, so run 50983282755 booted an
+          # unpinned image and spent 25 minutes in a service restart loop (surfaceflinger SIGABRT,
+          # netd and vendor.audio-hal-aidl exiting 4 times before boot_completed) instead of failing.
+          VNDK_VERSION: "34"
           VARIANT_LABEL: "lane-boot-control"
         run: |
           # No set -e here: the exit status is the product of this step and every line after the
@@ -358,6 +364,7 @@ jobs:
                   "version": os.environ.get("FIRMWARE_INSTALLED", ""),
                   "build": os.environ.get("FIRMWARE_BUILD", ""),
               },
+              "vndk_version_requested": os.environ.get("VNDK_VERSION", ""),
           }
           text = json.dumps(evidence, indent=2)
           pathlib.Path("/mnt/romtest/lane-evidence.json").write_text(text + "\n")
