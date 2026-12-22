@@ -2094,3 +2094,69 @@ console:/ $ [   13.091930][    T1] init: Service 'boringssl_self_test64' (pid 24
 [  122.020940][  T246] type=1400 audit(120.584:41): avc:  denied  { setopt } for  comm="server_socket" scontext=u:r:su:s0 tcontext=u:r:su:s0 tclass=tcp_socket permissive=1
 [  122.024665][    T1] init: ... started service 'drm' has pid 589
 [  122.063779][  T246] type=1400 audit(120.584:42): avc:  denied  { bind } for  comm="server_socket" scontext=u:r:su:s0 tcontext=u:r:su:s0 tclass=tcp_socket permissive=1
+[  122.105851][  T246] type=1400 audit(120.584:43): avc:  denied  { name_bind } for  comm="server_socket" src=5555 scontext=u:r:su:s0 tcontext=u:object_r:port:s0 tclass=tcp_socket permissive=1
+[  122.115961][    T1] init: Command 'start drm' action=drm.service.enabled=true (/system/etc/init/drmserver.rc:9) took 341ms and succeeded
+[  122.132768][  T246] type=1400 audit(120.584:44): avc:  denied  { node_bind } for  comm="server_socket" src=5555 scontext=u:r:su:s0 tcontext=u:object_r:node:s0 tclass=tcp_socket permissive=1
+[  122.147680][    T1] init: Service 'exec 13 (/system/bin/bootstat --set_system_boot_reason)' (pid 588) exited with status 0 oneshot service took 0.712000 seconds in background
+[  122.147998][    T1] init: Sending SIGKILL to service 'exec 13 (/system/bin/bootstat --set_system_boot_reason)' (pid 588) process group...
+[  122.153135][  T246] type=1400 audit(120.584:45): avc:  denied  { listen } for  comm="server_socket" lport=5555 scontext=u:r:su:s0 tcontext=u:r:su:s0 tclass=tcp_socket permissive=1
+[  122.178623][    T1] libprocessgroup: Removed cgroup /sys/fs/cgroup/system/uid_1000/pid_588
+[  122.195292][  T246] type=1400 audit(120.584:46): avc:  denied  { accept } for  comm="server_socket" lport=5555 scontext=u:r:su:s0 tcontext=u:r:su:s0 tclass=tcp_socket permissive=1
+[  122.213458][    T1] init: processing action (persist.heapprofd.enable= && traced.lazy.heapprofd=) from (/system/etc/init/heapprofd.rc:49)
+[  122.234857][  T246] type=1107 audit(120.584:47): uid=0 auid=4294967295 ses=4294967295 subj=u:r:init:s0 msg='avc:  denied  { set } for property=persist.adb.wifi.guid pid=573 uid=0 gid=0 scontext=u:r:su:s0 tcontext=u:object_r:adbd_prop:s0 tclass=property_service permissive=1'
+[  122.255907][    T1] init: processing action (security.perf_harden=1 && sys.init.perf_lsm_hooks=) from (/system/etc/init/init-perfetto.rc:13)
+[  122.273322][  T246] type=1400 audit(120.604:48): avc:  denied  { create } for  comm="server_socket" scontext=u:r:su:s0 tcontext=u:r:su:s0 tclass=vsock_socket permissive=1
+[  122.312777][    T1] init: processing action (security.perf_harden=1) from (/system/etc/init/init-perfetto.rc:23)
+[  122.318425][  T246] type=1400 audit(120.604:49): avc:  denied  { bind } for  comm="server_socket" scontext=u:r:su:s0 tcontext=u:r:su:s0 tclass=vsock_socket permissive=1
+[  122.372006][    T1] init: processing action (kcmdline.binder=*) from (/system/etc/init/kcmdlinectrl.rc:20)
+[  122.378710][  T246] type=1400 audit(120.604:50): avc:  denied  { listen } for  comm="server_socket" scontext=u:r:su:s0 tcontext=u:r:su:s0 tclass=vsock_socket permissive=1
+[  122.411377][    T1] init: start_waiting_for_property("kcmdline.loaded", "1"): already set
+[  122.424558][  T246] type=1400 audit(120.604:51): avc:  denied  { accept } for  comm="server_socket" scontext=u:r:su:s0 tcontext=u:r:su:s0 tclass=vsock_socket permissive=1
+[  122.462966][    T1] init: Command 'wait_for_prop kcmdline.loaded 1' action=kcmdline.binder=* (/system/etc/init/kcmdlinectrl.rc:21) took 51ms and succeeded
+[  122.466772][  T246] type=1400 audit(120.680:52): avc:  denied  { open } for  comm="adbd" path="/dev/__properties__/u:object_r:init_service_status_private_prop:s0" dev="tmpfs" ino=232 scontext=u:r:su:s0 tcontext=u:object_r:init_service_status_private_prop:s0 tclass=file permissive=1
+[  122.484837][    T1] init: starting service 'exec 14 (/system/bin/kcmdlinectrl store binder c)'...
+[  122.499806][  T246] logd: HexToBytes: Invalid characters: ", /
+[  122.529824][  T246] type=1400 audit(120.680:53): avc:  denied  { getattr } for  comm="adbd" path="/dev/__properties__/u:object_r:init_service_status_private_prop:s0" dev="tmpfs" ino=232 scontext=u:r:su:s0 tcontext=u:object_r:init_service_status_private_prop:s0 tclass=file permissive=1
+[  122.556891][  T246] logd: HexToBytes: Invalid characters: ", /
+[  122.572142][  T246] type=1400 audit(120.688:54): avc:  denied  { map } for  comm="adbd" path="/dev/__properties__/u:object_r:init_service_status_private_prop:s0" dev="tmpfs" ino=232 scontext=u:r:su:s0 tcontext=u:object_r:init_service_status_private_prop:s0 tclass=file permissive=1
+[  122.597719][  T246] logd: HexToBytes: Invalid characters: ", /
+[  122.611370][  T246] type=1400 audit(120.976:55): avc:  denied  { write } for  comm="adbd" name="mdnsd" dev="tmpfs" ino=951 scontext=u:r:su:s0 tcontext=u:object_r:mdnsd_socket:s0 tclass=sock_file permissive=1
+[  122.617788][    T1] init: ... started service 'exec 14 (/system/bin/kcmdlinectrl store binder c)' has pid 590
+[  122.650118][  T246] type=1400 audit(121.980:56): avc:  denied  { connectto } for  comm="adbd" path="/dev/socket/mdnsd" scontext=u:r:su:s0 tcontext=u:r:mdnsd:s0 tclass=unix_stream_socket permissive=1
+[  122.663309][    T1] init: SVC_EXEC service 'exec 14 (/system/bin/kcmdlinectrl store binder c)' pid 590 (uid 0 gid 0+0 context default) started; waiting...
+[  122.678499][  T246] logd: HexToBytes: Invalid size: 19
+[  122.701885][    T1] init: Command 'exec -- /system/bin/kcmdlinectrl store binder ${kcmdline.binder:-c}' action=kcmdline.binder=* (/system/etc/init/kcmdlinectrl.rc:22) took 218ms and succeeded
+[  122.950460][  T235] servicemanager: Caller(pid=557,uid=1041,sid=u:r:audioserver:s0) Found android.hardware.audio.core.IModule/default in device VINTF manifest.
+[  122.990667][  T235] servicemanager: Caller(pid=557,uid=1041,sid=u:r:audioserver:s0) Found android.hardware.audio.effect.IFactory/default in device VINTF manifest.
+[  123.049055][    T1] init: Service 'exec 14 (/system/bin/kcmdlinectrl store binder c)' (pid 590) exited with status 0 waiting took 0.498000 seconds
+[  123.072228][    T1] init: Sending SIGKILL to service 'exec 14 (/system/bin/kcmdlinectrl store binder c)' (pid 590) process group...
+[  123.097906][    T1] libprocessgroup: Removed cgroup /sys/fs/cgroup/system/uid_0/pid_590
+[  123.117630][    T1] init: processing action (ro.debuggable=*) from (/system/etc/init/llkd.rc:2)
+[  123.144403][    T1] init: processing action (debug.atrace.user_initiated= && persist.traced.enable=1) from (/system/etc/init/perfetto.rc:64)
+[  123.162145][    T1] init: starting service 'traced_probes'...
+[  123.247952][    T1] init: ... started service 'traced_probes' has pid 601
+[  123.267517][    T1] init: Command 'start traced_probes' action=debug.atrace.user_initiated= && persist.traced.enable=1 (/system/etc/init/perfetto.rc:65) took 107ms and succeeded
+[  123.299531][    T1] init: processing action (persist.traced.enable=1) from (/system/etc/init/perfetto.rc:76)
+[  123.322701][  T235] servicemanager: Caller(pid=557,uid=1041,sid=u:r:audioserver:s0) Found android.hardware.audio.effect.IFactory/default in device VINTF manifest.
+[  123.345686][    T1] init: starting service 'traced'...
+[  123.349191][  T235] servicemanager: Caller(pid=557,uid=1041,sid=u:r:audioserver:s0) Found android.hardware.audio.core.IModule/default in device VINTF manifest.
+[  123.362285][    T1] init: Created socket '/dev/socket/traced_consumer', mode 666, user 0, group 0
+[  123.397758][    T1] init: Created socket '/dev/socket/traced_producer', mode 666, user 0, group 0
+[  123.481692][    T1] init: ... started service 'traced' has pid 602
+[  123.511382][    T1] init: Command 'start traced' action=persist.traced.enable=1 (/system/etc/init/perfetto.rc:95) took 164ms and succeeded
+[  123.544268][    T1] init: service 'traced_probes' requested start, but it is already running (flags: 132, pid: 601, started 360ms ago)
+[  123.579202][    T1] init: processing action (ro.persistent_properties.ready=true) from (/system/etc/init/perfetto.rc:129)
+[  123.617980][    T1] init: processing action (persist.debug.perfetto.persistent_sysui_tracing_for_bugreport=) from (/system/etc/init/perfetto.rc:188)
+[  123.699892][    T1] init: processing action (persist.traced_perf.enable= && sys.init.perf_lsm_hooks=) from (/system/etc/init/traced_perf.rc:40)
+[  123.749566][    T1] init: processing action (apex.all.ready=true) from (/apex/com.android.hardware.wpa_supplicant/etc/com.android.hardware.hostapd.rc:9)
+[  123.807962][    T1] init: processing action (nonencrypted) from (/system/etc/init/hw/init.rc:1288)
+[  123.822665][    T1] init: service 'zygote' requested start, but it is already running (flags: 4, pid: 518, started 8925ms ago)
+[  123.839914][    T1] init: starting service 'cameraserver'...
+[  123.954924][    T1] init: ... started service 'cameraserver' has pid 606
+[  123.974845][    T1] init: service 'drm' requested start, but it is already running (flags: 132, pid: 589, started 2126ms ago)
+[  124.016165][    T1] init: starting service 'idmap2d'...
+[  124.104414][    T1] init: ... started service 'idmap2d' has pid 607
+[  124.141474][    T1] init: starting service 'incidentd'...
+[  124.292206][    T1] init: ... started service 'incidentd' has pid 610
+[  124.317930][    T1] init: starting service 'installd'...
+[  124.428657][    T1] init: ... started service 'installd' has pid 611
