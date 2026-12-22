@@ -6,6 +6,19 @@ Writes `seq=<n> off=<n> ts=<ISO8601 UTC> mono=<host-monotonic> src=<source> ...`
 lines, flushes and fsyncs every line, emits a HEARTBEAT every 10 s (seq still
 advances, so silence is impossible unless the capture is dead), and pushes
 `logs/<run>/<source>` on every heartbeat / 64 KiB / 60 s — whichever first.
+
+Two input paths are tailed into the stream, because both are somebody else's
+output that has to become log lines rather than a second writer of this file:
+
+  `--tail`    the source's own raw output.  For qemu this is QEMU's `-D` trace
+              (`in/qemu.raw.log`): §15.1 source 5 wrote raw QEMU output into
+              `logs/<run>/qemu.log`, which this forwarder also writes.  Moos
+              ruled (2026-12-22) that the forwarder owns that file, so QEMU's
+              raw trace lives beside it and only this process writes
+              `<source>.log`.  A `--tail` that resolves to the output path is
+              refused: that is the two-writer defect this guard exists for.
+  `--canary`  the verifier's §15.3 canary input (`in/<source>.canary`), so a
+              `CANARY <nonce>` line flows through seq/off like any other line.
 """
 import argparse
 import json
@@ -39,12 +52,37 @@ def on_term(signum, frame):
     STOP = True
 
 
+class Tail:
+    """Lines appended to a file by someone else, in order, once."""
+
+    def __init__(self, path):
+        self.path = path
+        os.makedirs(os.path.dirname(path) or ".", exist_ok=True)
+        open(path, "a").close()
+        self.pos = 0
+
+    def read(self):
+        out = []
+        try:
+            with open(self.path, "r") as f:
+                f.seek(self.pos)
+                chunk = f.read()
+                self.pos = f.tell()
+        except OSError:
+            return out
+        for line in chunk.splitlines():
+            if line.strip():
+                out.append(line)
+        return out
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--work", required=True)
     ap.add_argument("--run", required=True)
     ap.add_argument("--source", required=True)
-    ap.add_argument("--tail", default=None, help="source whose input is a file this process tails")
+    ap.add_argument("--tail", default=None, help="the source's raw output, tailed into this log")
+    ap.add_argument("--canary", default=None, help="the verifier's canary input for this source")
     ap.add_argument("--payload-every", type=float, default=1.2)
     ap.add_argument("--heartbeat-s", type=float, default=10.0)
     ap.add_argument("--push-every-s", type=float, default=10.0)
@@ -57,6 +95,9 @@ def main():
     log_dir = cfg["log_dir"]
     os.makedirs(log_dir, exist_ok=True)
     path = os.path.join(log_dir, f"{src}.log")
+    if a.tail and os.path.realpath(a.tail) == os.path.realpath(path):
+        sys.exit(f"FAIL producer {src}: --tail and the forwarder's own output are the same file "
+                 f"({path}); one file, one writer — the forwarder owns <source>.log")
     seq, off, payload_seq = 0, 0, 0
     if os.path.exists(path):
         data = open(path, "rb").read()
@@ -87,26 +128,23 @@ def main():
                 fh.write(json.dumps({"utc": iso(), "source": src, "kind": "push-failed",
                                      "stderr": r["stderr"]}) + "\n")
 
-    tail_f = open(a.tail, "r") if a.tail else None
-    tail_pos = 0
+    tail = Tail(a.tail) if a.tail else None
+    canary = Tail(a.canary or os.path.join(cfg["in_dir"], f"{src}.canary"))
     last_heartbeat = 0.0
     last_push = 0.0
     last_payload = 0.0
     i = 0
-    t0 = time.monotonic()
     emit("START capture-ready")
     push()
     last_push = time.monotonic()
     while not STOP:
         now = time.monotonic()
-        if tail_f is not None:
-            tail_f.seek(tail_pos)
-            chunk = tail_f.read()
-            tail_pos = tail_f.tell()
-            for line in chunk.splitlines():
-                if line.strip():
-                    emit(line)
-        elif not a.stall and now - last_payload >= a.payload_every:
+        for line in canary.read():
+            emit(line)                      # CANARY <nonce>, through seq/off like any line
+        if tail is not None:
+            for line in tail.read():
+                emit(line)
+        elif not a.stall and now - last_payload >= a.payload_every and SYNTH.get(src):
             emit(SYNTH[src][i % len(SYNTH[src])])
             i += 1
             payload_seq += 1

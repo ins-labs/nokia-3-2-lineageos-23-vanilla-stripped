@@ -18,6 +18,10 @@ a = ap.parse_args()
 cfg = json.load(open(os.path.join(a.work, "config.json")))
 os.makedirs(cfg["in_dir"], exist_ok=True)
 hb = os.path.join(cfg["in_dir"], "heartbeat.jsonl")
+# §15.1 source 5: this is QEMU's own -D trace.  The forwarder tails it and is the
+# only writer of logs/<run>/qemu.log (Moos, 2026-12-22): two writers, one file, was
+# the defect.  Raw QEMU output never goes into the forwarder's file.
+raw = open(cfg.get("qemu_raw") or os.path.join(cfg["in_dir"], "qemu.raw.log"), "a", buffering=1)
 log = open(os.path.join(cfg["out"], "lane.log"), "a", buffering=1)
 open(cfg["lane_pgid_file"], "w").write(str(os.getpid()))
 phase = "boot"
@@ -35,4 +39,5 @@ while True:
     with open(hb, "a") as f:
         f.write(f"LANE phase={phase} tick={i} pid={os.getpid()}\n")
     log.write(f"{iso()} LANE phase={phase} tick={i}\n")
+    raw.write(f"qemu: vcpu 0 tick={i} qmp query-status running\n")
     time.sleep(1)

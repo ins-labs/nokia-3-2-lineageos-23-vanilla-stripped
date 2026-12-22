@@ -35,10 +35,13 @@ re-runs one stage against an existing work dir.
 
 | ref | files | sole writer |
 |---|---|---|
-| `logs/<run>/<source>` (8) | `<source>.log` | the attempt owner |
+| `logs/<run>/<source>` (8) | `<source>.log` | the attempt owner's forwarder (`qemu.log` included: QEMU's own `-D` trace lives in `in/qemu.raw.log`) |
+| `logs/<run>` (not a ref) | `challenge-<n>.json` | the verifier |
+| `replies/<run>` (not a ref) | `reply-<n>.json` | the log agent |
 | `<owner>/announce/<run>` | `announce.jsonl` | the attempt owner's wrapper |
 | `<log-agent>/ack/<run>` | `ack.jsonl` | the log agent |
-| `<log-agent>/verdict/<run>` | `alerts.jsonl`, `verdict.json` | the log agent |
+| `<log-agent>/verdict/<run>` | `alerts.jsonl` | the log agent |
+| `<log-agent>/verdict/<run>` | `verdict.json` | the verifier |
 | `<owner>/halt/<run>` | `halt.jsonl` | the attempt owner's harness |
 
 `bin/hooks/pre-receive` is the protection: fast-forward only on every managed
@@ -53,7 +56,8 @@ Each refusal prints one `DENY ...` line naming the rule.
 | `bin/preflight.py` | bare origin, hook, 8 orphan log branches with a preflight heartbeat, announce and verdict branches, ledger, config |
 | `bin/producer.py` | one source: `seq/off/ts/mono` lines, fsync, 10 s heartbeat, push on heartbeat / 64 KiB / 60 s |
 | `bin/announce_exec.py` | NO_LOG gate → append announce → push → only then execute |
-| `bin/logagent.py` | 2 s poll of the announce branch, on-branch acks, immediate alerts, per-cycle verifier, verdict push |
+| `bin/logagent.py` | 2 s poll of the announce branch, on-branch acks, immediate alerts, and the §15.3 reply to every challenge |
+| `bin/verifier.py` | the §15.3 countdown: challenge, nonce canaries, reply validation, `verdict.json` |
 | `bin/ackmeas.py` | independent ack-latency measurer (never trusts the log agent's own clock) |
 | `bin/harness.py` | owner side: lane, announces, 2 s verdict poll, halt before notification |
 | `bin/lane.py` | stand-in for the QEMU lane, in its own session so `killpg` is the halt |
@@ -66,3 +70,32 @@ that change behaviour most: the §15.6 60 s push cadence is lowered to one push
 per heartbeat so a branch-only reader can apply the 15 s heartbeat bound, and
 the branch layout follows §15.7/§15.8 (shared branch, one writer per file)
 rather than the later §15.9 per-party refs.
+
+## The countdown (§15.3), and who writes what
+
+`bin/verifier.py` is the LLM-free countdown verifier and `bin/logagent.py` is
+the reader that answers it. They are separate processes on the grading party's
+host, with separate writable dirs: the verifier writes `challenge-<n>.json` and
+`verdict.json`, the log agent writes `reply-<n>.json` and `alerts.jsonl`. The
+reader never grades itself, and one file still has one writer.
+
+- A cycle opens at 1 s, then exactly `interval` after the previous zero, with
+  `interval` drawn from `[cycle_min, cycle_max]` = 60-600 s (B5). The next zero
+  is scheduled from the previous zero, so a body that runs long is a named
+  `CYCLE-OVERRUN`, not a drift.
+- `zero_mono` is in the challenge file, so the owner's harness reads the
+  countdown rather than being told about it.
+- Each source gets a fresh nonce per cycle: host sources in band (the verifier
+  appends `CANARY <nonce>` to `in/<source>.canary`, the forwarder turns it into
+  a normal `seq/off` line), guest `logcat`/`dmesg` by sidecar `(seq, off,
+  sha256)`. The reply must carry the nonce inside the prefix it reports, or be
+  at or past the sidecar, or it did not come from a live read.
+- `off` in a reply is the byte offset of its last reported line — the plan's
+  prose, which Moos ruled normative on 2026-12-22. Its sample verifier slices
+  `data[:off]`, i.e. treats it as the line's end; that code is the part that is
+  wrong.
+- The reply also carries the challenge's `epoch`; a reply answering a different
+  epoch is `EPOCH-STALE`. That is the verifier's own bound, not the check's.
+- The log agent's scan cycle (`cycle_s`, 12 s) is not the countdown: it is the
+  in-cycle bound of §15.3.1 (heartbeat age ≤15 s), which a 60 s countdown
+  cannot measure.
