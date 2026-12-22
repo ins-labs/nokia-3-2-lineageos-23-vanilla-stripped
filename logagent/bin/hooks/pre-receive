@@ -1,0 +1,107 @@
+#!/usr/bin/env python3
+"""pre-receive: branch protection + one-writer-per-file, enforced at the remote.
+
+The local bare repo stands in for the host that would carry `logs/*`,
+`announce/*` and `verdict/*` protection (§15.6).  Every refusal prints one
+DENY line naming the rule, the ref, the file and the offending commit.
+
+  logs/<run>/<source>  one file <source>.log, writer pusher+<source>@attempt.local,
+                       fast-forward only, append-only
+  announce/<run>       announce.jsonl (owner@attempt.local) + ack.jsonl
+                       (logagent@verifier.local), fast-forward only, append-only
+  verdict/<run>        alerts.jsonl (append-only) + verdict.json (rewritten whole),
+                       writer logagent@verifier.local, fast-forward only
+"""
+import subprocess
+import sys
+
+ZERO = "0" * 40
+PREFLIGHT = "preflight@system.local"
+WRITERS = {
+    "announce": {"announce.jsonl": "owner@attempt.local", "ack.jsonl": "logagent@verifier.local"},
+    "verdict": {"alerts.jsonl": "logagent@verifier.local", "verdict.json": "logagent@verifier.local"},
+}
+APPEND_ONLY = {"announce": {"announce.jsonl", "ack.jsonl"}, "verdict": {"alerts.jsonl"}}
+
+
+def git(*args):
+    return subprocess.run(["git", *args], capture_output=True, text=True)
+
+
+def blob(rev_path):
+    p = git("cat-file", "blob", rev_path)
+    return p.stdout if p.returncode == 0 else None
+
+
+def rule_for(ref):
+    parts = ref.split("/")
+    if len(parts) == 5 and parts[:2] == ["refs", "heads"] and parts[2] == "logs":
+        return "logs", parts[3], parts[4]
+    if len(parts) == 4 and parts[:2] == ["refs", "heads"] and parts[2] in ("announce", "verdict"):
+        return parts[2], parts[3], None
+    return None, None, None
+
+
+denies = []
+
+
+def deny(msg):
+    denies.append(msg)
+
+
+for line in sys.stdin:
+    line = line.strip()
+    if not line:
+        continue
+    old, new, ref = line.split()
+    kind, run, src = rule_for(ref)
+    if kind is None:
+        continue
+    if new == ZERO:
+        deny(f'DENY deletion ref={ref} reason="deletion forbidden during the attempt (§15.6/§15.8)"')
+        continue
+    if old != ZERO:
+        if git("merge-base", "--is-ancestor", old, new).returncode != 0:
+            deny(f'DENY non-fast-forward ref={ref} old={old[:12]} new={new[:12]} '
+                 f'reason="force-push forbidden on {kind}/*: history is append-only (§15.6/§15.7)"')
+            continue
+    if kind == "logs":
+        allowed = {f"{src}.log"}
+    else:
+        allowed = set(WRITERS[kind])
+    present = set(git("ls-tree", "-r", "--name-only", new).stdout.split())
+    for f in sorted(present - allowed):
+        deny(f'DENY unexpected-file ref={ref} file={f} allowed={",".join(sorted(allowed))}')
+    for f in sorted(allowed - present):
+        deny(f'DENY missing-file ref={ref} file={f} expected="exactly {len(allowed)} file(s) on {ref}"')
+    revs = git("rev-list", f"{old}..{new}" if old != ZERO else new).stdout.split()
+    for c in revs:
+        author = git("log", "-1", "--format=%ae", c).stdout.strip()
+        changed = git("diff-tree", "--no-commit-id", "--name-only", "-r", c).stdout.split()
+        has_parent = git("rev-parse", "--verify", "--quiet", f"{c}^").returncode == 0
+        for f in changed:
+            if f not in allowed:
+                continue
+            if kind == "logs":
+                expected = f"pusher+{src}@attempt.local"
+            else:
+                expected = WRITERS[kind][f]
+            if old == ZERO and author == PREFLIGHT:
+                pass  # preflight creates the branch with empty files
+            elif author != expected:
+                deny(f'DENY second-writer ref={ref} file={f} commit={c[:12]} author={author} '
+                     f'expected={expected} reason="one writer per file (§15.6/§15.7/§15.8)"')
+            if kind == "logs" or f in APPEND_ONLY.get(kind, set()):
+                prev = (blob(f"{c}^:{f}") if has_parent else None) or ""
+                cur = blob(f"{c}:{f}") or ""
+                if not cur.startswith(prev):
+                    off = next((i for i, (a, b) in enumerate(zip(prev, cur)) if a != b),
+                               min(len(prev), len(cur)))
+                    deny(f'DENY append-only ref={ref} file={f} commit={c[:12]} '
+                         f'detail="earlier bytes changed at offset {off}" '
+                         f'reason="history is append-only; a rewritten line is forged evidence (§15.6/§15.7)"')
+
+if denies:
+    for d in denies:
+        print(d, file=sys.stderr)
+    sys.exit(1)
