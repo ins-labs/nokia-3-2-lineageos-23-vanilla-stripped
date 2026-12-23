@@ -2856,3 +2856,43 @@
 01-01 00:00:16.706     1     1 I init    : processing action (early-init) from (/init.environ.rc:2)
 01-01 00:00:16.714     1     1 I init    : processing action (early-init) from (/vendor/etc/init/hw/init.virtio.rc:37)
 01-01 00:00:16.732     1     1 I init    : processing action (early-init) from (/vendor/etc/init/hw/init.virt.rc:22)
+01-01 00:00:16.742     1     1 I init    : processing action (early-init) from (/vendor/etc/init/hw/init.virt.rc:26)
+01-01 00:00:16.751     1     1 W SELinux : security_context_str_to_sid (u:object_r:firmware_file:s0) failed with errno=-22
+01-01 00:00:16.757     1     1 I init    : Command 'mount vfat /dev/block/by-name/firmware /vendor/firmware_mnt rw shortname=lower,uid=0,gid=1000,dmask=007,fmask=117,context=u:object_r:firmware_file:s0' action=early-init (/vendor/etc/init/hw/init.virt.rc:27) took 9ms and failed: mount() failed: Invalid argument
+01-01 00:00:16.800     1     1 I init    : processing action (early-init) from (/system/etc/init/00-fix-metadata.rc:1)
+01-01 00:00:16.807     1     1 I init    : starting service 'exec 1 (/system/bin/sh /system/etc/00-fix-metadata.sh)'...
+01-01 00:00:16.841     1     1 I init    : ... started service 'exec 1 (/system/bin/sh /system/etc/00-fix-metadata.sh)' has pid 229
+01-01 00:00:16.849     1     1 I init    : SVC_EXEC service 'exec 1 (/system/bin/sh /system/etc/00-fix-metadata.sh)' pid 229 (uid 0 gid 0+0 context u:r:phhsu_daemon:s0) started; waiting...
+01-01 00:00:16.861     1     1 I init    : Command 'exec u:r:phhsu_daemon:s0 root -- /system/bin/sh /system/etc/00-fix-metadata.sh' action=early-init (/system/etc/init/00-fix-metadata.rc:2) took 55ms and succeeded
+01-01 00:00:17.371     1     1 I init    : Service 'exec 1 (/system/bin/sh /system/etc/00-fix-metadata.sh)' (pid 229) exited with status 0 waiting took 0.548000 seconds
+01-01 00:00:17.384     1     1 I init    : Sending SIGKILL to service 'exec 1 (/system/bin/sh /system/etc/00-fix-metadata.sh)' (pid 229) process group...
+01-01 00:00:17.401     1     1 I libprocessgroup: Removed cgroup /sys/fs/cgroup/system/uid_0/pid_229
+01-01 00:00:17.410     1     1 I init    : processing action (early-init) from (/system/etc/init/aconfigd.rc:26)
+01-01 00:00:17.426     1     1 I init    : starting service 'early_system_aconfigd_platform_init'...
+01-01 00:00:17.503     1     1 I init    : ... started service 'early_system_aconfigd_platform_init' has pid 231
+01-01 00:00:17.510     1     1 I init    : SVC_EXEC service 'early_system_aconfigd_platform_init' pid 231 (uid 1000 gid 1000+0 context default) started; waiting...
+01-01 00:00:17.518     1     1 I init    : Command 'exec_start early_system_aconfigd_platform_init' action=early-init (/system/etc/init/aconfigd.rc:31) took 96ms and succeeded
+01-01 00:00:17.885   231   231 I main[231]: Starting aconfigd_system command: EarlyPlatformInit
+01-01 00:00:17.901     1     1 I init    : Service 'early_system_aconfigd_platform_init' (pid 231) exited with status 0 waiting took 0.457000 seconds
+01-01 00:00:17.909     1     1 I init    : Sending SIGKILL to service 'early_system_aconfigd_platform_init' (pid 231) process group...
+01-01 00:00:17.919     1     1 I libprocessgroup: Removed cgroup /sys/fs/cgroup/system/uid_1000/pid_231
+01-01 00:00:17.932     1     1 I init    : processing action (early-init) from (/system/etc/init/prng_seeder.rc:5)
+01-01 00:00:17.943     1     1 I init    : starting service 'prng_seeder'...
+01-01 00:00:17.958     1     1 I init    : Created socket '/dev/socket/prng_seeder', mode 666, user 1092, group 1092
+01-01 00:00:18.017     1     1 I init    : ... started service 'prng_seeder' has pid 232
+01-01 00:00:18.026     1     1 I init    : Command 'start prng_seeder' action=early-init (/system/etc/init/prng_seeder.rc:6) took 85ms and succeeded
+01-01 00:00:18.035     1     1 I init    : processing action (ro.product.cpu.abilist64=* && early-init) from (/vendor/etc/boringssl_self_test.zygote64.rc:1)
+01-01 00:00:18.049     1     1 I init    : starting service 'boringssl_self_test64_vendor'...
+01-01 00:00:18.093     1     1 I init    : ... started service 'boringssl_self_test64_vendor' has pid 233
+01-01 00:00:18.101     1     1 I init    : SVC_EXEC service 'boringssl_self_test64_vendor' pid 233 (uid 0 gid 0+0 context default) started; waiting...
+01-01 00:00:18.109     1     1 I init    : Command 'exec_start boringssl_self_test64_vendor' action=ro.product.cpu.abilist64=* && early-init (/vendor/etc/boringssl_self_test.zygote64.rc:2) took 65ms and succeeded
+01-01 00:00:18.348     1     1 I init    : Service 'boringssl_self_test64_vendor' (pid 233) exited with status 0 waiting took 0.281000 seconds
+01-01 00:00:18.357     1     1 I init    : Sending SIGKILL to service 'boringssl_self_test64_vendor' (pid 233) process group...
+01-01 00:00:18.368     1     1 I libprocessgroup: Removed cgroup /sys/fs/cgroup/system/uid_0/pid_233
+01-01 00:00:18.381     1     1 I init    : processing action (ro.boot.seriallogging=* && early-init) from (/vendor/etc/init/init.logcat-to-serial.rc:9)
+01-01 00:00:18.394     1     1 I init    : processing action (early-init) from (/vendor/etc/init/zram.rc:7)
+01-01 00:00:18.405     1     1 I init    : starting service 'exec 2 (/system/bin/modprobe -d /system/lib/modules zram.ko)'...
+01-01 00:00:18.441     1     1 I init    : ... started service 'exec 2 (/system/bin/modprobe -d /system/lib/modules zram.ko)' has pid 234
+01-01 00:00:18.450     1     1 I init    : SVC_EXEC service 'exec 2 (/system/bin/modprobe -d /system/lib/modules zram.ko)' pid 234 (uid 0 gid 0+0 context u:r:modprobe:s0) started; waiting...
+01-01 00:00:18.466     1     1 I init    : Command 'exec u:r:modprobe:s0 -- /system/bin/modprobe -d /system/lib/modules zram.ko' action=early-init (/vendor/etc/init/zram.rc:8) took 63ms and succeeded
+01-01 00:00:18.678   234   234 I zram    : Added device: zram0
