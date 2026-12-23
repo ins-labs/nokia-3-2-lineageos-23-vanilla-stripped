@@ -8,7 +8,20 @@ OUT=/dev/ttyAMA0
 # artifact: run 50992072790's service exited 1 after 1.595 s and neither serial.log nor logcat
 # held a word from it, so the reason had to be inferred from what was missing. stderr goes to the
 # console, where the pass already reads this script's stdout.
-exec 2>"$OUT"
+#
+# The redirection is probed in a subshell before it is made, because a redirection error on `exec`
+# is fatal to this image's sh: an unguarded `exec 2>"$OUT"` would be the same silent death this
+# change exists to remove, moved to the first statement. The probe answers the same question the
+# exec asks - the console is a fixed device, it does not appear or disappear during a run - so a
+# console a subshell can open is a console this shell can open. If the probe fails, the reason
+# goes to init's stdio_to_kmsg and the capture carries on with no stderr destination rather than
+# dying at line one; that case is the one place this script still cannot speak on the console,
+# and it is recorded here instead of being claimed away.
+if ( : ) 2>"$OUT"; then
+  exec 2>"$OUT"
+else
+  echo "HARNESS-WIN-ERRDEST cannot open $OUT for stderr; shell errors on this run stay on init's stdio_to_kmsg" >&2
+fi
 . "$(dirname "$0")/evidence-lines.sh" 2>/dev/null || true
 LOGDIR=/data/local/tmp/harness-logs
 say() { echo "$*" > $OUT; }
@@ -152,8 +165,19 @@ say "HARNESS-ODSIGN $(/system/bin/logcat -b all -d 2>/dev/null | grep -aE 'odsig
 say "HARNESS-WIN-BOOTED boot_completed=$(getprop sys.boot_completed) hw_timeout=$(getprop ro.hw_timeout_multiplier) waited=${i}s uptime=$(cut -d. -f1 /proc/uptime)"
 # The image's own identity, read inside the guest. adb is refused in Trade-In Mode, so the
 # fingerprint gate cannot depend on it; this marker is the guest's word about what it runs.
-bp_hash=$(sha256sum /system/build.prop 2>/dev/null | cut -d' ' -f1)
-say "HARNESS-IMAGE-PROPS fingerprint=$(getprop ro.build.fingerprint) id=$(getprop ro.build.id) release=$(getprop ro.build.version.release) buildprop_sha256=${bp_hash:-unreadable} uptime=$(cut -d. -f1 /proc/uptime)"
+#
+# The marker has a producer of its own now - harness-image-props.sh, started on `boot` - because
+# identity must not be able to die with this capture, and on run 50992072790 it did: this script
+# was reaped at uptime 14.775, forty lines before it would have reached here. This line stays as
+# a second chance for a boot where that service did not start, and it runs that same script
+# instead of repeating the computation, so the two triggers cannot disagree about the values:
+# one implementation, read twice. run-pass.sh reads the last marker in serial.log, which is this
+# one when the capture gets here and the boot service's when it does not.
+if [ -f /vendor/etc/harness-image-props.sh ]; then
+  HARNESS_CONSOLE=$OUT /system/bin/sh /vendor/etc/harness-image-props.sh 2>/dev/null || say "HARNESS-IMAGE-PROPS-SKIP the identity script failed when the capture ran it"
+else
+  say "HARNESS-IMAGE-PROPS-SKIP /vendor/etc/harness-image-props.sh is not in the image"
+fi
 # The picture is only evidence once the boot animation has exited: a frame taken before that is
 # the animation, whatever the activity record says. Wait on the guest's own switch, say what it
 # reads while waiting, and say plainly if it never flips.
