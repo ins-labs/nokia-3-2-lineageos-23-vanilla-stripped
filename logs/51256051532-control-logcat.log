@@ -87,3 +87,31 @@
 01-01 00:02:55.827  1196  1196 D vold_prepare_subdirs: Setting up mode 771 uid 0 gid 1000 context u:object_r:apex_system_server_data_file:s0 on path: /data/misc_de/0/apexdata/com.android.wifi
 01-01 00:02:55.829  1196  1196 D vold_prepare_subdirs: Setting up mode 771 uid 0 gid 1000 context u:object_r:apex_system_server_data_file:s0 on path: /data/misc_de/0/apexdata/com.android.permission
 01-01 00:02:55.863  1196  1196 D vold_prepare_subdirs: Setting up mode 771 uid 0 gid 1000 context u:object_r:apex_system_server_data_file:s0 on path: /data/misc_de/0/apexdata/com.android.uwb
+01-01 00:02:58.073     1     1 I init    : starting service 'odsign'...
+01-01 00:02:58.149     1     1 I init    : ... started service 'odsign' has pid 1205
+01-01 00:02:58.159     1     1 I init    : Command 'start odsign' action=post-fs-data (/system/etc/init/hw/init.rc:1098) took 87ms and succeeded
+01-01 00:02:58.437  1205  1205 I odsign  : Trying to retrieve existing HMAC key...
+01-01 00:02:58.452  1205  1205 I odsign  : Existing HMAC key not found or invalid, creating new key
+01-01 00:02:58.513  1205  1205 I odsign  : Trying to retrieve existing keystore key...
+01-01 00:02:58.516  1205  1205 I odsign  : Failed to find keystore key...
+01-01 00:02:58.517  1205  1205 I odsign  : Existing keystore key not found or invalid, creating new key
+01-01 00:02:59.367  1205  1205 I odsign  : Initialized Keystore key.
+01-01 00:02:59.373  1205  1205 W odsign  : Key certificate not found: /data/misc/odsign/key.cert: No such file or directory
+01-01 00:03:00.928  1213  1213 I odrefresh: system_server artifacts on /system OK
+01-01 00:03:01.012  1205  1205 I odsign  : /data/misc/odsign/odsign.info not found.
+01-01 00:03:02.040  1219  1219 I odrefresh: system_server artifacts on /system OK
+01-01 00:03:02.684  1205  1205 I odsign  : odrefresh compiled all artifacts, returned 80
+01-01 00:03:02.690  1205  1205 I odsign  : Adding "/data/misc/apexdata/com.android.art/dalvik-cache/cache-info.xml" to fs-verity...
+01-01 00:03:02.910  1205  1205 I odsign  : On-device signing done.
+01-01 00:03:03.006   104   104 I init    : Wait for property 'odsign.key.done=1' took 4833ms
+01-01 00:03:03.049     1     1 I init    : Sending SIGKILL to service 'odsign' (pid 1205) process group...
+01-01 00:03:03.120     1     1 I init    : Control message: Processed ctl.stop for 'odsign' from pid: 1205 (/system/bin/odsign)
+01-01 00:03:01.296  1218  1218 I auditd  : type=1400 audit(0.0:1149): avc:  denied  { read } for  comm="pidof" scontext=u:r:toolbox:s0 tcontext=u:r:odsign:s0 tclass=file permissive=1
+01-01 00:03:01.296  1218  1218 I pidof   : type=1400 audit(0.0:1149): avc:  denied  { read } for  scontext=u:r:toolbox:s0 tcontext=u:r:odsign:s0 tclass=file permissive=1
+01-01 00:03:01.300  1218  1218 I auditd  : type=1400 audit(0.0:1151): avc:  denied  { search } for  comm="pidof" name="1205" dev="proc" ino=15396 scontext=u:r:toolbox:s0 tcontext=u:r:odsign:s0 tclass=dir permissive=1
+01-01 00:03:01.300  1218  1218 I pidof   : type=1400 audit(0.0:1151): avc:  denied  { search } for  name="1205" dev="proc" ino=15396 scontext=u:r:toolbox:s0 tcontext=u:r:odsign:s0 tclass=dir permissive=1
+01-01 00:03:01.300  1218  1218 I auditd  : type=1400 audit(0.0:1152): avc:  denied  { open } for  comm="pidof" path="/proc/1205/cmdline" dev="proc" ino=14845 scontext=u:r:toolbox:s0 tcontext=u:r:odsign:s0 tclass=file permissive=1
+01-01 00:03:01.300  1218  1218 I pidof   : type=1400 audit(0.0:1152): avc:  denied  { open } for  path="/proc/1205/cmdline" dev="proc" ino=14845 scontext=u:r:toolbox:s0 tcontext=u:r:odsign:s0 tclass=file permissive=1
+01-01 00:03:03.340     1     1 I init    : Service 'odsign' (pid 1205) received SIGKILL
+01-01 00:03:03.362     1     1 I init    : Sending SIGKILL to service 'odsign' (pid 1205) process group...
+01-01 00:03:15.565     1     1 I init    : start_waiting_for_property("odsign.verification.done", "1"): already set
