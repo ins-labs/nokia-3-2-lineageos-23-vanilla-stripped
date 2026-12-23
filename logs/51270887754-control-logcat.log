@@ -772,3 +772,45 @@
 05-24 12:34:34.756  2242  2242 I pidof   : type=1400 audit(0.0:3040): avc:  denied  { open } for  path="/proc/1538/cmdline" dev="proc" ino=21179 scontext=u:r:toolbox:s0 tcontext=u:r:system_server:s0 tclass=file permissive=1
 05-24 12:34:48.400  1538  1538 V SystemServerTiming: StartAccessibilityManagerService took to complete: 1116ms
 05-24 12:34:48.400  1538  1538 D SystemServerTiming: MakeDisplayReady
+05-24 12:34:48.769  1538  1605 W system_server: Long monitor contention with owner main (1538) at void com.android.server.wm.WindowManagerService.displayReady()(WindowManagerService.java:5932) waiters=0 in void com.android.server.wm.WindowManagerService.notifyHardKeyboardStatusChange() for 232ms
+05-24 12:34:48.769  1538  1605 I dvm_lock_sample: [system_server,1,android.display,232,WindowManagerService.java,5811,void com.android.server.wm.WindowManagerService.notifyHardKeyboardStatusChange(),-,5932,void com.android.server.wm.WindowManagerService.displayReady(),46]
+05-24 12:34:48.826  1538  1603 W system_server: Long monitor contention with owner main (1538) at void com.android.server.wm.WindowManagerService.displayReady()(WindowManagerService.java:5932) waiters=1 in void com.android.server.wm.RootWindowContainer.onDisplayChanged(int) for 285ms
+05-24 12:34:48.837  1538  1603 I dvm_lock_sample: [system_server,1,android.ui,285,RootWindowContainer.java,2917,void com.android.server.wm.RootWindowContainer.onDisplayChanged(int),WindowManagerService.java,5932,void com.android.server.wm.WindowManagerService.displayReady(),57]
+05-24 12:34:48.843  1538  1538 V SystemServerTiming: MakeDisplayReady took to complete: 433ms
+05-24 12:34:48.844  1538  1538 D SystemServerTiming: StartStorageManagerService
+05-24 12:34:49.059  1538  1603 W Looper  : Slow dispatch took 468ms android.ui app=system_server main=false group=TOP_APP h=android.os.Handler c=android.hardware.display.DisplayManagerGlobal$DisplayListenerDelegate$$ExternalSyntheticLambda0@9f99975 m=0
+05-24 12:34:49.061  1538  1603 W Looper  : Slow delivery took 407ms android.ui app=system_server main=false group=TOP_APP h=com.android.server.wm.AppWarnings$UiHandler c=null m=2
+05-24 12:34:49.071  1538  1607 W system_server: Long monitor contention with owner main (1538) at void com.android.server.wm.WindowManagerService.displayReady()(WindowManagerService.java:5932) waiters=2 in void com.android.server.wm.WindowAnimator.lambda$new$2(long) for 302ms
+05-24 12:34:49.072  1538  1607 I dvm_lock_sample: [system_server,1,android.anim,302,WindowAnimator.java,121,void com.android.server.wm.WindowAnimator.lambda$new$2(long),WindowManagerService.java,5932,void com.android.server.wm.WindowManagerService.displayReady(),60]
+05-24 12:34:51.179  1538  1538 V SystemServerTiming: StartStorageManagerService took to complete: 2335ms
+05-24 12:34:51.179  1538  1538 D SystemServerTiming: StartStorageStatsService
+05-24 12:34:51.552  1538  1538 V SystemServerTiming: StartStorageStatsService took to complete: 373ms
+05-24 12:34:51.552  1538  1538 D SystemServerTiming: StartUiModeManager
+05-24 12:34:52.324  1538  1538 V SystemServerTiming: StartLocaleManagerService took to complete: 268ms
+05-24 12:34:52.340  1538  1538 D SystemServerTiming: StartUAppWindowLayoutSettingsService
+05-24 12:34:52.400  1538  1538 V SystemServerTiming: StartUAppWindowLayoutSettingsService took to complete: 60ms
+05-24 12:34:52.400  1538  1538 D SystemServerTiming: StartGrammarInflectionService
+05-24 12:34:52.463  1538  1538 V SystemServerTiming: StartGrammarInflectionService took to complete: 62ms
+05-24 12:34:52.475  1538  1538 D SystemServerTiming: StartAppHibernationService
+05-24 12:34:52.536  1538  1568 V SystemServerTimingAsync: InitThreadPoolExec:UiModeManager.onStart took to complete: 619ms
+05-24 12:34:52.636  1538  1538 V SystemServerTiming: StartAppHibernationService took to complete: 161ms
+05-24 12:34:52.637  1538  1538 D SystemServerTiming: ArtManagerLocal
+05-24 12:34:52.808  1538  1538 V SystemServerTiming: ArtManagerLocal took to complete: 172ms
+05-24 12:34:52.832  1538  1538 D SystemServerTiming: UpdatePackagesIfNeeded
+05-24 12:34:52.832  1538  1538 I Watchdog: Pausing HandlerChecker: main thread for reason: dexopt. Pause count: 1
+05-24 12:34:35.276  2246  2246 I auditd  : type=1400 audit(0.0:3098): avc:  denied  { open } for  comm="getprop" path="/dev/__properties__/u:object_r:bootanim_config_prop:s0" dev="tmpfs" ino=80 scontext=u:r:toolbox:s0 tcontext=u:object_r:bootanim_config_prop:s0 tclass=file permissive=1
+05-24 12:34:35.276  2246  2246 I getprop : type=1400 audit(0.0:3098): avc:  denied  { open } for  path="/dev/__properties__/u:object_r:bootanim_config_prop:s0" dev="tmpfs" ino=80 scontext=u:r:toolbox:s0 tcontext=u:object_r:bootanim_config_prop:s0 tclass=file permissive=1
+05-24 12:34:35.276  2246  2246 I auditd  : type=1400 audit(0.0:3099): avc:  denied  { getattr } for  comm="getprop" path="/dev/__properties__/u:object_r:bootanim_config_prop:s0" dev="tmpfs" ino=80 scontext=u:r:toolbox:s0 tcontext=u:object_r:bootanim_config_prop:s0 tclass=file permissive=1
+05-24 12:34:35.276  2246  2246 I getprop : type=1400 audit(0.0:3099): avc:  denied  { getattr } for  path="/dev/__properties__/u:object_r:bootanim_config_prop:s0" dev="tmpfs" ino=80 scontext=u:r:toolbox:s0 tcontext=u:object_r:bootanim_config_prop:s0 tclass=file permissive=1
+05-24 12:34:35.276  2246  2246 I auditd  : type=1400 audit(0.0:3100): avc:  denied  { map } for  comm="getprop" path="/dev/__properties__/u:object_r:bootanim_config_prop:s0" dev="tmpfs" ino=80 scontext=u:r:toolbox:s0 tcontext=u:object_r:bootanim_config_prop:s0 tclass=file permissive=1
+05-24 12:34:35.276  2246  2246 I getprop : type=1400 audit(0.0:3100): avc:  denied  { map } for  path="/dev/__properties__/u:object_r:bootanim_config_prop:s0" dev="tmpfs" ino=80 scontext=u:r:toolbox:s0 tcontext=u:object_r:bootanim_config_prop:s0 tclass=file permissive=1
+05-24 12:34:35.276  2246  2246 I auditd  : type=1400 audit(0.0:3101): avc:  denied  { open } for  comm="getprop" path="/dev/__properties__/u:object_r:bootanim_system_prop:s0" dev="tmpfs" ino=81 scontext=u:r:toolbox:s0 tcontext=u:object_r:bootanim_system_prop:s0 tclass=file permissive=1
+05-24 12:34:35.276  2246  2246 I getprop : type=1400 audit(0.0:3101): avc:  denied  { open } for  path="/dev/__properties__/u:object_r:bootanim_system_prop:s0" dev="tmpfs" ino=81 scontext=u:r:toolbox:s0 tcontext=u:object_r:bootanim_system_prop:s0 tclass=file permissive=1
+05-24 12:34:35.276  2246  2246 I auditd  : type=1400 audit(0.0:3102): avc:  denied  { getattr } for  comm="getprop" path="/dev/__properties__/u:object_r:bootanim_system_prop:s0" dev="tmpfs" ino=81 scontext=u:r:toolbox:s0 tcontext=u:object_r:bootanim_system_prop:s0 tclass=file permissive=1
+05-24 12:34:35.276  2246  2246 I getprop : type=1400 audit(0.0:3102): avc:  denied  { getattr } for  path="/dev/__properties__/u:object_r:bootanim_system_prop:s0" dev="tmpfs" ino=81 scontext=u:r:toolbox:s0 tcontext=u:object_r:bootanim_system_prop:s0 tclass=file permissive=1
+05-24 12:34:55.608   243   243 I servicemanager: Caller(pid=1538,uid=1000,sid=u:r:system_server:s0) Since 'artd' could not be found trying to start it as a lazy AIDL service. (if it's not configured to be a lazy service, it may be stuck starting or still starting).
+05-24 12:34:35.276  2246  2246 I auditd  : type=1400 audit(0.0:3103): avc:  denied  { map } for  comm="getprop" path="/dev/__properties__/u:object_r:bootanim_system_prop:s0" dev="tmpfs" ino=81 scontext=u:r:toolbox:s0 tcontext=u:object_r:bootanim_system_prop:s0 tclass=file permissive=1
+05-24 12:34:35.276  2246  2246 I getprop : type=1400 audit(0.0:3103): avc:  denied  { map } for  path="/dev/__properties__/u:object_r:bootanim_system_prop:s0" dev="tmpfs" ino=81 scontext=u:r:toolbox:s0 tcontext=u:object_r:bootanim_system_prop:s0 tclass=file permissive=1
+05-24 12:34:55.854  1538  1555 I system_server: Background young concurrent mark compact GC freed 5337KB AllocSpace bytes, 2(40KB) LOS objects, 42% free, 11MB/19MB, paused 175.028ms,113.755ms total 8.854s
+05-24 12:34:56.736   243   243 I servicemanager: Caller(pid=1538,uid=1000,sid=u:r:system_server:s0) Since 'artd' could not be found trying to start it as a lazy AIDL service. (if it's not configured to be a lazy service, it may be stuck starting or still starting).
+05-24 12:34:57.902   243   243 I servicemanager: Caller(pid=1538,uid=1000,sid=u:r:system_server:s0) Since 'artd' could not be found trying to start it as a lazy AIDL service. (if it's not configured to be a lazy service, it may be stuck starting or still starting).
