@@ -30,6 +30,10 @@ on:
   push:
     branches: ["lane/**"]
   workflow_dispatch:
+    inputs:
+      qemu_smp:
+        description: "QEMU_SMP for the pass. 4 is A8's control pin; 2 is for testing whether the TCG guest wedge at ~1831 s is core-count bound (run 51256051532 wedged with 4)"
+        default: "4"
 
 # contents: write is for the live feed branch and the evidence branch; checks: write is for the
 # live digest check run. Nothing is pushed to main, no PR, no comment.
@@ -254,7 +258,7 @@ jobs:
           # A8 pins the control lane at 4 cores and -m 8192. vm.sh's defaults follow the host's
           # RAM (12288 MB on a 16 GB runner), so the pin is passed explicitly instead of landing
           # on a number that happens to fit the machine.
-          QEMU_SMP: "4"
+          QEMU_SMP: "${{ inputs.qemu_smp || '4' }}"
           QEMU_MEM: "8192"
           # A9's settle, named here rather than left to the harness default, so the run's own
           # environment says what the lane was asked to do.
@@ -488,8 +492,17 @@ jobs:
           set -uo pipefail
           rc=$(cat "$PASS_RC" 2>/dev/null || echo missing)
           echo "pass exit status: $rc"
+          # The pass writes its reason into exit-code.txt on every exit path, including the one
+          # where its fail-fast kills the process group before this step's status file is
+          # written. Run 51256051532 was exactly that: rc=1 and a settle reason on disk, and this
+          # step said the pass never started because it only looked for the status file.
+          reason=$(sed -n 's/^reason=//p' "$ROM_WORK/out-control/exit-code.txt" 2>/dev/null | head -1 || true)
           if [ "$rc" = missing ]; then
-            echo "VERDICT: the pass never wrote an exit status (it did not start or the step was cancelled)"
+            if [ -n "$reason" ]; then
+              echo "VERDICT: status file missing; reason from exit-code.txt: $reason"
+              exit 1
+            fi
+            echo "VERDICT: the pass never wrote an exit status and left no reason (it did not start or the step was cancelled)"
             exit 1
           fi
           if [ "$rc" = 0 ]; then
