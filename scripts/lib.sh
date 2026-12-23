@@ -638,12 +638,28 @@ win_frame_gate() { # png bytes resumed_settings(yes|no)
 # minutes, and went on to fail the identity check with an empty device string. The wait loop knew
 # how to notice HARNESS-WIN-FAIL and HARNESS-WIN-END from the guest, but not the guest's own init
 # saying the script is gone.
-win_producer_die() { # outdir ; dies when init recorded a non-zero exit for the capture service
-  local dead
-  dead=$(grep -aE "Service 'harness-win' \(pid [0-9]+\) exited with status [1-9]" "$1/serial.log" 2>/dev/null | tail -1 || true)
+#
+# The search is bounded to this boot. serial.log spans more than one boot (vm.sh:389 relies on
+# that when it anchors boot_completed), so a capture that died in boot 1 would otherwise fail a
+# pass whose boot 2 capture is alive - the same defect this whole change is about: a gate judging
+# a boot it was not asked about. The anchor is the last HARNESS-BOOT-IDENT line, which harness-ident
+# prints on early-init and on boot of every boot, before harness-win starts on late-init. With no
+# anchor the search falls back to the whole log and says so in the milestone and in the die line:
+# a bounded search that sometimes becomes unbounded in silence is worse than an honest one.
+win_producer_die() { # outdir ; dies when this boot's init recorded a non-zero exit for the capture
+  local dead log anchor
+  log="$1/serial.log"
+  anchor=$(grep -an 'HARNESS-BOOT-IDENT ' "$log" 2>/dev/null | tail -1 | cut -d: -f1 || true)
+  if [ -n "$anchor" ]; then
+    dead=$(tail -n +"$anchor" "$log" 2>/dev/null | grep -aE "Service 'harness-win' \(pid [0-9]+\) exited with status [1-9]" | tail -1 || true)
+    [ -n "$dead" ] || return 0
+    milestone "$1" win-producer-dead "$(printf '%s' "$dead" | cut -c1-200)"
+    die "the guest capture service exited non-zero in this boot before printing HARNESS-WIN-PNG ($(printf '%s' "$dead" | sed 's/.*init: //')): the PNG could never arrive, and the identity marker that script carries was never printed either"
+  fi
+  dead=$(grep -aE "Service 'harness-win' \(pid [0-9]+\) exited with status [1-9]" "$log" 2>/dev/null | tail -1 || true)
   [ -n "$dead" ] || return 0
-  milestone "$1" win-producer-dead "$(printf '%s' "$dead" | cut -c1-200)"
-  die "the guest capture service exited non-zero before printing HARNESS-WIN-PNG ($(printf '%s' "$dead" | sed 's/.*init: //')): the PNG could never arrive, and the identity marker that script carries was never printed either"
+  milestone "$1" win-producer-dead-unbounded "no HARNESS-BOOT-IDENT anchor in serial.log, so this searched every boot: $(printf '%s' "$dead" | cut -c1-200)"
+  die "the guest capture service exited non-zero before printing HARNESS-WIN-PNG ($(printf '%s' "$dead" | sed 's/.*init: //')), and serial.log has no HARNESS-BOOT-IDENT anchor, so that death may belong to an earlier boot in the same log: the PNG could never arrive for the boot it belongs to, and the identity marker that script carries was never printed either"
 }
 
 verify_win_capture() { # outdir

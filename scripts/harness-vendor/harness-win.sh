@@ -3,7 +3,7 @@
 # can still run commands inside the guest, and screencap writes a real PNG of the guest's own
 # framebuffer. Carry it out over the console as base64 with explicit markers: toybox here has
 # no fold applet, so base64 wraps itself with -w 76.
-OUT=/dev/ttyAMA0
+OUT=${HARNESS_CONSOLE:-/dev/ttyAMA0}
 # Everything this script fails at has to be in the record. init's stdio_to_kmsg is not an
 # artifact: run 50992072790's service exited 1 after 1.595 s and neither serial.log nor logcat
 # held a word from it, so the reason had to be inferred from what was missing. stderr goes to the
@@ -25,6 +25,20 @@ fi
 . "$(dirname "$0")/evidence-lines.sh" 2>/dev/null || true
 LOGDIR=/data/local/tmp/harness-logs
 say() { echo "$*" > $OUT; }
+# One implementation, two triggers for the identity marker. harness-image-props.sh is started on
+# `boot` by zz-harness-serial.rc and is the producer; this runs that same script late in the
+# capture as a second chance for a boot where the service did not start, so the two markers cannot
+# disagree about the values - the capture does not recompute them. Both the script path and the
+# shell are overridable only so a suite can run this off-device; init sets neither.
+IMAGE_PROPS_SH=${HARNESS_IMAGE_PROPS_SH:-/vendor/etc/harness-image-props.sh}
+SH_BIN=${HARNESS_SH:-/system/bin/sh}
+emit_image_props() { # the identity marker, through the one implementation
+  if [ -f "$IMAGE_PROPS_SH" ]; then
+    HARNESS_CONSOLE=$OUT "$SH_BIN" "$IMAGE_PROPS_SH" 2>/dev/null || say "HARNESS-IMAGE-PROPS-SKIP the identity script failed when the capture ran it"
+  else
+    say "HARNESS-IMAGE-PROPS-SKIP $IMAGE_PROPS_SH is not in the image"
+  fi
+}
 # First line, before the gate and before any /data work: the host can then tell "the service never
 # ran" from "the service ran and died here" without inferring it from a later line's absence.
 say "HARNESS-WIN-ENTER uptime=$(cut -d. -f1 /proc/uptime) flag=$([ -f /vendor/etc/harness-win.on ] && echo yes || echo no)"
@@ -168,16 +182,12 @@ say "HARNESS-WIN-BOOTED boot_completed=$(getprop sys.boot_completed) hw_timeout=
 #
 # The marker has a producer of its own now - harness-image-props.sh, started on `boot` - because
 # identity must not be able to die with this capture, and on run 50992072790 it did: this script
-# was reaped at uptime 14.775, forty lines before it would have reached here. This line stays as
-# a second chance for a boot where that service did not start, and it runs that same script
-# instead of repeating the computation, so the two triggers cannot disagree about the values:
-# one implementation, read twice. run-pass.sh reads the last marker in serial.log, which is this
-# one when the capture gets here and the boot service's when it does not.
-if [ -f /vendor/etc/harness-image-props.sh ]; then
-  HARNESS_CONSOLE=$OUT /system/bin/sh /vendor/etc/harness-image-props.sh 2>/dev/null || say "HARNESS-IMAGE-PROPS-SKIP the identity script failed when the capture ran it"
-else
-  say "HARNESS-IMAGE-PROPS-SKIP /vendor/etc/harness-image-props.sh is not in the image"
-fi
+# was reaped at uptime 14.775, forty lines before it would have reached here. The call below is a
+# second chance for a boot where that service did not start, and it runs the same script rather
+# than repeating the computation, so the two triggers cannot disagree about the values: one
+# implementation, read twice. run-pass.sh reads the last marker in serial.log, which is this one
+# when the capture gets here and the boot service's when it does not.
+emit_image_props
 # The picture is only evidence once the boot animation has exited: a frame taken before that is
 # the animation, whatever the activity record says. Wait on the guest's own switch, say what it
 # reads while waiting, and say plainly if it never flips.
