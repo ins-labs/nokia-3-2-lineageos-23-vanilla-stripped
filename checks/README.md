@@ -127,9 +127,10 @@ checks/coverage.py --lane checks/lanes/<lane>.yml \
 
 It waives `LANE-ROW-UNENFORCED` only, and only with a reason. The run prints `PRE-RULES` with the
 actor, the run id, the reason and every row it went past, and writes the same list into the job's
-step summary. It cannot waive a missing or malformed manifest, a row that is not in the plan, a
-declared gap, or a gate that is failing: those are refusals to fix, not rows to go past. A bare
-switch that admits a lane without saying what it skipped is the thing this bar replaces.
+step summary, and the flag's value with the reason as it was read at that moment. It cannot waive
+a missing or malformed manifest, a row that is not in the plan, a declared gap, or a gate that is
+failing: those are refusals to fix, not rows to go past. A bare switch that admits a lane without
+saying what it skipped is the thing this bar replaces.
 
 The lane workflow's admission job runs the bar before any lane step. In
 `.github/workflows/boot-test.yml` that is the `admission` job, and `boot` needs it, so the lane

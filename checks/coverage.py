@@ -54,8 +54,9 @@ that does not exist yet, and it is refused even under `--allow-pre-rules`: the o
 start a lane on rows that are written down and not enforced, not to start it on rows nobody has
 written. A manifest with `gaps: []` declares that every step's reliance is named.
 
-`--allow-pre-rules` waives 34 only, and only with a reason: it prints PRE-RULES and the exact
-rows it went past, into the log and into the step summary. It never waives a missing or
+`--allow-pre-rules` waives 34 only, and only with a reason: it prints PRE-RULES with the flag's
+value, the reason as it was read, and the exact rows it went past, into the log and into the step
+summary. It never waives a missing or
 malformed manifest, an unknown row, an unsound gate or a declared gap, because a bare override
 that admits a lane without saying what it skipped is the switch this bar exists to replace.
 
@@ -997,8 +998,10 @@ def lane_bar(root, args, rows, findings):
     actor = os.environ.get("GITHUB_ACTOR") or "unknown"
     run = os.environ.get("GITHUB_RUN_ID") or "unknown"
     attempt = os.environ.get("GITHUB_RUN_ATTEMPT") or "unknown"
+    # The flag's value and the reason go into the stamp itself, so the run's own log says what it
+    # went past and why, without anyone having to read what a variable held that day.
     stamp = (f"PRE-RULES lane={manifest['lane']} actor={actor} run={run} attempt={attempt} "
-             f"reason={reason!r} rows_past={len(waived)}")
+             f"reason={reason!r} rows_past={len(waived)} allow_pre_rules=on")
     print(stamp)
     for msg in waived:
         print(f"PRE-RULES {msg}")

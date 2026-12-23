@@ -80,6 +80,9 @@ for variant in "${variants[@]}"; do
       [ "$rc" -eq 0 ] && rc=37
       continue
     fi
+    # The run's own log carries the two values as they were read at this moment, by name, so the
+    # override is attributable from the log alone.
+    echo "ADMISSION override-read variant=$variant ALLOW_PRE_RULES=${ALLOW_PRE_RULES:-unset} ALLOW_PRE_RULES_REASON=${ALLOW_PRE_RULES_REASON}"
     args+=(--allow-pre-rules)
     args+=(--allow-pre-rules-reason "$ALLOW_PRE_RULES_REASON")
   fi

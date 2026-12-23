@@ -38,7 +38,7 @@ if [ "$rc" != 0 ]; then
   echo "    checks/coverage.py --update-lock, then run this proof again."
   exit 2
 fi
-echo "    PROOF OK: gate sound, 17/79, nothing to admit on but these rows"
+echo "    PROOF OK: gate sound, $(sed -n 's/^ *coverage: \([0-9]*\/[0-9]*\) rows.*/\1/p' <<<"$out"), nothing to admit on but these rows"
 
 booted() { # variant rc
   if [ "$2" -eq 0 ]; then : > "$work/boot-$1"; fi
@@ -163,8 +163,11 @@ echo "    -- step summary written by that run:"
 sed 's/^/    /' "$GITHUB_STEP_SUMMARY"
 if [ "$rc" = 0 ] \
    && grep -q '^PRE-RULES lane=harness-unenforced actor=proof run=0000 attempt=1' <<<"$out" \
+   && grep -q 'allow_pre_rules=on' <<<"$out" \
+   && grep -q "^ADMISSION override-read variant=unenforced ALLOW_PRE_RULES=on ALLOW_PRE_RULES_REASON=proof: showing the stamped override" <<<"$out" \
    && grep -q 'PASS ADMISSION variant=unenforced' <<<"$out"; then
-  echo "    PROOF OK: exit 0, PRE-RULES stamped with the actor, the run and the reason"
+  echo "    PROOF OK: exit 0, PRE-RULES stamped with the actor, the run, the reason and the flag value"
+  echo "    PROOF OK: the run's log carries the two values it read, by variable name"
   booted unenforced "$rc"
 else
   echo "    PROOF FAIL: the signed override did not admit the variant"
