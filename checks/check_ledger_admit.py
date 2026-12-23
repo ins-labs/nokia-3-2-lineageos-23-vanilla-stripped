@@ -94,6 +94,15 @@ What the plan does not say, and this check therefore does not decide:
     (LEDGER-DISPATCH-UNBOUND). That is row A8's "vs dispatched inputs", for the half of A8 a
     record exists for.
 
+    The ordering that follows is deliberate, not an accident of where the file is written. The
+    argv is the first point at which the configuration is knowable at all, so admission before it
+    would be admission to a claim rather than to a fact. A7 wants the row in the ledger before the
+    run, and a row admitted once the argv exists but before QEMU starts is in the ledger before
+    the run does anything: the record is written one line before the guest boots, so nothing the
+    run produces can arrive before the row is admitted. An earlier dispatch record is therefore
+    not needed and should not be invented; what would be needed to admit earlier is a claim, which
+    is what A7 exists to keep out of the ledger.
+
     What it still does not decide, and refuses instead of admitting on a weaker property: the
     DEF-3 categories no lane artefact records today - `harness.commit`, `harness.stage`,
     `image.digest`, `image.commit`, `capture.size`, `doom.*` and the `guest.*` families. A map
