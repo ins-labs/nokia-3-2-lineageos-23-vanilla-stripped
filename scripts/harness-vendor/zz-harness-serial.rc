@@ -49,9 +49,23 @@ service harness-win /system/bin/sh /vendor/etc/harness-win.sh
 on early-init
     start harness-ident
 
+# The image's own identity, on its own service and on `boot`. harness-win prints the same line,
+# but harness-win is the capture, and on run 50992072790 init reaped it with status 1 at uptime
+# 14.775 - 1.6 s after late-init, five minutes before boot_completed, before its first line - so
+# the identity the gate compares died with the capture and the lane failed with an empty device
+# string. `boot` is the trigger harness-probe printed on in that same run (uptime 104).
+service harness-image-props /system/bin/sh /vendor/etc/harness-image-props.sh
+    class core
+    user root
+    group root system
+    disabled
+    oneshot
+    stdio_to_kmsg
+
 on boot
     start harness-ident
     start harness-probe
+    start harness-image-props
 
 on late-init
     start harness-win
